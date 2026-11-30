@@ -84,7 +84,7 @@ let printHelp () = usageLines |> List.iter output
 let printVersion () =
     readFileSyncSafe (joinPath (joinPath bundleDirectory (Path "..")) (Path "package.json")) (Encoding "utf8")
     |> Result.bind jsonParseResult
-    |> Result.map (fun package -> string (package?version))
+    |> Result.map (fun package -> string<obj> package?version)
     |> Result.defaultValue "unknown"
     |> output
 
