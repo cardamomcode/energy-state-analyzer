@@ -59,20 +59,34 @@ let parseReportFormat (text: string) : Result<ReportFormat, string> =
     | Some report -> Ok report
     | None -> Error("Unsupported report format: " + text)
 
-/// Print accepted command forms, threshold flags, and the test-file switch to stderr without exiting.
-let printUsage () =
-    error "Usage: energy-state-cli <file.py|.fs|.fsx|.ts|.tsx> [thresholds...]"
-
-    error
-        "       energy-state-cli <path...> [--report json|md|human|sarif] [thresholds...]        (scan a directory/subtree)"
-
-    error
-        "       energy-state-cli --base-ref <ref> [<path...>] [--report json|md] [thresholds...]  (diff PR head against a base ref)"
-
-    error
+/// Accepted command forms, threshold flags, and switches, one terminal line per entry.
+let private usageLines =
+    [
+        "Usage: energy-state-cli <path...> [--report json|md|human|sarif] [options]        (scan files, directories, or dir/**/*.ext)"
+        "       energy-state-cli --base-ref <ref> [<path...>] [--report json|md] [options]  (diff HEAD against a base ref)"
         "Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N"
+        "Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)"
+        "         --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)"
+        "         --help, --version"
+        "Exit codes: 0 no medium/high finding, 1 a medium/high finding or a worsened file, 2 usage or configuration error"
+    ]
 
-    error "Flags: --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)"
+/// Print usage to stderr without exiting, for a command line that cannot be run.
+let printUsage () = usageLines |> List.iter error
+
+/// Print usage to stdout without exiting, for an explicit request for help.
+let printHelp () = usageLines |> List.iter output
+
+/// Print the version of the installed package, read from the package.json beside the bundle directory.
+///
+/// decision: the version is read at run time from the shipped package.json, the file ShipIt bumps, so no
+/// build step has to copy it into the bundle.
+let printVersion () =
+    readFileSyncSafe (joinPath (joinPath bundleDirectory (Path "..")) (Path "package.json")) (Encoding "utf8")
+    |> Result.bind jsonParseResult
+    |> Result.map (fun package -> string (package?version))
+    |> Result.defaultValue "unknown"
+    |> output
 
 /// Serialize a finding with zero-based location, stable type and severity names, remediation text, and
 /// hotspot line weights.
