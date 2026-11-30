@@ -62,7 +62,12 @@ let private analyze loaded document =
 /// can clear stale decorations and also tell the user why nothing is shown.
 let analyzeDocument loaded document =
     analyze loaded document
-    |> Result.map _.Violations
+    |> Result.map (fun result ->
+        // decision: the editor drops the syntax-error finding. A document is syntactically broken on most
+        // keystrokes and the language's own tooling already marks the error; the finding exists for
+        // reports, where nobody is looking at the source. SARIF export keeps it.
+        result.Violations
+        |> List.filter (fun violation -> violation.Type <> Energy.Core.Violation.SyntaxError))
     |> Result.mapError (fun analysisError ->
         logError "Error analyzing document:" analysisError
         analysisError)

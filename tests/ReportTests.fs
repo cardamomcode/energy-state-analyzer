@@ -193,6 +193,7 @@ let tests =
                             ParseDontValidate
                             RecoveryDominance
                             OversizedRecoveryBlock
+                            SyntaxError
                         ]
                         |> List.map violationRuleId
 
@@ -217,6 +218,7 @@ let tests =
                                 "ESA015"
                                 "ESA016"
                                 "ESA017"
+                                "ESA018"
                             ])
 
                     assertThat (ids |> Set.ofList |> Set.count) (isEqualTo ids.Length)
@@ -243,6 +245,7 @@ let tests =
                             OversizedRecoveryBlock, "oversized-recovery-block.md"
                             Suppression, "suppression.md"
                             ParseDontValidate, "parse-dont-validate.md"
+                            SyntaxError, "syntax-errors.md"
                         ]
 
                     documentation

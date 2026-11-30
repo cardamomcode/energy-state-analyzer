@@ -51,4 +51,5 @@ let main _ =
             ExtensionPresentationTests.tests
             GrammarTests.tests
             ParsedAnalysisTests.tests
+            SyntaxErrorTests.tests
         ]

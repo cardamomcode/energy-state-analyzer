@@ -41,6 +41,8 @@ type ViolationType =
     | OversizedRecoveryBlock
     | Suppression
     | ParseDontValidate
+    // The parser could not read part of the file, so the other rules saw an incomplete tree.
+    | SyntaxError
 
 /// A single source line's severity weight, used to paint a progressive heatmap across a function body.
 ///
@@ -83,6 +85,7 @@ let violationTypeName =
     | ErrorShadowing -> "error-shadowing"
     | ParseDontValidate -> "parse-dont-validate"
     | Suppression -> "suppression"
+    | SyntaxError -> "syntax-error"
 
 /// Pascal-case rule name for SARIF's tool.driver.rules[].name, kept distinct from
 /// violationTypeName's kebab-case identifier since that one is a public JSON/esa-ignore contract.
@@ -105,6 +108,7 @@ let violationRuleName =
     | OversizedRecoveryBlock -> "OversizedRecoveryBlock"
     | ParseDontValidate -> "ParseDontValidate"
     | Suppression -> "Suppression"
+    | SyntaxError -> "SyntaxError"
 
 /// Display error-boundary rule names while preserving their public wire identities.
 let violationDisplayName kind =
@@ -137,6 +141,7 @@ let violationRuleId =
     | ParseDontValidate -> "ESA015"
     | RecoveryDominance -> "ESA016"
     | OversizedRecoveryBlock -> "ESA017"
+    | SyntaxError -> "ESA018"
 
 /// Canonical documentation for each user-facing analyzer rule.
 ///
@@ -173,6 +178,7 @@ let violationHelpUri =
     | ParseDontValidate ->
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/parse-dont-validate.md"
     | Suppression -> "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/suppression.md"
+    | SyntaxError -> "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/syntax-errors.md"
 
 /// Render a severity as the stable lowercase name used in JSON reports.
 let severityName =

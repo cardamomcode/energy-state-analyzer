@@ -26,6 +26,8 @@ Unknown flags, invalid flag values, missing explicit paths, and unsupported expl
 
 `--help` (or `-h`) prints usage and `--version` prints the installed version; both exit `0`.
 
+A file the parser cannot read completely is not reported as clean: it carries a low-severity [`syntax-error`](detectors/syntax-errors.md) finding, because the other rules only saw part of it.
+
 ## Supported file suffixes
 
 | Language | CLI suffixes |
