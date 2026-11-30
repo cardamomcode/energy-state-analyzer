@@ -420,6 +420,28 @@ let pythonLanguageAdapter: LanguageAdapter =
                         nodeType parent = NodeType "case_clause"
                         && nodeType child = NodeType "case_pattern"
             }
+        // decision: accepts a second argument because `d.get(key, default)` is Python's idiomatic
+        // defaulted lookup.
+        KeyLookups =
+            Some
+                {
+                    Call = NodeType "call"
+                    ArgumentList = NodeType "argument_list"
+                    ArgumentItem = None
+                    MethodName =
+                        fun call ->
+                            nodeField "function" call
+                            |> Option.filter (fun callee -> nodeType callee = NodeType "attribute")
+                            |> Option.bind (nodeField "attribute")
+                            |> Option.map nodeText
+                    MaxArguments = 2
+                    DisqualifyingArguments =
+                        [
+                            NodeType "keyword_argument"
+                            NodeType "list_splat"
+                            NodeType "dictionary_splat"
+                        ]
+                }
         // decision: only Python gets this — TS's equivalent is a `.includes()` call expression (not a
         // comparison node) and F# has no direct construct; both still accumulate distinct literals across
         // separate equality comparisons via GetEqualityComparisons.

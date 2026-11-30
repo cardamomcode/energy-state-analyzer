@@ -571,6 +571,7 @@ let fSharpLanguageAdapter: LanguageAdapter =
                     ]
                 IsPatternSlot = fieldPatternSlot (NodeType "rule") "pattern"
             }
+        KeyLookups = None
         // F# has no `x in (a, b, c)`-style membership construct; repeated equality checks (e.g. an elif
         // chain) still accumulate via getEqualityComparisons.
         GetMembershipComparisons = fun _ -> []

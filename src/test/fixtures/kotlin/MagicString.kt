@@ -46,3 +46,23 @@ fun cleanCaseResult(event: String): String = when (event) {
 
 // flagged — magic string
 fun flaggedInequality(status: String, other: String): Boolean = status != "archived" && other !== "archived"
+
+// flagged — magic string
+fun flaggedGetKey(config: Map<String, String>, other: Map<String, String>): String? =
+    config.get("region") ?: other.get("region")
+
+// flagged — magic string: a safe call still reads as a key lookup
+fun flaggedSafeGetKey(config: Map<String, String>?, other: Map<String, String>?): String? =
+    config?.get("tenant") ?: other?.get("tenant")
+
+// clean — not flagged by magic string: URLs, paths, free functions, and extra arguments are not key lookups
+fun cleanGetNonKey(client: Client, cache: Cache) {
+    client.get("https://example.com/health")
+    client.get("https://example.com/health")
+    client.get("/api/status")
+    client.get("/api/status")
+    get("zone")
+    get("zone")
+    cache.get("tier", load)
+    cache.get("tier", load)
+}

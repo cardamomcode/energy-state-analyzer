@@ -35,3 +35,8 @@ std::string cleanCaseResult(int code) {
 bool flaggedInequality(std::string status, std::string other) {
     return status != "archived" && other != "archived";
 }
+
+// clean — not flagged by magic string; C++ map lookups use operator[] (a subscript) or at(), which is not modeled
+std::string cleanKeyLookupLimitation(Config config) {
+    return config.at("region") + config.at("region");
+}

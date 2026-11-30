@@ -65,3 +65,23 @@ fn label(text: &str) -> &str {
 fn flagged_inequality(kind: Option<&str>, other: &str) -> bool {
     kind != Some("archived") && other != "archived"
 }
+
+fn flagged_get_key(object: &Map<String, Value>, other: &Map<String, Value>) -> bool {
+    object.get("region").is_some() && other.get("region").is_none()
+}
+
+// clean — limitation: a key passed by reference is wrapped in a reference expression, which is not modeled
+fn clean_get_reference_limitation(index: &HashMap<&str, u32>, other: &HashMap<&str, u32>) -> bool {
+    index.get(&"shard").is_some() && other.get(&"shard").is_none()
+}
+
+fn clean_get_non_key(client: &Client, cache: &Cache) {
+    client.get("https://example.com/health");
+    client.get("https://example.com/health");
+    client.get("/api/status");
+    client.get("/api/status");
+    get("zone");
+    get("zone");
+    cache.get("tier", load);
+    cache.get("tier", load);
+}
