@@ -401,6 +401,80 @@ let tests =
                     | _ -> failwith "Expected a JSON object"
             )
             test (
+                "a misspelled section is an error naming the key and the accepted keys",
+                fun _ ->
+                    let path = tempConfigPath ()
+                    writeTextFile path """{"nestng":{"mediumThreshold":2}}"""
+
+                    match loadAnalyzeOptionsFromConfigPath path with
+                    | Error(ConfigInvalid(_, message)) ->
+                        assertThat (message.Contains "unknown key \"nestng\"") isTrue
+                        assertThat (message.Contains "nesting") isTrue
+                    | _ -> failwith "Expected an unknown-key error"
+            )
+            test (
+                "a misspelled nested key is reported by its dotted path",
+                fun _ ->
+                    let path = tempConfigPath ()
+                    writeTextFile path """{"errorShadowing":{"recovery":{"minItem":3}}}"""
+
+                    match loadAnalyzeOptionsFromConfigPath path with
+                    | Error(ConfigInvalid(_, message)) ->
+                        assertThat (message.Contains "unknown key \"errorShadowing.recovery.minItem\"") isTrue
+                    | _ -> failwith "Expected an unknown-key error"
+            )
+            test (
+                "every wrongly typed value is reported in one error",
+                fun _ ->
+                    let path = tempConfigPath ()
+
+                    writeTextFile
+                        path
+                        """{"nesting":{"mediumThreshold":"3","highThreshold":4.5},"magicString":{"allowlist":["a",1]},"coherence":[]}"""
+
+                    match loadAnalyzeOptionsFromConfigPath path with
+                    | Error(ConfigInvalid(_, message)) ->
+                        assertThat (message.Contains "\"nesting.mediumThreshold\" must be an integer") isTrue
+                        assertThat (message.Contains "\"nesting.highThreshold\" must be an integer") isTrue
+                        assertThat (message.Contains "\"magicString.allowlist\" must be an array of strings") isTrue
+                        assertThat (message.Contains "\"coherence\" must be an object") isTrue
+                    | _ -> failwith "Expected wrongly typed values to fail"
+            )
+            test (
+                "a file that sets every supported key loads, including $schema and null values",
+                fun _ ->
+                    let merged =
+                        loadTempConfig
+                            """{
+  "$schema": "./esaconfig.schema.json",
+  "nesting": { "mediumThreshold": 2, "highThreshold": null },
+  "cyclomaticComplexity": { "mediumThreshold": 8, "highThreshold": 12 },
+  "cognitiveComplexity": { "mediumThreshold": 12, "highThreshold": 20 },
+  "parameterCount": { "mediumThreshold": 4, "highThreshold": 6 },
+  "coherence": {
+    "largeFunctionLines": 30, "maxLargeFunctions": 6, "singleDomainNameShare": 0.6,
+    "maxTypeDiversityRatio": 0.5, "minTypedCoverage": 0.4, "siblingOpenThreshold": 9,
+    "importBreadthThreshold": 12, "highImportBreadthThreshold": 20, "memberImportFanOutThreshold": 7,
+    "utilsFileFunctionCount": 9, "genericFunctionCount": 20, "highFunctionCount": 30,
+    "godClassMethodCountMedium": 12, "godClassMethodCountHigh": 22, "largeFunctionSeverityMultiplier": 2
+  },
+  "matchOpportunity": { "minBranches": 4 },
+  "errorShadowing": {
+    "protectedScope": { "threshold": 0.6, "highThreshold": 0.8, "minItems": 9 },
+    "recovery": { "threshold": 0.6, "highThreshold": 0.8, "minItems": 6 },
+    "recoveryBlock": { "maxLines": 25 }
+  },
+  "magicNumber": { "allowlist": [1024, 0.5] },
+  "magicString": { "minDuplicates": 4, "allowlist": ["pending"] }
+}"""
+
+                    assertThat merged.Nesting.MediumThreshold (isEqualTo 2)
+                    assertThat merged.Nesting.HighThreshold (isEqualTo defaultNestingThresholds.HighThreshold)
+                    assertThat merged.Coherence.MethodCountHigh (isEqualTo 22)
+                    assertThat merged.ErrorShadowing.RecoveryBlock.MaxLines (isEqualTo 25)
+                    assertThat merged.MagicString.MinDuplicates (isEqualTo 4)
+            )
+            test (
                 "missing explicit config is an error",
                 fun _ ->
                     match loadAnalyzeOptionsFromConfigPath (tempConfigPath ()) with

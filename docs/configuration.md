@@ -25,13 +25,13 @@ The file is found by walking up parent directories from the start location until
 - **Extension:** from the workspace root.
 - **CLI:** from the current working directory.
 
-A missing file simply keeps the built-in defaults; malformed JSON is swallowed and also falls back to defaults, so a typo never breaks a scan — it just reverts to the safe values.
+When no file is found, the built-in defaults apply. A file that is found must be usable: malformed JSON, an unknown key, or a value of the wrong type is an error, not a fallback to defaults (see [Validation](#validation)).
 
 ```bash
 npx energy-state-analyzer src --config path/to/.esaconfig.json   # CLI: skip the walk-up, read this exact file
 ```
 
-`--config <path>` reads that exact path instead of searching upward; a missing or unreadable file yields the defaults so callers can fall back.
+`--config <path>` reads that exact path instead of searching upward. The file must exist and be valid; a missing, unreadable, or invalid file exits `2`.
 
 ### Schema
 
@@ -60,6 +60,20 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
   "magicString": { "minDuplicates": 3, "allowlist": ["pending", "wip"] }
 }
 ```
+
+### Validation
+
+The file is checked against the keys and value types the analyzer reads. Every problem is reported in one message, by dotted path:
+
+```text
+energy-state-cli: Invalid configuration .esaconfig.json: unknown key "nestng" (expected one of: $schema, nesting, ...); "magicString.minDuplicates" must be an integer
+```
+
+- An **unknown key** at any level is an error, so a misspelled section cannot leave a default in force while the project believes its own value applies.
+- A **wrongly typed value** is an error: thresholds and counts must be integers, ratios must be numbers, and allowlists must be arrays of numbers or strings.
+- A `null` value is treated as "not set", and a top-level `"$schema"` string is accepted and ignored.
+
+The CLI exits `2`.
 
 ### Keys and defaults
 
