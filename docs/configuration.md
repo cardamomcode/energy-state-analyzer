@@ -73,7 +73,7 @@ energy-state-cli: Invalid configuration .esaconfig.json: unknown key "nestng" (e
 - A **wrongly typed value** is an error: thresholds and counts must be integers, ratios must be numbers, and allowlists must be arrays of numbers or strings.
 - A `null` value is treated as "not set", and a top-level `"$schema"` string is accepted and ignored.
 
-The CLI exits `2`.
+The CLI exits `2`. The editor shows the message as a notification and displays no findings until the file is fixed.
 
 ### Keys and defaults
 
