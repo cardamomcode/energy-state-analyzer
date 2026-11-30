@@ -190,6 +190,18 @@ let private buildThresholds parsed : Result<AnalyzeOptions, string> =
                 }
         })
 
+/// Recognize a request for help or the version anywhere on the command line.
+///
+/// decision: these are answered before argument validation and exit 0, so `--help` works even beside
+/// arguments that would otherwise be rejected.
+let private informationRequest (arguments: string array) : (unit -> unit) option =
+    if Array.exists (fun argument -> argument = "--help" || argument = "-h") arguments then
+        Some printHelp
+    elif Array.contains "--version" arguments then
+        Some printVersion
+    else
+        None
+
 /// Reject explicit paths that cannot contribute a supported input file.
 let private validatePaths (paths: string list) =
     paths
@@ -215,6 +227,12 @@ let private validatePaths (paths: string list) =
 let runCli () : Task<unit> =
     task {
         try
+            match informationRequest (argv ()) with
+            | Some print ->
+                print ()
+                exit 0
+            | None -> ()
+
             let request =
                 parseArguments (argv ())
                 |> Result.bind (fun parsed ->
