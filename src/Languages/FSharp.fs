@@ -513,6 +513,7 @@ let fSharpLanguageAdapter: LanguageAdapter =
         // positional call — not a valid swap-risk mitigation. See language.ts's field doc.
         KeywordOnlyBoundaryTypes = []
         DistinctTypeAdvice = "a single-case union type"
+        BooleanLabelAdvice = "Name it at the call site with named-argument syntax (name = true)"
         GetEqualityComparisons =
             fun node ->
                 // decision: combine the two early-exit guards (not-an-infix, and a named-argument position)
@@ -628,6 +629,25 @@ let fSharpLanguageAdapter: LanguageAdapter =
                     match nodeParent parent with
                     | Some gp -> nodeType gp = NodeType "application_expression"
                     | None -> false
+                | _ -> false
+        // A curried call nests one application per argument, so a literal shares the call when its
+        // application applies an inner application or is itself applied to a further argument. A tuple
+        // argument always has several elements.
+        IsSoleCallArgument =
+            fun node ->
+                match nodeParent node with
+                | Some parent when nodeType parent = NodeType "application_expression" ->
+                    let appliesInnerCall =
+                        List.tryItem 0 (nodeChildren parent)
+                        |> Option.exists (fun callee -> nodeType callee = NodeType "application_expression")
+
+                    let isAppliedFurther =
+                        nodeParent parent
+                        |> Option.filter (fun outer -> nodeType outer = NodeType "application_expression")
+                        |> Option.bind (fun outer -> List.tryItem 0 (nodeChildren outer))
+                        |> Option.exists (fun callee -> nodeId callee = nodeId parent)
+
+                    not appliesInnerCall && not isAppliedFurther
                 | _ -> false
         // F# has no compile-time-constant marker distinct from an ordinary `let` binding — module-scope
         // binding is the only signal here.

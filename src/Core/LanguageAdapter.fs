@@ -401,6 +401,10 @@ type LanguageAdapter =
         // What to suggest in place of a naked primitive to fix a swap-risk violation, phrased in this
         // language's own idiom (Python: NewType/dataclass, TS: branded/nominal type, F#: single-case union).
         DistinctTypeAdvice: string
+        // How to label a positional boolean literal at the call site, as an imperative clause in this
+        // language's own idiom (Python: a keyword argument, Rust: a named local or constant). Completes
+        // the opaque-boolean message, so it must never name syntax the language does not have.
+        BooleanLabelAdvice: string
         // Normalize direct equality operands; unrelated or unsupported syntax yields no pairs.
         GetEqualityComparisons: Node -> EqualityComparison list
         // Given a node, if it is a match/switch that dispatches on a simple variable and carries one
@@ -464,6 +468,11 @@ type LanguageAdapter =
         // unrelated to any call (`let ok = true`). Each language encodes "labeled" differently, so the check
         // lives here rather than in the detector.
         IsPositionalCallArgument: Node -> bool
+        // Given a node for which IsPositionalCallArgument is true, whether it is the call's only argument.
+        // The opaque-boolean detector leaves a sole argument alone: the callee name is its only possible
+        // label, and syntax cannot tell `setVisible(true)` from `configure(true)`. Labeled arguments
+        // count as arguments, and so does each curried F# argument.
+        IsSoleCallArgument: Node -> bool
         // Whether this ancestor node is explicitly marked by the language as a compile-time constant (Kotlin's
         // `const val`), as opposed to merely sitting at module scope. Stronger, scope-independent signal —
         // exempts magic-number flagging even nested inside a class/companion object. Always false for languages

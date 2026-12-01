@@ -347,6 +347,7 @@ let erlangLanguageAdapter: LanguageAdapter =
         PrimitiveTypeNames = Set.empty
         KeywordOnlyBoundaryTypes = []
         DistinctTypeAdvice = "a tagged tuple or record"
+        BooleanLabelAdvice = "Erlang has no named arguments, so bind it to a named variable or macro"
         GetEqualityComparisons = equalityComparisons
         GetMatchStringCases = fun _ -> None
         CasePatterns =
@@ -376,6 +377,10 @@ let erlangLanguageAdapter: LanguageAdapter =
                 |> Option.exists (fun parent ->
                     nodeType parent = expressionArguments
                     && (nodeParent parent |> Option.exists (fun call -> nodeType call = NodeType "call")))
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         IsExplicitConstant = fun node -> nodeType node = NodeType "pp_define"
         ImportInfo = importInfo
         IsReExport = fun _ _ -> false

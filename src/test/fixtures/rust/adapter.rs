@@ -26,7 +26,13 @@ fn clean_string(value: &str) -> bool {
 }
 
 fn flagged_opaque() {
-    record(true);
+    record(1, true);
+}
+
+fn clean_sole_boolean() -> Result<bool, Error> {
+    let mut options = std::fs::OpenOptions::new();
+    options.create(true).append(true);
+    Ok(true)
 }
 
 fn clean_named_boolean() {

@@ -32,7 +32,7 @@ class Derived : Base, IWorker
             Cleanup();
         }
 
-        Log(false);
+        Log("complete", false);
         return "complete";
     }
 

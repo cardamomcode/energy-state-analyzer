@@ -1,6 +1,7 @@
-# flagged — opaque boolean
-def flaggedPositionalBoolean():
+# clean — a sole argument is labeled only by the callee name, which syntax cannot judge
+def cleanSoleBoolean():
     configure(True)
+    widget.setVisible(True)
 
 
 # flagged — opaque boolean
@@ -16,7 +17,7 @@ def flaggedAssertionBoolean():
 
 # clean — not flagged by opaque boolean
 def suppressedKeywordArgument():
-    configure(retries=True)
+    process(1, enabled=True)
 
 
 # clean — not flagged by opaque boolean

@@ -1,9 +1,9 @@
 // # OpaqueBoolean
 //
-// Opaque-boolean analysis reports positional boolean literals whose meaning is hidden at a call site.
-// Adapter hooks exclude named arguments and syntax that is not a caller-supplied literal. Filename and
-// Rust test-module policy skip intentional test code unless inclusion is enabled, and emitted advice
-// remains low severity.
+// Opaque-boolean analysis reports positional boolean literals that share a call with other arguments.
+// Adapter hooks exclude named arguments, sole arguments, and syntax that is not a caller-supplied
+// literal. Filename and Rust test-module policy skip intentional test code unless inclusion is enabled,
+// and emitted advice remains low severity.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -16,7 +16,13 @@ open Energy.Core.LanguageAdapter
 open Energy.Core.Context
 open Energy.Core.Detectors.TestFile
 
-/// Collect positional boolean literals from an enabled source file.
+/// Collect positional boolean literals that share a call with other arguments from an enabled source file.
+///
+/// decision: a sole boolean argument is not reported. It is still opaque for a callee such as
+/// `configure(true)`, but syntax cannot tell that from `setVisible(true)` or `Ok(true)`, the callee is
+/// often a dependency the caller cannot change, and naming the argument makes pervasive calls such as
+/// C#'s `ConfigureAwait(false)` worse. A flag parameter in the project's own code is a declaration-side
+/// concern.
 let private analyzeEnabledOpaqueBooleans (ctx: AnalysisContext) : AnalysisContext =
     /// Collect direct positional boolean literals while pruning excluded Rust test modules, then
     /// recurse in source order.
@@ -28,7 +34,11 @@ let private analyzeEnabledOpaqueBooleans (ctx: AnalysisContext) : AnalysisContex
             []
         else
             let own =
-                if ctx.Language.IsBooleanLiteral node && ctx.Language.IsPositionalCallArgument node then
+                if
+                    ctx.Language.IsBooleanLiteral node
+                    && ctx.Language.IsPositionalCallArgument node
+                    && not (ctx.Language.IsSoleCallArgument node)
+                then
                     let position = ctx.Positions.toPosition (nodeStartIndex node)
 
                     [
@@ -39,8 +49,9 @@ let private analyzeEnabledOpaqueBooleans (ctx: AnalysisContext) : AnalysisContex
                             Severity = Low
                             Message =
                                 sprintf
-                                    "Opaque boolean literal: a bare '%s' passed positionally tells the reader nothing without checking the callee's signature. Name it at the call site (a keyword argument, an object-literal field, or F#'s named-argument syntax) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum."
+                                    "Opaque boolean literal: a bare '%s' passed positionally among other arguments tells the reader nothing without checking the callee's signature. %s — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum."
                                     (nodeText node)
+                                    ctx.Language.BooleanLabelAdvice
                             Hotspots = []
                         }
                     ]

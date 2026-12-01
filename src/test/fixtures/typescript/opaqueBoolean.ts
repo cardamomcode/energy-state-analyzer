@@ -1,6 +1,8 @@
-// flagged — opaque boolean
-function flaggedPositionalBoolean() {
+// clean — a sole argument is labeled only by the callee name, which syntax cannot judge
+function cleanSoleBoolean() {
     configure(true);
+    widget.setVisible(true);
+    return Promise.resolve(true);
 }
 
 // flagged — opaque boolean
@@ -16,7 +18,7 @@ function flaggedAssertionBoolean() {
 
 // clean — not flagged by opaque boolean
 function suppressedObjectLiteralField() {
-    configure({ retries: true });
+    process(1, { enabled: true });
 }
 
 // clean — not flagged by opaque boolean

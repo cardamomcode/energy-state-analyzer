@@ -48,7 +48,7 @@ let tests =
 
                             let functions = nodesOfType (NodeType "function_item") tree
                             let closures = nodesOfType (NodeType "closure_expression") tree
-                            assertThat functions.Length (isEqualTo 18)
+                            assertThat functions.Length (isEqualTo 19)
                             assertThat closures.Length (isEqualTo 2)
 
                             let untypedClosure =

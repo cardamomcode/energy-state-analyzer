@@ -596,12 +596,13 @@ let tests =
                 | "fsharp"
                 | "kotlin" -> "suppressedNamedArgument"
                 | "cpp" -> "suppressedLabeledAggregateField"
+                | "csharp" -> "suppressedNamedArgument"
                 | _ -> "suppressedNonCallUsage"
 
             { item with
                 Expectations =
                     [
-                        ProducesFinding(FunctionName "flaggedPositionalBoolean", None)
+                        StaysClean(FunctionName "cleanSoleBoolean")
                         ProducesFinding(FunctionName "flaggedPositionalBooleanAmongOthers", None)
                         ProducesFinding(FunctionName "flaggedAssertionBoolean", Some Low)
                         StaysClean(FunctionName labeledScenario)
@@ -1103,6 +1104,7 @@ let tests =
                         rust
                             [
                                 ProducesFinding(FunctionName "flagged_opaque", Some Low)
+                                StaysClean(FunctionName "clean_sole_boolean")
                                 StaysClean(FunctionName "clean_named_boolean")
                             ]
                     ]

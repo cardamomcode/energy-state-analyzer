@@ -376,6 +376,7 @@ let typeScriptLanguageAdapter: LanguageAdapter =
         // TS has no enforced-keyword-only parameter syntax — see language.ts's field doc.
         KeywordOnlyBoundaryTypes = []
         DistinctTypeAdvice = "a branded type (a nominal/opaque type with zero runtime overhead)"
+        BooleanLabelAdvice = "Name it at the call site with an object-literal field"
         GetEqualityComparisons =
             binaryComparisons
                 {
@@ -454,6 +455,10 @@ let typeScriptLanguageAdapter: LanguageAdapter =
                         && nodeType gp = NodeType "call_expression"
                     | None -> false
                 | None -> false
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         // TS's `const` is block-scoping, not a compile-time-constant marker (unlike Kotlin's `const val`)
         // — module-scope lexical_declaration is the only signal here.
         IsExplicitConstant = fun _ -> false

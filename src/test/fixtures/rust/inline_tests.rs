@@ -11,7 +11,7 @@ fn production_single(value: &str) -> bool {
 }
 
 fn production_boolean() {
-    record(true);
+    record(1, true);
 }
 
 #[cfg(test)]
@@ -25,7 +25,7 @@ mod tests {
     }
 
     fn named_boolean() {
-        record(true);
+        record(1, true);
     }
 }
 
