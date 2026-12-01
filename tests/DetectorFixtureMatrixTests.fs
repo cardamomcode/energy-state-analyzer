@@ -309,17 +309,46 @@ let tests =
     let magicStringDecisionPoints =
         let flagged = [ ProducesFinding(FunctionName "flaggedCasePattern", Some Low) ]
 
+        // `.get("key")` lookups are modeled where that call is the idiomatic map lookup; F#, C++, and C#
+        // look keys up through Map functions, at(), or indexers, stated as clean limitation scenarios.
+        let keyLookups =
+            flagged
+            @ [
+                ProducesFinding(FunctionName "flaggedGetKey", Some Low)
+                StaysClean(FunctionName "cleanGetNonKey")
+            ]
+
+        // Optional chaining and a non-null assertion leave the callee a member access named `get`.
+        let optionalKeyLookup =
+            [ ProducesFinding(FunctionName "flaggedOptionalGetKey", Some Low) ]
+
+        let keyLookupLimitation =
+            flagged @ [ StaysClean(FunctionName "cleanKeyLookupLimitation") ]
+
         [
-            fixture "Python" Python.pythonLanguageAdapter "python/magic_string.py" flagged
-            fixture "TypeScript" TypeScript.typeScriptLanguageAdapter "typescript/magicString.ts" flagged
-            fixture "TSX" TypeScript.tsxLanguageAdapter "typescript/magicString.ts" flagged
-            fixture "F#" FSharp.fSharpLanguageAdapter "fsharp/MagicString.fs" flagged
-            fixture "Kotlin" Kotlin.kotlinLanguageAdapter "kotlin/MagicString.kt" flagged
+            fixture "Python" Python.pythonLanguageAdapter "python/magic_string.py" keyLookups
+            fixture
+                "TypeScript"
+                TypeScript.typeScriptLanguageAdapter
+                "typescript/magicString.ts"
+                (keyLookups @ optionalKeyLookup)
+            fixture "TSX" TypeScript.tsxLanguageAdapter "typescript/magicString.ts" (keyLookups @ optionalKeyLookup)
+            fixture "F#" FSharp.fSharpLanguageAdapter "fsharp/MagicString.fs" keyLookupLimitation
+            fixture
+                "Kotlin"
+                Kotlin.kotlinLanguageAdapter
+                "kotlin/MagicString.kt"
+                (keyLookups @ [ ProducesFinding(FunctionName "flaggedSafeGetKey", Some Low) ])
+            fixture
+                "C++"
+                CPlusPlus.cPlusPlusLanguageAdapter
+                "cpp/magic_string.cpp"
+                [ StaysClean(FunctionName "cleanKeyLookupLimitation") ]
             fixture
                 "C#"
                 CSharp.cSharpLanguageAdapter
                 "csharp/MagicString.cs"
-                (expectationsFor CSharp.cSharpLanguageAdapter flagged)
+                (expectationsFor CSharp.cSharpLanguageAdapter keyLookupLimitation)
             fixture
                 "Erlang"
                 Erlang.erlangLanguageAdapter
@@ -347,6 +376,9 @@ let tests =
                     StaysClean(FunctionName "clean_macro_guard")
                     StaysClean(FunctionName "clean_other_macro")
                     ProducesFinding(FunctionName "flagged_inequality", Some Low)
+                    ProducesFinding(FunctionName "flagged_get_key", Some Low)
+                    StaysClean(FunctionName "clean_get_non_key")
+                    StaysClean(FunctionName "clean_get_reference_limitation")
                 ]
         ]
 

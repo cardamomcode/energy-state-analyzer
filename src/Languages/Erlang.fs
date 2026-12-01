@@ -354,6 +354,7 @@ let erlangLanguageAdapter: LanguageAdapter =
                 Wrappers = [ NodeType "tuple"; NodeType "list" ]
                 IsPatternSlot = fieldPatternSlot (NodeType "cr_clause") "pat"
             }
+        KeyLookups = None
         GetMembershipComparisons = fun _ -> []
         IsMatchCaseLiteral = fun node -> nodeType node = NodeType "atom" || nodeType node = NodeType "integer"
         GetElseIfBranches = fun _ -> []

@@ -380,6 +380,21 @@ let typeScriptLanguageAdapter: LanguageAdapter =
                 Wrappers = []
                 IsPatternSlot = fieldPatternSlot (NodeType "switch_case") "value"
             }
+        KeyLookups =
+            Some
+                {
+                    Call = NodeType "call_expression"
+                    ArgumentList = NodeType "arguments"
+                    ArgumentItem = None
+                    MethodName =
+                        fun call ->
+                            nodeField "function" call
+                            |> Option.filter (fun callee -> nodeType callee = NodeType "member_expression")
+                            |> Option.bind (nodeField "property")
+                            |> Option.map nodeText
+                    MaxArguments = 1
+                    DisqualifyingArguments = []
+                }
         // TS's set-membership idiom is `[...].includes(x)`, a call_expression rather than a comparison
         // node — not modeled here; repeated equality checks still accumulate via getEqualityComparisons.
         GetMembershipComparisons = fun _ -> []

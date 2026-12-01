@@ -48,3 +48,25 @@ function cleanCaseResult(event: string): string {
 function flaggedInequality(status: string, other: string): boolean {
     return status !== "archived" && other != "archived";
 }
+
+// flagged — magic string
+function flaggedGetKey(params: URLSearchParams, headers: Headers): string | null {
+    return params.get("region") ?? headers.get("region");
+}
+
+// clean — not flagged by magic string: URLs, paths, free functions, and extra arguments are not key lookups
+function cleanGetNonKey(client: Client, cache: Cache): void {
+    client.get("https://example.com/health");
+    client.get("https://example.com/health");
+    client.get("/api/status");
+    client.get("/api/status");
+    get("zone");
+    get("zone");
+    cache.get("tier", load);
+    cache.get("tier", load);
+}
+
+// flagged — magic string: optional chaining and non-null assertion still read as a key lookup
+function flaggedOptionalGetKey(params: URLSearchParams | undefined, headers: Headers | null): string | null {
+    return params?.get("tenant-id") ?? headers!.get("tenant-id");
+}

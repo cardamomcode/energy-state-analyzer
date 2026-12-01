@@ -391,6 +391,7 @@ let cSharpLanguageAdapter: LanguageAdapter =
                 (NodeType "binary_expression")
         GetMatchStringCases = fun _ -> None
         CasePatterns = casePatterns
+        KeyLookups = None
         GetMembershipComparisons = fun _ -> []
         IsMatchCaseLiteral =
             fun node ->

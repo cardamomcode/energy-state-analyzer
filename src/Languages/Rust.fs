@@ -276,6 +276,21 @@ let rustLanguageAdapter: LanguageAdapter =
                 | _ -> []
         GetMatchStringCases = fun _ -> None
         CasePatterns = RustPatterns.casePatterns
+        KeyLookups =
+            Some
+                {
+                    Call = kind "call_expression"
+                    ArgumentList = kind "arguments"
+                    ArgumentItem = None
+                    MethodName =
+                        fun call ->
+                            nodeField "function" call
+                            |> Option.filter (is "field_expression")
+                            |> Option.bind (nodeField "field")
+                            |> Option.map nodeText
+                    MaxArguments = 1
+                    DisqualifyingArguments = []
+                }
         GetMembershipComparisons = fun _ -> []
         IsMatchCaseLiteral =
             fun node ->
