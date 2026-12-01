@@ -300,7 +300,9 @@ let tests =
                             // The pipeline, not the detector, honors the enabled option; the other magic detector stays on.
                             assertThat
                                 (disabled
-                                 |> List.filter (fun v -> v.Type = Magic && v.Message.StartsWith("Magic number"))
+                                 |> List.filter (fun v ->
+                                     v.Type = Magic
+                                     && v.Message.StartsWith("Magic number", System.StringComparison.Ordinal))
                                  |> List.length)
                                 (isEqualTo 0)
 
