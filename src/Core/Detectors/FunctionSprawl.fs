@@ -126,7 +126,7 @@ let private enclosingModuleStart (language: LanguageAdapter.LanguageAdapter) (ca
 ///
 /// decision: a named module is a grouping the author already made, as a class is, so its functions
 /// are judged together and apart from the rest of the file. Counting a file of four small modules as
-/// one flat list of forty functions reported sprawl where the code had already been organized.
+/// one flat list of forty functions would report sprawl where the code is already organized.
 /// Same-named functions merge within a scope only, so `Json.encode` and `Xml.encode` stay distinct.
 let private functionScopes
     (language: LanguageAdapter.LanguageAdapter)

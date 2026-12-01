@@ -26,8 +26,8 @@ open Energy.Core.Context
 /// Find a parameters node by checking direct children before descending into subtrees.
 ///
 /// decision: searches direct children before descending — F#'s argument_patterns lives one level
-/// below function_declaration_left, while direct lookup keeps the common grammars cheap. This matches
-/// the existing detector and is shared with primitiveObsession's parameter-swap-risk check.
+/// below function_declaration_left, while direct lookup keeps the common grammars cheap. The
+/// primitive-obsession parameter-swap-risk check finds parameters the same way.
 let rec findParametersNode (node: Node) (parametersType: NodeType) : Node option =
     // first look for a direct child of the exact parameters type ...
     match nodeChildren node |> List.tryFind (fun c -> nodeType c = parametersType) with

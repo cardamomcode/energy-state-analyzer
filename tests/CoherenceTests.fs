@@ -20,10 +20,9 @@ open Energy.Tests.TestUtils
 
 // decision: coherence is a whole-file metric (function count, large-function count, import count),
 // unlike every other detector here — it can't be exercised with a "clean version + flagged version in
-// one file" fixture, so each scenario gets its own file instead. This mirrors coherence.test.ts: two
-// language blocks, one over every supported language and one (class-relatedness only) over those
-// that have a real class construct — F# has no classDefinitionNodeTypes, so it's excluded rather than
-// given empty fixtures.
+// one file" fixture, so each scenario gets its own file instead. There are two language blocks, one
+// over every supported language and one (class-relatedness only) over those that have a real class
+// construct — F# has no classDefinitionNodeTypes, so it's excluded rather than given empty fixtures.
 
 /// Select only whole-file coherence findings from complete pipeline output.
 let private coherenceHits (violations: EnergyViolation list) : EnergyViolation list =
@@ -136,7 +135,7 @@ let private assertUnrelatedClassesFlagged (_src: string) (vs: EnergyViolation li
 // A single scenario: a display name, a per-extension fixture filename (without the language dir), and
 // the assertion to run after parsing + analyzing. The stem is stored per extension because each
 // language uses its own file-name casing (snake_case for Python/C++, camelCase for TypeScript,
-// PascalCase for F#/Kotlin), so one shared stem can no longer resolve across all five.
+// PascalCase for F#/Kotlin), so one shared stem cannot resolve across all of them.
 // Built into an async test per language below.
 /// Named whole-file scenario with per-extension fixture stems and an assertion receiving source plus
 /// complete pipeline findings.
@@ -919,11 +918,11 @@ let private rustTestFunctionCount =
 /// Run the named file and class coherence scenarios below; each case describes the positive result,
 /// exemption, boundary, or failure contract it protects.
 let tests =
-    // decision: the type-cohesive-without-naming fixture is a regression guard for a real false
-    // positive — an F#-style module exposing one verb per operation over a shared domain type, no
-    // naming cohesion at all, well past the generic 12-function threshold. Confirmed to misfire under
-    // the naming-only heuristic before the type-cohesion signal existed (see coherence.ts's decision
-    // comments). The relatedClasses/exceptionFamily fixtures guard class-grouping false positives.
+    // The type-cohesive-without-naming fixture is a regression guard for a false positive — an
+    // F#-style module exposing one verb per operation over a shared domain type, no naming cohesion
+    // at all, well past the generic 12-function threshold. A naming-only heuristic misfires on it;
+    // the type-cohesion signal keeps it quiet. The relatedClasses/exceptionFamily fixtures guard
+    // class-grouping false positives.
     let functionLanguages =
         [
             "Python", Python.pythonLanguageAdapter, "py"
@@ -1059,7 +1058,7 @@ let tests =
         ]
 
     // decision: god-class scenarios live over the class-supporting languages only — F# has no class
-    // construct, so a per-class metric has nothing to measure there (mirrors block2). The quiet fixture
+    // construct, so a per-class metric has nothing to measure there. The quiet fixture
     // is a regression guard for the "stateless module-like value type used for method chaining" case:
     // many methods over one domain type must stay unflagged.
     let godClassScenarios: Scenario list =
@@ -1222,8 +1221,8 @@ let tests =
                 Assert = assertFSharpImportScopeSprawl
             }
 
-    // decision: proves the configured sibling-open threshold actually flows into the detector, not
-    // just through Config"s merge — raise it above the fixture"s 7 siblings and the scope-sprawl
+    // Proves the configured sibling-open threshold actually flows into the detector, not
+    // just through Config's merge — raise it above the fixture's 7 siblings and the scope-sprawl
     // finding disappears (a count-based import-sprawl remains, since the file still draws from >10
     // distinct modules), lower it below 7 and the sibling message returns.
     let siblingThresholdIsConfigurable =
@@ -1369,7 +1368,7 @@ let tests =
                                 FileName = "EntropyDump.fs"
                             }
 
-                        // decision: raise the generic function-count bar above the fixture's 13 functions and
+                        // Raise the generic function-count bar above the fixture's 13 functions and
                         // the sprawl finding disappears; leave it at the default of 12 and it fires — proving
                         // the configured value flows into the detector, not just through Config's merge.
                         /// Replace only the generic function-count threshold for this boundary
@@ -1408,7 +1407,7 @@ let tests =
                                 FileName = "god_class.py"
                             }
 
-                        // decision: the fixture has 17 methods, so it fires at the default medium bar of 15 but clears
+                        // The fixture has 17 methods, so it fires at the default medium bar of 15 but clears
                         // that bar at 18. Assert on the god-class message specifically — this file also trips an
                         // unrelated "classes split into groups" coherence hit that persists regardless of the bar,
                         // so a total coherence count would not isolate what the configured value controls.

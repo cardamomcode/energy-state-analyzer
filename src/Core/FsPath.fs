@@ -16,7 +16,7 @@ module Energy.Core.FsPath
 // by scanning, hosts, and tests. Fable's `[<Import>]` is the idiomatic way to bind a Node module, so
 // this keeps every `node:fs`/`node:path` reference in one place instead of duplicating it per file.
 // decision: path and encoding arguments are Core.Paths newtypes (erased to their backing strings)
-// so callers can no longer transpose a path with another string at the binding boundary.
+// so callers cannot transpose a path with another string at the binding boundary.
 
 open Fable.Core
 open Energy.Core.Paths

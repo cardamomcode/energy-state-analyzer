@@ -195,22 +195,17 @@ let private groupDescription (groups: int list list) (names: string option list)
     |> String.concat " vs "
 
 /// Flag a file whose classes split into multiple families with no relationship to each other — the
-/// class-level counterpart to checkFunctionCountSprawl's "unrelated types" message (coherence.ts), but
-/// for a different shape of sprawl: several small, internally-cohesive classes that don't belong
+/// class-level counterpart to checkFunctionCountSprawl's "unrelated types" message (FunctionSprawl.fs),
+/// but for a different shape of sprawl: several small, internally-cohesive classes that don't belong
 /// together in the same file.
 ///
 /// decision: unlike checkFunctionCountSprawl, this has no minimum class count before it can fire — a
-/// class is already a much stronger unit of cohesion than a single function (it's a whole type, not one
-/// operation), so two totally unrelated classes are worth flagging even at just 2. If the three signals
-/// still leave more than one family, a naming-affix fallback (shared prefix or suffix across class
-/// names, same mechanism as looksLikeSingleDomain for functions) gets one last chance to unify the
-/// whole file before it's flagged — unlike the function-level type-diversity signal, an unconnected
-/// class graph is an absence of positive evidence, not a positive diversity measurement, so it's not
-/// treated as authoritative over naming the way checkFunctionCountSprawl's type signal is. Takes only
-/// the one threshold it needs (singleDomainNameShare) rather than the whole CoherenceThresholds object
-/// — that type lives in coherence.ts, which itself needs ClassInfo and checkClassRelatedness from this
-/// file; importing CoherenceThresholds back here would make the two files circularly dependent for no
-/// reason beyond convenience.
+/// class is a much stronger unit of cohesion than a single function (a whole type, not one operation),
+/// so two unrelated classes are worth flagging.
+/// decision: a naming affix shared across the class names unifies the file even when the relationship
+/// signals leave more than one family — an unconnected class graph is an absence of positive evidence,
+/// not a positive diversity measurement, so it is not authoritative over naming the way
+/// checkFunctionCountSprawl's type signal is.
 let checkClassRelatedness
     (classes: ClassInfo list)
     (singleDomainNameShare: float)

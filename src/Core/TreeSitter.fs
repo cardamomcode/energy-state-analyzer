@@ -27,9 +27,9 @@ open Energy.Core.Paths
 // let!/do! inside task { } blocks. The synchronous API (new Parser, setLanguage, parse, and
 // every Node member) is bound as ordinary values — no Task wrapper.
 // invariant: this module is the only place that touches web-tree-sitter; detectors and
-// languages see only the typed accessors below, never the raw JS object. Nodes stay Fable
-// dynamic (`obj`) with a typed accessor layer — mirrors the current TS, which reads `.type`/
-// `.text`/`.children`/... on `any` nodes — so detectors get pure F# signatures with no `any`.
+// languages see only the typed accessors below, never the raw JS object.
+// decision: nodes stay Fable dynamic (`obj`) behind a typed accessor layer, so detectors get pure
+// F# signatures.
 
 /// A live web-tree-sitter `Node` (a JS object). Kept as `obj` (Fable dynamic) with the typed
 /// accessors below; never constructed by our code, only returned from the bindings.
@@ -47,8 +47,8 @@ type Parser = obj
 /// A grammar node-type value returned by web-tree-sitter.
 ///
 /// `NodeType` is erased to its backing string in generated JavaScript, so comparisons and adapter
-/// tables preserve the prior runtime representation while preventing grammar names from mixing with
-/// arbitrary source text in F#.
+/// tables use plain strings at run time while grammar names cannot mix with arbitrary source text
+/// in F#.
 ///
 /// decision: uses an erased single-case union so grammar-specific names are type-safe in F# without
 /// changing web-tree-sitter's string-valued JavaScript API.
@@ -277,12 +277,9 @@ let nodePreviousNamedSibling (node: Node) : Node option =
 
 /// Load a grammar and parse source text in one awaited promise chain.
 ///
-/// decision: convenience for the CLI and tests — inits the parser, loads the grammar, and
-/// parses, all in one task { } block (each step really awaits, so the task block is warranted).
-/// The extension uses the low-level bindings directly so it can cache the loaded grammar/parser
-/// across documents (see Grammar.fs in Phase 3).
-/// decision: the grammar path is a Core.Paths.Path, so this no longer presents a
-/// swappable string/string parameter pair.
+/// decision: a one-call entry point for callers that parse a single source; the extension uses the
+/// low-level bindings directly so it can cache the loaded grammar and parser across documents (see
+/// Extension/Grammar.fs).
 let parseWith (grammarPath: Path) (source: string) : Task<Node> =
     task {
         do! init ()

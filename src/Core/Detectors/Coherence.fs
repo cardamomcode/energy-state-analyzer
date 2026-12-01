@@ -21,14 +21,11 @@ open Energy.Core.Detectors.TestFile
 // each violation is anchored at the most directly actionable position (first function / first import /
 // first large function) rather than line 0.
 
-// Coherence thresholds are read from shared config rather than re-exported here, so there is one
-// definition of every threshold value.
+// Every coherence threshold comes from the CoherenceThresholds record passed to each check.
 //
 // decision: coherence thresholds live in Core.Config as the single source of truth; this detector
-// reads every one from the CoherenceThresholds record passed to each check (ctx.Options.Coherence at
-// the entry point, threaded down into the private checks) so it no longer re-exports a module-level
-// copy. The function-count sprawl thresholds (utils/generic/high), the large-function line count and
-// count bar, and the severity multiplier are all configured the same way as the import signals.
+// keeps no module-level copy, so the function-count, large-function, and import signals are all
+// configured the same way.
 
 /// Node types that hold commentary in one grammar or another.
 let private commentTypes =
@@ -63,8 +60,8 @@ let rec private codeRows (language: LanguageAdapter.LanguageAdapter) (node: Tree
 /// Count the lines of a callable that carry code, from its anchor to the end of its body.
 ///
 /// decision: blank lines, comments, and documentation strings are not counted. A six-line method under
-/// a thirty-line docstring is not a large function, and counting raw span made a file of documented
-/// methods read as sprawl and penalized documenting them. It also covers tree-sitter-fsharp attaching
+/// a thirty-line docstring is not a large function, and counting raw span would make a file of documented
+/// methods read as sprawl and penalize documenting them. It also covers tree-sitter-fsharp attaching
 /// the following binding's xml_doc block to the end of the previous declaration (guarded by the
 /// DocCommentBoundary fixtures).
 let private lineCount (language: LanguageAdapter.LanguageAdapter) (callable: LanguageAdapter.CallableView) : int =

@@ -73,8 +73,8 @@ let private fullPipePauseMilliseconds = 2
 /// Write one report string to stdout and return only when all of it has been handed to the reader.
 ///
 /// decision: the report is written synchronously. The CLI ends with `process.exit`, which does not wait
-/// for buffered output, so a report written through the console to a pipe was cut off at the pipe's
-/// 64 KB capacity whenever the reader was slower than the analyzer. A reader that has gone away
+/// for buffered output, so a report written through the console to a pipe would be cut off at the
+/// pipe's 64 KB capacity whenever the reader is slower than the analyzer. A reader that has gone away
 /// (`| head`) ends the write quietly.
 let output (message: string) : unit =
     let data = utf8Bytes (message + "\n")

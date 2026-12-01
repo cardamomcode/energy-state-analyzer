@@ -14,17 +14,15 @@ open Energy.Core.TreeSitter
 
 // Per-grammar knowledge for the detectors.
 //
-// decision: LanguageAdapter is a class-less interface of predicate callbacks;
-// the idiomatic F# shape is a record of functions — data + behavior, no interface ceremony. Each
-// hook becomes one record field with a pure signature.
+// decision: LanguageAdapter is a record of functions — data + behavior, no interface ceremony. Each
+// hook is one record field with a pure signature.
 //
-// invariant: a `null`-returning hook becomes an `option`, and a null nodeTypes field becomes
-// `NodeType option`. A None/null field never matches any real node.type, so the corresponding check
-// degrades to "never fires" instead of needing a guard at every detector call site.
+// invariant: a hook with nothing to report returns `None`, and a node type a grammar lacks is a
+// `NodeType option`. A None field never matches any real node type, so the corresponding check
+// never fires instead of needing a guard at every detector call site.
 //
-// decision: nodes stay Fable dynamic (`obj`) with this typed accessor layer — mirrors the current
-// TS reading `.type`/`.text`/`.children` on `any` nodes — so detectors and language modules see
-// pure F# signatures (Node -> bool, etc.) with no `any` leaking into our code.
+// decision: nodes stay Fable dynamic (`obj`) behind a typed accessor layer, so detectors and
+// language modules see pure F# signatures (Node -> bool, etc.).
 
 /// A boolean operator node: `and` or `or`. Grammars differ on whether these get their own node
 /// type (Python) or are just a binary/infix expression whose operator token is &&/|| (TS, F#).
@@ -251,7 +249,7 @@ type CallableRole =
 /// lambda/function-expression forms can be a file responsibility, a class member, or an inline
 /// callback depending on their direct binding context.
 /// invariant: adding anonymous callables does not broaden named-function-only detectors; consumers
-/// opt into GetCallableViews while IsFunctionDefinition/GetFunctionHeads retain their prior scope.
+/// opt into GetCallableViews while IsFunctionDefinition/GetFunctionHeads keep their named-function scope.
 type CallableView =
     {
         Anchor: Node
@@ -321,7 +319,7 @@ type NodeTypes =
 /// Per-grammar knowledge as a record of pure predicate hooks over tree-sitter nodes.
 ///
 /// decision: a function that decides something about a node takes the raw `Node` and returns a pure
-/// F# value; null-returning hooks become `... option`. The record below is the full current surface.
+/// F# value; a hook with nothing to report returns `None`.
 type LanguageAdapter =
     {
         Id: string

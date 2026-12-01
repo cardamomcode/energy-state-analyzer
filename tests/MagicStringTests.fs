@@ -20,7 +20,7 @@ open Energy.Core.Position
 open Energy.Languages
 open Energy.Tests.TestUtils
 
-// decision: exercises the registered pipeline over shared fixtures, proving the adapter hooks
+// Exercises the registered pipeline over shared fixtures, proving the adapter hooks
 // recognize decision-point strings consistently in every supported grammar.
 /// Run the named decision-string counting and exemptions scenarios below; each case describes the positive
 /// result, exemption, boundary, or failure contract it protects.

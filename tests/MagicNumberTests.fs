@@ -20,7 +20,7 @@ open Energy.Core.Position
 open Energy.Languages
 open Energy.Tests.TestUtils
 
-// decision: runs the pipeline over the established real-code fixtures so the detector's grammar
+// Runs the pipeline over the established real-code fixtures so the detector's grammar
 // hooks, position mapping, and registration are exercised together for every supported language.
 /// Run the named numeric literal exemptions scenarios below; each case describes the positive result,
 /// exemption, boundary, or failure contract it protects.
@@ -278,7 +278,7 @@ let tests =
                             let latestFile =
                                 analyzeFixture sourceCode tree Python.pythonLanguageAdapter "latest_pricing.py"
 
-                            // decision: the includeTestFiles flag re-enables findings in test-named files,
+                            // The includeTestFiles flag re-enables findings in test-named files,
                             // which is how fixtures under a test/ directory get audited.
                             let testFileIncluded =
                                 createTestContext

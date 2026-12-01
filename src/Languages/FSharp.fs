@@ -458,11 +458,10 @@ let fSharpLanguageAdapter: LanguageAdapter =
 
                     // decision: the type is whatever node follows the `:` annotation — simple_type
                     // (`x: int`), generic_type (`xs: Map<string, int>`), postfix_type (`b: string option`,
-                    // `xs: int list`), or any other annotated shape. Taking the node after `:` (rather than
-                    // matching a fixed set of type-node types) means a postfix/wrapper shape is no longer
-                    // silently dropped: its full text (e.g. `"string option"`) is never in
-                    // PrimitiveTypeNames, so it correctly acts as a distinct-type barrier between two
-                    // same-typed neighbors, and it stays visible to the type-cohesion signal.
+                    // `xs: int list`), or any other annotated shape — rather than one of a fixed set of
+                    // type-node types, which would drop a postfix/wrapper shape. Its full text (e.g.
+                    // `"string option"`) is never in PrimitiveTypeNames, so it acts as a distinct-type
+                    // barrier between two same-typed neighbors and stays visible to the type-cohesion signal.
                     let typeNode =
                         children
                         |> List.tryFindIndex (fun c -> nodeType c = NodeType ":")
@@ -510,7 +509,7 @@ let fSharpLanguageAdapter: LanguageAdapter =
         GenericBrackets = { Open = "<"; Close = ">" }
         PrimitiveTypeNames = Set.ofList [ "string"; "int"; "float"; "bool" ]
         // F#'s named-argument syntax is optional at the call site, so it doesn't prevent a future
-        // positional call — not a valid swap-risk mitigation. See language.ts's field doc.
+        // positional call — not a valid swap-risk mitigation. See the field doc in Core/LanguageAdapter.fs.
         KeywordOnlyBoundaryTypes = []
         GetBranchCondition =
             fun node ->

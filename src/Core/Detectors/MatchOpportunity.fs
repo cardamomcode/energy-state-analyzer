@@ -17,11 +17,10 @@ open Energy.Core.LanguageAdapter
 open Energy.Core.Context
 open Energy.Core.Detectors.MatchOpportunitySupport
 
-/// Build a low-severity violation for an if/elif chain that branches on one variable.
-///
-/// decision: matchOpportunity thresholds live in Core.Config as the single source of truth; this
-/// detector reads them from ctx.Options so it no longer re-exports a module-level copy.
+// decision: matchOpportunity thresholds live in Core.Config as the single source of truth; this
+// detector reads them from ctx.Options and keeps no module-level copy.
 
+/// Build a low-severity violation for an if/elif chain that branches on one variable.
 let private matchOpportunityViolation
     (positions: PositionLookup)
     (node: Node)

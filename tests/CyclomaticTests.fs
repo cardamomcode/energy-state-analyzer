@@ -19,11 +19,9 @@ open Energy.Core.LanguageAdapter
 open Energy.Languages
 open Energy.Tests.TestUtils
 
-// decision: runs the full detector pipeline (analyze, the same entry point the CLI and the
-// extension use) against realistic multi-function files in every ported language — mirrors
-// cyclomaticComplexity.test.ts. Each fixture carries a clean single-branch function (complexity 2,
-// never flagged), an 11-way branch (medium), and a 16-way branch (high). TypeScript/F#/Kotlin are
-// exercised here as their language adapters were ported alongside the detector.
+// Runs the full detector pipeline (analyze, the same entry point the CLI and the extension use)
+// against realistic multi-function files per language. Each fixture carries a clean single-branch
+// function (complexity 2, never flagged), an 11-way branch (medium), and a 16-way branch (high).
 
 /// Collect adapter-recognized named function nodes recursively so fixtures can assert their independently
 /// calculated complexity.

@@ -18,9 +18,8 @@ open Energy.Core.Config
 open Energy.Core.FsPath
 open Energy.Core.Paths
 
-// decision: these pin the single source of truth in Config.fs. Every default threshold, magic
-// option, and color hex is declared once here — the tests assert that one definition rather than
-// re-deriving each detector's numbers from scattered module lets (the old duplicated design).
+// These pin the single source of truth in Config.fs. Every default threshold, magic option, and
+// color hex is declared once there, and the tests assert that one definition.
 
 // node:os tmpdir supplies isolated temporary files; Core.FsPath performs their writes so tests use
 // the same filesystem boundary as product code. Import (not Emit) is used because the test bundle is
@@ -47,7 +46,6 @@ let private loadTempConfig (json: string) : AnalyzeOptions =
     | Ok options -> options
     | Error error -> failwith (configErrorMessage error)
 
-// decision: pin each default so a later edit to Config.fs cannot silently drift one detector's number.
 /// Pin consolidated detector defaults so policy changes require an explicit expectation update.
 let defaultsTests =
     [

@@ -15,11 +15,10 @@ open Energy.Core.Violation
 open Energy.Languages
 open Energy.Tests.TestUtils
 
-// decision: runs the full detector pipeline (analyze, the same entry point the CLI and the
-// extension use) against realistic multi-function files in every ported language — mirrors
-// cognitiveComplexity.test.ts. Each fixture carries a clean single-flat-if function (cognitive 1,
-// never flagged), medium and high nesting examples (F# includes explicit else increments). TypeScript/F#/Kotlin are
-// exercised here as their language adapters were ported alongside the detector.
+// Runs the full detector pipeline (analyze, the same entry point the CLI and the extension use)
+// against realistic multi-function files per language. Each fixture carries a clean single-flat-if
+// function (cognitive 1, never flagged) and medium and high nesting examples (F# includes explicit
+// else increments).
 
 /// Run the named cognitive complexity scenarios below; each case describes the positive result, exemption,
 /// boundary, or failure contract it protects.

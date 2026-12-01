@@ -8,12 +8,12 @@
 
 module Energy.Core.Violation
 
-/// Shared violation model for the detector pipeline.
-///
-/// decision: discriminated unions replace the string-literal unions of types.ts — the detectors
-/// pattern-match on Severity/ViolationType instead of comparing wire strings, which deletes the
-/// `as any` casts and makes an unknown type/severity a compile error rather than a runtime miss.
-/// The CLI's JSON contract maps these DUs back to the established wire strings.
+// Shared violation model for the detector pipeline.
+//
+// decision: severity and violation type are discriminated unions — the detectors pattern-match on
+// Severity/ViolationType instead of comparing wire strings, which makes an unknown type/severity a
+// compile error rather than a runtime miss. The CLI's JSON contract maps these DUs to the
+// established wire strings.
 
 type Severity =
     | Low

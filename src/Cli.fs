@@ -193,10 +193,9 @@ let private buildThresholds parsed : Result<AnalyzeOptions, string> =
     |> Result.map (applyRuleSelection parsed.Rules)
     |> Result.map (fun baseOptions ->
         { baseOptions with
-            // decision: the allowlists, enabled flags, and min-duplicates all come from baseOptions, which
-            // already merged .esaconfig.json over the Core.Config defaults and then narrowed the enabled
-            // flags by --only/--disable; of the remaining flags only --include-test-files overrides them, so
-            // a project's config can no longer be silently discarded by the CLI.
+            // decision: of the remaining flags only --include-test-files overrides a detector option;
+            // allowlists, enabled flags, and min-duplicates stay as baseOptions resolved them, so the CLI
+            // never discards a project's .esaconfig.json values.
             MagicNumber =
                 { baseOptions.MagicNumber with
                     IncludeTestFiles = parsed.IncludeTestFiles

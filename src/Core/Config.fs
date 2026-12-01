@@ -12,11 +12,9 @@ module Energy.Core.Config
 
 // Define every analyzer default and load a project's `.esaconfig.json` over those defaults.
 //
-// decision: this file is the single source of truth for every analyzer config value and the loader
-// that overlays a project's `.esaconfig.json` on top of those defaults. Keeping all thresholds,
-// allowlists, ratios, and color hexes here — rather than as module vars scattered across Context,
-// the detectors, and the extension — means exactly one place defines what "default" means, so a
-// threshold can no longer drift between the editor, the CLI, and this file's baked-in values.
+// decision: this file is the single source of truth for every analyzer config value. Thresholds,
+// allowlists, ratios, and color hexes are defined here and nowhere else, so the editor, the CLI, and
+// the project-file loader cannot disagree on what "default" means.
 
 open Fable.Core
 open Energy.Core.Paths
@@ -370,7 +368,7 @@ let defaultEnergyColors =
 
 let configFileName = ".esaconfig.json"
 
-/// A parsed project config: an optional field per section, so a key can no longer be transposed with
+/// A parsed project config: an optional field per section, so a key cannot be transposed with
 /// its value and an absent key simply falls back to the default during merge. Public so the extension's
 /// combined reader (Configuration.fs) can layer these values under vscode settings before merging.
 type FileNesting =
@@ -509,8 +507,8 @@ let private readList (section: obj option) (key: string) : obj list option =
 
 /// Locate the nearest `.esaconfig.json` by walking up from the start directory.
 ///
-/// decision: walk up parent directories from the start dir until .esaconfig.json is found or root is
-/// reached — the same ".gitignore" discovery a linter expects, so one file configures every subtree.
+/// decision: discovery follows the nearest-ancestor convention of `.gitignore` and linter configs, so
+/// one file configures every subtree.
 let findConfigFile (startDir: Path) : Path option =
     /// Search this directory then its parents, stopping at the first config file or the filesystem
     /// root.

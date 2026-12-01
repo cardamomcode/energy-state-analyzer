@@ -15,7 +15,7 @@ open Energy.Core.Paths
 
 /// A `.esaignore` pattern: a literal path or a single-segment basename glob.
 ///
-/// decision: typed rather than left as a raw string so a pattern can no longer be transposed with
+/// decision: typed rather than left as a raw string so a pattern cannot be transposed with
 /// the path it is matched against.
 /// invariant: every `IgnorePattern` value has exactly its wrapped string as its JavaScript
 /// representation.

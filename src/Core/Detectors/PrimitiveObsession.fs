@@ -298,11 +298,9 @@ let analyzePrimitiveObsession (ctx: AnalysisContext) : AnalysisContext =
     /// definitions.
     let rec traverse (node: Node) : EnergyViolation list =
         // decision: analyzes each logical head of a definition (F#'s `and`-binding splits into one head
-        // per mutually recursive let) rather than the merged node. This fixes two false results at once:
-        // each head's parameters are analyzed for swap risk (previously only the first head's were), and
-        // each head's body is scanned for stringly-typed control flow in isolation (previously the merged
-        // node let two heads' same-named-variable comparisons accumulate into one phantom finding).
-        // For a single-head definition this is one head, so behavior is unchanged.
+        // per mutually recursive let) rather than the merged node, so every head's parameters are
+        // checked for swap risk and comparisons on a same-named variable in two heads never accumulate
+        // into one finding.
         let ownViolations =
             if ctx.Language.IsFunctionDefinition node then
                 ctx.Language.GetFunctionHeads node

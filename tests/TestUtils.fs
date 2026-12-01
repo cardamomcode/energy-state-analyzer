@@ -31,7 +31,7 @@ open Energy.Core.TreeSitter
 
 // A function identifier searched for within a fixture's source text.
 //
-// decision: typed rather than left as a raw string so it can no longer be transposed with the
+// decision: typed rather than left as a raw string so it cannot be transposed with the
 // source text it is searched in.
 // invariant: every `FunctionName` value has exactly its wrapped string as its JavaScript
 // representation.
@@ -135,8 +135,7 @@ let findFunctionRange (sourceCode: string) (FunctionName functionName) : LineRan
 
     // decision: the next top-level definition starts in column 0 with no leading whitespace (def/let at
     // module scope) — the fixture convention every rule fixture follows, so it's a reliable "next
-    // function starts here" marker. If none, the range extends to end of file. F# has no `break`, so we
-    // scan only the lines after this one; Array.tryFindIndex returns the first such marker (or None).
+    // function starts here" marker. If none, the range extends to end of file.
     let afterStart = lines.[(start + 1) .. lines.Length - 1]
 
     let endLine =
