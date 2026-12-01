@@ -96,7 +96,7 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `cyclomaticComplexity` | `highThreshold` | `15` | Cyclomatic complexity above which a function is flagged as high energy instead of medium. |
 | `cognitiveComplexity` | `mediumThreshold` | `15` | Cognitive complexity above which a function is flagged as medium energy. |
 | `cognitiveComplexity` | `highThreshold` | `25` | Cognitive complexity above which a function is flagged as high energy instead of medium. |
-| `coherence` | `largeFunctionLines` | `20` | Line count above which a function counts as "large" for file coherence. |
+| `coherence` | `largeFunctionLines` | `20` | Count of code lines (blank, comment, and documentation lines excluded) above which a function counts as "large" for file coherence. |
 | `coherence` | `maxLargeFunctions` | `5` | How many large functions (see `largeFunctionLines`) a file may contain before it's flagged for coherence. |
 | `coherence` | `singleDomainNameShare` | `0.7` | Share of a file's functions that must share a leading name word, belong to one group of functions that reference one another, or touch one domain type, to treat the file as one coherent domain and skip the function-count sprawl check. |
 | `coherence` | `maxTypeDiversityRatio` | `0.4` | Max ratio of distinct parameter/return base types to typed functions (domain types only, for free functions that name enough of them), a stronger cohesion signal when type annotations are trustworthy. |
