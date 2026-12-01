@@ -47,10 +47,14 @@ type ApplySuppressionsResult =
         SuppressionNotes: EnergyViolation list
     }
 
-/// Recognize end-of-line hash or double-slash directives with optional file scope and rule names in raw
-/// source text.
+/// Recognize end-of-line hash, double-slash, or percent directives with optional file scope and rule
+/// names in raw source text.
+///
+/// decision: the percent marker matches a whole run (`%`, `%%`, `%%%`) because Erlang convention writes
+/// line comments as `%%`. Matching only the last `%` would leave one before the match and make a
+/// directive on its own line look like trailing code, so it would not cover the line below.
 let private directivePattern =
-    Regex("(//|#)\\s*esa-ignore(-file)?(?::\\s*([\\w,\\s-]+))?\\s*$")
+    Regex("(//|#|%+)\\s*esa-ignore(-file)?(?::\\s*([\\w,\\s-]+))?\\s*$")
 
 /// Maps kebab-case directive names to their internal violation types.
 ///
