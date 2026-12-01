@@ -217,6 +217,15 @@ let private implementsTargetNames (heritage: Node) : string list =
         |> List.map nodeText
     | None -> []
 
+/// Recognize `import type { ... } from "..."`, which compilation erases entirely.
+///
+/// decision: only the statement-level `type` keyword counts. An import whose specifiers are each marked
+/// `type` still loads the module under `verbatimModuleSyntax`, so it remains a runtime dependency.
+let private isTypeOnlyImport (node: Node) : bool =
+    nodeType node = NodeType "import_statement"
+    && nodeChildren node
+       |> List.exists (fun child -> not (nodeIsNamed child) && nodeType child = NodeType "type")
+
 /// Expose TypeScript arrows as closure syntax while preserving named-definition scope for unrelated detectors.
 ///
 /// decision: classifies arrows and function expressions through GetCallableViews for complexity and
@@ -503,6 +512,7 @@ let typeScriptLanguageAdapter: LanguageAdapter =
                         }
                     ]
         IsReExport = TypeScriptReExports.isReExport
+        IsTypeOnlyImport = isTypeOnlyImport
         IsStandardLibraryImport = StandardLibrary.isTypeScript
         ModuleScopeTypes = []
         // `abstract class Foo` parses as its own node type, distinct from a plain `class Foo`.

@@ -1123,6 +1123,18 @@ let tests =
                 Fixture = "typescript/coherence/active/index.ts"
                 ExpectSprawl = true
             }
+            {
+                Name = "TypeScript: type-only imports do not have import sprawl"
+                Language = TypeScript.typeScriptLanguageAdapter
+                Fixture = "typescript/coherence/typeOnly/index.ts"
+                ExpectSprawl = false
+            }
+            {
+                Name = "TypeScript: imports whose specifiers are each marked type retain import sprawl"
+                Language = TypeScript.typeScriptLanguageAdapter
+                Fixture = "typescript/coherence/inlineTypeSpecifiers/index.ts"
+                ExpectSprawl = true
+            }
         ]
         |> List.map reExportTest
 

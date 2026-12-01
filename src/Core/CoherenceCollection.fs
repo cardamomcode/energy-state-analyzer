@@ -109,10 +109,14 @@ let private normalizeImportSource (node: TreeSitter.Node) (importInfo: LanguageA
         importInfo
 
 /// Collect the class or import established by the current syntax node.
+///
+/// decision: re-exports and type-only imports are left out because neither supplies runtime
+/// implementation work to the file; counting them would grade a facade or a type annotation as coupling.
 let private collectStructure language fileName node currentClass : Collected =
     match currentClass with
     | Some cls -> { empty with Classes = [ cls ] }
     | None when isImportNode language node && language.IsReExport fileName node -> empty
+    | None when isImportNode language node && language.IsTypeOnlyImport node -> empty
     | None when isImportNode language node ->
         { empty with
             Imports =

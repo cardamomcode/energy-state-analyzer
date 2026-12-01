@@ -584,6 +584,7 @@ let kotlinLanguageAdapter: LanguageAdapter =
                         }
                     ]
         IsReExport = fun _ _ -> false
+        IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isKotlin
         ModuleScopeTypes = []
         IsClassDefinition = fun node -> nodeType node = NodeType "class_declaration"

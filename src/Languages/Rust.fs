@@ -319,6 +319,7 @@ let rustLanguageAdapter: LanguageAdapter =
             fun node -> List.contains (nodeType node) [ kind "const_item"; kind "static_item"; kind "enum_variant" ]
         ImportInfo = RustImports.importInfo
         IsReExport = RustImports.isReExport
+        IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isRust
         ModuleScopeTypes = []
         // decision: an impl block owns its methods for coherence; Rust structs contain fields,

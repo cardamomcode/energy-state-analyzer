@@ -535,6 +535,7 @@ let cPlusPlusLanguageAdapter: LanguageAdapter =
                     }
                 ]
         IsReExport = fun _ _ -> false
+        IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isCPlusPlus
         ModuleScopeTypes = []
         IsClassDefinition = isClassDefinition
