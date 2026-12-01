@@ -189,6 +189,9 @@ let private countedOnceTests =
         "Python: a class that raises and catches another is related to it", "body_reference"
         "Python: standard-library imports are not dependency breadth", "stdlib_imports"
         "Python: functions that hand work to one another are one unit", "collaborating_functions"
+        "Python: a module whose functions mostly work on one type is cohesive", "dominant_type"
+        "Python: built-in value types are not counted as unrelated types", "builtin_types"
+        "Python: overloads pool their types into one responsibility", "overload_family"
     ]
     |> List.map (fun (name, fixtureStem) ->
         testAsync (

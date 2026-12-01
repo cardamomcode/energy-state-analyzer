@@ -77,33 +77,33 @@ let private groupEvidence (groups: LanguageAdapter.CallableView list list) : str
             largest
             alone
 
-/// Name the base types a diverse set of functions touches most.
-let private typeEvidence (language: LanguageAdapter.LanguageAdapter) (functions: LanguageAdapter.CallableView list) =
-    TypeCohesion.typeUsage functions language
+/// Name the types a diverse set of functions touches most.
+let private typeEvidence (measured: TypeCohesion.MeasuredTypeCohesion) : string =
+    measured.Usage
     |> List.truncate maxTypesShown
     |> List.map (fun (name, count) -> sprintf "%s ×%d" name count)
     |> String.concat ", "
 
-/// Keep one callable per free-function name, in source order; unnamed callables are all kept.
+/// Group free functions that share a name, in source order; each unnamed callable stands alone.
 ///
 /// decision: free functions that share a name are one responsibility written several times —
 /// Python `@overload` stubs beside their implementation, C++ overloads, Erlang arities, or the two
 /// branches of a conditional-compilation block. Counting each spelling made a single overloaded
 /// function read as sprawl. The large-function check still sees every definition.
-let private distinctResponsibilities
-    (functions: LanguageAdapter.CallableView list)
-    : LanguageAdapter.CallableView list =
-    let seen = System.Collections.Generic.HashSet<string>()
-
+let private responsibilities (functions: LanguageAdapter.CallableView list) : LanguageAdapter.CallableView list list =
     functions
-    |> List.filter (fun callable ->
+    |> List.indexed
+    |> List.groupBy (fun (index, callable) ->
         match callable.BindingName with
-        | Some name when not (System.String.IsNullOrEmpty name) -> seen.Add name
-        | _ -> true)
+        | Some name when not (System.String.IsNullOrEmpty name) -> Choice1Of2 name
+        | _ -> Choice2Of2 index)
+    |> List.map (snd >> List.map snd)
 
 /// The free functions of one responsibility scope, and the word a message uses for that scope.
 type private FunctionScope =
     {
+        // Every spelling of each responsibility; the first spelling stands for it in counts and names.
+        Responsibilities: LanguageAdapter.CallableView list list
         Functions: LanguageAdapter.CallableView list
         Noun: string
     }
@@ -135,8 +135,11 @@ let private functionScopes
     functions
     |> List.groupBy (enclosingModuleStart language)
     |> List.map (fun (moduleStart, members) ->
+        let grouped = responsibilities members
+
         {
-            Functions = distinctResponsibilities members
+            Responsibilities = grouped
+            Functions = grouped |> List.map List.head
             Noun = if Option.isSome moduleStart then "module" else "file"
         })
 
@@ -145,23 +148,23 @@ type private SprawlEvidence =
     {
         Scope: FunctionScope
         Groups: LanguageAdapter.CallableView list list
-        // The distinct-type count when type diversity was measured, None when coverage was too thin.
-        DistinctTypes: int option
+        // The measurement when type diversity was found, None when coverage was too thin.
+        Diverse: TypeCohesion.MeasuredTypeCohesion option
         AdmitsGrabBag: bool
     }
 
 /// Word the finding for a sprawling scope, leading with measured type diversity when there is any.
-let private sprawlMessage (language: LanguageAdapter.LanguageAdapter) (evidence: SprawlEvidence) : string =
+let private sprawlMessage (evidence: SprawlEvidence) : string =
     let functions = evidence.Scope.Functions
 
-    match evidence.DistinctTypes with
-    | Some distinctTypes ->
+    match evidence.Diverse with
+    | Some diverse ->
         sprintf
             "File coherence warning: %d functions in one %s spanning %d unrelated types (most used: %s). %s Move each group next to the type it works on; an arbitrary split only relocates the coupling."
             functions.Length
             evidence.Scope.Noun
-            distinctTypes
-            (typeEvidence language functions)
+            diverse.DistinctTypes
+            (typeEvidence diverse)
             (groupEvidence evidence.Groups)
     | None ->
         sprintf
@@ -176,8 +179,7 @@ let private sprawlMessage (language: LanguageAdapter.LanguageAdapter) (evidence:
 /// filename that admits it. A count past the bar with no shared name prefix is only an absence of
 /// evidence for cohesion, so it stays medium however large the count.
 let private sprawlSeverity (thresholds: CoherenceThresholds) (evidence: SprawlEvidence) : Violation.Severity =
-    let hasPositiveEvidence =
-        Option.isSome evidence.DistinctTypes || evidence.AdmitsGrabBag
+    let hasPositiveEvidence = Option.isSome evidence.Diverse || evidence.AdmitsGrabBag
 
     if
         evidence.Scope.Functions.Length > thresholds.HighFunctionCount
@@ -216,12 +218,16 @@ let private checkFunctionCountSprawl
         None
     else
         let typeResult =
-            TypeCohesion.typeCohesionResult
-                functions
+            TypeCohesion.typeCohesionOfResponsibilities
+                scope.Responsibilities
                 language
                 {
-                    MaxDiversityRatio = thresholds.MaxTypeDiversityRatio
-                    MinCoverage = thresholds.MinTypedCoverage
+                    Diversity =
+                        {
+                            MaxDiversityRatio = thresholds.MaxTypeDiversityRatio
+                            MinCoverage = thresholds.MinTypedCoverage
+                        }
+                    DominantTypeShare = thresholds.SingleDomainNameShare
                 }
 
         let groups = ReferenceCohesion.referenceGroups functions
@@ -244,9 +250,9 @@ let private checkFunctionCountSprawl
                 {
                     Scope = scope
                     Groups = groups
-                    DistinctTypes =
+                    Diverse =
                         match typeResult with
-                        | TypeCohesion.Measured r when not r.Result -> Some r.DistinctTypes
+                        | TypeCohesion.Measured r when not r.Result -> Some r
                         | _ -> None
                     AdmitsGrabBag = isUtilsFile
                 }
@@ -257,7 +263,7 @@ let private checkFunctionCountSprawl
                     Column = position.Column
                     Type = Violation.Coherence
                     Severity = sprawlSeverity thresholds evidence
-                    Message = sprawlMessage language evidence
+                    Message = sprawlMessage evidence
                     Hotspots = []
                 }
 
