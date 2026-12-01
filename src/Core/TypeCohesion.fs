@@ -3,7 +3,8 @@
 // Type cohesion measures reuse of textual domain-type names across callable signatures. Normalization
 // excludes generic slots and non-domain shapes, then coverage decides whether diversity is measurable.
 // With insufficient evidence callers can use naming; measured results report distinct types and a ratio
-// verdict. Wrapper generics and unresolved aliases remain limitations of this syntax-only approach.
+// verdict. Free functions are judged on domain types where enough of them name one, and a single type
+// most functions touch makes a module cohesive; class methods keep the plain ratio. Wrapper generics and unresolved aliases remain limitations of this syntax-only approach.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
@@ -34,6 +35,73 @@ open Energy.Core.LanguageAdapter
 /// left uncounted, Callable would have out-voted the actual dominant type (Iterable).
 let private nonDomainBaseTypes =
     Set.ofList [ "Callable"; "Function"; "Any"; "None"; "Unit"; "void" ]
+
+/// Base-type names every program uses, which say nothing about the domain a function works on.
+///
+/// decision: one shared list covers every language because the detector compares type names as text.
+/// How the list is used is decided where free functions are scored.
+let private builtInValueTypes =
+    Set.ofList
+        [
+            "str"
+            "string"
+            "String"
+            "std::string"
+            "char"
+            "Char"
+            "bytes"
+            "binary"
+            "int"
+            "Int"
+            "integer"
+            "long"
+            "Long"
+            "short"
+            "byte"
+            "uint"
+            "bigint"
+            "size_t"
+            "int8"
+            "int16"
+            "int32"
+            "int64"
+            "uint8"
+            "uint16"
+            "uint32"
+            "uint64"
+            "i8"
+            "i16"
+            "i32"
+            "i64"
+            "i128"
+            "isize"
+            "u8"
+            "u16"
+            "u32"
+            "u64"
+            "u128"
+            "usize"
+            "float"
+            "Float"
+            "double"
+            "Double"
+            "decimal"
+            "number"
+            "f32"
+            "f64"
+            "bool"
+            "Bool"
+            "boolean"
+            "Boolean"
+            "unit"
+            "obj"
+            "object"
+            "Object"
+            "unknown"
+            "never"
+            "undefined"
+            "null"
+        ]
 
 /// Recognize conventional single-letter generic slots that should not count as domain types.
 let private singleUpperPattern = Regex("^[A-Z]$")
@@ -108,8 +176,14 @@ let collectTypeSignals (callable: CallableView) (language: LanguageAdapter) : Ha
     types
 
 /// A measured type-cohesion result: `Result` is the cohesion verdict (true = cohesive), `DistinctTypes`
-/// is the number of distinct base types observed, used by callers to report "spans N unrelated types".
-type MeasuredTypeCohesion = { Result: bool; DistinctTypes: int }
+/// is the number of distinct types counted, used by callers to report "spans N unrelated types", and
+/// `Usage` lists those types with the number of callables touching each, most used first.
+type MeasuredTypeCohesion =
+    {
+        Result: bool
+        DistinctTypes: int
+        Usage: (string * int) list
+    }
 
 /// Either insufficient annotated coverage for a verdict, or a measured diversity verdict with its distinct-
 /// type count.
@@ -118,8 +192,6 @@ type TypeCohesionResult =
     // — callers should fall back to a naming-based heuristic instead of treating a handful of
     // coincidentally same-typed functions as proof of cohesion.
     | InsufficientData
-    // A measured result: `Result` is the cohesion verdict (true = cohesive), `DistinctTypes` is the
-    // number of distinct base types observed, used by callers to report "spans N unrelated types".
     | Measured of MeasuredTypeCohesion
 
 /// Maximum distinct-types-per-typed-function ratio and minimum fraction of callables with usable type
@@ -130,57 +202,122 @@ type TypeCohesionThresholds =
         MinCoverage: float
     }
 
-/// Score a module's cohesion from how concentrated its typed functions are around a small set of base types.
+/// Thresholds for free functions: the shared ratio and coverage, plus the share of typed functions one
+/// domain type must reach to carry the module on its own.
+type FunctionCohesionThresholds =
+    {
+        Diversity: TypeCohesionThresholds
+        DominantTypeShare: float
+    }
+
+/// Collect the base types one responsibility touches across every spelling of it.
+///
+/// decision: overloads of one function pool their types. `to_optional(Some)`, `to_optional(Nothing)`
+/// and `to_optional(Option)` are one operation on one type family, and reading only the first
+/// spelling hid the type the family is built around.
+let private responsibilityTypes (language: LanguageAdapter) (spellings: CallableView list) : Set<string> =
+    spellings
+    |> List.collect (fun callable -> collectTypeSignals callable language |> Seq.toList)
+    |> Set.ofList
+
+/// Count how many of the given type sets contain each type, most used first, ties in name order.
+let private usageOf (typeSets: Set<string> list) : (string * int) list =
+    typeSets
+    |> List.collect Set.toList
+    |> List.countBy id
+    |> List.sortBy (fun (name, count) -> -count, name)
+
+/// Share of a list that another list makes up, zero for an empty whole.
+let private shareOf (part: 'a list) (whole: 'b list) : float =
+    if whole.IsEmpty then
+        0.0
+    else
+        float part.Length / float whole.Length
+
+/// Judge already-collected type sets by the plain ratio of distinct types to typed callables.
+let private ratioVerdict (typeSets: Set<string> list) (maxDiversityRatio: float) : MeasuredTypeCohesion =
+    let usage = usageOf typeSets
+
+    {
+        Result = shareOf usage typeSets <= maxDiversityRatio
+        DistinctTypes = usage.Length
+        Usage = usage
+    }
+
+/// Score the cohesion of callables that are each their own responsibility, such as a class's methods.
 ///
 /// decision: measures cohesion as a type-*diversity* ratio (distinct base types / typed functions), not
-/// "does one type dominate" — a single-dominant-type check was tried first and rejected after testing
-/// against a real F#-style module (expression/collections/seq.py): its 80 typed functions span
-/// Iterable/Seq/Iterator — three closely related sequence types, no single one reaching a 60%+ share —
-/// which a one-dominant-type check misreads as diversity when it's actually reuse of a small, related
-/// type vocabulary. The diversity ratio captures that correctly (seq.py: 8 distinct types / 80 typed
-/// functions = 0.10, clearly cohesive) without needing to know in advance how many "related" types a
-/// cohesive module is allowed to use.
+/// "does one type dominate", because a module may reuse a small related vocabulary with no single type
+/// in the majority (expression/collections/seq.py: Iterable/Seq/Iterator, 8 distinct types over 80
+/// functions = 0.10).
 let typeCohesionResult
     (callables: CallableView list)
     (language: LanguageAdapter)
     (thresholds: TypeCohesionThresholds)
     : TypeCohesionResult =
-    let maxDiversityRatio = thresholds.MaxDiversityRatio
-    let minCoverage = thresholds.MinCoverage
+    let typed =
+        callables
+        |> List.map (fun callable -> collectTypeSignals callable language |> Set.ofSeq)
+        |> List.filter (Set.isEmpty >> not)
 
-    let perFunctionTypes =
-        callables |> List.map (fun callable -> collectTypeSignals callable language)
-
-    let typedFunctions = perFunctionTypes |> List.filter (fun s -> s.Count > 0)
-
-    let coverage =
-        if callables.Length = 0 then
-            0.0
-        else
-            float typedFunctions.Length / float callables.Length
-
-    if coverage < minCoverage then
+    if shareOf typed callables < thresholds.MinCoverage then
         InsufficientData
     else
-        let distinctTypes = HashSet<string>()
+        Measured(ratioVerdict typed thresholds.MaxDiversityRatio)
 
-        for types in typedFunctions do
-            for t in types do
-                distinctTypes.Add(t) |> ignore
+/// Judge annotated type sets by their domain types alone: few domains per annotated function, or one
+/// domain type that most annotated functions touch.
+let private domainVerdict
+    (annotated: Set<string> list)
+    (thresholds: FunctionCohesionThresholds)
+    : MeasuredTypeCohesion =
+    let usage =
+        annotated
+        |> List.map (Set.filter (builtInValueTypes.Contains >> not))
+        |> usageOf
 
-        let diversityRatio = float distinctTypes.Count / float typedFunctions.Length
+    let dominant =
+        usage
+        |> List.truncate 1
+        |> List.collect (fun (_, count) -> List.replicate count ())
 
-        let measuredResult =
-            {
-                Result = diversityRatio <= maxDiversityRatio
-                DistinctTypes = distinctTypes.Count
-            }
+    {
+        Result =
+            shareOf usage annotated <= thresholds.Diversity.MaxDiversityRatio
+            || shareOf dominant annotated >= thresholds.DominantTypeShare
+        DistinctTypes = usage.Length
+        Usage = usage
+    }
 
-        Measured measuredResult
+/// Score the cohesion of free functions, each given with every spelling of it.
+///
+/// decision: where enough functions name a domain type, only domain types are evidence. Diversity is
+/// then domain types per annotated function, so a function over built-in values adds no domain.
+/// Counting `string`, `int`, and `unit` as three domains made ordinary signatures look diverse.
+///
+/// decision: one domain type touched by most annotated functions makes the module cohesive, whatever
+/// the ratio says. A module of operations on `Map` that also mentions keys, options, and iterators is
+/// about `Map`; the supporting types are its vocabulary, not separate domains.
+///
+/// decision: where too few functions name a domain type, every type counts, built-in ones included.
+/// That keeps a module of forty string functions cohesive and a file of unrelated helpers over
+/// strings, bytes, numbers, and flags diverse, as both were before domain types were singled out.
+let typeCohesionOfResponsibilities
+    (responsibilities: CallableView list list)
+    (language: LanguageAdapter)
+    (thresholds: FunctionCohesionThresholds)
+    : TypeCohesionResult =
+    let annotated =
+        responsibilities
+        |> List.map (responsibilityTypes language)
+        |> List.filter (Set.isEmpty >> not)
 
-/// Count how many callables touch each base type, most used first, ties in name order.
-let typeUsage (callables: CallableView list) (language: LanguageAdapter) : (string * int) list =
-    callables
-    |> List.collect (fun callable -> collectTypeSignals callable language |> Seq.toList)
-    |> List.countBy id
-    |> List.sortBy (fun (name, count) -> -count, name)
+    let domainTyped =
+        annotated |> List.filter (Set.exists (builtInValueTypes.Contains >> not))
+
+    if shareOf annotated responsibilities < thresholds.Diversity.MinCoverage then
+        InsufficientData
+    elif shareOf domainTyped responsibilities < thresholds.Diversity.MinCoverage then
+        Measured(ratioVerdict annotated thresholds.Diversity.MaxDiversityRatio)
+    else
+        Measured(domainVerdict annotated thresholds)
