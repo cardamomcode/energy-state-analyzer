@@ -25,7 +25,7 @@
     <Compile Include="Core/RuleSelection.fs" />
     <Compile Include="Core/Position.fs" />
     <Compile Include="Core/SyntaxErrors.fs" />
-    <Compile Include="Core/PythonTypeInfo/PythonTypeInfo.fs" />
+    <Compile Include="Core/PythonTypeInfo/Model.fs" />
     <Compile Include="Core/PythonTypeInfo/Functions.fs" />
     <Compile Include="Core/PythonTypeInfo/Classes.fs" />
     <Compile Include="Core/PythonTypeInfo/Imports.fs" />

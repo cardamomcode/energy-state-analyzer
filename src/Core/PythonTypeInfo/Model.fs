@@ -1,4 +1,4 @@
-// # PythonTypeInfo
+// # Model
 //
 // These records describe Python syntax-derived signatures, annotations, class bases, and imports for the
 // extraction helpers. They are scaffolding rather than a compiler symbol table and are not consumed by the
@@ -7,7 +7,7 @@
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Core.PythonTypeInfo
+module Energy.Core.PythonTypeInfo.Model
 
 open Energy.Core.TreeSitter
 

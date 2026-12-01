@@ -9,7 +9,7 @@
 module Energy.Core.PythonTypeInfo.Extraction
 
 open Energy.Core.Position
-open Energy.Core.PythonTypeInfo
+open Energy.Core.PythonTypeInfo.Model
 open Energy.Core.PythonTypeInfo.Classes
 open Energy.Core.PythonTypeInfo.Functions
 open Energy.Core.PythonTypeInfo.Imports
