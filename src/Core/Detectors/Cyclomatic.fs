@@ -23,11 +23,10 @@ open Energy.Core.Context
 // edge. A violation is anchored at the function's start position and carries per-line hotspots
 // weighted by nesting depth so callers can paint a heatmap of where complexity piles up.
 
-/// Reduced graph vertices: entry and exit delimit one callable; each decision carries a local identity.
-///
-/// decision: cyclomatic thresholds live in Core.Config as the single source of truth; this detector
-/// reads them from ctx.Options so it no longer re-exports a module-level copy.
+// decision: cyclomatic thresholds live in Core.Config as the single source of truth; this detector
+// reads them from ctx.Options and keeps no module-level copy.
 
+/// Reduced graph vertices: entry and exit delimit one callable; each decision carries a local identity.
 type private FlowNode =
     | Entry
     | Exit
@@ -187,8 +186,8 @@ let rec private findCyclomaticHotspots
     else
         let nextDepth = if dp then depth + 1 else depth
 
-        // decision: `thisHotspot @ children` preserves the TS pre-order push (parent before its
-        // subtree) and left-to-right sibling order, with no accumulator to reverse.
+        // decision: hotspots are listed parent before its subtree and siblings left to right, so they
+        // follow source order.
         thisHotspot
         @ (nodeChildren node
            |> List.collect (fun child -> findCyclomaticHotspots language positions child nextDepth NestedCallable))
@@ -226,9 +225,8 @@ let analyzeFunctionComplexity (ctx: AnalysisContext) : AnalysisContext =
         let ownViolations =
             ctx.Language.GetCallableViews node |> List.collect (analyzeCallable ctx)
 
-        // decision: prepend this callable's violation ahead of its subtree (ownViolations @ children)
-        // so a callable reports before descending into it — matching the TS push-to-end ordering,
-        // siblings left to right.
+        // decision: a callable reports before the callables nested in it, and siblings report left to
+        // right, so findings follow source order.
         ownViolations @ (nodeChildren node |> List.collect traverse)
 
     let findings = traverse ctx.Tree

@@ -286,7 +286,7 @@ let private delegationSpecifierName (specifier: Node) : string option =
 /// Treat a compiler-enforced const val as a compile-time constant at any nesting depth.
 ///
 /// decision: `const val` is an explicit, compiler-enforced compile-time-constant marker — unlike the
-/// module-scope heuristic isInConstantContext (magicNumber.ts) otherwise relies on, this is valid at
+/// module-scope heuristic isInConstantContext (MagicNumber.fs) otherwise relies on, this is valid at
 /// ANY nesting depth (a companion object's `const val` is just as much a real constant as a top-level
 /// one), so it's checked as its own signal rather than folded into that scope walk.
 let kotlinLanguageAdapter: LanguageAdapter =
@@ -309,13 +309,13 @@ let kotlinLanguageAdapter: LanguageAdapter =
                 AdditionalImportTypes = []
                 ExpressionStatement = None
                 // 'property_declaration' (val/var NAME = value), not 'assignment' (bare reassignment `x = 5`)
-                // — the only consumer (magicNumber.ts's isInConstantContext) wants "is this literal the value
+                // — the only consumer (MagicNumber.fs's isInConstantContext) wants "is this literal the value
                 // of a named declaration", which is what Python's `assignment`/TS's `lexical_declaration` mean there too.
                 Assignment = Some(NodeType "property_declaration")
                 Module = Some(NodeType "source_file")
                 ExportStatement = None
                 // grammar splits line_comment/block_comment; this single-string field can only name one —
-                // block comments are a minor documented gap (inversion.ts's statement filter is the only
+                // block comments are a minor documented gap (Inversion.fs's statement filter is the only
                 // consumer, and only for a comment as literally the first line).
                 Comment = Some(NodeType "line_comment")
                 IntegerLiteral = Some(NodeType "number_literal")
@@ -422,7 +422,7 @@ let kotlinLanguageAdapter: LanguageAdapter =
                     "Char"
                 ]
         // Kotlin has no enforced-keyword-only parameter syntax (named arguments are optional at the call
-        // site) — see language.ts's field doc, same reasoning as F#.
+        // site) — see the field doc in Core/LanguageAdapter.fs, same reasoning as F#.
         KeywordOnlyBoundaryTypes = []
         // decision: only suggests value class, not typealias — a typealias is just a synonym (the
         // compiler still sees the underlying primitive), so it wouldn't actually catch the swap this
@@ -473,7 +473,7 @@ let kotlinLanguageAdapter: LanguageAdapter =
                 }
         // Kotlin's set-membership idiom (`x in listOf(...)`) is an in_expression whose right side is
         // normally a call_expression, not a literal collection — not modeled here, same precedent as
-        // typescript.ts. Repeated equality checks still accumulate via getEqualityComparisons.
+        // TypeScript.fs. Repeated equality checks still accumulate via getEqualityComparisons.
         GetMembershipComparisons = fun _ -> []
         IsMatchCaseLiteral =
             fun node ->
@@ -481,7 +481,7 @@ let kotlinLanguageAdapter: LanguageAdapter =
                 || nodeType node = NodeType "number_literal"
                 || nodeType node = NodeType "float_literal"
         // No flat elif node exists — Kotlin's chain is walked via the bare-nested-if fallback in
-        // matchOpportunity.ts's collectChainBranches instead.
+        // MatchOpportunitySupport.fs's collectChainBranches instead.
         GetElseIfBranches = fun _ -> []
         SubscriptNodeTypes = [ NodeType "index_expression" ]
         IsFormattedOrInterpolatedString =
@@ -491,7 +491,7 @@ let kotlinLanguageAdapter: LanguageAdapter =
         IsDefaultParameterValue =
             fun node ->
                 // decision: compares node identity by `.id`, not reference equality — see the matching
-                // comment in python.ts's isFormattedOrInterpolatedString for why.
+                // comment in Python.fs's IsFormattedOrInterpolatedString for why.
                 // decision: a default value isn't nested inside the `parameter` node itself —
                 // function_value_parameters is a flat seq(parameter_modifiers?, parameter, ('=' expr)?), so
                 // the default value's siblings (not ancestors) are the '=' token and the parameter.

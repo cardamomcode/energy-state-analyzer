@@ -38,7 +38,7 @@ type RangeSpec =
 /// The number of lines in a document.
 ///
 /// decision: erased to its backing int (the Core.TreeSitter.NodeType pattern) so `heatRanges`'
-/// line/band counts keep their prior runtime shape while F# can no longer transpose them.
+/// line/band counts stay plain ints at run time while F# rejects transposing them.
 /// invariant: every `LineCount` value has exactly its wrapped int as its JavaScript representation.
 [<Erase>]
 type LineCount = LineCount of int

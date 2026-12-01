@@ -22,7 +22,7 @@ open Energy.Tests.TestUtils
 // the detector in isolation. This preserves the integration contract shared by the CLI and extension
 // while proving parameter shapes are recognized consistently in every supported grammar.
 
-// decision: proves the detector reads its thresholds from ctx.Options rather than hardcoding them —
+// Proves the detector reads its thresholds from ctx.Options rather than hardcoding them —
 // loosening the medium threshold past the 6-param example clears it, while the high threshold still
 // fires on the 9-param example. Without the ctx.Options read this test could not pass.
 /// Verify explicit parameter-count thresholds affect the full analyzer and severity boundaries rather than
@@ -63,7 +63,7 @@ let configOverrideTests =
                             let many = findFunctionRange _sourceCode (FunctionName "flaggedManyParams")
                             let tooMany = findFunctionRange _sourceCode (FunctionName "flaggedTooManyParams")
 
-                            // 6 params is no longer past the raised medium threshold of 7.
+                            // 6 params is not past the raised medium threshold of 7.
                             assertThat
                                 (violationsIn violations many
                                  |> List.filter (fun v -> v.Type = Parameters)

@@ -30,18 +30,11 @@ open Energy.Core.LanguageAdapter
 /// occurrence (the magic-string detector's own duplicate-string check, when we dogfood on F#).
 let private typeAnnotationNodeType = NodeType "type"
 
-/// Name Python's argument-list node type shared across hooks.
-///
-/// decision: shared by IsPositionalCallArgument and GetBaseClassNames below — both check a node's
-/// type against Python's grammar node-type name for a call's parenthesized argument list (a function
-/// call in the former, a class's base-class list in the latter, since Python's grammar reuses the
-/// same node shape for both).
+/// Python's node type for a parenthesized argument list. The grammar uses the same node for a
+/// function call's arguments and for a class's base-class list.
 let private argumentListNodeType = NodeType "argument_list"
 
-/// Name Python's attribute-access node type shared across hooks.
-///
-/// decision: shared by IsFormattedOrInterpolatedString and GetBaseClassNames below — both check a
-/// node's type against Python's grammar node-type name for a dotted attribute access (`a.b.C`).
+/// Python's node type for a dotted attribute access (`a.b.C`).
 let private attributeNodeType = NodeType "attribute"
 /// Grammar identity for identifier nodes, used to recognize syntax without comparing arbitrary source text.
 let private identifierNodeType = NodeType "identifier"
@@ -503,7 +496,7 @@ let pythonLanguageAdapter: LanguageAdapter =
                 nodeParent node
                 |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         // Python has no dedicated compile-time-constant marker — module-scope assignment is the only
-        // signal (see isInConstantContext in magicNumber.ts).
+        // signal (see isInConstantContext in MagicNumber.fs).
         IsExplicitConstant = fun _ -> false
         // Preserve `from` bindings separately from module imports: the former expands the local vocabulary,
         // while the latter retains qualified use. A multi-source `import a, b` yields both dependencies.

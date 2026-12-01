@@ -373,7 +373,7 @@ let typeScriptLanguageAdapter: LanguageAdapter =
                     |> Option.map nodeText)
         GenericBrackets = { Open = "<"; Close = ">" }
         PrimitiveTypeNames = Set.ofList [ "string"; "number"; "boolean" ]
-        // TS has no enforced-keyword-only parameter syntax — see language.ts's field doc.
+        // TS has no enforced-keyword-only parameter syntax — see the field doc in Core/LanguageAdapter.fs.
         KeywordOnlyBoundaryTypes = []
         GetBranchCondition =
             fun node ->
@@ -428,7 +428,7 @@ let typeScriptLanguageAdapter: LanguageAdapter =
         IsDefaultParameterValue =
             fun node ->
                 // decision: compares node identity by `.id`, not reference equality — see the matching
-                // comment in python.ts's isFormattedOrInterpolatedString for why (web-tree-sitter mints a
+                // comment in Python.fs's IsFormattedOrInterpolatedString for why (web-tree-sitter mints a
                 // fresh JS wrapper on every accessor, so `.id` is the stable identity).
                 // decision: a parameter with a default value (`x: number = 1`) still parses as
                 // `required_parameter`, not `optional_parameter` (that node type is reserved for `x?:

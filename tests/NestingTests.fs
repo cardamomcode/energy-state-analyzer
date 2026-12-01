@@ -17,10 +17,8 @@ open Energy.Core.Config
 open Energy.Languages
 open Energy.Tests.TestUtils
 
-// decision: runs the full detector pipeline (analyze, the same entry point the CLI and the
-// extension use) against a realistic multi-function file, rather than calling analyzeNesting in
-// isolation — mirrors nesting.test.ts, whose unit suite already covers the detector's internals with
-// single-line synthetic snippets.
+// Runs the full detector pipeline (analyze, the same entry point the CLI and the extension use)
+// against a realistic multi-function file, rather than calling analyzeNesting in isolation.
 
 /// Run the named nesting thresholds scenarios below; each case describes the positive result, exemption,
 /// boundary, or failure contract it protects.

@@ -42,9 +42,9 @@ let private splitIntoWords (text: string) : string list =
 
 /// Generic helper-file words that mark a module as a utility rather than a coherent domain fact.
 ///
-/// decision: splits the basename into words (on `_` and camelCase boundaries) and requires an exact
-/// word match, rather than a substring `includes` check — `includes('common')` would also match an
-/// unrelated file like `commonwealth.ts`, and `includes('util')` would match `futuleName.ts`.
+/// decision: requires an exact match on a word of the basename (split on `_` and camelCase
+/// boundaries) rather than a substring — a substring `common` would also match an unrelated file
+/// like `commonwealth.ts`, and `util` would match `futileName.ts`.
 let private utilsFileWords =
     Set.ofList [ "util"; "utils"; "helper"; "helpers"; "common" ]
 
@@ -90,9 +90,9 @@ let private dominantShare (words: string list) : float =
 
 /// Decide whether a dominant leading or trailing word recurs across most of a set of names.
 ///
-/// decision: shared by looksLikeSingleDomain (functions) and looksLikeSingleDomainByNames (classes,
-/// see coherence.ts's checkClassRelatedness) — both want "does a dominant leading or trailing
-/// word-boundary chunk recur across most of these names", just starting from a different source.
+/// decision: function names (looksLikeSingleDomain) and class names (checkClassRelatedness) use
+/// this one definition, so function sprawl and class relatedness cannot disagree on what a dominant
+/// naming affix is.
 let looksLikeSingleDomainByNames (names: string list) (minShare: float) : bool =
     let leadingWords = ResizeArray<string>()
     let trailingWords = ResizeArray<string>()

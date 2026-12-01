@@ -116,16 +116,15 @@ let private callableBodyRoots (callable: CallableView) =
 /// Score a callable by walking its body at nesting zero.
 ///
 /// decision: score a callable body at nesting 0 (the callable declaration itself is never scored as
-/// a decision point — it is the thing being measured). The
-/// `contribute` callback records where each increment comes from; scoring passes a no-op.
+/// a decision point — it is the thing being measured).
 let cognitiveScoreOf (language: LanguageAdapter) (callable: CallableView) : int =
     callableBodyRoots callable
     |> List.sumBy (fun root -> cognitiveWalk language root 0 (fun _ _ -> ()))
 
 /// Find each scored cognitive point with its line and weight so callers can render a per-line heatmap.
 ///
-/// decision: re-runs the same walk used for scoring, but records where each point of score comes from
-/// so callers can render a per-line heatmap across the function body instead of a single flat highlight.
+/// decision: hotspots come from the same walk as the score, so the heatmap and the reported
+/// complexity cannot disagree about which syntax counts.
 let findCognitiveHotspots
     (language: LanguageAdapter)
     (callable: CallableView)
@@ -180,9 +179,8 @@ let analyzeCognitiveComplexity (ctx: AnalysisContext) : AnalysisContext =
         let ownViolations =
             ctx.Language.GetCallableViews node |> List.collect (analyzeCallable ctx)
 
-        // decision: prepend this callable's violation ahead of its subtree (ownViolations @ children)
-        // so a callable reports before descending into it — matching the TS push-to-end ordering,
-        // siblings left to right.
+        // decision: a callable reports before the callables nested in it, and siblings report left to
+        // right, so findings follow source order.
         ownViolations @ (nodeChildren node |> List.collect traverse)
 
     let findings = traverse ctx.Tree

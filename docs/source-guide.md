@@ -8,7 +8,7 @@ symbols, or prove a suggested refactoring correct.
 Read the file introductions, definition documentation, and decision comments together.
 Narrative describes current behavior; ADCs preserve deliberate choices, invariants,
 external assumptions, and accepted costs. The [architecture](architecture.md) describes
-build boundaries, and [ADC guidance](../AGENT_DECISION_COMMENTS.md) defines the annotation
+build boundaries, and the [ADC specification](https://github.com/dbrattli/adc) defines the annotation
 syntax. Source comments use Markdown within native F# comments. The two optional
 Lean contracts below have an explicit extraction and checking command.
 

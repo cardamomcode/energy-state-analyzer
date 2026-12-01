@@ -243,7 +243,7 @@ let private breadthFinding
 ///
 /// decision: member fan-out, scope pollution, and breadth are separate findings because they have
 /// different causes and remedies, and each is anchored on the import that causes it. Reporting only
-/// the first of them hid the others until it was fixed.
+/// the first of them would hide the others until it is fixed.
 let check
     (sites: CoherenceCollection.ImportSite list)
     (language: LanguageAdapter.LanguageAdapter)

@@ -20,9 +20,9 @@ open type Scriptorium.Quill.Test
 ///
 /// decision: the suites run one after another. Quill starts the async cases of a parallel list together
 /// and times each from that moment, while analysis itself is synchronous, so in a fully parallel run a
-/// test's 5-second timeout also counted every other suite's work ahead of it. The whole suite takes
-/// about that long on CI, which failed late tests at random. Cases inside one suite still start
-/// together, so a single suite must stay well under the timeout.
+/// test's 5-second timeout would also count every other suite's work ahead of it, and the whole suite
+/// takes about that long on CI. Cases inside one suite still start together, so a single suite must
+/// stay well under the timeout.
 [<EntryPoint>]
 let main _ =
     runTests
