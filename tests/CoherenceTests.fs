@@ -1245,19 +1245,50 @@ let tests =
 
                         /// Replace sibling-open and import-breadth thresholds while preserving the
                         /// remaining policy.
-                        let withThresholds (siblingOpen: int) (importBreadth: int) =
+                        let withThresholds
+                            (bars:
+                                {|
+                                    SiblingOpen: int
+                                    ImportBreadth: int
+                                |})
+                            =
                             { defaultThresholds with
                                 Coherence =
                                     { defaultThresholds.Coherence with
-                                        SiblingOpenThreshold = siblingOpen
-                                        ImportBreadthThreshold = importBreadth
+                                        SiblingOpenThreshold = bars.SiblingOpen
+                                        ImportBreadthThreshold = bars.ImportBreadth
                                     }
                             }
 
-                        let fired = analyzeWith (withThresholds 5 10) input |> _.Violations
-                        let relaxed = analyzeWith (withThresholds 8 10) input |> _.Violations
+                        let fired =
+                            analyzeWith
+                                (withThresholds
+                                    {|
+                                        SiblingOpen = 5
+                                        ImportBreadth = 10
+                                    |})
+                                input
+                            |> _.Violations
+
+                        let relaxed =
+                            analyzeWith
+                                (withThresholds
+                                    {|
+                                        SiblingOpen = 8
+                                        ImportBreadth = 10
+                                    |})
+                                input
+                            |> _.Violations
                         // raising both thresholds above the fixture's 7 siblings and 12 distinct modules suppresses every import signal.
-                        let quiet = analyzeWith (withThresholds 8 13) input |> _.Violations
+                        let quiet =
+                            analyzeWith
+                                (withThresholds
+                                    {|
+                                        SiblingOpen = 8
+                                        ImportBreadth = 13
+                                    |})
+                                input
+                            |> _.Violations
 
                         assertThat (hitsWithMessage [ "Import scope sprawl" ] fired |> List.length > 0) isTrue
                         // raising the sibling threshold above the fixture's 7 siblings suppresses the sibling message; a count-based import-sprawl remains because the file still spans >10 modules.

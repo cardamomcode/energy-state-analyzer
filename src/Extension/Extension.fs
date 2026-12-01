@@ -183,54 +183,63 @@ let private subscribeEvents context =
     |> addSubscription context
 
 /// Initialize tree-sitter, create activation-owned caches and presentation handles, register commands and
-/// event subscriptions, then request initial analysis. Initialization failures are logged and shown to the
-/// user; the catch does not roll back partially created resources.
+/// event subscriptions, then request initial analysis. Failures propagate to the caller, and resources
+/// created before a failure are not rolled back.
+let private start (context: obj) : Task<unit> =
+    task {
+        console.log ("🔧 Initializing Parser...")
+        do! initializeParser ()
+        console.log ("✅ Parser initialized")
+
+        let grammar =
+            {
+                ExtensionPath = extensionPath context
+                LoadedLanguages = Dictionary()
+                InFlightLoads = Dictionary()
+            }
+
+        let decorations = createDecorations (getEnergyColors ())
+        let diagnostics = createDiagnosticCollection Vscode.Host.languages "energyState"
+
+        state <-
+            Some
+                {
+                    Grammar = grammar
+                    Diagnostics = diagnostics
+                    Decorations = decorations
+                    NotifiedFailure = None
+                    EditDebounce = Debounce.createDebouncer ()
+                }
+
+        addSubscription context diagnostics
+        console.log ("🎨 Decoration types created")
+        console.log ("📋 Diagnostics collection created")
+
+        registerCommand commands "energy-state-analyzer.analyze" (fun () ->
+            showInformationMessage window "Energy State Analyzer: Manual analysis triggered!"
+            requestAnalysis ())
+        |> addSubscription context
+
+        registerAsyncCommand
+            commands
+            "energy-state-analyzer.exportSarif"
+            (Energy.Extension.SarifExport.createCommand (fun () -> state |> Option.map _.Grammar))
+        |> addSubscription context
+
+        subscribeEvents context
+        requestAnalysis ()
+    }
+
+/// Start the extension, logging and showing any initialization failure to the user.
+///
+/// decision: this is the boundary where every activation failure is reported, so the protected region
+/// is the single call that does the work; the work itself lives in `start`, outside any handler.
 let activate (context: obj) : Task<unit> =
     task {
         console.log ("🚀 Activating Energy State Analyzer...")
 
         try
-            console.log ("🔧 Initializing Parser...")
-            do! initializeParser ()
-            console.log ("✅ Parser initialized")
-
-            let grammar =
-                {
-                    ExtensionPath = extensionPath context
-                    LoadedLanguages = Dictionary()
-                    InFlightLoads = Dictionary()
-                }
-
-            let decorations = createDecorations (getEnergyColors ())
-            let diagnostics = createDiagnosticCollection Vscode.Host.languages "energyState"
-
-            state <-
-                Some
-                    {
-                        Grammar = grammar
-                        Diagnostics = diagnostics
-                        Decorations = decorations
-                        NotifiedFailure = None
-                        EditDebounce = Debounce.createDebouncer ()
-                    }
-
-            addSubscription context diagnostics
-            console.log ("🎨 Decoration types created")
-            console.log ("📋 Diagnostics collection created")
-
-            registerCommand commands "energy-state-analyzer.analyze" (fun () ->
-                showInformationMessage window "Energy State Analyzer: Manual analysis triggered!"
-                requestAnalysis ())
-            |> addSubscription context
-
-            registerAsyncCommand
-                commands
-                "energy-state-analyzer.exportSarif"
-                (Energy.Extension.SarifExport.createCommand (fun () -> state |> Option.map _.Grammar))
-            |> addSubscription context
-
-            subscribeEvents context
-            requestAnalysis ()
+            do! start context
             console.log ("✅ Energy State Analyzer activated successfully!")
         with error ->
             console.error ("Failed to activate Energy State Analyzer:", box error)

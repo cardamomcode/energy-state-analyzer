@@ -14,13 +14,11 @@ open type Scriptorium.Quill.Test
 
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Core.Scan
 open Energy.Core.TreeSitter
 open Energy.Core.Detectors.Cyclomatic
 open Energy.Core.Violation
 open Energy.Extension.Grammar
 open Energy.Languages
-open Energy.Languages.Registry
 open Energy.Tests.TestUtils
 
 /// Collect callable views from every syntax node, including JSX expression children.
@@ -37,13 +35,15 @@ let tests =
                 "routes TSX case-insensitively without changing TypeScript or adding JSX",
                 fun _ ->
                     for name in [ "Component.tsx"; "Component.TSX" ] do
-                        assertThat (resolveLanguageForFile name |> Option.map _.Id) (isEqualTo (Some "typescriptreact"))
+                        assertThat
+                            (Registry.resolveLanguageForFile name |> Option.map _.Id)
+                            (isEqualTo (Some "typescriptreact"))
 
                     assertThat
-                        (resolveLanguageForFile "legacy.ts" |> Option.map _.GrammarPath)
+                        (Registry.resolveLanguageForFile "legacy.ts" |> Option.map _.GrammarPath)
                         (isEqualTo (Some "grammars/tree-sitter-typescript.wasm"))
 
-                    assertThat (resolveLanguageForFile "Component.jsx" |> Option.map _.Id) (isEqualTo None)
+                    assertThat (Registry.resolveLanguageForFile "Component.jsx" |> Option.map _.Id) (isEqualTo None)
             )
             test (
                 "discovers TSX through explicit paths, directories, and globs",
@@ -59,7 +59,9 @@ let tests =
                             fixtureDirectory, allFixtures
                             fixtureDirectory + "/**/*.tsx", allFixtures
                         ] do
-                        assertThat (resolveSupportedFiles [ input ] fixtureDirectory) (isEqualTo expected)
+                        assertThat
+                            (Energy.Core.Scan.resolveSupportedFiles [ input ] fixtureDirectory)
+                            (isEqualTo expected)
             )
             testAsync (
                 "parses JSX and generic arrows and analyzes expressions without counting markup nesting",
