@@ -375,6 +375,7 @@ let pythonLanguageAdapter: LanguageAdapter =
         PrimitiveTypeNames = Set.ofList [ "str"; "int"; "float"; "bool"; "bytes" ]
         KeywordOnlyBoundaryTypes = [ NodeType "keyword_separator"; NodeType "list_splat_pattern" ]
         DistinctTypeAdvice = "NewType or a dataclass"
+        BooleanLabelAdvice = "Name it at the call site with a keyword argument"
         GetEqualityComparisons =
             fun node ->
                 if nodeType node = comparisonOperatorNodeType then
@@ -489,6 +490,10 @@ let pythonLanguageAdapter: LanguageAdapter =
                         | Some pp -> nodeType pp = callNodeType
                         | None -> false)
                 | None -> false
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         // Python has no dedicated compile-time-constant marker — module-scope assignment is the only
         // signal (see isInConstantContext in magicNumber.ts).
         IsExplicitConstant = fun _ -> false

@@ -12,7 +12,7 @@ flagged_magic() -> 42.
 flagged_parameters(A, B, C, D, E, F) ->
     {A, B, C, D, E, F}.
 
-flagged_boolean() -> configure(true).
+flagged_boolean() -> configure(1, true).
 
 branching(Value) ->
     case Value of

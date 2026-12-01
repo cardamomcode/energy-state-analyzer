@@ -1,6 +1,7 @@
-// flagged — opaque boolean
-void flaggedPositionalBoolean() {
+// clean — a sole argument is labeled only by the callee name, which syntax cannot judge
+void cleanSoleBoolean() {
     configure(true);
+    widget.setVisible(true);
 }
 
 // flagged — opaque boolean
@@ -16,7 +17,7 @@ void flaggedAssertionBoolean() {
 
 // clean — not flagged by opaque boolean
 void suppressedLabeledAggregateField() {
-    configure(Settings{.retries = true});
+    process(1, Settings{.retries = true});
 }
 
 // clean — not flagged by opaque boolean

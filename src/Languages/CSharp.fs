@@ -382,6 +382,7 @@ let cSharpLanguageAdapter: LanguageAdapter =
                 ]
         KeywordOnlyBoundaryTypes = []
         DistinctTypeAdvice = "a readonly record struct or enum"
+        BooleanLabelAdvice = "Name it at the call site with a named argument (name: true)"
         GetEqualityComparisons =
             binaryComparisons
                 {
@@ -417,7 +418,11 @@ let cSharpLanguageAdapter: LanguageAdapter =
         IsPositionalCallArgument =
             fun node ->
                 match nodeParent node with
-                | Some argument when nodeType argument = NodeType "argument" ->
+                // A named argument (`enabled: true`) carries a `name` field and is labeled at the call site.
+                | Some argument when
+                    nodeType argument = NodeType "argument"
+                    && Option.isNone (nodeField "name" argument)
+                    ->
                     match nodeParent argument with
                     | Some arguments when nodeType arguments = NodeType "argument_list" ->
                         match nodeParent arguments with
@@ -426,6 +431,11 @@ let cSharpLanguageAdapter: LanguageAdapter =
                     | None -> false
                     | _ -> false
                 | _ -> false
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.bind nodeParent
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         IsExplicitConstant =
             fun node ->
                 nodeType node = NodeType "field_declaration"

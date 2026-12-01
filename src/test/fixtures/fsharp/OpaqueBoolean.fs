@@ -1,7 +1,10 @@
 module OpaqueBoolean
 
-// flagged — opaque boolean
-let flaggedPositionalBoolean () = configure true
+// clean — a sole argument is labeled only by the callee name, which syntax cannot judge
+let cleanSoleBoolean () =
+    configure true
+    widget.SetVisible(true)
+    Ok true
 
 // flagged — opaque boolean
 let flaggedPositionalBooleanAmongOthers () = process 1 false
@@ -12,7 +15,7 @@ let flaggedAssertionBoolean () =
     Assert.Equal(isDisabled (), false)
 
 // clean — not flagged by opaque boolean
-let suppressedNamedArgument () = configure (retries = true)
+let suppressedNamedArgument () = Processor.Run(1, enabled = true)
 
 // clean — not flagged by opaque boolean
 let suppressedNonCallUsage () =

@@ -1,6 +1,7 @@
-// flagged — opaque boolean
-fun flaggedPositionalBoolean() {
+// clean — a sole argument is labeled only by the callee name, which syntax cannot judge
+fun cleanSoleBoolean() {
     configure(true)
+    widget.setVisible(true)
 }
 
 // flagged — opaque boolean
@@ -16,7 +17,7 @@ fun flaggedAssertionBoolean() {
 
 // clean — not flagged by opaque boolean
 fun suppressedNamedArgument() {
-    configure(retries = true)
+    process(1, enabled = true)
 }
 
 // clean — not flagged by opaque boolean

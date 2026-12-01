@@ -109,13 +109,13 @@ let tests =
         @ (cases
            |> List.map (fun (label, language, fixture, labeled) ->
                testAsync (
-                   (sprintf "%s: flags positional values only" label),
+                   (sprintf "%s: flags positional values that share a call" label),
                    fun _ ->
                        toAsync (
                            task {
                                let! (source, tree) = parseFixture language fixture
                                let violations = analyzeFixture source tree language fixture
-                               let one = findFunctionRange source (FunctionName "flaggedPositionalBoolean")
+                               let sole = findFunctionRange source (FunctionName "cleanSoleBoolean")
 
                                let many =
                                    findFunctionRange source (FunctionName "flaggedPositionalBooleanAmongOthers")
@@ -129,7 +129,7 @@ let tests =
                                    |> List.filter (fun v -> v.Type = OpaqueBoolean)
                                    |> List.length
 
-                               assertThat (hits one) (isEqualTo 1)
+                               assertThat (hits sole) (isEqualTo 0)
                                assertThat (hits many) (isEqualTo 1)
                                assertThat (hits named) (isEqualTo 0)
                                assertThat (hits nonCall) (isEqualTo 0)

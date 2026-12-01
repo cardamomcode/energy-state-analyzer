@@ -482,6 +482,8 @@ let cPlusPlusLanguageAdapter: LanguageAdapter =
                 ]
         KeywordOnlyBoundaryTypes = []
         DistinctTypeAdvice = "a small value type (for example, a struct or enum class)"
+        BooleanLabelAdvice =
+            "C++ has no named arguments, so pass a named constant or a designated field of an aggregate"
         GetEqualityComparisons =
             binaryComparisons
                 {
@@ -513,6 +515,10 @@ let cPlusPlusLanguageAdapter: LanguageAdapter =
                     nodeParent arguments
                     |> Option.exists (fun parent -> nodeType parent = NodeType "call_expression")
                 | _ -> false
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         IsExplicitConstant = isExplicitConstant
         ImportInfo =
             fun node ->

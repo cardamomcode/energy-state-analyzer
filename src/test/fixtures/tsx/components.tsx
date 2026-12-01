@@ -25,7 +25,7 @@ export const ExpressionComponent = ({ active, items }: Props) => (
   <>
     {active ? <strong>Ready</strong> : <em>Waiting</em>}
     {items.map(item => item ? <span>{item}</span> : <br />)}
-    <button onClick={() => save(true)}>Save</button>
+    <button onClick={() => save(1, true)}>Save</button>
   </>
 );
 

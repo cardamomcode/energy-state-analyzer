@@ -429,6 +429,7 @@ let kotlinLanguageAdapter: LanguageAdapter =
         // warning is about, unlike Python's NewType/TS's branded type/F#'s single-case union, which this
         // field's other adapters correctly point to.
         DistinctTypeAdvice = "a value class (@JvmInline value class)"
+        BooleanLabelAdvice = "Name it at the call site with a named argument"
         GetEqualityComparisons =
             binaryComparisons
                 {
@@ -524,6 +525,11 @@ let kotlinLanguageAdapter: LanguageAdapter =
                         | _ -> false
                     | _ -> false
                 | _ -> false
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.bind nodeParent
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         IsExplicitConstant =
             fun node ->
                 match nodeType node with

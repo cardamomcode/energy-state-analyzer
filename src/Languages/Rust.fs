@@ -251,6 +251,7 @@ let rustLanguageAdapter: LanguageAdapter =
                 ]
         KeywordOnlyBoundaryTypes = []
         DistinctTypeAdvice = "a newtype struct or enum"
+        BooleanLabelAdvice = "Rust has no named arguments, so bind it to a named local or constant"
         // Single-literal constructors such as `Some("x")` unwrap so the literal is the compared operand.
         GetEqualityComparisons =
             fun node ->
@@ -315,6 +316,10 @@ let rustLanguageAdapter: LanguageAdapter =
                 |> Option.exists (fun parent ->
                     is "arguments" parent
                     && (nodeParent parent |> Option.exists (is "call_expression")))
+        IsSoleCallArgument =
+            fun node ->
+                nodeParent node
+                |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
         IsExplicitConstant =
             fun node -> List.contains (nodeType node) [ kind "const_item"; kind "static_item"; kind "enum_variant" ]
         ImportInfo = RustImports.importInfo
