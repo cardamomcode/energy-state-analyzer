@@ -108,9 +108,18 @@ let summarize results =
         TotalCounts = totalCounts
     }
 
-/// Report whether any medium or high finding should make scan mode exit unsuccessfully; low findings alone
-/// do not block.
-let hasBlockingViolations counts = counts.Medium > 0 || counts.High > 0
+/// The lowest severity that makes scan mode exit unsuccessfully when the caller names none.
+///
+/// invariant: Medium is the published default; low findings alone have never failed a scan.
+let defaultBlockingSeverity = Medium
+
+/// Report whether any finding at or above the given severity exists, the rule scan mode uses to decide
+/// its exit code.
+let hasViolationsAtOrAbove (level: Severity) (counts: SeverityCounts) =
+    match level with
+    | Low -> counts.Low > 0 || counts.Medium > 0 || counts.High > 0
+    | Medium -> counts.Medium > 0 || counts.High > 0
+    | High -> counts.High > 0
 
 /// Render finding counts and weighted scores as a Markdown report.
 let renderMarkdownReport summary =

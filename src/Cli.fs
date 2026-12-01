@@ -31,6 +31,7 @@ type private ParsedArguments =
         Cognitive: int option * int option
         ParameterCount: int option * int option
         IncludeTestFiles: bool
+        FailOn: Energy.Core.Violation.Severity option
     }
 
 /// Options that consume the next token; unknown long options are rejected instead of becoming paths.
@@ -40,6 +41,7 @@ let private valueFlags =
             "base-ref"
             "report"
             "config"
+            "fail-on"
             "medium-nesting"
             "high-nesting"
             "medium-cyclomatic"
@@ -49,6 +51,9 @@ let private valueFlags =
             "medium-parameter-count"
             "high-parameter-count"
         ]
+
+/// Value flags whose value is text, not an integer threshold.
+let private textFlags = Set.ofList [ "base-ref"; "report"; "config"; "fail-on" ]
 
 /// Classify one CLI token before consuming an optional following value.
 type private CliToken =
@@ -108,7 +113,7 @@ let private parseArguments arguments : Result<ParsedArguments, string> =
     |> Result.bind (fun (paths, flags) ->
         let invalidNumber =
             valueFlags
-            |> Set.filter (fun name -> name <> "base-ref" && name <> "report" && name <> "config")
+            |> Set.filter (fun name -> not (textFlags.Contains name))
             |> Seq.tryFind (fun name ->
                 Map.tryFind name flags
                 |> Option.exists (fun value -> Int32.TryParse value |> fst |> not))
@@ -121,8 +126,21 @@ let private parseArguments arguments : Result<ParsedArguments, string> =
                 | Some value -> parseReportFormat value |> Result.map Some
                 | None -> Ok None
 
+            let failOn =
+                match Map.tryFind "fail-on" flags, Map.containsKey "base-ref" flags with
+                | Some _, true ->
+                    // decision: diff mode fails on a worsened file, not on a severity. Rejecting the flag
+                    // there is clearer than accepting a level that would have no effect.
+                    Error "--fail-on applies to scan mode; with --base-ref the run fails on a worsened file"
+                | Some value, false ->
+                    match Energy.Core.Violation.tryParseSeverity value with
+                    | Some level -> Ok(Some level)
+                    | None -> Error("Unsupported --fail-on level: " + value + " (expected low, medium, or high)")
+                | None, _ -> Ok None
+
             report
-            |> Result.map (fun selectedReport ->
+            |> Result.bind (fun selectedReport -> failOn |> Result.map (fun level -> selectedReport, level))
+            |> Result.map (fun (selectedReport, failOnLevel) ->
                 {
                     Paths = paths
                     BaseRef = Map.tryFind "base-ref" flags
@@ -133,6 +151,7 @@ let private parseArguments arguments : Result<ParsedArguments, string> =
                     Cognitive = asNumber flags "medium-cognitive", asNumber flags "high-cognitive"
                     ParameterCount = asNumber flags "medium-parameter-count", asNumber flags "high-parameter-count"
                     IncludeTestFiles = Map.containsKey "include-test-files" flags
+                    FailOn = failOnLevel
                 }))
 
 /// Merge CLI threshold overrides onto the config-resolved base options.
@@ -255,7 +274,11 @@ let runCli () : Task<unit> =
                 | None, [] ->
                     printUsage ()
                     exit 2
-                | None, _ -> do! runScan parsed.Paths thresholds report
+                | None, _ ->
+                    let failOn =
+                        parsed.FailOn |> Option.defaultValue Energy.Core.Report.defaultBlockingSeverity
+
+                    do! runScan parsed.Paths thresholds report failOn
         with error ->
             Energy.CliNode.error ("energy-state-cli failed: " + string<exn> error)
             exit 1

@@ -186,3 +186,8 @@ let severityName =
     | Low -> "low"
     | Medium -> "medium"
     | High -> "high"
+
+/// Read a severity from its lowercase report name; None for any other text.
+let tryParseSeverity (name: string) : Severity option =
+    [ Low; Medium; High ]
+    |> List.tryFind (fun severity -> severityName severity = name)
