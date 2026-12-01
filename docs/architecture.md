@@ -54,7 +54,8 @@ leave the analysis path as explicit errors.
 ## Extension presentation
 
 The composition root owns per-activation grammar caches, decoration types, diagnostic collection,
-and subscriptions. It refreshes the active editor after editor/document/configuration events,
+and subscriptions. It refreshes the active editor after editor/document/configuration events (document edits wait
+for a 250 ms pause in typing; the other triggers analyze at once),
 recreates decoration types when colors change, clears ignored/unsupported documents, and verifies
 the active document again after an async grammar load.
 Concurrent requests share an in-flight grammar load; completion removes that task so a failed

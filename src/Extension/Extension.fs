@@ -41,6 +41,8 @@ type private ExtensionState =
         // The last analysis failure shown as a notification; analysis re-runs on every edit, so an
         // unchanged failure must not notify again.
         mutable NotifiedFailure: string option
+        // The analysis waiting for typing to pause in the active document.
+        EditDebounce: Debounce.Debouncer
     }
 
 /// Current activation's grammar caches, diagnostics collection, and replaceable decoration handles; None
@@ -123,13 +125,36 @@ let private analyzeActiveEditor () : Task<unit> =
                     updateProblemsPanel current.Diagnostics document violations
     }
 
+/// How long the active document must be free of edits before it is re-analyzed.
+///
+/// decision: 250 ms. Long enough that a burst of keystrokes produces one analysis, short enough that
+/// findings still appear to follow the edit. Only edits wait; every other trigger analyzes at once.
+let private editQuietMilliseconds = 250
+
 /// Start active-editor analysis without awaiting completion, as required by synchronous event handlers.
 /// Grammar loading and stale-document checks happen in analyzeActiveEditor.
-let private requestAnalysis () = analyzeActiveEditor () |> ignore
+///
+/// invariant: an immediate analysis cancels the one waiting on an edit, since it reads the same current
+/// text and the delayed run would only repeat it.
+let private requestAnalysis () =
+    state
+    |> Option.iter (fun current -> Debounce.cancelPending Debounce.hostTimers current.EditDebounce)
+
+    analyzeActiveEditor () |> ignore
+
+/// Analyze the active editor once edits pause, replacing any analysis already waiting.
+///
+/// decision: analysis reads the active editor when the timer fires, not when the edit happened, so a tab
+/// switch during the wait analyzes the newly active document and never a stale one.
+let private requestAnalysisAfterEdits () =
+    state
+    |> Option.iter (fun current ->
+        Debounce.schedule Debounce.hostTimers editQuietMilliseconds current.EditDebounce (fun () ->
+            analyzeActiveEditor () |> ignore))
 
 /// Register editor, document, configuration, and close handlers with the extension context. Edits analyze
-/// only the active document; color changes replace decoration handles before analysis, and closing a
-/// supported document deletes its diagnostics.
+/// only the active document, once typing pauses; color changes replace decoration handles before analysis,
+/// and closing a supported document deletes its diagnostics.
 let private subscribeEvents context =
     onDidChangeActiveTextEditor window (fun _ -> requestAnalysis ())
     |> addSubscription context
@@ -137,7 +162,7 @@ let private subscribeEvents context =
     onDidChangeTextDocument workspace (fun event ->
         match activeTextEditor window with
         | null -> ()
-        | editor when sameObject (textDocumentFromEvent event) (editorDocument editor) -> requestAnalysis ()
+        | editor when sameObject (textDocumentFromEvent event) (editorDocument editor) -> requestAnalysisAfterEdits ()
         | _ -> ())
     |> addSubscription context
 
@@ -186,6 +211,7 @@ let activate (context: obj) : Task<unit> =
                         Diagnostics = diagnostics
                         Decorations = decorations
                         NotifiedFailure = None
+                        EditDebounce = Debounce.createDebouncer ()
                     }
 
             addSubscription context diagnostics
@@ -211,11 +237,13 @@ let activate (context: obj) : Task<unit> =
             showErrorMessage window ("Energy State Analyzer failed to activate: " + string<exn> error)
     }
 
-/// Dispose the current decoration handles and diagnostic collection, then clear activation state. Pending
-/// grammar loads are not canceled; analysis checks the active state before presenting their results.
+/// Cancel the analysis waiting on an edit, dispose the current decoration handles and diagnostic
+/// collection, then clear activation state. Pending grammar loads are not canceled; analysis checks the
+/// active state before presenting their results.
 let deactivate () =
     state
     |> Option.iter (fun current ->
+        Debounce.cancelPending Debounce.hostTimers current.EditDebounce
         disposeDecorations current.Decorations
         dispose current.Diagnostics)
 
