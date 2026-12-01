@@ -18,6 +18,7 @@
          bindings, so keep it near the other leaf interop modules rather than deep in the detector
          dependency graph. -->
     <Compile Include="Core/NodeInterop.fs" />
+    <Compile Include="Core/ConfigSchema.fs" />
     <Compile Include="Core/Config.fs" />
     <Compile Include="Core/TreeSitter.fs" />
     <Compile Include="Core/Violation.fs" />

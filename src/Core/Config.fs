@@ -779,11 +779,17 @@ let mergeOptions (defaults: AnalyzeOptions) (file: FileConfig) : AnalyzeOptions 
     }
 
 /// Convert parsed JSON into options while retaining the selected file's error context.
+///
+/// decision: unknown keys and wrongly typed values are errors, not ignored input. A misspelled section
+/// would otherwise leave the default threshold in force while the project believes its own policy applies.
 let private optionsFromConfig (Path filePath) (raw: obj) : Result<AnalyzeOptions, ConfigError> =
-    try
-        raw |> parseFileConfig |> mergeOptions defaultAnalyzeOptions |> Ok
-    with error ->
-        Error(ConfigInvalid(filePath, string<exn> error))
+    match Energy.Core.ConfigSchema.configProblems raw with
+    | [] ->
+        try
+            raw |> parseFileConfig |> mergeOptions defaultAnalyzeOptions |> Ok
+        with error ->
+            Error(ConfigInvalid(filePath, string<exn> error))
+    | problems -> Error(ConfigInvalid(filePath, String.concat "; " problems))
 
 /// Resolve `.esaconfig.json` upward from a directory and overlay it on the defaults.
 ///

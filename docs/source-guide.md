@@ -39,7 +39,7 @@ Lean contracts below have an explicit extraction and checking command.
 
 | Boundary | Responsibility and limits |
 | --- | --- |
-| [Config](../src/Core/Config.fs) | Defaults and project-file overlays; CLI flags and editor toggles are applied by their hosts. |
+| [Config](../src/Core/Config.fs) | Defaults and project-file overlays; CLI flags and editor toggles are applied by their hosts. [ConfigSchema](../src/Core/ConfigSchema.fs) rejects unknown keys and wrongly typed values before the overlay. |
 | [Registry](../src/Languages/Registry.fs) | Editor language IDs and longest matching filename suffixes. |
 | [LanguageAdapter](../src/Core/LanguageAdapter.fs) | Callable roles, branches, imports, recovery regions, and literal exemptions; views borrow a live tree. |
 | [TreeSitter](../src/Core/TreeSitter.fs) | Native runtime initialization, parsing, node access, and tree release. |
@@ -107,6 +107,7 @@ outcome, with helper contracts beside their definitions.
 - [BodyLines.fs](../src/Core/BodyLines.fs)
 - [CoherenceCollection.fs](../src/Core/CoherenceCollection.fs)
 - [Config.fs](../src/Core/Config.fs)
+- [ConfigSchema.fs](../src/Core/ConfigSchema.fs)
 - [Context.fs](../src/Core/Context.fs)
 - [DetectorPipeline.fs](../src/Core/DetectorPipeline.fs)
 - [Esaignore.fs](../src/Core/Esaignore.fs)

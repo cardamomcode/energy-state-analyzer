@@ -22,7 +22,7 @@ npx energy-state-analyzer path/to/file.py \
 ```
 
 All threshold flags are optional: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `--high-cyclomatic`, `--medium-cognitive`, `--high-cognitive`, `--medium-parameter-count`, and `--high-parameter-count`.
-Unknown flags, invalid flag values, missing explicit paths, and unsupported explicit files exit `2`. An existing directory or supported glob that matches no files still produces a zero-file report. A malformed `.esaconfig.json` or missing explicit `--config` file also exits `2`.
+Unknown flags, invalid flag values, missing explicit paths, and unsupported explicit files exit `2`. An existing directory or supported glob that matches no files still produces a zero-file report. A malformed `.esaconfig.json`, one with unknown keys or wrongly typed values, or a missing explicit `--config` file also exits `2`.
 
 `--help` (or `-h`) prints usage and `--version` prints the installed version; both exit `0`.
 
