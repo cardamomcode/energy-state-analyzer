@@ -76,7 +76,7 @@ type CoherenceThresholds =
         SiblingOpenThreshold: int
         ImportBreadthThreshold: int
         HighImportBreadthThreshold: int
-        /// Whether TypeScript `import type` statements count toward import breadth and member fan-out.
+        // Whether TypeScript `import type` statements count toward import breadth and member fan-out.
         CountTypeOnlyImports: bool
         MemberImportFanOutThreshold: int
         UtilsFileFunctionCount: int

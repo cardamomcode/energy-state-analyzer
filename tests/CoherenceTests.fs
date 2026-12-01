@@ -1204,10 +1204,10 @@ let tests =
                 )
         )
 
-    // A project that caps runtime imports in its own lint can leave `import type` statements out, but an
-    // import whose specifiers are each marked `type` still loads its module and keeps counting.
+    // A project that caps runtime imports in its own lint can leave `import type` statements out of both
+    // import signals, but an import whose specifiers are each marked `type` still loads its module and keeps counting.
     let typeOnlyImportsCanBeExcluded =
-        let sprawlWithoutTypeOnly (fixture: string) =
+        let findings (countTypeOnly: bool) (fixture: string) =
             task {
                 let! (sourceCode, tree) = parseFixture TypeScript.typeScriptLanguageAdapter fixture
 
@@ -1223,25 +1223,35 @@ let tests =
                     { defaultThresholds with
                         Coherence =
                             { defaultThresholds.Coherence with
-                                CountTypeOnlyImports = false
+                                CountTypeOnlyImports = countTypeOnly
                             }
                     }
 
-                return analyzeWith options input |> _.Violations |> hitsWithMessage [ "Import sprawl" ]
+                return analyzeWith options input |> _.Violations
             }
 
         testAsync (
-            "TypeScript: countTypeOnlyImports false leaves import type statements out of import sprawl",
+            "TypeScript: countTypeOnlyImports false leaves import type statements out of sprawl and fan-out",
             fun _ ->
                 toAsync (
                     task {
-                        let! typeOnly = sprawlWithoutTypeOnly "typescript/coherence/typeOnly/index.ts"
+                        let sprawl = hitsWithMessage [ "Import sprawl" ]
+                        let fanOut = hitsWithMessage [ "Import member fan-out" ]
+                        let! typeOnly = findings false "typescript/coherence/typeOnly/index.ts"
+                        let! requireDefault = findings true "typescript/coherence/typeOnlyRequire/index.ts"
+                        let! requireOff = findings false "typescript/coherence/typeOnlyRequire/index.ts"
+                        let! fanOutDefault = findings true "typescript/coherence/typeOnlyFanOut/index.ts"
+                        let! fanOutOff = findings false "typescript/coherence/typeOnlyFanOut/index.ts"
 
                         let! inlineSpecifiers =
-                            sprawlWithoutTypeOnly "typescript/coherence/inlineTypeSpecifiers/index.ts"
+                            findings false "typescript/coherence/inlineTypeSpecifiers/index.ts"
 
-                        assertThat typeOnly.IsEmpty isTrue
-                        assertThat inlineSpecifiers.IsEmpty isFalse
+                        assertThat (sprawl typeOnly).IsEmpty isTrue
+                        assertThat (sprawl requireDefault).IsEmpty isFalse
+                        assertThat (sprawl requireOff).IsEmpty isTrue
+                        assertThat (fanOut fanOutDefault).IsEmpty isFalse
+                        assertThat (fanOut fanOutOff).IsEmpty isTrue
+                        assertThat (sprawl inlineSpecifiers).IsEmpty isFalse
                     }
                 )
         )

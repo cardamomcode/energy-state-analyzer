@@ -221,6 +221,8 @@ let private implementsTargetNames (heritage: Node) : string list =
 ///
 /// decision: only the statement-level `type` keyword counts. An import whose specifiers are each marked
 /// `type` still loads the module under `verbatimModuleSyntax`, so it remains a runtime dependency.
+/// `import type X = require("…")` carries the same keyword and is recognized. Flow's `import typeof` is not,
+/// so it always counts; missing a type-only import errs toward counting it.
 let private isTypeOnlyImport (node: Node) : bool =
     nodeType node = NodeType "import_statement"
     && nodeChildren node

@@ -16,7 +16,7 @@ type ImportSite =
     {
         Info: LanguageAdapter.ImportInfo
         Node: TreeSitter.Node
-        /// The statement only names types, so compilation erases it.
+        // The statement only names types, so compilation erases it.
         TypeOnly: bool
     }
 
