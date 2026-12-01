@@ -124,64 +124,82 @@ let private checkLargeFunctionSprawl
                 Hotspots = []
             }
 
-/// The "Utils/Helpers Sprawl" detector. Methods are grouped by enclosing class (see
-/// collectFunctionsClassesAndImports), so the function-count sprawl check only sees free-standing
-/// functions; class methods are judged separately by checkClassRelatedness.
-let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContext =
-    let collected = CoherenceCollection.collect ctx.Tree ctx.Language ctx.FileName
-    let FreeFunctions = collected.FreeFunctions
+/// Recognize `use super::*`, the import a Rust inline test module opens its parent with.
+let private opensParentModule (site: CoherenceCollection.ImportSite) : bool =
+    site.Info.Kind = LanguageAdapter.Wildcard && site.Info.Source = "super"
 
-    let countedFunctions =
-        FreeFunctions
-        |> List.filter (fun callable -> not (isRustTestCode ctx.Language ctx.FileName callable.Anchor))
+/// Judge a file's imports, and those of its Rust inline test modules as a separate group.
+///
+/// decision: an inline test module is a test file written inside a production file. Its imports are
+/// not part of the production code's dependency surface, so they are judged on their own, as a test
+/// file's are. `use super::*` there is how a test module reaches the code it tests and is not scope
+/// pollution.
+///
+/// decision: type-only imports count by default, because a reader still has to know every module a file
+/// names. A project whose own lint already caps runtime imports can opt out so the two counts agree.
+let private importFindings (ctx: Context.AnalysisContext) (imports: CoherenceCollection.ImportSite list) =
+    let testImports, productionImports =
+        imports
+        |> List.filter (fun site -> ctx.Options.Coherence.CountTypeOnlyImports || not site.TypeOnly)
+        |> List.partition (fun site -> isRustInlineTestCode ctx.Language site.Node)
 
-    let Classes = collected.Classes
+    [ productionImports; testImports |> List.filter (opensParentModule >> not) ]
+    |> List.collect (fun sites -> ImportCoherence.check sites ctx.Language ctx.Positions ctx.Options.Coherence)
+
+/// Judge a production file's functions and classes, leaving Rust inline test code out.
+///
+/// decision: inline test code gets the same allowance as a test file. Long test functions and helper
+/// types beside the tests are how tests are written; they say nothing about the production file's
+/// responsibility. The per-function detectors still see every test function.
+let private responsibilityFindings (ctx: Context.AnalysisContext) (collected: CoherenceCollection.Collected) =
+    let inTests = isRustInlineTestCode ctx.Language
+
+    let functions =
+        collected.FreeFunctions
+        |> List.filter (fun callable -> not (inTests callable.Anchor))
+
+    let classes = collected.Classes |> List.filter (fun cls -> not (inTests cls.Node))
+
     // decision: the large-function check considers both free-standing functions and class methods; the
     // function-count sprawl check considers only free-standing ones.
     let allFunctions =
-        FreeFunctions @ (Classes |> List.collect (fun c -> List.ofSeq c.Methods))
+        functions @ (classes |> List.collect (fun cls -> List.ofSeq cls.Methods))
 
-    let functionCountFinding =
-        FunctionSprawl.check countedFunctions ctx.FileName ctx.Options.Coherence ctx.Language ctx.Positions
+    [
+        FunctionSprawl.check functions ctx.FileName ctx.Options.Coherence ctx.Language ctx.Positions
+        checkLargeFunctionSprawl allFunctions ctx.Options.Coherence ctx.Language ctx.Positions
+        ClassRelatedness.checkClassRelatedness
+            classes
+            ctx.Options.Coherence.SingleDomainNameShare
+            ctx.Language
+            ctx.Positions
+        // God-class is the class-level counterpart: one type whose methods span too many unrelated
+        // domains (as opposed to checkClassRelatedness, which is several unrelated types per file).
+        ClassRelatedness.checkGodClass
+            classes
+            {
+                Language = ctx.Language
+                Thresholds = ctx.Options.Coherence
+                Positions = ctx.Positions
+            }
+    ]
+    |> List.choose id
 
-    // decision: type-only imports count by default, because a reader still has to know every module a file
-    // names. A project whose own lint already caps runtime imports can opt out so the two counts agree.
-    let countedImports =
-        if ctx.Options.Coherence.CountTypeOnlyImports then
-            collected.Imports
-        else
-            collected.Imports |> List.filter (fun site -> not site.TypeOnly)
-
-    let importFindings =
-        ImportCoherence.check countedImports ctx.Language ctx.Positions ctx.Options.Coherence
+/// The "Utils/Helpers Sprawl" detector. Methods are grouped by enclosing class (see
+/// CoherenceCollection), so the function-count sprawl check only sees free-standing functions; class
+/// methods are judged separately by checkClassRelatedness.
+let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContext =
+    let collected = CoherenceCollection.collect ctx.Tree ctx.Language ctx.FileName
 
     // decision: a test file is judged on its imports only. Many long test functions, a helper class
     // beside a test class, and a test class with many methods are how tests are written, not signs
     // that the file has lost its single responsibility.
     let findings =
-        if isTestFile ctx.FileName then
-            importFindings
-        else
-            importFindings
-            @ ([
-                functionCountFinding
-                checkLargeFunctionSprawl allFunctions ctx.Options.Coherence ctx.Language ctx.Positions
-                ClassRelatedness.checkClassRelatedness
-                    Classes
-                    ctx.Options.Coherence.SingleDomainNameShare
-                    ctx.Language
-                    ctx.Positions
-                // God-class is the class-level counterpart: one type whose methods span too many unrelated
-                // domains (as opposed to checkClassRelatedness, which is several unrelated types per file).
-                ClassRelatedness.checkGodClass
-                    Classes
-                    {
-                        Language = ctx.Language
-                        Thresholds = ctx.Options.Coherence
-                        Positions = ctx.Positions
-                    }
-               ]
-               |> List.choose id)
+        importFindings ctx collected.Imports
+        @ (if isTestFile ctx.FileName then
+               []
+           else
+               responsibilityFindings ctx collected)
 
     Context.addViolations findings ctx
 

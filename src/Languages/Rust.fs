@@ -321,7 +321,9 @@ let rustLanguageAdapter: LanguageAdapter =
         IsReExport = RustImports.isReExport
         IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isRust
-        ModuleScopeTypes = []
+        // decision: an inline `mod` is a grouping the author already made, so its free functions are
+        // judged together and apart from the rest of the file. Test modules are left out before scoping.
+        ModuleScopeTypes = [ kind "mod_item" ]
         // decision: an impl block owns its methods for coherence; Rust structs contain fields,
         // while methods live in impl blocks and must not inflate the free-function count.
         IsClassDefinition = is "impl_item"

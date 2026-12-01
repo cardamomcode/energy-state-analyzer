@@ -789,8 +789,71 @@ let private staticBoundCallableTest (case: BoundCallableCase) =
             )
     )
 
-/// Keep Rust test functions out of the file responsibility count; inline test modules keep their
-/// size signal, while a test file is judged on its imports only.
+/// Run the full pipeline on a Rust coherence fixture and return its coherence findings.
+let private rustCoherence (fixtureStem: string) =
+    task {
+        let fixture = "rust/coherence/" + fixtureStem + ".rs"
+        let! source, tree = parseFixture Rust.rustLanguageAdapter fixture
+        assertThat (Energy.Core.TreeSitter.nodeHasError tree) isFalse
+
+        let findings = analyzeFixture source tree Rust.rustLanguageAdapter fixture
+        assertValidPositions findings source
+        return coherenceHits findings
+    }
+
+/// One Rust fixture and the start of each coherence message it must produce, in report order.
+type private RustModuleCase =
+    {
+        Name: string
+        Fixture: string
+        Messages: string list
+    }
+
+/// Inline modules are boundaries: a test module is judged as a test file, a named module as its own unit.
+let private rustModuleTests =
+    [
+        {
+            Name = "Rust: an inline test module's long tests, helper types, and super glob are not findings"
+            Fixture = "inline_test_module"
+            Messages = []
+        }
+        {
+            Name = "Rust: an inline test module's imports are judged apart from the production imports"
+            Fixture = "inline_test_imports"
+            Messages = [ "Import sprawl: 11 distinct modules" ]
+        }
+        {
+            Name = "Rust: functions in separate inline modules are judged per module"
+            Fixture = "inline_modules"
+            Messages = []
+        }
+        {
+            Name = "Rust: one inline module holding every function is still reported"
+            Fixture = "flat_module"
+            Messages = [ "File coherence warning: 16 functions in one module" ]
+        }
+    ]
+    |> List.map (fun case ->
+        testAsync (
+            case.Name,
+            fun _ ->
+                toAsync (
+                    task {
+                        let! hits = rustCoherence case.Fixture
+
+                        let starts =
+                            List.zip (hits |> List.map _.Message |> List.truncate case.Messages.Length) case.Messages
+                            |> List.filter (fun (message, expected) -> message.StartsWith expected)
+
+                        assertThat
+                            (hits |> List.length, starts.Length)
+                            (isEqualTo (case.Messages.Length, case.Messages.Length))
+                    }
+                )
+        ))
+
+/// Keep Rust test code out of the file responsibility count and the size signal, whether it sits in
+/// an inline test module or a test file.
 let private rustTestFunctionCount =
     testAsync (
         "Rust: test-only functions do not inflate file coherence",
@@ -835,18 +898,18 @@ let private rustTestFunctionCount =
                     let productionFindings = analyze "src/lib.rs"
                     let countFindings = functionCountFindings productionFindings
                     assertThat countFindings.Length (isEqualTo 1)
-                    assertThat (countFindings.Head.Message.Contains("7 functions in one file")) isTrue
+                    assertThat (countFindings.Head.Message.Contains("5 functions in one file")) isTrue
 
                     assertThat
-                        (hitsWithMessage [ "16 functions exceed 0 lines" ] productionFindings
+                        (hitsWithMessage [ "7 functions exceed 0 lines" ] productionFindings
                          |> List.length)
                         (isEqualTo 1)
 
                     let testFileFindings = analyze "tests/feature.rs"
                     assertThat (functionCountFindings testFileFindings |> List.length) (isEqualTo 0)
 
-                    // A whole test file is judged on its imports only; inline test modules in a
-                    // production file keep their size signal, as asserted above.
+                    // A whole test file is judged on its imports only, as inline test modules are in
+                    // the production file above, where only the seven production functions are sized.
                     assertThat (coherenceHits testFileFindings |> List.map _.Message) (isEqualTo [])
                 }
             )
@@ -1455,6 +1518,7 @@ let tests =
             standardLibraryTest
         ]
         @ nestedModuleTests
+        @ rustModuleTests
         @ evidenceTests
         @ [ unmeasuredCountStaysMedium ]
     )
