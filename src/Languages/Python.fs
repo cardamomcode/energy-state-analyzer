@@ -496,6 +496,8 @@ let pythonLanguageAdapter: LanguageAdapter =
         // while the latter retains qualified use. A multi-source `import a, b` yields both dependencies.
         ImportInfo = PythonAdapterSyntax.importInfo
         IsReExport = PythonAdapterSyntax.isReExport
+        IsStandardLibraryImport = StandardLibrary.isPython
+        ModuleScopeTypes = []
         IsClassDefinition = fun node -> nodeType node = NodeType "class_definition"
         GetClassName =
             fun node ->

@@ -503,6 +503,8 @@ let typeScriptLanguageAdapter: LanguageAdapter =
                         }
                     ]
         IsReExport = TypeScriptReExports.isReExport
+        IsStandardLibraryImport = StandardLibrary.isTypeScript
+        ModuleScopeTypes = []
         // `abstract class Foo` parses as its own node type, distinct from a plain `class Foo`.
         IsClassDefinition =
             fun node ->

@@ -139,9 +139,29 @@ let private linkTypeCrossReference
                 |> Option.map (fun relatedIndex -> classIndex, relatedIndex))))
     |> List.iter (fun (classIndex, relatedIndex) -> uf.Union classIndex relatedIndex)
 
-/// Groups the file's classes into families using three independent signals, checked in this order
+/// Links two classes whenever one's body names the other: constructing it, raising or catching it,
+/// calling its static members, or declaring it inside itself.
+///
+/// decision: a name used in a method body is weaker evidence than one in a signature, but it is
+/// still a reference a reader must follow into the other class, and untyped code has no signatures
+/// to offer. Matching is by token text, so a same-named local or attribute also links; that errs
+/// toward staying quiet.
+let private linkBodyReference (classes: ClassInfo list) (names: string option list) (uf: UnionFind) =
+    classes
+    |> List.iteri (fun classIndex cls ->
+        let mentioned = nodeLeafTexts cls.Node |> Set.ofList
+
+        names
+        |> List.iteri (fun otherIndex name ->
+            if
+                otherIndex <> classIndex
+                && name |> Option.exists (fun className -> mentioned.Contains className)
+            then
+                uf.Union classIndex otherIndex))
+
+/// Groups the file's classes into families using four independent signals, checked in this order
 /// because each is progressively weaker evidence: (1) direct inheritance, (2) a shared base class,
-/// (3) a type cross-reference between method signatures.
+/// (3) a type cross-reference between method signatures, (4) a name used in a class body.
 let private groupClassesIntoFamilies (classes: ClassInfo list) (language: LanguageAdapter) : int list list =
     let names = classes |> List.map (fun c -> c.Name)
     let uf = unionFind classes.Length
@@ -149,6 +169,7 @@ let private groupClassesIntoFamilies (classes: ClassInfo list) (language: Langua
     linkDirectInheritance classes names uf
     linkSharedBase classes uf
     linkTypeCrossReference classes names language uf
+    linkBodyReference classes names uf
 
     classes
     |> List.indexed
@@ -216,7 +237,7 @@ let checkClassRelatedness
                     Severity = if groups.Length > 2 then High else Medium
                     Message =
                         sprintf
-                            "File coherence warning: %d classes in one file split into %d unrelated groups: %s. These share no inheritance, type relationship, or naming pattern — each group likely belongs in its own file."
+                            "File coherence warning: %d classes in one file split into %d unrelated groups: %s. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file."
                             classes.Length
                             groups.Length
                             (groupDescription groups names)

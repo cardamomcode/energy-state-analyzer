@@ -446,6 +446,8 @@ let cSharpLanguageAdapter: LanguageAdapter =
                     }
                 ]
         IsReExport = fun _ _ -> false
+        IsStandardLibraryImport = StandardLibrary.isDotNet
+        ModuleScopeTypes = []
         IsClassDefinition =
             fun node ->
                 nodeType node = NodeType "class_declaration"

@@ -70,17 +70,75 @@ let private functionCountViolation
         Hotspots = []
     }
 
+/// Keep one callable per free-function name, in source order; unnamed callables are all kept.
+///
+/// decision: free functions that share a name are one responsibility written several times —
+/// Python `@overload` stubs beside their implementation, C++ overloads, Erlang arities, or the two
+/// branches of a conditional-compilation block. Counting each spelling made a single overloaded
+/// function read as sprawl. The large-function check still sees every definition.
+let private distinctResponsibilities
+    (functions: LanguageAdapter.CallableView list)
+    : LanguageAdapter.CallableView list =
+    let seen = System.Collections.Generic.HashSet<string>()
+
+    functions
+    |> List.filter (fun callable ->
+        match callable.BindingName with
+        | Some name when not (System.String.IsNullOrEmpty name) -> seen.Add name
+        | _ -> true)
+
+/// The free functions of one responsibility scope, and the word a message uses for that scope.
+type private FunctionScope =
+    {
+        Functions: LanguageAdapter.CallableView list
+        Noun: string
+    }
+
+/// Find the start of the nearest named module that encloses a callable, or None at file level.
+let private enclosingModuleStart (language: LanguageAdapter.LanguageAdapter) (callable: LanguageAdapter.CallableView) =
+    let rec climb (node: TreeSitter.Node) =
+        match TreeSitter.nodeParent node with
+        | None -> None
+        | Some parent when List.contains (TreeSitter.nodeType parent) language.ModuleScopeTypes ->
+            Some(TreeSitter.nodeStartIndex parent)
+        | Some parent -> climb parent
+
+    if language.ModuleScopeTypes.IsEmpty then
+        None
+    else
+        climb callable.Anchor
+
+/// Split a file's free functions into the file's own and those of each named module inside it.
+///
+/// decision: a named module is a grouping the author already made, as a class is, so its functions
+/// are judged together and apart from the rest of the file. Counting a file of four small modules as
+/// one flat list of forty functions reported sprawl where the code had already been organized.
+/// Same-named functions merge within a scope only, so `Json.encode` and `Xml.encode` stay distinct.
+let private functionScopes
+    (language: LanguageAdapter.LanguageAdapter)
+    (functions: LanguageAdapter.CallableView list)
+    : FunctionScope list =
+    functions
+    |> List.groupBy (enclosingModuleStart language)
+    |> List.map (fun (moduleStart, members) ->
+        {
+            Functions = distinctResponsibilities members
+            Noun = if Option.isSome moduleStart then "module" else "file"
+        })
+
 /// Flag files with too many unrelated functions (utils/helpers sprawl).
 /// decision: lowers the flagging threshold from 12 to 8 functions when the filename itself signals a
 /// grab-bag module (util/helper/common) — the name is treated as a proxy for "already known to lack a
 /// single responsibility". Only ever sees free-standing functions, not class methods.
 let private checkFunctionCountSprawl
-    (functions: LanguageAdapter.CallableView list)
+    (scope: FunctionScope)
     (fileName: string)
     (thresholds: CoherenceThresholds)
     (language: LanguageAdapter.LanguageAdapter)
     (positions: Position.PositionLookup)
     : Violation.EnergyViolation option =
+    let functions = scope.Functions
+
     if functions.Length <= thresholds.UtilsFileFunctionCount then
         None
     else
@@ -120,8 +178,9 @@ let private checkFunctionCountSprawl
                     functionCountViolation
                         functions.Length
                         (sprintf
-                            "File coherence warning: %d functions in one file spanning %d unrelated types. This is a stronger sprawl signal than function count alone — the functions don't share a common domain type, so moving them into existing cohesive modules (grouped by the type they operate on) is likely to help more than an arbitrary split."
+                            "File coherence warning: %d functions in one %s spanning %d unrelated types. This is a stronger sprawl signal than function count alone — the functions don't share a common domain type, so moving them into existing cohesive modules (grouped by the type they operate on) is likely to help more than an arbitrary split."
                             functions.Length
+                            scope.Noun
                             r.DistinctTypes)
                         position
                         thresholds
@@ -131,8 +190,9 @@ let private checkFunctionCountSprawl
                     functionCountViolation
                         functions.Length
                         (sprintf
-                            "File coherence warning: %d functions in one file. If they belong to distinct domains, prefer moving them into existing cohesive modules; splitting into a new file only helps if it doesn't just relocate the same imports/coupling."
-                            functions.Length)
+                            "File coherence warning: %d functions in one %s. If they belong to distinct domains, prefer moving them into existing cohesive modules; splitting into a new file only helps if it doesn't just relocate the same imports/coupling."
+                            functions.Length
+                            scope.Noun)
                         position
                         thresholds
                 )
@@ -195,23 +255,6 @@ let private checkLargeFunctionSprawl
                 Hotspots = []
             }
 
-/// Keep one callable per free-function name, in source order; unnamed callables are all kept.
-///
-/// decision: free functions that share a name are one responsibility written several times —
-/// Python `@overload` stubs beside their implementation, C++ overloads, Erlang arities, or the two
-/// branches of a conditional-compilation block. Counting each spelling made a single overloaded
-/// function read as sprawl. The large-function check still sees every definition.
-let private distinctResponsibilities
-    (functions: LanguageAdapter.CallableView list)
-    : LanguageAdapter.CallableView list =
-    let seen = System.Collections.Generic.HashSet<string>()
-
-    functions
-    |> List.filter (fun callable ->
-        match callable.BindingName with
-        | Some name when not (System.String.IsNullOrEmpty name) -> seen.Add name
-        | _ -> true)
-
 /// The "Utils/Helpers Sprawl" detector. Methods are grouped by enclosing class (see
 /// collectFunctionsClassesAndImports), so the function-count sprawl check only sees free-standing
 /// functions; class methods are judged separately by checkClassRelatedness.
@@ -222,7 +265,6 @@ let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContex
     let countedFunctions =
         FreeFunctions
         |> List.filter (fun callable -> not (isRustTestCode ctx.Language ctx.FileName callable.Anchor))
-        |> distinctResponsibilities
 
     let Classes = collected.Classes
     let Imports = collected.Imports
@@ -232,27 +274,43 @@ let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContex
     let allFunctions =
         FreeFunctions @ (Classes |> List.collect (fun c -> List.ofSeq c.Methods))
 
+    // The scope with the most functions speaks for the file, so one file still yields one finding.
+    let functionCountFinding =
+        functionScopes ctx.Language countedFunctions
+        |> List.sortByDescending (fun scope -> scope.Functions.Length)
+        |> List.tryPick (fun scope ->
+            checkFunctionCountSprawl scope ctx.FileName ctx.Options.Coherence ctx.Language ctx.Positions)
+
+    let importFinding =
+        ImportCoherence.check Imports FirstImportNode ctx.Language ctx.Positions ctx.Options.Coherence
+
+    // decision: a test file is judged on its imports only. Many long test functions, a helper class
+    // beside a test class, and a test class with many methods are how tests are written, not signs
+    // that the file has lost its single responsibility.
     let findings =
-        [
-            checkFunctionCountSprawl countedFunctions ctx.FileName ctx.Options.Coherence ctx.Language ctx.Positions
-            checkLargeFunctionSprawl allFunctions ctx.Options.Coherence ctx.Positions
-            ImportCoherence.check Imports FirstImportNode ctx.Language ctx.Positions ctx.Options.Coherence
-            ClassRelatedness.checkClassRelatedness
-                Classes
-                ctx.Options.Coherence.SingleDomainNameShare
-                ctx.Language
-                ctx.Positions
-            // God-class is the class-level counterpart: one type whose methods span too many unrelated
-            // domains (as opposed to checkClassRelatedness, which is several unrelated types per file).
-            ClassRelatedness.checkGodClass
-                Classes
-                {
-                    Language = ctx.Language
-                    Thresholds = ctx.Options.Coherence
-                    Positions = ctx.Positions
-                }
-        ]
-        |> List.choose id
+        if isTestFile ctx.FileName then
+            Option.toList importFinding
+        else
+            [
+                functionCountFinding
+                checkLargeFunctionSprawl allFunctions ctx.Options.Coherence ctx.Positions
+                importFinding
+                ClassRelatedness.checkClassRelatedness
+                    Classes
+                    ctx.Options.Coherence.SingleDomainNameShare
+                    ctx.Language
+                    ctx.Positions
+                // God-class is the class-level counterpart: one type whose methods span too many unrelated
+                // domains (as opposed to checkClassRelatedness, which is several unrelated types per file).
+                ClassRelatedness.checkGodClass
+                    Classes
+                    {
+                        Language = ctx.Language
+                        Thresholds = ctx.Options.Coherence
+                        Positions = ctx.Positions
+                    }
+            ]
+            |> List.choose id
 
     Context.addViolations findings ctx
 
