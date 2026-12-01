@@ -46,6 +46,7 @@ let main _ =
             ErrorShadowingTests.tests
             RecoveryRuleTests.tests
             SuppressionsTests.tests
+            EsaignoreTests.tests
             DetectorFixtureMatrixTests.tests
             ReportTests.tests
             ExtensionPresentationTests.tests

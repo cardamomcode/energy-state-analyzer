@@ -37,6 +37,7 @@
     <Compile Include="ErrorShadowingTests.fs" />
     <Compile Include="RecoveryRuleTests.fs" />
     <Compile Include="SuppressionsTests.fs" />
+    <Compile Include="EsaignoreTests.fs" />
     <Compile Include="DetectorFixtureMatrixTests.fs" />
     <Compile Include="ReportTests.fs" />
     <Compile Include="ExtensionPresentationTests.fs" />
