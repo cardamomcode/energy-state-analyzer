@@ -44,10 +44,10 @@ let private mostOpenedFSharpSiblingNamespace
 ///
 /// decision: a Rust use tree records a nested member with its path (`b::X` from `a`), so the
 /// supplying module is the source extended by that path. A plain name comes from the source itself.
-let private supplyingModule (source: string) (importedName: string) : string =
-    match importedName.LastIndexOf("::", System.StringComparison.Ordinal) with
+let private supplyingModule (source: string) (binding: LanguageAdapter.ImportBinding) : string =
+    match binding.ImportedName.LastIndexOf("::", System.StringComparison.Ordinal) with
     | -1 -> source
-    | separator -> source + "::" + importedName.Substring(0, separator)
+    | separator -> source + "::" + binding.ImportedName.Substring(0, separator)
 
 /// Count distinct member names per supplying module and return the largest one meeting the
 /// inclusive fan-out threshold, or None.
@@ -62,7 +62,7 @@ let private widestMemberImportFanOut
     |> List.filter (fun importInfo -> importInfo.Kind = LanguageAdapter.Members)
     |> List.collect (fun importInfo ->
         importInfo.Bindings
-        |> List.map (fun binding -> supplyingModule importInfo.Source binding.ImportedName, binding.ImportedName))
+        |> List.map (fun binding -> supplyingModule importInfo.Source binding, binding.ImportedName))
     |> List.distinct
     |> List.countBy fst
     |> List.filter (fun (_, count) -> count >= memberImportFanOutThreshold)
