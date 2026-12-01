@@ -102,13 +102,10 @@ let private analyzeEnabledMagicStrings (ctx: AnalysisContext) : AnalysisContext 
 
     addViolations findings ctx
 
-/// Apply magic-string detection only when enabled and allowed for this filename; skipped files preserve the
-/// context unchanged.
+/// Apply magic-string detection when the test-file policy allows this filename; skipped files preserve
+/// the context unchanged. The pipeline decides whether the detector runs at all through `IsEnabled`.
 let analyzeMagicStrings (ctx: AnalysisContext) : AnalysisContext =
-    if
-        not ctx.Options.MagicString.Enabled
-        || (not ctx.Options.MagicString.IncludeTestFiles && isTestFile ctx.FileName)
-    then
+    if not ctx.Options.MagicString.IncludeTestFiles && isTestFile ctx.FileName then
         ctx
     else
         analyzeEnabledMagicStrings ctx

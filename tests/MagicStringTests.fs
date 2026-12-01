@@ -171,7 +171,7 @@ let tests =
                                                 IncludeTestFiles = false
                                             }
                                     }
-                                |> analyzeMagicStrings
+                                |> Energy.Core.DetectorPipeline.detectorPipeline
                                 |> _.Violations
 
                             let singleUse =
@@ -210,7 +210,12 @@ let tests =
                                 |> analyzeMagicStrings
                                 |> _.Violations
 
-                            assertThat (disabled |> List.filter (fun v -> v.Type = Magic) |> List.length) (isEqualTo 0)
+                            // The pipeline, not the detector, honors the enabled option; the other magic detector stays on.
+                            assertThat
+                                (disabled
+                                 |> List.filter (fun v -> v.Type = Magic && v.Message.StartsWith("Magic string"))
+                                 |> List.length)
+                                (isEqualTo 0)
 
                             assertThat
                                 (violationsIn singleUse clean
