@@ -12,6 +12,10 @@
     <RunAnalyzers>false</RunAnalyzers>
     <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
     <EnableDefaultAnalyzerOutputs>false</EnableDefaultAnalyzerOutputs>
+    <!-- The rule package version, named once: the package reference below and the analyzers-path
+         in Directory.Build.targets both read it. It must be a release built against the SDK of the
+         fsharp-analyzers host pinned in .config/dotnet-tools.json. -->
+    <GResearchAnalyzersVersion>0.28.0</GResearchAnalyzersVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,7 +29,7 @@
          extracts the DLL to disk; the CLI locates it via the analyzers-path flag (using $(
         NuGetPackageRoot)) in Directory.Build.targets. RunAnalyzers=false above keeps it from
          running at build time. -->
-    <PackageReference Include="G-Research.FSharp.Analyzers" Version="0.26.0">
+    <PackageReference Include="G-Research.FSharp.Analyzers" Version="$(GResearchAnalyzersVersion)">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
