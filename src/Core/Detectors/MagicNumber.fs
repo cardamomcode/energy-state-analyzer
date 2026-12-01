@@ -137,13 +137,10 @@ let private analyzeEnabledMagicNumbers (ctx: AnalysisContext) : AnalysisContext 
     let findings = traverse ctx.Tree
     addViolations findings ctx
 
-/// Analyze magic numbers only when enabled and permitted by the test-file policy; otherwise return the
-/// original context.
+/// Analyze magic numbers when the test-file policy permits this filename; otherwise return the original
+/// context. The pipeline decides whether the detector runs at all through `IsEnabled`.
 let analyzeMagicNumbers (ctx: AnalysisContext) : AnalysisContext =
-    if
-        not ctx.Options.MagicNumber.Enabled
-        || (not ctx.Options.MagicNumber.IncludeTestFiles && isTestFile ctx.FileName)
-    then
+    if not ctx.Options.MagicNumber.IncludeTestFiles && isTestFile ctx.FileName then
         ctx
     else
         analyzeEnabledMagicNumbers ctx

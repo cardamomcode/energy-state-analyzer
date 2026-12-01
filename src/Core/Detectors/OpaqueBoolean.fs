@@ -63,15 +63,13 @@ let private analyzeEnabledOpaqueBooleans (ctx: AnalysisContext) : AnalysisContex
     let findings = walk ctx.Tree
     addViolations findings ctx
 
-/// Skip intentional test literals unless the host explicitly includes test-file findings.
+/// Skip intentional test literals unless the host explicitly includes test-file findings. The pipeline
+/// decides whether the detector runs at all through `IsEnabled`.
 ///
 /// decision: test assertions routinely pass expected true/false values positionally, so this
 /// detector shares the magic detectors' test-file exemption and opt-in policy.
 let analyzeOpaqueBooleanLiteral (ctx: AnalysisContext) : AnalysisContext =
-    if
-        not ctx.Options.OpaqueBoolean.Enabled
-        || (not ctx.Options.OpaqueBoolean.IncludeTestFiles && isTestFile ctx.FileName)
-    then
+    if not ctx.Options.OpaqueBoolean.IncludeTestFiles && isTestFile ctx.FileName then
         ctx
     else
         analyzeEnabledOpaqueBooleans ctx
