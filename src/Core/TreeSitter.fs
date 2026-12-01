@@ -220,6 +220,12 @@ let nodeNamedChildrenRaw (node: Node) : Node[] = nativeOnly
 let nodeNamedChildren (node: Node) : Node list =
     nodeNamedChildrenRaw node |> Array.toList
 
+/// Collect the text of every leaf token beneath a node, in source order.
+let rec nodeLeafTexts (node: Node) : string list =
+    match nodeChildren node with
+    | [] -> [ nodeText node ]
+    | children -> children |> List.collect nodeLeafTexts
+
 /// Read the child at a zero-based index; callers must supply a valid index because the raw binding can
 /// return null.
 [<Emit("$0.child($1)")>]

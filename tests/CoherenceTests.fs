@@ -185,6 +185,9 @@ let private countedOnceTests =
         "Python: a function-local import repeated in every method is one imported name", "repeated_local_import"
         "Python: functions defined inside other functions add no file responsibility", "nested_functions"
         "Python: overload stubs count once with their implementation", "overloads"
+        "Python: a test file is not judged on function size or helper classes", "tests/test_pipeline"
+        "Python: a class that raises and catches another is related to it", "body_reference"
+        "Python: standard-library imports are not dependency breadth", "stdlib_imports"
     ]
     |> List.map (fun (name, fixtureStem) ->
         testAsync (
@@ -197,6 +200,92 @@ let private countedOnceTests =
                     }
                 )
         ))
+
+/// The code that stays quiet in a test file is still reported under a production name.
+let private productionCopyOfTestFile =
+    testAsync (
+        "Python: the test-file allowance follows the file's role, not its contents",
+        fun _ ->
+            toAsync (
+                task {
+                    let! hits = pythonCoherence "pipeline_checks"
+                    assertThat (hitsWithMessage [ "7 functions exceed 20 lines" ] hits |> List.length) (isEqualTo 1)
+                    assertThat (hitsWithMessage [ "{PipelineError} vs {Recorder}" ] hits |> List.length) (isEqualTo 1)
+                }
+            )
+    )
+
+/// Run the full pipeline on an F# coherence fixture and return its coherence messages.
+let private fSharpCoherenceMessages (fixtureStem: string) =
+    task {
+        let fixture = "fsharp/coherence/" + fixtureStem + ".fs"
+        let! source, tree = parseFixture FSharp.fSharpLanguageAdapter fixture
+        assertThat (Energy.Core.TreeSitter.nodeHasError tree) isFalse
+
+        let findings = analyzeFixture source tree FSharp.fSharpLanguageAdapter fixture
+        assertValidPositions findings source
+        return coherenceHits findings |> List.map _.Message
+    }
+
+/// Named modules are the author's grouping; the same functions in one flat list are not grouped.
+let private nestedModuleTests =
+    [
+        testAsync (
+            "F#: functions grouped into named modules are judged per module",
+            fun _ ->
+                toAsync (
+                    task {
+                        let! messages = fSharpCoherenceMessages "NestedModules"
+                        assertThat messages (isEqualTo [])
+                    }
+                )
+        )
+        testAsync (
+            "F#: the same functions in one flat module are still reported",
+            fun _ ->
+                toAsync (
+                    task {
+                        let! messages = fSharpCoherenceMessages "FlatModule"
+                        assertThat messages.Length (isEqualTo 1)
+                        assertThat (messages.Head.Contains "20 functions in one file") isTrue
+                    }
+                )
+        )
+    ]
+
+/// Each language's standard library is told apart from project and third-party sources.
+let private standardLibraryTest =
+    test (
+        "standard-library sources are recognized per language and nothing else is",
+        fun _ ->
+            let cases =
+                [
+                    Python.pythonLanguageAdapter,
+                    [ "os"; "os.path"; "collections.abc"; "__future__" ],
+                    [ "pyte"; ".os"; "osmium" ]
+                    TypeScript.typeScriptLanguageAdapter,
+                    [ "node:fs"; "fs/promises"; "path" ],
+                    [ "./path"; "react"; "fs-extra" ]
+                    FSharp.fSharpLanguageAdapter,
+                    [ "System"; "System.IO"; "Microsoft.FSharp.Core" ],
+                    [ "SystemX"; "Fable.Core" ]
+                    CSharp.cSharpLanguageAdapter, [ "System.Linq" ], [ "Newtonsoft.Json" ]
+                    Kotlin.kotlinLanguageAdapter,
+                    [ "kotlin.collections"; "java.util" ],
+                    [ "kotlinx.coroutines"; "javafx" ]
+                    Rust.rustLanguageAdapter, [ "std::collections"; "core"; "alloc::vec" ], [ "crate::std"; "stdx" ]
+                    CPlusPlus.cPlusPlusLanguageAdapter,
+                    [ "vector"; "cstdint"; "stdio.h" ],
+                    [ "boost/asio.hpp"; "mod0.hpp" ]
+                    Erlang.erlangLanguageAdapter,
+                    [ "kernel/include/file.hrl"; "stdlib/include/assert.hrl" ],
+                    [ "cowboy/include/cowboy.hrl" ]
+                ]
+
+            for language, standard, other in cases do
+                assertThat (standard |> List.filter (language.IsStandardLibraryImport >> not)) (isEqualTo [])
+                assertThat (other |> List.filter language.IsStandardLibraryImport) (isEqualTo [])
+    )
 
 /// An import finding points at the file's first import, where a reader starts.
 let private importAnchorTest =
@@ -525,7 +614,8 @@ let private staticBoundCallableTest (case: BoundCallableCase) =
             )
     )
 
-/// Keep Rust test functions out of the file responsibility count while retaining their size signal.
+/// Keep Rust test functions out of the file responsibility count; inline test modules keep their
+/// size signal, while a test file is judged on its imports only.
 let private rustTestFunctionCount =
     testAsync (
         "Rust: test-only functions do not inflate file coherence",
@@ -580,10 +670,9 @@ let private rustTestFunctionCount =
                     let testFileFindings = analyze "tests/feature.rs"
                     assertThat (functionCountFindings testFileFindings |> List.length) (isEqualTo 0)
 
-                    assertThat
-                        (hitsWithMessage [ "16 functions exceed 0 lines" ] testFileFindings
-                         |> List.length)
-                        (isEqualTo 1)
+                    // A whole test file is judged on its imports only; inline test modules in a
+                    // production file keep their size signal, as asserted above.
+                    assertThat (coherenceHits testFileFindings |> List.map _.Message) (isEqualTo [])
                 }
             )
     )
@@ -1119,5 +1208,11 @@ let tests =
         @ staticBoundCallableTests
         @ reExportTests
         @ countedOnceTests
-        @ [ importAnchorTest; nestedClassTest ]
+        @ [
+            importAnchorTest
+            nestedClassTest
+            productionCopyOfTestFile
+            standardLibraryTest
+        ]
+        @ nestedModuleTests
     )

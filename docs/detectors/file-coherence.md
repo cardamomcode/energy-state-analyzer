@@ -4,6 +4,8 @@ Flags files that have lost a single responsibility, the "utils/helpers sprawl" p
 
 ## What it flags
 
+**Test files are judged on their imports only.** A file in a `test` or `tests` directory, or whose name starts or ends with `test`, is exempt from function-count sprawl, large-function sprawl, class relatedness, and the god-class check. Many long test functions, a helper class beside a test class, and a test class with many methods are how tests are written. Import breadth, member fan-out, and scope pollution still apply.
+
 Rust `impl` blocks group their methods for this check. Separate `impl` blocks are assessed as
 separate scopes; trait relationships and methods produced by macros are not resolved.
 
@@ -15,7 +17,9 @@ separate scopes; trait relationships and methods produced by macros are not reso
 
 Free functions that share a name count once. Python `@overload` stubs beside their implementation, C++ overloads, Erlang arities, and the two branches of a conditional-compilation block are one responsibility written several times. The large-function check still sees every definition.
 
-Rust test functions do not contribute to this count or its naming/type-cohesion signals. This includes functions in test files, inline test modules, and functions marked `#[test]` or `#[cfg(test)]`. They still receive individual analysis and participate in the large-function check.
+F# functions are judged per named module. A nested `module Name =` is a grouping the author already made, so its functions are counted together and apart from the rest of the file, and same-named functions merge only within one module. The module with the most functions speaks for the file, so a file still yields at most one function-count finding; its message says "in one module" instead of "in one file". Other languages' namespace constructs are not modeled this way.
+
+Rust test functions do not contribute to this count or its naming/type-cohesion signals. This includes inline test modules and functions marked `#[test]` or `#[cfg(test)]`. In a production file they still receive individual analysis and participate in the large-function check.
 
 A file is exempted from this check regardless of count if either of two independent cohesion signals says otherwise (unless the filename already admits to being utils/helper/common, which overrides both):
 
@@ -26,7 +30,7 @@ If a file is still going to be flagged and its type signal is confidently measur
 
 **Large-function sprawl.** Counted independently of the check above, on the theory that a module with 30 small functions is fine but one with 6 sprawling ones isn't. A file with more than 5 functions exceeding 20 lines is flagged (medium; high past 7.5 large functions). Named functions and directly bound module/class callables participate; function-local and inline callables do not. This gates on large-function count rather than raw function count so that languages like F#, which idiomatically have many small functions per module, aren't penalized just for having a lot of them.
 
-**Dependency breadth.** A file drawing from more than 10 distinct modules/packages is flagged (medium; high past 15). Counts distinct import *sources*, not raw import lines/symbols, since that measures independent dependencies rather than syntax: TS and Python can bundle several bindings in one statement, while Kotlin commonly imports one declaration per line. C++ headers participate only in this signal.
+**Dependency breadth.** A file drawing from more than 10 distinct modules/packages outside the standard library is flagged (medium; high past 15). Standard-library sources are left out because they are the platform every file stands on, not coupling the project chose: the Python standard library, Node.js built-ins, `System.*` and the F# core library, `kotlin.*`/`java.*`/`javax.*`, Rust's `std`/`core`/`alloc`, C++ standard headers, and Erlang's `kernel`/`stdlib` includes. Recognition reads the import text only, so a local module that shadows a standard name is read as the standard one. Member fan-out and scope pollution still see every import. Counts distinct import *sources*, not raw import lines/symbols, since that measures independent dependencies rather than syntax: TS and Python can bundle several bindings in one statement, while Kotlin commonly imports one declaration per line. C++ headers participate only in this signal.
 
 The count is a dependency-surface signal, not proof that the file has multiple responsibilities. A cohesive cross-cutting test or composition root can legitimately use many dependencies, especially when one capability is exposed through several sibling modules. In that case, first consider a focused facade or qualified access through the common parent; do not split the file solely to reduce the count. A facade is appropriate only when its exports form a coherent capability — a catch-all re-export module just hides genuine coupling.
 
@@ -38,13 +42,14 @@ Import findings are anchored on the first import in the file.
 
 **Import scope pollution.** A wildcard import is flagged directly because it makes an external scope available without qualification. For F# specifically, the detector also reports **Import scope sprawl** when seven or more opened modules share a parent namespace: `open` brings each module's values into lexical scope, so names can shadow one another and an unqualified reference obscures its origin. Prefer qualified access (for example, `Energy.Languages.Python.pythonLanguageAdapter`) or a small named module alias. C++ `#include` does not have this meaning; `using namespace` is its corresponding scope construct and is outside this detector's current grammar coverage.
 
-**Class relatedness (Python/TypeScript/Kotlin/C++/C#).** A file containing 2 or more classes or structs is flagged when those types split into multiple families with nothing connecting them — no shared inheritance, no method signature referencing another type in the file, and no shared naming affix. Unlike the checks above, there's no minimum class count before this can fire: a class or struct is already a much stronger unit of cohesion than a single function (a whole type, not one operation), so even 2 completely unrelated types are worth flagging.
+**Class relatedness (Python/TypeScript/Kotlin/C++/C#).** A file containing 2 or more classes or structs is flagged when those types split into multiple families with nothing connecting them — no shared inheritance, no method signature or body referencing another type in the file, and no shared naming affix. Unlike the checks above, there's no minimum class count before this can fire: a class or struct is already a much stronger unit of cohesion than a single function (a whole type, not one operation), so even 2 completely unrelated types are worth flagging.
 
 Two classes are linked into the same family by any of:
 
 - *Direct inheritance* - one class's base name is the other's own name.
 - *Shared base* - both classes extend/implement the same name, even one not defined in this file at all (e.g. a whole `exceptions.py`-style file of classes that all extend `Exception` but never reference each other).
 - *Type cross-reference* - a method's signature (parameter or return type) names another class defined in the file, as with a token/token-source pair where one constructs or returns the other.
+- *Body reference* - one class's body names the other: constructing it, raising or catching it, calling its static members, or declaring it inside itself. Matching is by token text, so a same-named local also links.
 
 If the resulting graph still splits into more than one family, a naming-affix fallback (shared prefix or suffix across class names, e.g. `FooError`/`BarError`) gets one last chance to treat the whole file as one family before it's flagged. Unlike the function-count check's type-diversity signal, an unconnected class graph is only an absence of positive evidence, not a positive measurement of diversity - so it isn't treated as authoritative over naming.
 
@@ -73,7 +78,7 @@ def flatten(lst): ...
 - `energyStateAnalyzer.coherence.maxTypeDiversityRatio` (default `0.4`), maximum ratio of distinct parameter/return base types to typed functions for a file to be treated as one type-cohesive module.
 - `energyStateAnalyzer.coherence.minTypedCoverage` (default `0.5`), minimum share of a file's functions that must carry an explicit type annotation before `maxTypeDiversityRatio` is trusted; below this the detector falls back to `singleDomainNameShare`.
 - `energyStateAnalyzer.coherence.siblingOpenThreshold` (default `7`), minimum number of opened modules sharing a parent namespace before F# import scope sprawl is flagged. Raising it relaxes the sibling-open check; lowering it tightens it.
-- `energyStateAnalyzer.coherence.importBreadthThreshold` (default `10`), minimum number of distinct modules a file draws from before "import sprawl" is flagged. Raising it relaxes the breadth check; lowering it tightens it.
+- `energyStateAnalyzer.coherence.importBreadthThreshold` (default `10`), minimum number of distinct modules outside the standard library a file draws from before "import sprawl" is flagged. Raising it relaxes the breadth check; lowering it tightens it.
 - `energyStateAnalyzer.coherence.highImportBreadthThreshold` (default `15`), distinct-module count above which import sprawl is reported at high severity.
 - `energyStateAnalyzer.coherence.memberImportFanOutThreshold` (default `10`), minimum number of declarations imported from a single source before "import member fan-out" is flagged. Raising it relaxes the fan-out check; lowering it tightens it.
 - `energyStateAnalyzer.coherence.utilsFileFunctionCount` (default `8`), function count above which a file whose name contains `util`, `helper`, or `common` is flagged for function-count sprawl. Raising it relaxes the utils-file check; lowering it tightens it.

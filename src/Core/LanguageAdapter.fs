@@ -477,6 +477,12 @@ type LanguageAdapter =
         // Whether an import only assembles a public facade rather than supplying local implementation.
         // The filename is available for languages whose facade convention depends on the file role.
         IsReExport: string -> Node -> bool
+        // Whether a normalized import source names the language's standard library. Dependency breadth
+        // leaves these out: they are the platform every file stands on, not coupling the project chose.
+        IsStandardLibraryImport: string -> bool
+        // Node types that open a named module scope inside a file. Free functions are judged per such
+        // scope, because a named module is a grouping the author already made.
+        ModuleScopeTypes: NodeType list
         // Whether a node introduces a class-like scope for the file-coherence detector's
         // class-relatedness check — methods nested inside one are grouped by their enclosing class
         // instead of counted as free-standing functions. A predicate is required because C++ uses the

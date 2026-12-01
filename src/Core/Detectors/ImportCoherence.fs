@@ -80,6 +80,9 @@ let private memberImportFanOutThreshold (languageId: string) (coherence: Coheren
     else
         coherence.MemberImportFanOutThreshold
 
+/// How many distinct sources a file imports, and how many of them lie outside the standard library.
+type private ImportCounts = { Opened: int; Dependencies: int }
+
 /// Describe the selected import signal, prioritizing member fan-out, then wildcard
 /// pollution, F# sibling opens, and overall source breadth.
 let private importMessage
@@ -87,7 +90,7 @@ let private importMessage
     (hasWildcard: bool)
     (memberFanOut: (string * int) option)
     (fSharpSiblingNamespace: (string * int) option)
-    (importSourceCount: int)
+    (counts: ImportCounts)
     : string =
     match languageId, memberFanOut, fSharpSiblingNamespace with
     | _, Some(source, bindingCount), _ ->
@@ -100,13 +103,13 @@ let private importMessage
     | FSharpLanguageId, _, Some(namespaceName, siblingCount) ->
         sprintf
             "Import scope sprawl: %d modules are opened, including %d siblings beneath %s. This is a name-resolution risk: opened values can shadow one another and their origin is unclear. Prefer explicit qualified access or a small named module alias; do not split a cohesive file merely to reduce the count."
-            importSourceCount
+            counts.Opened
             siblingCount
             namespaceName
     | _ ->
         sprintf
-            "Import sprawl: %d distinct modules create a broad dependency surface. This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
-            importSourceCount
+            "Import sprawl: %d distinct modules beyond the standard library create a broad dependency surface. This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
+            counts.Dependencies
 
 /// Report the single worst import-coherence signal for a file, or None when nothing crosses a threshold.
 ///
@@ -122,6 +125,14 @@ let check
     : Violation.EnergyViolation option =
     let importSources = imports |> List.map _.Source |> Set.ofList
 
+    // decision: dependency breadth counts only sources outside the standard library. A script that
+    // imports fifteen platform modules has chosen no coupling a reader must learn; the same count of
+    // project or third-party modules has. Scope and fan-out signals still see every import.
+    let dependencyCount =
+        importSources
+        |> Set.filter (language.IsStandardLibraryImport >> not)
+        |> Set.count
+
     let hasWildcard =
         imports
         |> List.exists (fun importInfo -> importInfo.Kind = LanguageAdapter.Wildcard)
@@ -136,7 +147,7 @@ let check
         widestMemberImportFanOut imports (memberImportFanOutThreshold language.Id coherence)
 
     if
-        importSources.Count <= coherence.ImportBreadthThreshold
+        dependencyCount <= coherence.ImportBreadthThreshold
         && not hasWildcard
         && Option.isNone memberFanOut
         && Option.isNone fSharpSiblingNamespace
@@ -149,7 +160,15 @@ let check
             | None -> { Line = 0; Column = 0 }
 
         let message =
-            importMessage language.Id hasWildcard memberFanOut fSharpSiblingNamespace importSources.Count
+            importMessage
+                language.Id
+                hasWildcard
+                memberFanOut
+                fSharpSiblingNamespace
+                {
+                    Opened = importSources.Count
+                    Dependencies = dependencyCount
+                }
 
         Some
             {
@@ -157,7 +176,7 @@ let check
                 Column = position.Column
                 Type = Violation.Coherence
                 Severity =
-                    if importSources.Count > coherence.HighImportBreadthThreshold then
+                    if dependencyCount > coherence.HighImportBreadthThreshold then
                         Violation.High
                     else
                         Violation.Medium

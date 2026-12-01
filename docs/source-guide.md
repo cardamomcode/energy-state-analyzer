@@ -202,6 +202,7 @@ outcome, with helper contracts beside their definitions.
 - [RustImports.fs](../src/Languages/RustImports.fs)
 - [RustPatterns.fs](../src/Languages/RustPatterns.fs)
 - [RustValidation.fs](../src/Languages/RustValidation.fs)
+- [StandardLibrary.fs](../src/Languages/StandardLibrary.fs)
 - [TypeScript.fs](../src/Languages/TypeScript.fs)
 - [TypeScriptReExports.fs](../src/Languages/TypeScriptReExports.fs)
 - [ValidationSyntax.fs](../src/Languages/ValidationSyntax.fs)
