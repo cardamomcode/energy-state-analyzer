@@ -14,11 +14,9 @@ open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
 open Energy.Core.Analyze
-open Energy.Core.FsPath
-open Energy.Core.Paths
-open Energy.Core.TreeSitter
 open Energy.Core.Violation
 open Energy.Languages.Registry
+open Energy.Tests.GrammarCache
 
 /// One language's inline inputs: source the grammar accepts and source it cannot read completely.
 type private LanguageCase =
@@ -88,7 +86,7 @@ let private pythonCase =
 let private analyzeInline (case: LanguageCase) (source: string) =
     task {
         let language = languages.[case.LanguageId]
-        let! tree = parseWith (Path(cwd () + "/" + language.GrammarPath)) source
+        let! tree = parseSource language source
 
         return
             analyze
