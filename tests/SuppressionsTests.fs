@@ -69,6 +69,44 @@ let tests =
                     assertThat result.Violations.Length (isEqualTo 0)
             )
             test (
+                "Erlang percent comment on the same line suppresses the finding",
+                fun _ ->
+                    let result =
+                        applySuppressions
+                            [ violation 0 Nesting ]
+                            "route(Status) -> deep(Status). % esa-ignore: nesting\n"
+
+                    assertThat result.Violations.Length (isEqualTo 0)
+                    assertThat result.SuppressionNotes.Length (isEqualTo 0)
+            )
+            test (
+                "standalone Erlang double-percent directive covers its next line",
+                fun _ ->
+                    let result =
+                        applySuppressions [ violation 1 Complexity ] "%% esa-ignore: complexity\nroute(Status) -> ok.\n"
+
+                    assertThat result.Violations.Length (isEqualTo 0)
+                    assertThat result.SuppressionNotes.Length (isEqualTo 0)
+            )
+            test (
+                "Erlang file-scoped directive suppresses the named type anywhere in the file",
+                fun _ ->
+                    let result =
+                        applySuppressions
+                            [ violation 5 Coherence; violation 7 Nesting ]
+                            "-module(sample).\n%% esa-ignore-file: coherence\n"
+
+                    assertThat result.Violations.Length (isEqualTo 1)
+                    assertThat result.Violations.Head.Type (isEqualTo Nesting)
+            )
+            test (
+                "a percent operator is not a directive marker",
+                fun _ ->
+                    let result = applySuppressions [ violation 0 Magic ] "remainder = total % divisor\n"
+                    assertThat result.Violations.Length (isEqualTo 1)
+                    assertThat result.SuppressionNotes.Length (isEqualTo 0)
+            )
+            test (
                 "trailing directive does not cover its next line",
                 fun _ ->
                     let result =

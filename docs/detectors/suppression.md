@@ -12,7 +12,7 @@ A comment directive for silencing a specific violation you've reviewed and decid
 // esa-ignore-file: coherence
 ```
 
-Works with either comment style (`//` or `#`) — the marker text is what matters, not the language's comment syntax.
+Works with any of the three comment markers (`//`, `#`, or Erlang's `%`, including `%%`) — the marker text is what matters, not the language's comment syntax.
 
 - **Bare** `esa-ignore` suppresses every violation type on its line.
 - **Typed** `esa-ignore: type1, type2` only suppresses the listed types (the same strings the CLI's JSON output uses: `nesting`, `complexity`, `cognitive`, `coherence`, `magic`, `parameters`, `inversion`, `primitive-obsession`, `match-opportunity`, `logical-control-flow`, `opaque-boolean`, `parse-dont-validate`, `error-shadowing`, `recovery-dominance`, `oversized-recovery-block`, `syntax-error`).
@@ -46,7 +46,7 @@ Both show up in the editor and in every CLI report format like any other finding
 
 ## Combining with other tools' suppression comments
 
-`esa-ignore` looks for its own `#`/`//` marker anywhere on the line, so it composes fine alongside `ruff`/`pyright`/`eslint` directives as long as it gets its own leading `#`/`//` — it doesn't need to be the only thing in the comment, and it won't interfere with another tool's directive parsing or vice versa:
+`esa-ignore` looks for its own `#`/`//`/`%` marker anywhere on the line, so it composes fine alongside `ruff`/`pyright`/`eslint` directives as long as it gets its own leading marker — it doesn't need to be the only thing in the comment, and it won't interfere with another tool's directive parsing or vice versa:
 
 ```python
 x = eval(y)  # noqa: S307  # esa-ignore: magic
@@ -57,4 +57,4 @@ foo: int = 1  # type: ignore[assignment]  # esa-ignore: magic
 doThing(true);  // eslint-disable-line no-restricted-syntax // esa-ignore: opaque-boolean
 ```
 
-Tacking `esa-ignore` directly onto another tool's directive *without* its own marker does not work — `# noqa: E501 esa-ignore: parameters` is not recognized, since "esa-ignore" isn't preceded by a `#`/`//` of its own. Give it a marker of its own.
+Tacking `esa-ignore` directly onto another tool's directive *without* its own marker does not work — `# noqa: E501 esa-ignore: parameters` is not recognized, since "esa-ignore" isn't preceded by a `#`/`//`/`%` of its own. Give it a marker of its own.
