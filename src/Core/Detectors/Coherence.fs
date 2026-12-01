@@ -208,5 +208,6 @@ let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContex
 let detector: Context.Detector =
     {
         Name = "coherence"
+        IsEnabled = fun options -> options.Coherence.Enabled
         Run = analyzeFileCoherence
     }

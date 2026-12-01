@@ -327,5 +327,6 @@ let analyzePrimitiveObsession (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "primitiveObsession"
+        IsEnabled = fun options -> options.PrimitiveObsession.Enabled
         Run = analyzePrimitiveObsession
     }

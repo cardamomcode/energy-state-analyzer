@@ -67,5 +67,6 @@ let analyzeLogicalControlFlow (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "logicalControlFlow"
+        IsEnabled = fun options -> options.LogicalControlFlow.Enabled
         Run = analyzeLogicalControlFlow
     }

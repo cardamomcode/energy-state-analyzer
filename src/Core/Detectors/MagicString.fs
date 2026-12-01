@@ -118,5 +118,6 @@ let analyzeMagicStrings (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "magicString"
+        IsEnabled = fun options -> options.MagicString.Enabled
         Run = analyzeMagicStrings
     }

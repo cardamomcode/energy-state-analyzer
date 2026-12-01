@@ -75,5 +75,6 @@ let analyzeNesting (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "nesting"
+        IsEnabled = fun options -> options.Nesting.Enabled
         Run = analyzeNesting
     }

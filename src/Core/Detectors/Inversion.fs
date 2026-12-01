@@ -197,5 +197,6 @@ let analyzeInversionOpportunities (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "inversion"
+        IsEnabled = fun options -> options.Inversion.Enabled
         Run = analyzeInversionOpportunities
     }

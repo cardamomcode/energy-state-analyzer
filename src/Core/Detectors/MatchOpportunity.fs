@@ -90,5 +90,6 @@ let analyzeMatchOpportunities (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "matchOpportunity"
+        IsEnabled = fun options -> options.MatchOpportunity.Enabled
         Run = analyzeMatchOpportunities
     }

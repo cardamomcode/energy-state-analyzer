@@ -192,5 +192,6 @@ let analyzeCognitiveComplexity (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "cognitive"
+        IsEnabled = fun options -> options.Cognitive.Enabled
         Run = analyzeCognitiveComplexity
     }

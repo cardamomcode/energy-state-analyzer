@@ -80,5 +80,6 @@ let analyzeOpaqueBooleanLiteral (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "opaqueBoolean"
+        IsEnabled = fun options -> options.OpaqueBoolean.Enabled
         Run = analyzeOpaqueBooleanLiteral
     }

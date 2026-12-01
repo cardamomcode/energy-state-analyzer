@@ -153,5 +153,6 @@ let analyzeMagicNumbers (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "magicNumber"
+        IsEnabled = fun options -> options.MagicNumber.Enabled
         Run = analyzeMagicNumbers
     }
