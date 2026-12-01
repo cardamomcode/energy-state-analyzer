@@ -10,49 +10,61 @@
 module Energy.Tests.Main
 
 open type Scriptorium.Quill.Runner
+open type Scriptorium.Quill.Test
 
 // JS/Node runner. On this target Quill cannot block, so `runTests` returns 0 immediately
 // and chains `process.exit` onto the resolved promise itself — the value returned from here
 // is ignored, and no wrapper script is needed. (Idiom from Fable.Giraffe test/js/Main.fs.)
 /// Register all Scriptorium suites with the Node runner. The runner schedules asynchronous completion and
 /// chooses the eventual process exit code; its immediate return is only startup status.
+///
+/// decision: the suites run one after another. Quill starts the async cases of a parallel list together
+/// and times each from that moment, while analysis itself is synchronous, so in a fully parallel run a
+/// test's 5-second timeout also counted every other suite's work ahead of it. The whole suite takes
+/// about that long on CI, which failed late tests at random. Cases inside one suite still start
+/// together, so a single suite must stay well under the timeout.
 [<EntryPoint>]
 let main _ =
     runTests
         [
-            SpikeTests.tests
-            ConfigTests.tests
-            CPlusPlusTests.tests
-            CSharpTests.tests
-            ErlangTests.tests
-            RustTests.tests
-            TsxTests.tests
-            AnonymousCallableTests.tests
-            NestingTests.tests
-            NestingTests.gatingTests
-            CyclomaticTests.tests
-            CognitiveTests.tests
-            CoherenceTests.tests
-            MagicNumberTests.tests
-            MagicStringTests.tests
-            InversionTests.tests
-            MatchOpportunityTests.tests
-            LogicalControlFlowTests.tests
-            OpaqueBooleanTests.tests
-            ParseDontValidateTests.tests
-            ParameterCountTests.tests
-            ParameterCountTests.configOverrideTests
-            PrimitiveObsessionTests.tests
-            ErrorShadowingTests.tests
-            RecoveryRuleTests.tests
-            SuppressionsTests.tests
-            EsaignoreTests.tests
-            DetectorFixtureMatrixTests.tests
-            ReportTests.tests
-            ExtensionPresentationTests.tests
-            GrammarTests.tests
-            DebounceTests.tests
-            ParsedAnalysisTests.tests
-            SyntaxErrorTests.tests
-            RuleSelectionTests.tests
+            testSequenced (
+                "Energy State Analyzer",
+                [
+                    SpikeTests.tests
+                    ConfigTests.tests
+                    CPlusPlusTests.tests
+                    CSharpTests.tests
+                    ErlangTests.tests
+                    RustTests.tests
+                    TsxTests.tests
+                    AnonymousCallableTests.tests
+                    NestingTests.tests
+                    NestingTests.gatingTests
+                    CyclomaticTests.tests
+                    CognitiveTests.tests
+                    CoherenceTests.tests
+                    MagicNumberTests.tests
+                    MagicStringTests.tests
+                    InversionTests.tests
+                    MatchOpportunityTests.tests
+                    LogicalControlFlowTests.tests
+                    OpaqueBooleanTests.tests
+                    ParseDontValidateTests.tests
+                    ParameterCountTests.tests
+                    ParameterCountTests.configOverrideTests
+                    PrimitiveObsessionTests.tests
+                    ErrorShadowingTests.tests
+                    RecoveryRuleTests.tests
+                    SuppressionsTests.tests
+                    EsaignoreTests.tests
+                    DetectorFixtureMatrixTests.tests
+                    ReportTests.tests
+                    ExtensionPresentationTests.tests
+                    GrammarTests.tests
+                    DebounceTests.tests
+                    ParsedAnalysisTests.tests
+                    SyntaxErrorTests.tests
+                    RuleSelectionTests.tests
+                ]
+            )
         ]
