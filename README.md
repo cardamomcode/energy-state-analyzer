@@ -6,7 +6,7 @@ Visualizes "energy states" in Python, F#, TypeScript, Kotlin, C++, C#, Erlang, a
 
 ## Features
 
-Real-time analysis of the active Python, F#, TypeScript, Kotlin, C++, C#, Erlang, or Rust file, re-run on every edit and on editor focus change, via these detectors (see [docs/detectors](docs/detectors/README.md) for full detail on each):
+Real-time analysis of the active Python, F#, TypeScript, Kotlin, C++, C#, Erlang, or Rust file, re-run when typing pauses and on editor focus change, via these detectors (see [docs/detectors](docs/detectors/README.md) for full detail on each):
 
 - [Cyclomatic complexity](docs/detectors/cyclomatic-complexity.md), too many independent execution paths.
 - [Cognitive complexity](docs/detectors/cognitive-complexity.md), too hard to read due to nesting.

@@ -50,6 +50,7 @@ let main _ =
             ReportTests.tests
             ExtensionPresentationTests.tests
             GrammarTests.tests
+            DebounceTests.tests
             ParsedAnalysisTests.tests
             SyntaxErrorTests.tests
             RuleSelectionTests.tests

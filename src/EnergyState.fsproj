@@ -99,6 +99,7 @@
     <Compile Include="Extension/Decorations.fs" />
     <Compile Include="Extension/DiagnosticModel.fs" />
     <Compile Include="Extension/Diagnostics.fs" />
+    <Compile Include="Extension/Debounce.fs" />
     <Compile Include="Extension/Extension.fs" />
     <Compile Include="CliNode.fs" />
     <Compile Include="CliRuntime.fs" />
