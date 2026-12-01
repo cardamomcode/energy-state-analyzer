@@ -47,7 +47,17 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
     "maxLargeFunctions": 5,
     "singleDomainNameShare": 0.7,
     "maxTypeDiversityRatio": 0.4,
-    "minTypedCoverage": 0.5
+    "minTypedCoverage": 0.5,
+    "largeFunctionSeverityMultiplier": 1.5,
+    "utilsFileFunctionCount": 8,
+    "genericFunctionCount": 12,
+    "highFunctionCount": 15,
+    "importBreadthThreshold": 10,
+    "highImportBreadthThreshold": 15,
+    "memberImportFanOutThreshold": 10,
+    "siblingOpenThreshold": 7,
+    "godClassMethodCountMedium": 15,
+    "godClassMethodCountHigh": 25
   },
   "matchOpportunity": { "minBranches": 3 },
   "errorShadowing": {
@@ -90,6 +100,16 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `coherence` | `singleDomainNameShare` | `0.7` | Share of a file's functions sharing a leading name word to treat the file as one coherent domain and skip the function-count sprawl check. |
 | `coherence` | `maxTypeDiversityRatio` | `0.4` | Max ratio of distinct parameter/return base types to typed functions, a stronger cohesion signal when type annotations are trustworthy. |
 | `coherence` | `minTypedCoverage` | `0.5` | Minimum share of functions with explicit param/return-type annotations before `maxTypeDiversityRatio` is trusted; below it the detector falls back to `singleDomainNameShare`. |
+| `coherence` | `largeFunctionSeverityMultiplier` | `1.5` | A large-function finding is high energy instead of medium when the number of large functions exceeds `maxLargeFunctions` times this value (more than 7 with the defaults). |
+| `coherence` | `utilsFileFunctionCount` | `8` | Function count above which a file whose name contains `util`, `helper`, or `common` is flagged for function-count sprawl. |
+| `coherence` | `genericFunctionCount` | `12` | Function count above which any other file is flagged for function-count sprawl, unless its names or types show a single domain. |
+| `coherence` | `highFunctionCount` | `15` | Function count above which a function-count sprawl finding is high energy instead of medium. |
+| `coherence` | `importBreadthThreshold` | `10` | Number of distinct imported modules above which a file is flagged for import sprawl. |
+| `coherence` | `highImportBreadthThreshold` | `15` | Number of distinct imported modules above which an import finding is high energy instead of medium. |
+| `coherence` | `memberImportFanOutThreshold` | `10` | Number of members imported from one module at which the file is flagged for member fan-out. Kotlin ignores this key and uses a fixed bar of 30. |
+| `coherence` | `siblingOpenThreshold` | `7` | F# only: number of opened modules sharing one parent namespace at which the file is flagged for import scope sprawl. |
+| `coherence` | `godClassMethodCountMedium` | `15` | Method count a class must exceed before it is measured as a possible [god class](detectors/god-class.md). |
+| `coherence` | `godClassMethodCountHigh` | `25` | Method count above which a god-class finding is high energy instead of medium. |
 | `matchOpportunity` | `minBranches` | `3` | Branches (if + elif/else-if) keyed on the same variable an chain must have before it's flagged as a match/switch opportunity. |
 | `errorShadowing.protectedScope` | `threshold` | `0.5` | Share of a function's logical items inside one protected try region at which it is flagged as medium energy. |
 | `errorShadowing.protectedScope` | `highThreshold` | `0.7` | Share at which protected scope is high energy. |
@@ -104,7 +124,7 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `magicString` | `minDuplicates` | `2` | Times the same string literal must recur at a decision point before it's flagged. |
 | `magicString` | `allowlist` | `["", "utf-8", "__main__"]` | String literals never flagged as magic strings, regardless of context. The `enabled` toggle stays in VS Code settings. |
 
-The coherence ratios (`singleDomainNameShare`, `maxTypeDiversityRatio`, `minTypedCoverage`) are floats between `0` and `1`; the thresholds are plain integers.
+The coherence ratios (`singleDomainNameShare`, `maxTypeDiversityRatio`, `minTypedCoverage`) are floats between `0` and `1`, and `largeFunctionSeverityMultiplier` is a float; every other threshold and count is a plain integer. Most counts are exceeded ("above"); `memberImportFanOutThreshold` and `siblingOpenThreshold` are met ("at"). See [File coherence](detectors/file-coherence.md) for how the signals combine.
 
 ### Allowlists are unioned, not replaced
 
