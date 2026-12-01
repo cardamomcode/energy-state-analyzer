@@ -48,7 +48,8 @@ let private merge (left: Collected) (right: Collected) : Collected =
         FreeFunctions = left.FreeFunctions @ right.FreeFunctions
         Classes = left.Classes @ right.Classes
         Imports = left.Imports @ right.Imports
-        FirstImportNode = Option.orElse left.FirstImportNode right.FirstImportNode
+        // Option.orElse returns its second argument when that is Some, so the earlier subtree goes last.
+        FirstImportNode = Option.orElse right.FirstImportNode left.FirstImportNode
     }
 
 /// Add a direct module responsibility to the free-function collection.
@@ -116,23 +117,51 @@ let private collectStructure language fileName node currentClass : Collected =
         }
     | None -> empty
 
+/// Where the walk currently is: the nearest enclosing class, and whether a callable encloses the node.
+type private Scope =
+    {
+        Class: ClassRelatedness.ClassInfo option
+        InsideCallable: bool
+    }
+
 /// Recursively collect coherence responsibilities and structural signals exactly once per node.
 ///
 /// invariant: a class replaces inherited class context for its subtree, so its methods never leak
-/// into FreeFunctions.
-let rec private traverse language fileName node enclosingClass : Collected =
+/// into FreeFunctions, and a nested class owns its own methods rather than lending them to the outer one.
+///
+/// decision: a named function defined inside another callable is that callable's implementation
+/// detail, like a closure or a function-local lambda, so it adds no file or class responsibility.
+/// A class defined inside a callable starts a fresh boundary and its methods still count.
+let rec private traverse language fileName node (scope: Scope) : Collected =
     let currentClass = classAt language node
-    let childClass = Option.orElse currentClass enclosingClass
+    let views = language.GetCallableViews node
+
+    let ownCallables =
+        if scope.InsideCallable then
+            []
+        else
+            views |> List.map (collectCallable scope.Class)
 
     let own =
-        language.GetCallableViews node
-        |> List.map (collectCallable enclosingClass)
+        ownCallables
         |> List.fold merge (collectStructure language fileName node currentClass)
 
+    let childScope =
+        match currentClass with
+        | Some _ ->
+            {
+                Class = currentClass
+                InsideCallable = false
+            }
+        | None ->
+            { scope with
+                InsideCallable = scope.InsideCallable || not views.IsEmpty
+            }
+
     TreeSitter.nodeChildren node
-    |> List.map (fun child -> traverse language fileName child childClass)
+    |> List.map (fun child -> traverse language fileName child childScope)
     |> List.fold merge own
 
 /// Collect all inputs needed by file-coherence scoring from one parsed syntax tree.
 let collect (tree: TreeSitter.Node) (language: LanguageAdapter.LanguageAdapter) (fileName: string) : Collected =
-    traverse language fileName tree None
+    traverse language fileName tree { Class = None; InsideCallable = false }

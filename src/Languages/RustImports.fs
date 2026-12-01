@@ -78,12 +78,16 @@ let private memberImport prefix item =
         ]
     | _ -> []
 
+/// Join a nested use-tree path onto the path of the group that contains it.
+let private qualify prefix path =
+    if prefix = "" then path else prefix + "::" + path
+
 /// Retain wildcard scope pollution with its complete source path.
 let private wildcardImport prefix item =
     let source =
         nodeNamedChildren item
         |> List.tryHead
-        |> Option.map nodeText
+        |> Option.map (nodeText >> qualify prefix)
         |> Option.defaultValue prefix
 
     [
@@ -108,9 +112,16 @@ let rec private readUseTree prefix item =
 ///
 /// decision: the dependency-breadth metric counts the group source once, while a nested
 /// wildcard still carries scope-pollution evidence.
+///
+/// decision: a name reached through a nested path keeps that path in its imported name, so
+/// `use a::{b::{X, Y}, c::Z}` binds `b::X`, `b::Y` and `c::Z` from `a`. Member fan-out can then
+/// attribute each name to the module that supplies it instead of reading one tidy tree as a wide
+/// import from a root that exports none of them.
 and private scopedImport prefix item =
     let source =
-        nodeField "path" item |> Option.map nodeText |> Option.defaultValue prefix
+        nodeField "path" item
+        |> Option.map (nodeText >> qualify prefix)
+        |> Option.defaultValue prefix
 
     let members =
         nodeField "list" item
@@ -126,11 +137,24 @@ and private scopedImport prefix item =
         else
             Members
 
+    /// Spell a member's bindings relative to this group's source.
+    let relativeBindings (info: ImportInfo) =
+        if info.Source.StartsWith(source + "::", System.StringComparison.Ordinal) then
+            let nestedPath = info.Source.Substring(source.Length + 2)
+
+            info.Bindings
+            |> List.map (fun binding ->
+                { binding with
+                    ImportedName = nestedPath + "::" + binding.ImportedName
+                })
+        else
+            info.Bindings
+
     [
         {
             Kind = kind
             Source = source
-            Bindings = members |> List.collect (fun info -> info.Bindings)
+            Bindings = members |> List.collect relativeBindings
         }
     ]
 

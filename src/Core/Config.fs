@@ -469,7 +469,6 @@ type FileConfig =
 /// decision: property access stays as an [<Emit>] binding rather than casting through a Map, so
 /// arbitrary nested JSON navigates without Fable turning plain objects into .NET Maps.
 [<Emit("$0[$1]")>]
-//esa-ignore: coherence
 let private getProp (value: obj) (key: string) : obj = nativeOnly
 
 /// Recognize null or missing JavaScript properties at the JSON configuration boundary.

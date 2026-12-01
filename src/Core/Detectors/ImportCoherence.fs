@@ -40,16 +40,31 @@ let private mostOpenedFSharpSiblingNamespace
     |> List.sortByDescending snd
     |> List.tryHead
 
-/// Count member bindings per import source and return the largest source meeting the inclusive fan-out
-/// threshold, or None.
+/// Name the module that supplies an imported member.
+///
+/// decision: a Rust use tree records a nested member with its path (`b::X` from `a`), so the
+/// supplying module is the source extended by that path. A plain name comes from the source itself.
+let private supplyingModule (source: string) (binding: LanguageAdapter.ImportBinding) : string =
+    match binding.ImportedName.LastIndexOf("::", System.StringComparison.Ordinal) with
+    | -1 -> source
+    | separator -> source + "::" + binding.ImportedName.Substring(0, separator)
+
+/// Count distinct member names per supplying module and return the largest one meeting the
+/// inclusive fan-out threshold, or None.
+///
+/// decision: a name imported again, for example by a function-local import repeated in several
+/// functions, adds no vocabulary, so each imported name counts once per source.
 let private widestMemberImportFanOut
     (imports: LanguageAdapter.ImportInfo list)
     (memberImportFanOutThreshold: int)
     : (string * int) option =
     imports
     |> List.filter (fun importInfo -> importInfo.Kind = LanguageAdapter.Members)
-    |> List.collect (fun importInfo -> importInfo.Bindings |> List.map (fun _ -> importInfo.Source))
-    |> List.countBy id
+    |> List.collect (fun importInfo ->
+        importInfo.Bindings
+        |> List.map (fun binding -> supplyingModule importInfo.Source binding, binding.ImportedName))
+    |> List.distinct
+    |> List.countBy fst
     |> List.filter (fun (_, count) -> count >= memberImportFanOutThreshold)
     |> List.sortByDescending snd
     |> List.tryHead

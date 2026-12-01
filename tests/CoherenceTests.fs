@@ -167,6 +167,78 @@ let private buildTest (languageLabel: string) (language: LanguageAdapter) (ext: 
             ))
     )
 
+/// Run the full pipeline on a Python coherence fixture and return its coherence findings.
+let private pythonCoherence (fixtureStem: string) =
+    task {
+        let fixture = "python/coherence/" + fixtureStem + ".py"
+        let! source, tree = parseFixture Python.pythonLanguageAdapter fixture
+        assertThat (Energy.Core.TreeSitter.nodeHasError tree) isFalse
+
+        let findings = analyzeFixture source tree Python.pythonLanguageAdapter fixture
+        assertValidPositions findings source
+        return coherenceHits findings
+    }
+
+/// Fixtures that once read as sprawl only because the same responsibility was counted several times.
+let private countedOnceTests =
+    [
+        "Python: a function-local import repeated in every method is one imported name", "repeated_local_import"
+        "Python: functions defined inside other functions add no file responsibility", "nested_functions"
+        "Python: overload stubs count once with their implementation", "overloads"
+    ]
+    |> List.map (fun (name, fixtureStem) ->
+        testAsync (
+            name,
+            fun _ ->
+                toAsync (
+                    task {
+                        let! hits = pythonCoherence fixtureStem
+                        assertThat (hits |> List.map _.Message) (isEqualTo [])
+                    }
+                )
+        ))
+
+/// An import finding points at the file's first import, where a reader starts.
+let private importAnchorTest =
+    testAsync (
+        "Python: an import finding is anchored on the first import in the file",
+        fun _ ->
+            toAsync (
+                task {
+                    let! hits = pythonCoherence "import_anchor"
+                    assertThat (hits |> List.map _.Line) (isEqualTo [ 1 ])
+                }
+            )
+    )
+
+/// A nested class is its own responsibility boundary.
+let private nestedClassTest =
+    testAsync (
+        "Python: a nested class owns its methods instead of lending them to the outer class",
+        fun _ ->
+            toAsync (
+                task {
+                    let fixture = "python/coherence/nested_class.py"
+                    let! _, tree = parseFixture Python.pythonLanguageAdapter fixture
+
+                    let collected =
+                        Energy.Core.CoherenceCollection.collect tree Python.pythonLanguageAdapter fixture
+
+                    let methodNames =
+                        collected.Classes
+                        |> List.map (fun cls -> cls.Name, cls.Methods |> Seq.choose _.BindingName |> List.ofSeq)
+
+                    assertThat
+                        methodNames
+                        (isEqualTo
+                            [
+                                Some "Ledger", [ "balance"; "append" ]
+                                Some "Entry", [ "amount"; "memo"; "posted" ]
+                            ])
+                }
+            )
+    )
+
 /// A real facade or initializer whose imports either do or do not supply implementation work.
 type private ReExportCase =
     {
@@ -1046,4 +1118,6 @@ let tests =
         @ boundCallableTests
         @ staticBoundCallableTests
         @ reExportTests
+        @ countedOnceTests
+        @ [ importAnchorTest; nestedClassTest ]
     )
