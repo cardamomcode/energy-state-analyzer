@@ -843,7 +843,8 @@ let private rustModuleTests =
 
                         let starts =
                             List.zip (hits |> List.map _.Message |> List.truncate case.Messages.Length) case.Messages
-                            |> List.filter (fun (message, expected) -> message.StartsWith expected)
+                            |> List.filter (fun (message, expected) ->
+                                message.StartsWith(expected, System.StringComparison.Ordinal))
 
                         assertThat
                             (hits |> List.length, starts.Length)
