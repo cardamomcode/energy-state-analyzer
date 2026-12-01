@@ -56,10 +56,12 @@
     <Compile Include="Core/NamingCohesion.fs" />
     <Compile Include="Core/Detectors/ParameterCount.fs" />
     <Compile Include="Core/TypeCohesion.fs" />
+    <Compile Include="Core/ReferenceCohesion.fs" />
     <Compile Include="Core/Detectors/ClassRelatedness.fs" />
     <Compile Include="Core/CoherenceCollection.fs" />
     <Compile Include="Core/Detectors/ImportCoherence.fs" />
     <Compile Include="Core/Detectors/TestFile.fs" />
+    <Compile Include="Core/Detectors/FunctionSprawl.fs" />
     <Compile Include="Core/Detectors/Coherence.fs" />
     <Compile Include="Core/Detectors/MagicNumber.fs" />
     <Compile Include="Core/Detectors/MagicStringDecisionPoints.fs" />

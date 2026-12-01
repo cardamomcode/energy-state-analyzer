@@ -188,6 +188,7 @@ let private countedOnceTests =
         "Python: a test file is not judged on function size or helper classes", "tests/test_pipeline"
         "Python: a class that raises and catches another is related to it", "body_reference"
         "Python: standard-library imports are not dependency breadth", "stdlib_imports"
+        "Python: functions that hand work to one another are one unit", "collaborating_functions"
     ]
     |> List.map (fun (name, fixtureStem) ->
         testAsync (
@@ -252,6 +253,176 @@ let private nestedModuleTests =
                 )
         )
     ]
+
+/// One expected coherence finding: its severity, its zero-based line, and text its message must contain.
+type private ExpectedFinding =
+    {
+        Severity: Severity
+        Line: int
+        Fragments: string list
+    }
+
+/// A Python fixture and the coherence findings it must produce, in report order.
+type private EvidenceCase =
+    {
+        Name: string
+        Fixture: string
+        Expected: ExpectedFinding list
+    }
+
+/// Assert a Python fixture's coherence findings match the expectations, in report order.
+let private evidenceTest (case: EvidenceCase) =
+    let expected = case.Expected
+
+    testAsync (
+        case.Name,
+        fun _ ->
+            toAsync (
+                task {
+                    let! hits = pythonCoherence case.Fixture
+
+                    assertThat
+                        (hits |> List.map (fun hit -> hit.Severity, hit.Line))
+                        (isEqualTo (expected |> List.map (fun finding -> finding.Severity, finding.Line)))
+
+                    for hit, finding in List.zip hits expected do
+                        let missing = finding.Fragments |> List.filter (hit.Message.Contains >> not)
+                        assertThat missing (isEqualTo [])
+                }
+            )
+    )
+
+/// Findings say where the file comes apart, and their severity follows the signal they report.
+let private evidenceTests =
+    [
+        evidenceTest
+            {
+                Name = "Python: a function-count finding names the groups that never reference one another"
+                Fixture = "two_groups"
+                Expected =
+                    [
+                        {
+                            Severity = Medium
+                            Line = 3
+                            Fragments =
+                                [
+                                    "13 functions in one file."
+                                    "They form 6 groups that never reference one another"
+                                    "{price_order, apply_discount, add_tax, round_total, …}"
+                                    "{render_badge, pick_colour, fit_label, draw_outline}"
+                                    "4 stand alone"
+                                ]
+                        }
+                    ]
+            }
+        evidenceTest
+            {
+                Name = "Python: measured type diversity past the high bar is high and names the types"
+                Fixture = "typed_grab_bag"
+                Expected =
+                    [
+                        {
+                            Severity = High
+                            Line = 3
+                            Fragments =
+                                [
+                                    "16 functions in one file spanning 16 unrelated types"
+                                    "most used: Badge ×1, Cursor ×1, Draft ×1"
+                                    "None of them reference one another."
+                                ]
+                        }
+                    ]
+            }
+        evidenceTest
+            {
+                Name = "Python: a large-function finding names the longest functions"
+                Fixture = "pipeline_checks"
+                Expected =
+                    [
+                        {
+                            Severity = Medium
+                            Line = 16
+                            Fragments =
+                                [
+                                    "7 functions exceed 20 lines; the longest are long_case (22), test_take_case (22)"
+                                ]
+                        }
+                        {
+                            Severity = Medium
+                            Line = 4
+                            Fragments = [ "{PipelineError} vs {Recorder}" ]
+                        }
+                    ]
+            }
+        evidenceTest
+            {
+                Name = "Python: fan-out and breadth are separate findings, each on the import that causes it"
+                Fixture = "two_import_signals"
+                Expected =
+                    [
+                        {
+                            Severity = Medium
+                            Line = 13
+                            Fragments = [ "Import member fan-out: 10 declarations from example.services" ]
+                        }
+                        {
+                            Severity = Medium
+                            Line = 1
+                            Fragments =
+                                [
+                                    "Import sprawl: 12 distinct modules beyond the standard library"
+                                    "Most come from app.core (6), vendor (5)."
+                                ]
+                        }
+                    ]
+            }
+        evidenceTest
+            {
+                Name = "Python: fan-out at twice the bar is high"
+                Fixture = "wide_fan_out"
+                Expected =
+                    [
+                        {
+                            Severity = High
+                            Line = 1
+                            Fragments = [ "20 declarations from example.services" ]
+                        }
+                    ]
+            }
+        evidenceTest
+            {
+                Name = "Python: a wildcard finding names the scope it opens"
+                Fixture = "wildcard_import"
+                Expected =
+                    [
+                        {
+                            Severity = Medium
+                            Line = 0
+                            Fragments = [ "Import scope pollution"; "(example.services)" ]
+                        }
+                    ]
+            }
+    ]
+
+/// A count with no measured diversity and no admitting filename stays medium however large.
+let private unmeasuredCountStaysMedium =
+    testAsync (
+        "F#: twenty untyped functions with no evidence of a grab-bag are medium, not high",
+        fun _ ->
+            toAsync (
+                task {
+                    let fixture = "fsharp/coherence/FlatModule.fs"
+                    let! source, tree = parseFixture FSharp.fSharpLanguageAdapter fixture
+
+                    let severities =
+                        analyzeFixture source tree FSharp.fSharpLanguageAdapter fixture
+                        |> coherenceHits
+                        |> List.map _.Severity
+
+                    assertThat severities (isEqualTo [ Medium ])
+                }
+            )
+    )
 
 /// Each language's standard library is told apart from project and third-party sources.
 let private standardLibraryTest =
@@ -1215,4 +1386,6 @@ let tests =
             standardLibraryTest
         ]
         @ nestedModuleTests
+        @ evidenceTests
+        @ [ unmeasuredCountStaysMedium ]
     )
