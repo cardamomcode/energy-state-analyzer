@@ -18,16 +18,16 @@ open Energy.Extension.ConfigurationValues
 open Energy.Extension.DecorationModel
 open Energy.Extension.DiagnosticModel
 
-/// Construct a detached finding with the supplied scenario values so presentation or suppression behavior
-/// can be tested without parsing source.
-let private violation line column severity violationType message hotspots =
+/// Construct a detached finding without hotspots from the supplied scenario values so presentation or
+/// suppression behavior can be tested without parsing source.
+let private violation line column severity violationType message =
     {
         Line = line
         Column = column
         Type = violationType
         Severity = severity
         Message = message
-        Hotspots = hotspots
+        Hotspots = []
     }
 
 /// Setting reader that returns every supplied fallback, modeling an editor with no setting overrides.
@@ -139,9 +139,9 @@ let tests =
                 fun _ ->
                     let findings =
                         [
-                            violation 2 4 Medium ErrorShadowing "Broad protected scope" []
-                            violation 2 4 High RecoveryDominance "Recovery dominance" []
-                            violation 8 4 Medium OversizedRecoveryBlock "Oversized recovery block" []
+                            violation 2 4 Medium ErrorShadowing "Broad protected scope"
+                            violation 2 4 High RecoveryDominance "Recovery dominance"
+                            violation 8 4 Medium OversizedRecoveryBlock "Oversized recovery block"
                         ]
 
                     let specs = diagnosticSpecs findings
@@ -155,9 +155,9 @@ let tests =
             test (
                 "maps violation categories to their editor ranges and rejects malformed colors",
                 fun _ ->
-                    let coherence = violation 2 8 High Coherence "sprawl" []
-                    let complexity = violation 3 6 Medium Complexity "complex" []
-                    let element = violation 4 6 Low Magic "magic" []
+                    let coherence = violation 2 8 High Coherence "sprawl"
+                    let complexity = violation 3 6 Medium Complexity "complex"
+                    let element = violation 4 6 Low Magic "magic"
 
                     assertThat
                         (rangeFor "  class Thing:" coherence)
@@ -195,13 +195,9 @@ let tests =
                 "normalizes complexity heat per violation and ignores out-of-range hotspots",
                 fun _ ->
                     let complex =
-                        violation
-                            0
-                            0
-                            Medium
-                            Complexity
-                            "complex"
-                            [ { Line = 1; Weight = 1 }; { Line = 2; Weight = 4 }; { Line = 9; Weight = 4 } ]
+                        { violation 0 0 Medium Complexity "complex" with
+                            Hotspots = [ { Line = 1; Weight = 1 }; { Line = 2; Weight = 4 }; { Line = 9; Weight = 4 } ]
+                        }
 
                     let ranges =
                         heatRanges
@@ -221,9 +217,9 @@ let tests =
                     let specs =
                         diagnosticSpecs
                             [
-                                violation 8 12 Low Magic "magic" []
-                                violation 8 4 High Complexity "complex" []
-                                violation 8 7 Medium Nesting "nested" []
+                                violation 8 12 Low Magic "magic"
+                                violation 8 4 High Complexity "complex"
+                                violation 8 7 Medium Nesting "nested"
                             ]
 
                     let spec = List.exactlyOne specs

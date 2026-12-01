@@ -157,28 +157,28 @@ let tests =
 
                             /// Count the named function's primitive-obsession findings matching the
                             /// supplied message fragment.
-                            let hits (name: string) (message: string) =
-                                violationsIn violations (findFunctionRange source (FunctionName name))
+                            let hits (name: FunctionName) (message: string) =
+                                violationsIn violations (findFunctionRange source name)
                                 |> List.filter (fun v -> v.Type = PrimitiveObsession && v.Message.Contains(message))
                                 |> List.length
 
                             // Bug 1 (false positive): an `and`-binding's two heads share the variable name `x`
                             // but each head has fewer than three literals, so neither is stringly-typed.
-                            assertThat (hits "cleanAndBindingHead" "Stringly-typed") (isEqualTo 0)
-                            assertThat (hits "cleanAndBindingTail" "Stringly-typed") (isEqualTo 0)
+                            assertThat (hits (FunctionName "cleanAndBindingHead") "Stringly-typed") (isEqualTo 0)
+                            assertThat (hits (FunctionName "cleanAndBindingTail") "Stringly-typed") (isEqualTo 0)
                             // Bug 1 (false negative): the second head's swap-risk pair is analyzed.
-                            assertThat (hits "flaggedAndBindingPair" "swap") (isEqualTo 1)
+                            assertThat (hits (FunctionName "flaggedAndBindingPair") "swap") (isEqualTo 1)
                             // Bug 1 (still flagged): a genuinely stringly-typed head is still caught, and its
                             // sibling head (one literal) is not.
-                            assertThat (hits "flaggedAndBindingStrings" "Stringly-typed") (isEqualTo 1)
-                            assertThat (hits "andBindingStringsTail" "Stringly-typed") (isEqualTo 0)
+                            assertThat (hits (FunctionName "flaggedAndBindingStrings") "Stringly-typed") (isEqualTo 1)
+                            assertThat (hits (FunctionName "andBindingStringsTail") "Stringly-typed") (isEqualTo 0)
                             // Bug 2 (postfix-type barrier): `b: string option` separates `a` and `c`, so they
                             // are not a consecutive same-typed pair.
-                            assertThat (hits "cleanPostfixTypeBarrier" "swap") (isEqualTo 0)
+                            assertThat (hits (FunctionName "cleanPostfixTypeBarrier") "swap") (isEqualTo 0)
                             // Bug 3 (named-arg calls): `name = "..."` is a labeled argument, not a comparison.
-                            assertThat (hits "cleanNamedArgumentCalls" "Stringly-typed") (isEqualTo 0)
+                            assertThat (hits (FunctionName "cleanNamedArgumentCalls") "Stringly-typed") (isEqualTo 0)
                             // Gap 1 (match on strings): the idiomatic match dispatch is flagged.
-                            assertThat (hits "flaggedMatchStringDispatch" "Stringly-typed") (isEqualTo 1)
+                            assertThat (hits (FunctionName "flaggedMatchStringDispatch") "Stringly-typed") (isEqualTo 1)
                         }
                     )
             )

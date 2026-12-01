@@ -45,20 +45,8 @@ let private expectationsFor
     else
         expectations
 
-/// Build the shared Python, TypeScript, TSX, F#, Kotlin, C++, and C# rows with empty expectations; Erlang
-/// and Rust cases are supplied separately where applicable.
-let private allLanguages python typeScript fsharp kotlin cPlusPlus cSharp =
-    [
-        fixture "Python" Python.pythonLanguageAdapter python []
-        fixture "TypeScript" TypeScript.typeScriptLanguageAdapter typeScript []
-        fixture "TSX" TypeScript.tsxLanguageAdapter typeScript []
-        fixture "F#" FSharp.fSharpLanguageAdapter fsharp []
-        fixture "Kotlin" Kotlin.kotlinLanguageAdapter kotlin []
-        fixture "C++" CPlusPlus.cPlusPlusLanguageAdapter cPlusPlus []
-        fixture "C#" CSharp.cSharpLanguageAdapter cSharp []
-    ]
-
-/// Language-specific relative fixture names, with TypeScript also supplying the TSX grammar case.
+/// Language-specific fixture names relative to each language's fixture folder, with TypeScript also
+/// supplying the TSX grammar case.
 type private FixturePaths =
     {
         Python: string
@@ -69,16 +57,23 @@ type private FixturePaths =
         CSharp: string
     }
 
-/// Prefix fixture filenames with their language folders and attach the common expectations, adapting C#
-/// names.
+/// Build the shared Python, TypeScript, TSX, F#, Kotlin, C++, and C# rows with empty expectations,
+/// prefixing each fixture name with its language folder; Erlang and Rust cases are supplied separately
+/// where applicable.
+let private allLanguages (paths: FixturePaths) =
+    [
+        fixture "Python" Python.pythonLanguageAdapter ("python/" + paths.Python) []
+        fixture "TypeScript" TypeScript.typeScriptLanguageAdapter ("typescript/" + paths.TypeScript) []
+        fixture "TSX" TypeScript.tsxLanguageAdapter ("typescript/" + paths.TypeScript) []
+        fixture "F#" FSharp.fSharpLanguageAdapter ("fsharp/" + paths.FSharp) []
+        fixture "Kotlin" Kotlin.kotlinLanguageAdapter ("kotlin/" + paths.Kotlin) []
+        fixture "C++" CPlusPlus.cPlusPlusLanguageAdapter ("cpp/" + paths.CPlusPlus) []
+        fixture "C#" CSharp.cSharpLanguageAdapter ("csharp/" + paths.CSharp) []
+    ]
+
+/// Attach the common expectations to every shared language row, adapting C# names.
 let private commonCases (paths: FixturePaths) expectations =
-    allLanguages
-        ("python/" + paths.Python)
-        ("typescript/" + paths.TypeScript)
-        ("fsharp/" + paths.FSharp)
-        ("kotlin/" + paths.Kotlin)
-        ("cpp/" + paths.CPlusPlus)
-        ("csharp/" + paths.CSharp)
+    allLanguages paths
     |> List.map (fun item ->
         { item with
             Expectations = expectationsFor item.Language expectations
@@ -584,12 +579,14 @@ let tests =
 
     let opaqueBoolean =
         allLanguages
-            "python/opaque_boolean.py"
-            "typescript/opaqueBoolean.ts"
-            "fsharp/OpaqueBoolean.fs"
-            "kotlin/OpaqueBoolean.kt"
-            "cpp/opaque_boolean.cpp"
-            "csharp/OpaqueBoolean.cs"
+            {
+                Python = "opaque_boolean.py"
+                TypeScript = "opaqueBoolean.ts"
+                FSharp = "OpaqueBoolean.fs"
+                Kotlin = "OpaqueBoolean.kt"
+                CPlusPlus = "opaque_boolean.cpp"
+                CSharp = "OpaqueBoolean.cs"
+            }
         |> List.map (fun item ->
             let labeledScenario =
                 match item.Language.Id with
@@ -890,12 +887,14 @@ let tests =
 
     let errorShadowing =
         allLanguages
-            "python/error_shadowing.py"
-            "typescript/errorShadowing.ts"
-            "fsharp/ErrorShadowing.fs"
-            "kotlin/errorShadowing.kt"
-            "cpp/error_shadowing.cpp"
-            "csharp/ErrorShadowing.cs"
+            {
+                Python = "error_shadowing.py"
+                TypeScript = "errorShadowing.ts"
+                FSharp = "ErrorShadowing.fs"
+                Kotlin = "errorShadowing.kt"
+                CPlusPlus = "error_shadowing.cpp"
+                CSharp = "ErrorShadowing.cs"
+            }
         |> List.map (fun item ->
             { item with
                 Expectations =

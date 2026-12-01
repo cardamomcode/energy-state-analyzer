@@ -17,7 +17,6 @@ open Energy.Core.TreeSitter
 open Energy.Core.Violation
 open Energy.Core.Analyze
 open Energy.Core.Detectors.Cyclomatic
-open Energy.Core.Detectors.Cognitive
 open Energy.Languages
 open Energy.Tests.CallableTestUtils
 open Energy.Tests.TestUtils
@@ -192,7 +191,9 @@ let private boundaryTests =
                             (isEqualTo "High cyclomatic complexity: 2. Consider breaking down this function.")
 
                         let cognitive =
-                            (analyzeCognitiveComplexity context).Violations |> violationsIn <| range
+                            (Energy.Core.Detectors.Cognitive.analyzeCognitiveComplexity context).Violations
+                            |> violationsIn
+                            <| range
                             |> List.filter (fun violation -> violation.Type = Cognitive)
 
                         assertThat cognitive.Length (isEqualTo 2)
