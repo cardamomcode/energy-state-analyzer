@@ -77,6 +77,18 @@ let private cases =
             Expected = true
         }
         {
+            Name = "middle pieces in the wrong order do not match"
+            Pattern = "a*c*d*e"
+            Relative = "src/adce"
+            Expected = false
+        }
+        {
+            Name = "a bare star matches every basename"
+            Pattern = "*"
+            Relative = "src/api/users.ts"
+            Expected = true
+        }
+        {
             Name = "middle piece must fit before the suffix"
             Pattern = "a*cd*d"
             Relative = "src/acd"
