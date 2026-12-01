@@ -177,3 +177,10 @@ let typeCohesionResult
             }
 
         Measured measuredResult
+
+/// Count how many callables touch each base type, most used first, ties in name order.
+let typeUsage (callables: CallableView list) (language: LanguageAdapter) : (string * int) list =
+    callables
+    |> List.collect (fun callable -> collectTypeSignals callable language |> Seq.toList)
+    |> List.countBy id
+    |> List.sortBy (fun (name, count) -> -count, name)

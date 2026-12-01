@@ -97,7 +97,7 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `cognitiveComplexity` | `highThreshold` | `25` | Cognitive complexity above which a function is flagged as high energy instead of medium. |
 | `coherence` | `largeFunctionLines` | `20` | Line count above which a function counts as "large" for file coherence. |
 | `coherence` | `maxLargeFunctions` | `5` | How many large functions (see `largeFunctionLines`) a file may contain before it's flagged for coherence. |
-| `coherence` | `singleDomainNameShare` | `0.7` | Share of a file's functions sharing a leading name word to treat the file as one coherent domain and skip the function-count sprawl check. |
+| `coherence` | `singleDomainNameShare` | `0.7` | Share of a file's functions that must share a leading name word, or belong to one group of functions that reference one another, to treat the file as one coherent domain and skip the function-count sprawl check. |
 | `coherence` | `maxTypeDiversityRatio` | `0.4` | Max ratio of distinct parameter/return base types to typed functions, a stronger cohesion signal when type annotations are trustworthy. |
 | `coherence` | `minTypedCoverage` | `0.5` | Minimum share of functions with explicit param/return-type annotations before `maxTypeDiversityRatio` is trusted; below it the detector falls back to `singleDomainNameShare`. |
 | `coherence` | `largeFunctionSeverityMultiplier` | `1.5` | A large-function finding is high energy instead of medium when the number of large functions exceeds `maxLargeFunctions` times this value (more than 7 with the defaults). |

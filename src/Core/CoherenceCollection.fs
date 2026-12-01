@@ -11,6 +11,13 @@ module Energy.Core.CoherenceCollection
 
 open Energy.Core.Detectors
 
+/// One normalized import and the statement that wrote it, so a finding can point at that statement.
+type ImportSite =
+    {
+        Info: LanguageAdapter.ImportInfo
+        Node: TreeSitter.Node
+    }
+
 /// Functions, classes, and imports collected for whole-file coherence scoring.
 ///
 /// decision: methods are grouped by their nearest enclosing class instead of entering the free-function
@@ -19,8 +26,7 @@ type Collected =
     {
         FreeFunctions: LanguageAdapter.CallableView list
         Classes: ClassRelatedness.ClassInfo list
-        Imports: LanguageAdapter.ImportInfo list
-        FirstImportNode: TreeSitter.Node option
+        Imports: ImportSite list
     }
 
 /// Report whether a node is an import statement in the current language.
@@ -39,17 +45,14 @@ let private empty: Collected =
         FreeFunctions = []
         Classes = []
         Imports = []
-        FirstImportNode = None
     }
 
-/// Merge sibling subtree results while preserving source order and the earliest import anchor.
+/// Merge sibling subtree results while preserving source order.
 let private merge (left: Collected) (right: Collected) : Collected =
     {
         FreeFunctions = left.FreeFunctions @ right.FreeFunctions
         Classes = left.Classes @ right.Classes
         Imports = left.Imports @ right.Imports
-        // Option.orElse returns its second argument when that is Some, so the earlier subtree goes last.
-        FirstImportNode = Option.orElse right.FirstImportNode left.FirstImportNode
     }
 
 /// Add a direct module responsibility to the free-function collection.
@@ -112,8 +115,13 @@ let private collectStructure language fileName node currentClass : Collected =
     | None when isImportNode language node && language.IsReExport fileName node -> empty
     | None when isImportNode language node ->
         { empty with
-            Imports = language.ImportInfo node |> List.map (normalizeImportSource node)
-            FirstImportNode = Some node
+            Imports =
+                language.ImportInfo node
+                |> List.map (fun info ->
+                    {
+                        Info = normalizeImportSource node info
+                        Node = node
+                    })
         }
     | None -> empty
 
