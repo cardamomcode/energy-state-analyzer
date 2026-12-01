@@ -55,3 +55,24 @@ def cleanCaseResult(event):
 # flagged — magic string
 def flaggedInequality(status, other):
     return status != "archived" and other != "archived"
+
+
+# flagged — magic string
+def flaggedGetKey(config, other):
+    return config.get("region"), other.get("region", "eu")
+
+
+# clean — not flagged by magic string: URLs, paths, free functions, and extra arguments are not key lookups
+def cleanGetNonKey(client, cache):
+    client.get("https://example.com/health")
+    client.get("https://example.com/health")
+    client.get("/api/status")
+    client.get("/api/status")
+    get("zone")
+    get("zone")
+    cache.get("tier", "fallback", True)
+    cache.get("tier", "fallback", True)
+    client.get("users", timeout=cache)
+    client.get("users", timeout=cache)
+    cache.get("shard", *client)
+    cache.get("shard", *client)

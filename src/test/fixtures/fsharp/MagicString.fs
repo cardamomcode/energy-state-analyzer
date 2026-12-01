@@ -25,3 +25,7 @@ let cleanCaseResult (event: string) =
 // flagged — magic string
 let flaggedInequality (status: string) (other: string) =
     status <> "archived" && other <> "archived"
+
+// clean — not flagged by magic string; F# looks keys up through Map functions, which are not modeled
+let cleanKeyLookupLimitation (config: Map<string, string>) =
+    Map.tryFind "region" config, Map.tryFind "region" config
