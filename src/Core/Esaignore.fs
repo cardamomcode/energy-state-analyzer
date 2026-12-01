@@ -51,25 +51,29 @@ let private matchesLiteralPattern (relative: string) (IgnorePattern pattern) =
         relative.Split('/') |> Array.contains pattern
 
 /// Match star-separated literal pieces against a basename using ordered, case-sensitive searches. This
-/// small matcher is not a gitignore engine; it anchors the first piece and requires the final consumed
-/// position to reach the name's end.
+/// small matcher is not a gitignore engine; the first piece is a prefix, the last piece is a suffix, and
+/// any middle pieces must appear in order between them without overlapping either end.
+///
+/// decision: the ends are anchored explicitly rather than by tracking a zero position, because an empty
+/// leading piece (`*.stories.tsx`) leaves the position at zero and would re-anchor the next piece as a
+/// prefix, and a first-occurrence search for the last piece would reject `a.ts.ts` against `*.ts`.
 let private matchesBasenameGlob (IgnorePattern pattern) (name: string) =
     let pieces = pattern.Split('*')
+    let prefix = pieces[0]
+    let suffix = pieces[pieces.Length - 1]
+    let suffixStart = name.Length - suffix.Length
 
-    /// Consume star-separated pieces in order and require the final position to reach the basename end.
-    let rec loop (remaining: string list) (position: int) =
+    /// Find each middle piece in order, leftmost first, so every piece ends before the suffix begins.
+    let rec middleFits (remaining: string list) (position: int) =
         match remaining with
-        | [] -> position = name.Length
-        | first :: rest when position = 0 ->
-            if name.StartsWith(first, System.StringComparison.Ordinal) then
-                loop rest first.Length
-            else
-                false
+        | [] -> position <= suffixStart
         | part :: rest ->
             let index = name.IndexOf(part, position, System.StringComparison.Ordinal)
-            if index < 0 then false else loop rest (index + part.Length)
+            index >= 0 && middleFits rest (index + part.Length)
 
-    loop (pieces |> Array.toList) 0
+    name.StartsWith(prefix, System.StringComparison.Ordinal)
+    && name.EndsWith(suffix, System.StringComparison.Ordinal)
+    && middleFits (pieces[1 .. pieces.Length - 2] |> Array.toList) prefix.Length
 
 /// Report whether an absolute path under rootDir matches any ignore pattern.
 ///
