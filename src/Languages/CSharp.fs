@@ -302,7 +302,7 @@ let cSharpLanguageAdapter: LanguageAdapter =
         GetCallableViews = callableViews
         IsStaticMethod =
             fun node ->
-                /// Walk declaration owners for static syntax when classifying a class callable.
+                /// Report whether the callable or a declaration that owns it is marked `static`.
                 let rec hasStaticOwner candidate =
                     if nodeChildren candidate |> List.exists (fun child -> nodeText child = "static") then
                         true

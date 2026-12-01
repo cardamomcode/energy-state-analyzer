@@ -31,7 +31,7 @@ let collectChainBranches (language: LanguageAdapter) (ifNode: Node) =
     if flat.Length > 0 then
         ifNode :: flat
     else
-        /// Follow nested else-if syntax, reversing the local accumulator once when the chain ends.
+        /// Follow nested else-if syntax from the current branch and return the whole chain in source order.
         let rec loop current branches =
             let nested =
                 match language.NodeTypes.ElseClause with

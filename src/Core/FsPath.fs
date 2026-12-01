@@ -46,8 +46,7 @@ let statSync (path: Path) : obj = nativeOnly
 [<Import("mkdirSync", "node:fs")>]
 let private mkdirSync: obj = nativeOnly
 
-/// Create the directory and any missing parents using Node's recursive option; filesystem failures
-/// propagate.
+/// Create the directory and any missing parents; filesystem failures propagate.
 [<Emit("$0($1, { recursive: true })")>]
 let private makeDirectory (maker: obj) (directory: Path) : unit = nativeOnly
 

@@ -118,9 +118,9 @@ let private inspect ctx head =
             }))
     |> Option.toList
 
-/// Walk named functions independently through the registered language adapter.
+/// Analyze every named function independently through the registered language adapter.
 let analyzeParseDontValidate (ctx: AnalysisContext) : AnalysisContext =
-    /// Analyze each named function head and recurse into child syntax for independent definitions.
+    /// Analyze each named function head at this node and every definition nested in it.
     let rec walk node =
         let own =
             if ctx.Language.IsFunctionDefinition node then

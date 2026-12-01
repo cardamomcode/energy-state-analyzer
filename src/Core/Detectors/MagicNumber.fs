@@ -28,7 +28,7 @@ let private isNodeType (expected: NodeType option) (node: Node) : bool =
 
 /// Distinguish module bindings from grammar containers nested within a callable.
 let private hasEnclosingCallable (language: LanguageAdapter) (node: Node) : bool =
-    /// Walk parents until a callable boundary is found or the root proves no enclosing callable exists.
+    /// Report whether any ancestor of the node is a callable.
     let rec loop current =
         match nodeParent current with
         | Some parent when language.GetCallableViews parent |> List.isEmpty |> not -> true
@@ -39,8 +39,8 @@ let private hasEnclosingCallable (language: LanguageAdapter) (node: Node) : bool
 
 /// Exempt named constants without extending that exemption into a callable's runtime body.
 let private isInConstantContext (language: LanguageAdapter) (node: Node) : bool =
-    /// Walk ancestors for constant context, stopping before treating a callable body as a module
-    /// binding.
+    /// Search ancestors for a constant context; a callable ancestor ends the search, so its body is
+    /// never treated as a module binding.
     let rec loop current =
         match nodeParent current with
         | None -> false
@@ -87,8 +87,8 @@ let private analyzeEnabledMagicNumbers (ctx: AnalysisContext) : AnalysisContext 
         isNodeType ctx.Language.NodeTypes.IntegerLiteral node
         || isNodeType ctx.Language.NodeTypes.FloatLiteral node
 
-    /// Skip excluded test subtrees; evaluate a numeric literal once, otherwise recurse into its
-    /// children.
+    /// Report the magic numbers in a subtree, skipping excluded test modules and judging each numeric
+    /// literal once.
     let rec traverse (node: Node) : EnergyViolation list =
         if
             not ctx.Options.MagicNumber.IncludeTestFiles

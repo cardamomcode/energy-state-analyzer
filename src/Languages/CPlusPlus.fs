@@ -276,8 +276,8 @@ let private switchBranchCount (node: Node) : int option =
 
         Some(cases.Length + if hasDefault then 0 else 1)
 
-/// Walk ancestors to an optional parameter and check that the value starts after its equals token, stopping
-/// at a function boundary.
+/// Report whether a node lies in an optional parameter's default value, after its equals token, without
+/// looking past a function boundary.
 let rec private isDefaultParameterValue (node: Node) : bool =
     match nodeParent node with
     | Some parent when nodeType parent = NodeType "optional_parameter_declaration" ->
@@ -372,8 +372,7 @@ let cPlusPlusLanguageAdapter: LanguageAdapter =
         GetCallableViews = callableViews
         IsStaticMethod =
             fun node ->
-                /// Walk the declaration owner chain for static syntax when classifying a callable as an
-                /// instance or static method.
+                /// Report whether the callable or a declaration that owns it is marked `static`.
                 let rec hasStaticOwner candidate =
                     if nodeChildren candidate |> List.exists (fun child -> nodeText child = "static") then
                         true

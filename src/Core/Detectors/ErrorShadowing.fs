@@ -27,7 +27,7 @@ let private descendIntoBody = false
 
 /// Discover every function, including nested definitions, once.
 let private allFunctions (language: LanguageAdapter) (root: Node) : Node list =
-    /// Collect every named-function boundary in pre-order, including nested definitions.
+    /// Collect every named-function boundary in source order, including nested definitions.
     let rec walk (node: Node) : Node list =
         (if language.IsFunctionDefinition node then [ node ] else [])
         @ (nodeChildren node |> List.collect walk)

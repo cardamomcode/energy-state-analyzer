@@ -245,7 +245,8 @@ let private matchStringCases (node: Node) : (Node * Node list) option =
 /// wrappers, and it sits on the argument side (not the callee). Record literals are unaffected: `{ Name
 /// = "one" }` parses as field_initializer, not infix_expression, so it never reaches this hook.
 let private isNamedArgumentPosition (node: Node) : bool =
-    /// Walk parenthesis and tuple wrappers upward, then distinguish an application argument from its callee.
+    /// Look outward through parenthesis and tuple wrappers and report whether the node is an
+    /// application's argument rather than its callee.
     let rec walk (n: Node) : bool =
         match nodeParent n with
         | Some p when

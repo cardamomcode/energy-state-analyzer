@@ -505,7 +505,7 @@ let private readList (section: obj option) (key: string) : obj list option =
     |> Option.bind (fun section -> field section key)
     |> Option.map (fun value -> unbox<obj array> value |> List.ofArray)
 
-/// Locate the nearest `.esaconfig.json` by walking up from the start directory.
+/// Locate the nearest `.esaconfig.json` in the start directory or one of its ancestors.
 ///
 /// decision: discovery follows the nearest-ancestor convention of `.gitignore` and linter configs, so
 /// one file configures every subtree.

@@ -42,9 +42,9 @@ let private matchOpportunityViolation
         Hotspots = []
     }
 
-/// Walk conditional chains, tracking consumed branch IDs to avoid duplicate chain reports. Require the
-/// configured branch count and a variable compared with recognized literals in every branch before adding a
-/// low-severity match suggestion.
+/// Add a low-severity match suggestion for each conditional chain that has the configured branch count and
+/// compares one variable with recognized literals in every branch. A chain is reported once, not again for
+/// each of its nested else-if branches.
 let analyzeMatchOpportunities (ctx: AnalysisContext) : AnalysisContext =
     /// Recognize an unconsumed conditional chain, carry its branch identities into descendants, and
     /// retain parent-before-child findings.

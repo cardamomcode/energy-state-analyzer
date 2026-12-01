@@ -21,7 +21,7 @@ open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Core.TreeSitter
 
-// Phase 0 spike — proves the web-tree-sitter Fable binding end to end, and that the typed
+// Proves the web-tree-sitter Fable binding end to end, and that the typed
 // facade (Position records, Node lists, Parent option) surfaces the tree as pure F# values.
 /// Run the named Fable/tree-sitter integration scenarios below; each case describes the positive result,
 /// exemption, boundary, or failure contract it protects.

@@ -167,8 +167,8 @@ let private recommendation language functionNode body =
 
 /// Analyze block-based functions and anchor one actionable recommendation to each finding.
 let analyzeInversionOpportunities (ctx: AnalysisContext) : AnalysisContext =
-    /// Collect advice for recognized function bodies and recursively visit child syntax for further
-    /// functions.
+    /// Collect advice for this node's function body, if it has one, and for every function nested
+    /// in it.
     let rec traverse node =
         let own =
             if ctx.Language.IsFunctionDefinition node then

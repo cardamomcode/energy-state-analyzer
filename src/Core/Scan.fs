@@ -85,8 +85,8 @@ type private IgnoreContext =
 let private isPathIgnored (path: Path) (ignore: IgnoreContext) =
     isIgnored path ignore.RootDir ignore.Patterns
 
-/// Walk directory entries recursively, pruning ignored names and paths and collecting supported regular
-/// files. Symlink entries are not followed by this dirent walk; filesystem failures propagate.
+/// Collect the supported regular files under a directory, at any depth, skipping ignored names and
+/// paths. Symlink entries are not followed; filesystem failures propagate.
 let rec private walkDirectory (directory: Path) ignore results =
     readDirectory readdirSync directory
     |> Array.fold

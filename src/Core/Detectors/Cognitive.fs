@@ -31,7 +31,8 @@ let private operatorAnchor node left right =
         && nodeEndIndex child <= nodeStartIndex right)
     |> Option.defaultValue node
 
-/// Flatten binary operators in source order, preserving non-boolean operands as separate walks.
+/// List a boolean expression's operators and operands in source order; a non-boolean operand stays
+/// one operand, to be scored on its own.
 ///
 /// decision: parentheses preserve a sequence; negations and other expressions remain operands so
 /// their internal boolean sequences are scored independently.
@@ -49,7 +50,7 @@ let rec private booleanParts (language: LanguageAdapter) node =
     | None, Some(BooleanGroup inner) -> booleanParts language inner
     | _ -> [ Operand node ]
 
-/// Count operator runs while recursively scoring operands outside the current boolean sequence.
+/// Score a boolean sequence: each run of one operator adds one, and each operand adds its own score.
 let private scoreBooleanParts walk contribute parts =
     parts
     |> List.fold
@@ -66,7 +67,8 @@ let private scoreBooleanParts walk contribute parts =
         (0, None)
     |> fst
 
-/// Score syntax and record positive contributions through the same walk used by the heatmap.
+/// Score a syntax subtree at the given nesting and report each positive increment, with its node,
+/// to `contribute`.
 let rec private cognitiveWalk
     (language: LanguageAdapter)
     (node: Node)
@@ -113,7 +115,7 @@ let private callableBodyRoots (callable: CallableView) =
     else
         [ callable.Body ]
 
-/// Score a callable by walking its body at nesting zero.
+/// Score a callable's body, starting at nesting zero.
 ///
 /// decision: score a callable body at nesting 0 (the callable declaration itself is never scored as
 /// a decision point — it is the thing being measured).

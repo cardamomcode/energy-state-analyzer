@@ -134,14 +134,14 @@ let private collectStructure language fileName node currentClass : Collected =
         }
     | None -> empty
 
-/// Where the walk currently is: the nearest enclosing class, and whether a callable encloses the node.
+/// The context a node is collected in: its nearest enclosing class, and whether a callable encloses it.
 type private Scope =
     {
         Class: ClassRelatedness.ClassInfo option
         InsideCallable: bool
     }
 
-/// Recursively collect coherence responsibilities and structural signals exactly once per node.
+/// Collect a subtree's coherence responsibilities and structural signals, counting each node exactly once.
 ///
 /// invariant: a class replaces inherited class context for its subtree, so its methods never leak
 /// into FreeFunctions, and a nested class owns its own methods rather than lending them to the outer one.

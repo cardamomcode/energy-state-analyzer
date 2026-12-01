@@ -15,7 +15,7 @@ open Energy.Core.Position
 open Energy.Core.LanguageAdapter
 open Energy.Core.Context
 
-/// Walk syntax in source order and emit low-severity findings for recognized AND/OR expressions used
+/// Emit low-severity findings, in source order, for recognized AND/OR expressions used
 /// directly as expression statements. Conditions and value-producing expressions remain quiet; the pipeline
 /// owns the enable flag.
 let analyzeLogicalControlFlow (ctx: AnalysisContext) : AnalysisContext =

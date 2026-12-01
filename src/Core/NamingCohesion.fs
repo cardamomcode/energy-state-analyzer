@@ -73,8 +73,7 @@ let private callableNameWords (callable: CallableView) : string list =
     | Some name when not (String.IsNullOrEmpty name) -> splitIntoWords name
     | _ -> []
 
-/// Return the most frequent word's fraction of the input, or zero for no words; counting uses a local
-/// dictionary.
+/// Return the most frequent word's fraction of the input, or zero for no words.
 let private dominantShare (words: string list) : float =
     if words.Length = 0 then
         0.0

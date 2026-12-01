@@ -15,12 +15,12 @@ open Energy.Core.PythonTypeInfo.Functions
 open Energy.Core.PythonTypeInfo.Imports
 open Energy.Core.TreeSitter
 
-/// Walk a parsed Python AST in pre-order, collecting its functions, classes, variables, and imports.
+/// Collect a parsed Python AST's functions, classes, variables, and imports in source order.
 ///
 /// decision: preserves the prior pre-order AST walk so the logged scaffolding remains stable for
 /// future consumers even though it currently has no effect on violations.
 let extractTypeInformation (tree: Tree) (positions: PositionLookup) : TypeInfo =
-    /// Append the current declaration's extracted records, then fold through children in source order.
+    /// Add the current declaration's records before those of its children, taken in source order.
     let rec collect node info =
         let updated =
             match nodeType node with

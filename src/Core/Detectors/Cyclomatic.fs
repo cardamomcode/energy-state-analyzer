@@ -220,7 +220,7 @@ let private analyzeCallable (ctx: AnalysisContext) (callable: CallableView) =
 
 /// Report every named or anonymous callable as an independent cyclomatic graph.
 let analyzeFunctionComplexity (ctx: AnalysisContext) : AnalysisContext =
-    /// Report this node's callable views before recursively discovering callables in its children.
+    /// Report the callables at this node before those nested in its children.
     let rec traverse (node: Node) : EnergyViolation list =
         let ownViolations =
             ctx.Language.GetCallableViews node |> List.collect (analyzeCallable ctx)

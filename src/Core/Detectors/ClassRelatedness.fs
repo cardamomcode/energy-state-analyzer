@@ -51,13 +51,12 @@ type private UnionFind =
         Union: ClassIndex -> ClassIndex -> unit
     }
 
-/// Create mutable parent links for valid class indices. Find compresses paths by halving; Union joins
-/// representatives so later queries observe merged families.
+/// Create a union-find over class indices in which every class starts as its own family. Find returns
+/// a family's representative; Union merges two families so later queries observe the merge.
 let private unionFind (size: int) : UnionFind =
     let parent = Array.init size (fun i -> i)
 
-    /// Find a valid class index's representative, mutating parent links by path halving to shorten
-    /// later searches.
+    /// Find the representative of a valid class index's family.
     let rec find (i: ClassIndex) : ClassIndex =
         if parent.[i] <> i then
             // path halving: point this node at its grandparent, then keep climbing.

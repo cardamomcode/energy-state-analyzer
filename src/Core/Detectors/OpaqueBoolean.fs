@@ -24,8 +24,8 @@ open Energy.Core.Detectors.TestFile
 /// C#'s `ConfigureAwait(false)` worse. A flag parameter in the project's own code is a declaration-side
 /// concern.
 let private analyzeEnabledOpaqueBooleans (ctx: AnalysisContext) : AnalysisContext =
-    /// Collect direct positional boolean literals while pruning excluded Rust test modules, then
-    /// recurse in source order.
+    /// Collect positional boolean literals in a subtree in source order, skipping excluded Rust test
+    /// modules.
     let rec walk node =
         if
             not ctx.Options.OpaqueBoolean.IncludeTestFiles

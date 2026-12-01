@@ -170,8 +170,10 @@ let nodeStartIndex (node: Node) : int = nativeOnly
 [<Emit("$0.endIndex")>]
 let nodeEndIndex (node: Node) : int = nativeOnly
 
-/// Positions surfaced as typed records. The raw row/column accessors below are the individual
-/// `<Emit>` reads; the record builders compose them so callers see a `Position`.
+// Positions are surfaced as typed records: the row/column accessors read single fields, and the
+// record builders compose them so callers see a `Position`.
+
+/// Read the zero-based row where a node starts.
 [<Emit("$0.startPosition.row")>]
 let nodeStartRow (node: Node) : int = nativeOnly
 
@@ -201,9 +203,10 @@ let nodeEndPosition (node: Node) : SourcePosition =
         Column = nodeEndColumn node
     }
 
-/// Children surfaced as F# lists — idiomatic for the detectors' List folds/patterns, and it
-/// avoids the "empty-array ceremony" the coherence detector itself flags (§3.2). The JS
-/// `.children`/`.namedChildren` are arrays; convert once at the accessor boundary.
+// Children are surfaced as F# lists, the shape the detectors fold and pattern-match over. The JS
+// `.children`/`.namedChildren` arrays are converted once at the accessor boundary.
+
+/// Read a node's children as the raw JS array.
 [<Emit("$0.children")>]
 let nodeChildrenRaw (node: Node) : Node[] = nativeOnly
 
