@@ -87,6 +87,24 @@ let tests =
                     assertThat summary.TotalCounts (isEqualTo { Low = 1; Medium = 1; High = 1 })
             )
             test (
+                "the fail-on level is the lowest severity that blocks, and medium is the default",
+                fun _ ->
+                    let onlyLow = { Low = 2; Medium = 0; High = 0 }
+                    let upToMedium = { Low = 1; Medium = 1; High = 0 }
+                    let upToHigh = { Low = 0; Medium = 0; High = 1 }
+
+                    assertThat defaultBlockingSeverity (isEqualTo Medium)
+                    assertThat (tryParseSeverity "high") (isEqualTo (Some High))
+                    assertThat (tryParseSeverity "High") (isEqualTo None)
+                    assertThat (hasViolationsAtOrAbove Low emptyCounts) isFalse
+                    assertThat (hasViolationsAtOrAbove Low onlyLow) isTrue
+                    assertThat (hasViolationsAtOrAbove Medium onlyLow) isFalse
+                    assertThat (hasViolationsAtOrAbove Medium upToMedium) isTrue
+                    assertThat (hasViolationsAtOrAbove High upToMedium) isFalse
+                    assertThat (hasViolationsAtOrAbove High upToHigh) isTrue
+                    assertThat (hasViolationsAtOrAbove Medium upToHigh) isTrue
+            )
+            test (
                 "markdown report includes per-file rows and totals",
                 fun _ ->
                     let markdown =

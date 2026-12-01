@@ -42,7 +42,8 @@ See [docs/detectors](detectors/README.md) for what each detector checks.
 ## The fast path: single file, JSON, exit code
 
 The simplest integration scans one file and prints violations as JSON to stdout, exiting `1` when
-any medium/high-severity violation is found (`0` otherwise). That exit code lets an agent gate a
+any medium/high-severity violation is found (`0` otherwise; `--fail-on low` or `--fail-on high` moves
+that line). That exit code lets an agent gate a
 refinement loop; inspect the report to distinguish findings from analysis failures:
 
 ```bash

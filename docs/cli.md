@@ -24,6 +24,25 @@ npx energy-state-analyzer path/to/file.py \
 All threshold flags are optional: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `--high-cyclomatic`, `--medium-cognitive`, `--high-cognitive`, `--medium-parameter-count`, and `--high-parameter-count`.
 Unknown flags, invalid flag values, missing explicit paths, and unsupported explicit files exit `2`. An existing directory or supported glob that matches no files still produces a zero-file report. A malformed `.esaconfig.json`, one with unknown keys or wrongly typed values, or a missing explicit `--config` file also exits `2`.
 
+## Choosing what fails the run: `--fail-on`
+
+By default a scan exits `1` when it finds any medium- or high-severity violation. `--fail-on` sets the lowest severity that does:
+
+```bash
+npx energy-state-analyzer src --fail-on high   # only high findings fail the run
+npx energy-state-analyzer src --fail-on low    # any finding fails the run
+```
+
+| Level | Exits `1` when the scan finds |
+| --- | --- |
+| `low` | any finding |
+| `medium` (default) | a medium or high finding |
+| `high` | a high finding |
+
+The report is unchanged: every finding is still printed whatever the level. `--fail-on high` suits adopting the analyzer on an existing codebase, and `--fail-on low` suits a loop that should not stop while anything is reported, including an unused `esa-ignore` or a [`syntax-error`](detectors/syntax-errors.md).
+
+The flag applies to scan mode. Diff mode (`--base-ref`) fails on a worsened file, not on a severity, so combining the two is a usage error (exit `2`).
+
 `--help` (or `-h`) prints usage and `--version` prints the installed version; both exit `0`.
 
 A file the parser cannot read completely is not reported as clean: it carries a low-severity [`syntax-error`](detectors/syntax-errors.md) finding, because the other rules only saw part of it.
@@ -180,7 +199,7 @@ With no path arguments, changed files are discovered via `git diff --name-only <
 _2 files changed, 1 worsened, 1 improved, 1 new._
 ```
 
-Single-file and scan modes exit `1` for any medium/high-severity violation (`0` otherwise).
+Single-file and scan modes exit `1` for any medium/high-severity violation (`0` otherwise); [`--fail-on`](#choosing-what-fails-the-run---fail-on) moves that line.
 Diff mode exits `1` for a score regression in a changed file relative to its base revision, so pre-existing
 debt and new files are reported without blocking the PR. Single-file scans use the same default
 JSON report as directory scans.

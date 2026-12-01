@@ -66,9 +66,10 @@ let private usageLines =
         "       energy-state-cli --base-ref <ref> [<path...>] [--report json|md] [options]  (diff HEAD against a base ref)"
         "Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N"
         "Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)"
+        "         --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)"
         "         --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)"
         "         --help, --version"
-        "Exit codes: 0 no medium/high finding, 1 a medium/high finding or a worsened file, 2 usage or configuration error"
+        "Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened file, 2 usage or configuration error"
     ]
 
 /// Print usage to stderr without exiting, for a command line that cannot be run.
@@ -182,7 +183,12 @@ let private diffJson entries =
 /// Resolve supported inputs and analyze them sequentially, then print the selected report. Analysis failure
 /// prints an error and exits 1 without a partial report; medium or high findings also exit 1 after
 /// reporting, otherwise exit 0.
-let runScan (paths: string list) (thresholds: AnalyzeThresholds) (reportFormat: ReportFormat) : Task<unit> =
+let runScan
+    (paths: string list)
+    (thresholds: AnalyzeThresholds)
+    (reportFormat: ReportFormat)
+    (failOn: Severity)
+    : Task<unit> =
     task {
         let! analysis = analyzeFiles (resolveSupportedFiles paths (cwd ())) thresholds
 
@@ -201,7 +207,12 @@ let runScan (paths: string list) (thresholds: AnalyzeThresholds) (reportFormat: 
                 | Json -> stringify (summaryJson results)
             )
 
-            exit (if hasBlockingViolations summary.TotalCounts then 1 else 0)
+            exit (
+                if hasViolationsAtOrAbove failOn summary.TotalCounts then
+                    1
+                else
+                    0
+            )
     }
 
 /// Read non-deleted paths changed between the merge base and HEAD using git diff. Blank rows are removed;
