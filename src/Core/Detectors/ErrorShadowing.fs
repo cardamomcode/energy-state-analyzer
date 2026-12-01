@@ -167,18 +167,19 @@ let private boundaryFindings ctx totalItems region =
         Energy.Core.BodyLines.count ctx.Source ctx.Positions region.ProtectedBody
 
     [
-        yield!
-            shareFinding
-                ctx
-                region
-                totalItems
-                {
-                    Kind = ErrorShadowing
-                    Label = "Broad protected scope"
-                    Advice = "Narrow the protected region to operations this boundary can recover from."
-                    Thresholds = thresholds.ProtectedScope
-                    Items = region.ProtectedItems
-                }
+        if thresholds.ProtectedScopeEnabled then
+            yield!
+                shareFinding
+                    ctx
+                    region
+                    totalItems
+                    {
+                        Kind = ErrorShadowing
+                        Label = "Broad protected scope"
+                        Advice = "Narrow the protected region to operations this boundary can recover from."
+                        Thresholds = thresholds.ProtectedScope
+                        Items = region.ProtectedItems
+                    }
         if thresholds.RecoveryDominanceEnabled && protectedBodyLines > 1 then
             yield!
                 shareFinding

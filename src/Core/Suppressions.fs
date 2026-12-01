@@ -150,12 +150,57 @@ let private coversLine suppression violationLine =
 let private matchesType suppression violationType =
     suppression.Types |> Option.forall (Set.contains violationType)
 
-/// Drop suppressed violations and flag unknown or unused suppression directives.
+/// Build a low-severity suppression finding at a directive's own position.
+let private directiveNote suppression message =
+    {
+        Line = suppression.Line
+        Column = suppression.Column
+        Type = Suppression
+        Severity = Low
+        Message = message
+        Hotspots = []
+    }
+
+/// Report the unknown type names a directive lists, if any, as one finding.
+let private unknownTypeNotes suppression =
+    if suppression.UnknownTypes.IsEmpty then
+        []
+    else
+        [
+            sprintf
+                "esa-ignore names unknown violation type(s): %s."
+                (System.String.Join(", ", suppression.UnknownTypes))
+            |> directiveNote suppression
+        ]
+
+/// Report a directive that suppressed nothing.
+let private unusedNote suppression =
+    let scopeText = if suppression.Scope = File then "file-wide " else ""
+
+    sprintf "Unused %sesa-ignore — no matching violation found. Remove it or fix the type list." scopeText
+    |> directiveNote suppression
+
+/// Report whether a directive could have been written for a rule that is switched off in this run: a
+/// typed directive naming such a rule, or a bare directive while any rule is off.
+let private mayTargetDisabledRule (isRuleEnabled: ViolationType -> bool) suppression =
+    match suppression.Types with
+    | Some types -> types |> Set.exists (isRuleEnabled >> not)
+    | None -> knownTypes |> Map.exists (fun _ rule -> not (isRuleEnabled rule))
+
+/// Drop suppressed violations and flag unknown or unused suppression directives, given which rules are on.
 ///
 /// decision: emits a low-severity finding for unknown or unused directives so suppression debt is
 /// visible; filtering a violation is never allowed to turn a stale comment into a silent no-op.
-let applySuppressions (violations: EnergyViolation list) (sourceText: string) : ApplySuppressionsResult =
+/// decision: a directive is not reported as unused when it may target a rule that is switched off. The
+/// finding it suppresses was never produced, so the run cannot tell a stale directive from a needed one,
+/// and a partial run (`--only complexity`) must not tell users to delete every other suppression.
+let applySuppressionsWhere
+    (isRuleEnabled: ViolationType -> bool)
+    (violations: EnergyViolation list)
+    (sourceText: string)
+    : ApplySuppressionsResult =
     let suppressions = parseSuppressions sourceText |> List.indexed
+    let rulesMayBeOff = mayTargetDisabledRule isRuleEnabled
 
     if suppressions.IsEmpty then
         {
@@ -179,47 +224,16 @@ let applySuppressions (violations: EnergyViolation list) (sourceText: string) : 
         let notes =
             suppressions
             |> List.collect (fun (index, suppression) ->
-                let unknownNote =
-                    if suppression.UnknownTypes.IsEmpty then
-                        []
-                    else
-                        [
-                            {
-                                Line = suppression.Line
-                                Column = suppression.Column
-                                Type = Suppression
-                                Severity = Low
-                                Message =
-                                    sprintf
-                                        "esa-ignore names unknown violation type(s): %s."
-                                        (System.String.Join(", ", suppression.UnknownTypes))
-                                Hotspots = []
-                            }
-                        ]
+                let isUsed = Map.containsKey index suppressedCounts || rulesMayBeOff suppression
 
-                let unusedNote =
-                    if Map.tryFind index suppressedCounts |> Option.defaultValue 0 > 0 then
-                        []
-                    else
-                        let scopeText = if suppression.Scope = File then "file-wide " else ""
-
-                        [
-                            {
-                                Line = suppression.Line
-                                Column = suppression.Column
-                                Type = Suppression
-                                Severity = Low
-                                Message =
-                                    sprintf
-                                        "Unused %sesa-ignore — no matching violation found. Remove it or fix the type list."
-                                        scopeText
-                                Hotspots = []
-                            }
-                        ]
-
-                unknownNote @ unusedNote)
+                unknownTypeNotes suppression
+                @ (if isUsed then [] else [ unusedNote suppression ]))
 
         {
             Violations = List.rev remaining
             SuppressionNotes = notes
         }
+
+/// Drop suppressed violations and flag unknown or unused suppression directives with every rule on.
+let applySuppressions (violations: EnergyViolation list) (sourceText: string) : ApplySuppressionsResult =
+    applySuppressionsWhere (fun _ -> true) violations sourceText

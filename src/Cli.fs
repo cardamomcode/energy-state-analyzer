@@ -17,6 +17,7 @@ open Energy.CliNode
 open Energy.Core.Config
 open Energy.Core.FsPath
 open Energy.Core.Paths
+open Energy.Core.RuleSelection
 
 /// Parsed CLI request: paths retain input order, optional settings preserve absence, and threshold pairs
 /// hold medium then high overrides.
@@ -32,6 +33,7 @@ type private ParsedArguments =
         ParameterCount: int option * int option
         IncludeTestFiles: bool
         FailOn: Energy.Core.Violation.Severity option
+        Rules: RuleSelection
     }
 
 /// Options that consume the next token; unknown long options are rejected instead of becoming paths.
@@ -42,6 +44,8 @@ let private valueFlags =
             "report"
             "config"
             "fail-on"
+            "only"
+            "disable"
             "medium-nesting"
             "high-nesting"
             "medium-cyclomatic"
@@ -53,7 +57,8 @@ let private valueFlags =
         ]
 
 /// Value flags whose value is text, not an integer threshold.
-let private textFlags = Set.ofList [ "base-ref"; "report"; "config"; "fail-on" ]
+let private textFlags =
+    Set.ofList [ "base-ref"; "report"; "config"; "fail-on"; "only"; "disable" ]
 
 /// Classify one CLI token before consuming an optional following value.
 type private CliToken =
@@ -106,6 +111,33 @@ let private asNumber (flags: Map<string, string>) name =
         | true, number -> Some number
         | false, _ -> None)
 
+/// Read the optional `--fail-on` level, rejecting unknown levels and its use in diff mode.
+let private parseFailOn (flags: Map<string, string>) =
+    match Map.tryFind "fail-on" flags, Map.containsKey "base-ref" flags with
+    | Some _, true ->
+        // decision: diff mode fails on a worsened file, not on a severity. Rejecting the flag
+        // there is clearer than accepting a level that would have no effect.
+        Error "--fail-on applies to scan mode; with --base-ref the run fails on a worsened file"
+    | Some value, false ->
+        match Energy.Core.Violation.tryParseSeverity value with
+        | Some level -> Ok(Some level)
+        | None -> Error("Unsupported --fail-on level: " + value + " (expected low, medium, or high)")
+    | None, _ -> Ok None
+
+/// Read the rule selection from `--only` or `--disable`; naming both is rejected.
+let private parseRules (flags: Map<string, string>) : Result<RuleSelection, string> =
+    match Map.tryFind "only" flags, Map.tryFind "disable" flags with
+    | Some _, Some _ -> Error "--only and --disable cannot be combined"
+    | Some names, None ->
+        parseRuleNames names
+        |> Result.map OnlyRules
+        |> Result.mapError (fun problem -> "--only: " + problem)
+    | None, Some names ->
+        parseRuleNames names
+        |> Result.map AllRulesExcept
+        |> Result.mapError (fun problem -> "--disable: " + problem)
+    | None, None -> Ok AllRules
+
 /// Parse tokens into a request, rejecting unknown options, missing values, malformed integers, and
 /// unsupported report formats. Repeated flags use their last value.
 let private parseArguments arguments : Result<ParsedArguments, string> =
@@ -126,21 +158,11 @@ let private parseArguments arguments : Result<ParsedArguments, string> =
                 | Some value -> parseReportFormat value |> Result.map Some
                 | None -> Ok None
 
-            let failOn =
-                match Map.tryFind "fail-on" flags, Map.containsKey "base-ref" flags with
-                | Some _, true ->
-                    // decision: diff mode fails on a worsened file, not on a severity. Rejecting the flag
-                    // there is clearer than accepting a level that would have no effect.
-                    Error "--fail-on applies to scan mode; with --base-ref the run fails on a worsened file"
-                | Some value, false ->
-                    match Energy.Core.Violation.tryParseSeverity value with
-                    | Some level -> Ok(Some level)
-                    | None -> Error("Unsupported --fail-on level: " + value + " (expected low, medium, or high)")
-                | None, _ -> Ok None
-
             report
-            |> Result.bind (fun selectedReport -> failOn |> Result.map (fun level -> selectedReport, level))
-            |> Result.map (fun (selectedReport, failOnLevel) ->
+            |> Result.bind (fun selectedReport -> parseFailOn flags |> Result.map (fun level -> selectedReport, level))
+            |> Result.bind (fun (selectedReport, level) ->
+                parseRules flags |> Result.map (fun rules -> selectedReport, level, rules))
+            |> Result.map (fun (selectedReport, failOnLevel, rules) ->
                 {
                     Paths = paths
                     BaseRef = Map.tryFind "base-ref" flags
@@ -152,6 +174,7 @@ let private parseArguments arguments : Result<ParsedArguments, string> =
                     ParameterCount = asNumber flags "medium-parameter-count", asNumber flags "high-parameter-count"
                     IncludeTestFiles = Map.containsKey "include-test-files" flags
                     FailOn = failOnLevel
+                    Rules = rules
                 }))
 
 /// Merge CLI threshold overrides onto the config-resolved base options.
@@ -167,11 +190,13 @@ let private buildThresholds parsed : Result<AnalyzeOptions, string> =
 
     loaded
     |> Result.mapError configErrorMessage
+    |> Result.map (applyRuleSelection parsed.Rules)
     |> Result.map (fun baseOptions ->
         { baseOptions with
             // decision: the allowlists, enabled flags, and min-duplicates all come from baseOptions, which
-            // already merged .esaconfig.json over the Core.Config defaults; only the --include-test-files flag
-            // overrides them, so a project's config can no longer be silently discarded by the CLI.
+            // already merged .esaconfig.json over the Core.Config defaults and then narrowed the enabled
+            // flags by --only/--disable; of the remaining flags only --include-test-files overrides them, so
+            // a project's config can no longer be silently discarded by the CLI.
             MagicNumber =
                 { baseOptions.MagicNumber with
                     IncludeTestFiles = parsed.IncludeTestFiles

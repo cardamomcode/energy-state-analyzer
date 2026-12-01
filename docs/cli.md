@@ -47,6 +47,28 @@ The flag applies to scan mode. Diff mode (`--base-ref`) fails on a worsened file
 
 A file the parser cannot read completely is not reported as clean: it carries a low-severity [`syntax-error`](detectors/syntax-errors.md) finding, because the other rules only saw part of it.
 
+## Running a subset of rules: `--only` and `--disable`
+
+Every rule runs by default. `--disable` switches rules off for one run, and `--only` runs just the rules it names:
+
+```bash
+npx energy-state-analyzer src --disable magic,coherence
+npx energy-state-analyzer src --only complexity,cognitive
+```
+
+Rules are named by the `type` string of the JSON report, the same word used after `esa-ignore:`:
+
+`nesting`, `complexity`, `cognitive`, `coherence`, `magic`, `parameters`, `inversion`, `primitive-obsession`, `match-opportunity`, `logical-control-flow`, `opaque-boolean`, `parse-dont-validate`, `error-shadowing`, `recovery-dominance`, `oversized-recovery-block`.
+
+- `magic` covers both magic numbers and magic strings, which share one report type.
+- `suppression` and [`syntax-error`](detectors/syntax-errors.md) cannot be switched off: they report on the trustworthiness of the run itself.
+- The two flags cannot be combined, and an unknown or empty rule list exits `2`.
+- Thresholds are unaffected, and the flags work in both scan and diff mode.
+
+In a partial run, an `esa-ignore` directive that names a switched-off rule is not reported as unused, because the finding it suppresses was never produced. A bare `esa-ignore` is likewise not reported while any rule is off.
+
+These flags are the CLI's counterpart to the editor's per-detector `enabled` settings. Neither is read from `.esaconfig.json`, so a repository's shared configuration cannot switch a rule off for everyone; a CI job that wants a narrower run says so on its own command line.
+
 ## Supported file suffixes
 
 | Language | CLI suffixes |

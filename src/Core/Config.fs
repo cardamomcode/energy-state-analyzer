@@ -111,6 +111,8 @@ type ErrorShadowingThresholds =
         Enabled: bool
         ProtectedScope: ErrorShadowingModeThresholds
         Recovery: ErrorShadowingModeThresholds
+        // Switches the broad-protected-scope rule alone; Enabled above switches the whole family.
+        ProtectedScopeEnabled: bool
         RecoveryDominanceEnabled: bool
         OversizedRecoveryBlockEnabled: bool
         RecoveryBlock: RecoveryBlockThresholds
@@ -264,6 +266,7 @@ let defaultAnalyzeOptions =
                         HighThreshold = 0.7
                         MinItems = 5
                     }
+                ProtectedScopeEnabled = true
                 RecoveryDominanceEnabled = true
                 OversizedRecoveryBlockEnabled = true
                 RecoveryBlock = { MaxLines = 20 }

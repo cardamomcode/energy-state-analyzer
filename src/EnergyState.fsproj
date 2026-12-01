@@ -22,6 +22,7 @@
     <Compile Include="Core/Config.fs" />
     <Compile Include="Core/TreeSitter.fs" />
     <Compile Include="Core/Violation.fs" />
+    <Compile Include="Core/RuleSelection.fs" />
     <Compile Include="Core/Position.fs" />
     <Compile Include="Core/SyntaxErrors.fs" />
     <Compile Include="Core/PythonTypeInfo/PythonTypeInfo.fs" />
