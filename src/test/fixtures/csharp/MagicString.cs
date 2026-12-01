@@ -34,3 +34,10 @@ class FlaggedStrings
     // flagged — magic string
     static bool FlaggedInequality(string status, string other) => status != "archived" && other != "archived";
 }
+
+class KeyLookupLimitation
+{
+    // clean — not flagged by magic string; C# looks keys up through indexers (subscripts), so methods are not modeled
+    static string CleanKeyLookupLimitation(Dictionary<string, string> config) =>
+        config.GetValueOrDefault("region") + config.GetValueOrDefault("region");
+}

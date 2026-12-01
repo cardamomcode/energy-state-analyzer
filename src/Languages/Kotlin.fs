@@ -446,6 +446,24 @@ let kotlinLanguageAdapter: LanguageAdapter =
                 Wrappers = []
                 IsPatternSlot = fieldPatternSlot (NodeType "when_entry") "condition"
             }
+        // This grammar exposes no callee fields: a method call is a navigation_expression whose last named
+        // child is the method identifier.
+        KeyLookups =
+            Some
+                {
+                    Call = NodeType "call_expression"
+                    ArgumentList = NodeType "value_arguments"
+                    ArgumentItem = Some(NodeType "value_argument")
+                    MethodName =
+                        fun call ->
+                            nodeNamedChildren call
+                            |> List.tryHead
+                            |> Option.filter (fun callee -> nodeType callee = NodeType "navigation_expression")
+                            |> Option.bind (nodeNamedChildren >> List.tryLast)
+                            |> Option.map nodeText
+                    MaxArguments = 1
+                    DisqualifyingArguments = []
+                }
         // Kotlin's set-membership idiom (`x in listOf(...)`) is an in_expression whose right side is
         // normally a call_expression, not a literal collection — not modeled here, same precedent as
         // typescript.ts. Repeated equality checks still accumulate via getEqualityComparisons.

@@ -493,6 +493,7 @@ let cPlusPlusLanguageAdapter: LanguageAdapter =
         // Python/TS/Kotlin — only F#'s `match` gets the dedicated string-case hook.
         GetMatchStringCases = fun _ -> None
         CasePatterns = noCasePatterns
+        KeyLookups = None
         GetMembershipComparisons = fun _ -> []
         IsMatchCaseLiteral = isMatchCaseLiteral
         GetElseIfBranches = fun _ -> []

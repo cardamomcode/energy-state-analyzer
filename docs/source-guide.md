@@ -142,6 +142,7 @@ outcome, with helper contracts beside their definitions.
 - [LogicalControlFlow.fs](../src/Core/Detectors/LogicalControlFlow.fs)
 - [MagicNumber.fs](../src/Core/Detectors/MagicNumber.fs)
 - [MagicString.fs](../src/Core/Detectors/MagicString.fs)
+- [MagicStringDecisionPoints.fs](../src/Core/Detectors/MagicStringDecisionPoints.fs)
 - [MatchOpportunity.fs](../src/Core/Detectors/MatchOpportunity.fs)
 - [MatchOpportunitySupport.fs](../src/Core/Detectors/MatchOpportunitySupport.fs)
 - [Nesting.fs](../src/Core/Detectors/Nesting.fs)

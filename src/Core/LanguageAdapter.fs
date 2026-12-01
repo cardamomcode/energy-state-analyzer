@@ -166,6 +166,26 @@ let fieldPatternSlot (parentType: NodeType) (field: string) (parent: Node) (chil
     && (nodeFieldChildren field parent
         |> List.exists (fun slot -> nodeId slot = nodeId child))
 
+/// Where a grammar places the key argument of a receiver method call such as `map.get("key")`. A literal
+/// is that argument when it, or its ArgumentItem wrapper, is the first named child of an ArgumentList
+/// whose parent is a Call that MethodName reads as a receiver method.
+type KeyLookupSyntax =
+    {
+        // Call expression node type that owns the argument list.
+        Call: NodeType
+        // Argument list node type directly under the call.
+        ArgumentList: NodeType
+        // Per-argument wrapper between the list and the literal (Kotlin's value_argument), if any.
+        ArgumentItem: NodeType option
+        // Read a call's receiver method name; None for free-function calls such as `get("x")`.
+        MethodName: Node -> string option
+        // Largest accepted argument count: 1 for a map lookup, 2 where a default may follow the key.
+        MaxArguments: int
+        // Argument node types that rule the call out wherever they appear. Python's `dict.get` takes no
+        // keyword or unpacked arguments, so `session.get("users", timeout=5)` is some other `get`.
+        DisqualifyingArguments: NodeType list
+    }
+
 /// The polarity of a boolean literal node, when an adapter can read one.
 ///
 /// decision: a DU rather than `bool option` so the polarity is self-documenting at call sites
@@ -396,6 +416,11 @@ type LanguageAdapter =
         // magic-string detector's case-pattern decision point. noCasePatterns for grammars without
         // string dispatch (C++, whose switch requires integral or enum values).
         CasePatterns: CasePatternSyntax
+        // Where a string literal is the key argument of a map-style `.get("key")` method call. Drives
+        // the magic-string detector's key-lookup decision point alongside SubscriptNodeTypes. None for
+        // grammars whose idiomatic key lookup is already a subscript or indexer (C#, C++), a module
+        // function (F#'s Map.find, Erlang's maps:get), or absent.
+        KeyLookups: KeyLookupSyntax option
         // Given a node, returns every 'variable in (literal, ...)' membership check it directly represents
         // as { left; values } pairs. Empty for languages with no direct equivalent (TS's `.includes()` is
         // a call expression; F# has none) — those still accumulate distinct literals via GetEqualityComparisons.
