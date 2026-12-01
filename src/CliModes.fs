@@ -9,8 +9,11 @@
 
 module Energy.CliModes
 
-// decision: mode dispatch intentionally re-opens every CLI surface (nodes, runtime, scan, reports,
-// languages) so each mode reads as one wiring block — splitting it would scatter the entry points.
+// decision: every CLI mode is wired in this file, one block per mode, so the entry points are not
+// scattered across the CLI surfaces they use.
+//
+// Wiring a mode means opening every CLI surface (nodes, runtime, scan, reports, languages), so the
+// import-breadth finding is suppressed for this file.
 //esa-ignore: coherence
 open System.Threading.Tasks
 
@@ -33,9 +36,8 @@ open Energy.Languages.Registry
 /// Represent the renderable report formats plus agent-only JSON as an exhaustive DU.
 ///
 /// decision: the report format is a closed set of CLI choices, so it is a DU rather than a free
-/// string — this is what keeps the render dispatch below from being a stringly-typed match (the
-/// primitive-obsession detector's stringly-control-flow check) and makes the selection exhaustive at
-/// compile time. The `--report` flag still takes a string; parseReportFormat maps it onto the DU.
+/// string, and the render selection is exhaustive at compile time. The `--report` flag still takes a
+/// string; parseReportFormat maps it onto the DU.
 type ReportFormat =
     | Human
     | Markdown

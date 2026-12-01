@@ -10,8 +10,11 @@
 
 module Energy.Extension.Extension
 
-// decision: composition root owns lifecycle, decorations, diagnostics, commands and every event
-// subscription, so it necessarily opens all Extension + Vscode bindings. The breadth is the role.
+// decision: the composition root owns lifecycle, decorations, diagnostics, commands and every event
+// subscription.
+//
+// Owning all of them means opening all Extension and Vscode bindings, so the import-breadth finding
+// is suppressed for this file.
 //esa-ignore: coherence
 open System.Collections.Generic
 open System.Threading.Tasks

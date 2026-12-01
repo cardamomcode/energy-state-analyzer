@@ -17,7 +17,9 @@ open Fable.Core
 ///
 /// decision: uses an erased single-case union (the Core.TreeSitter.NodeType pattern) so the F#
 /// type checker catches transposed path/encoding arguments without changing the JavaScript API.
-/// invariant: every `Path` value has exactly its wrapped string as its JavaScript representation.
+/// invariant: a `Path` is its backing string at run time — the FsPath bindings pass it to `node:fs` and
+/// `node:path` unconverted, and type the strings `join` and `dirname` return as `Path` without
+/// constructing one.
 [<Erase>]
 type Path = Path of string
 
@@ -25,7 +27,7 @@ type Path = Path of string
 ///
 /// decision: typed rather than left as a raw string so a read encoding cannot be confused
 /// with the path it reads.
-/// invariant: every `Encoding` value has exactly its wrapped string as its JavaScript
-/// representation.
+/// invariant: an `Encoding` is its backing string at run time — `FsPath.readFileSync` passes it to
+/// `node:fs` unconverted.
 [<Erase>]
 type Encoding = Encoding of string

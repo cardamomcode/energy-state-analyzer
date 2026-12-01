@@ -22,12 +22,8 @@ open Energy.Core.LanguageAdapter
 // root (or via the null-safe nodeParent accessor), so we read members directly. Deeper navigation
 // still uses the null-safe accessors — nodeParent -> option, nodeChildren -> list.
 
-/// Name Python's type-annotation node type shared across hooks.
-///
-/// decision: shared by ExtractTypedParameter/ExtractReturnType below — both check a node's type
-/// against Python's grammar node-type name for a type annotation ('type', wrapping either a plain
-/// identifier or a generic_type); factoring it into one binding keeps the literal to a single
-/// occurrence (the magic-string detector's own duplicate-string check, when we dogfood on F#).
+/// Python's node type for a type annotation: `type`, wrapping either a plain identifier or a
+/// generic_type.
 let private typeAnnotationNodeType = NodeType "type"
 
 /// Python's node type for a parenthesized argument list. The grammar uses the same node for a

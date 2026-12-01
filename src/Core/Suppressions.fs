@@ -12,12 +12,8 @@ module Energy.Core.Suppressions
 open System.Text.RegularExpressions
 open Energy.Core.Violation
 
-/// Capture-group indices into the suppression-directive regular expression.
-///
-/// decision: these are the capture-group indices of directivePattern (group 1 = comment marker,
-/// group 2 = optional `-file`, group 3 = suppression types); named constants make the indexed reads
-/// below self-documenting instead of bare magic numbers. They sit at the top of the module so this
-/// choice is visible rather than hidden next to their use sites.
+/// Capture index of the optional `-file` scope marker in a suppression directive. Group 1 of
+/// directivePattern is the comment marker, group 2 this marker, and group 3 the rule names.
 let private scopeGroupIndex = 2
 /// Capture index containing the optional comma-separated rule names in a suppression directive.
 let private typeGroupIndex = 3

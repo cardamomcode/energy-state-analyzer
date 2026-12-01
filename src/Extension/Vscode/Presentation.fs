@@ -24,8 +24,8 @@ let private rangeConstructor: obj = nativeOnly
 /// decision: erased to their backing ints (the Core.TreeSitter.NodeType pattern) so the four
 /// adjacent int arguments of `new Range(...)` stay plain ints at run time while F# rejects
 /// transposing a row with a column.
-/// invariant: every `Line`/`Column` value has exactly its wrapped int as its JavaScript
-/// representation.
+/// invariant: a `Line` or `Column` is its backing int at run time — `constructRange` passes them to
+/// `new Range(...)` unconverted.
 [<Erase>]
 type Line = Line of int
 

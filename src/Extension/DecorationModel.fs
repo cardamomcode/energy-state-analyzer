@@ -39,13 +39,10 @@ type RangeSpec =
 ///
 /// decision: erased to its backing int (the Core.TreeSitter.NodeType pattern) so `heatRanges`'
 /// line/band counts stay plain ints at run time while F# rejects transposing them.
-/// invariant: every `LineCount` value has exactly its wrapped int as its JavaScript representation.
 [<Erase>]
 type LineCount = LineCount of int
 
 /// The number of complexity-heat bands to render.
-///
-/// invariant: every `BandCount` value has exactly its wrapped int as its JavaScript representation.
 [<Erase>]
 type BandCount = BandCount of int
 

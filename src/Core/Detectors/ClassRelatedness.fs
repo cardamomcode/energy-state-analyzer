@@ -270,11 +270,8 @@ let checkClassRelatedness
 // like checkFunctionCountSprawl's configurable 8/12/15. The cohesion gate still reuses the existing
 // CoherenceThresholds (MaxTypeDiversityRatio/MinTypedCoverage); both live on GodClassCtx.Thresholds.
 
-/// Carry the per-analysis context considerGodClass needs as one record.
-///
-/// decision: carries the per-analysis context considerGodClass needs as one record so its signature stays
-/// short — threading three separate arguments would push that function past the 20-line large-function bar.
-/// Public because checkGodClass exposes it in its signature; Coherence.fs builds this record at the call site.
+/// The per-analysis context of the god-class check: the language adapter, the coherence thresholds, and
+/// the position lookup. Coherence.fs builds it at the call site of checkGodClass.
 type GodClassCtx =
     {
         Language: LanguageAdapter
@@ -282,10 +279,7 @@ type GodClassCtx =
         Positions: PositionLookup
     }
 
-/// Method count and distinct-type count for a class, branded against transpose.
-///
-/// decision: branded signals so the two int counts can't be silently transposed at the call site — this
-/// project's own primitive-obsession detector flags adjacent bare-int params as a swap-risk pair.
+/// Method count and distinct-type count for a class, named so the two ints cannot be transposed.
 type private MethodSignals =
     { MethodCount: int; DistinctTypes: int }
 
@@ -329,11 +323,10 @@ let private shouldMeasureGodClass (ctx: GodClassCtx) (methods: CallableView list
         |> List.exists (fun method -> not (ctx.Language.IsStaticMethod method.Anchor)))
 
 /// Returns the method/distinct-type counts when a class past the method-count bar is genuinely diverse
-/// (non-cohesive); None otherwise, so cohesive value types and under-typed files stay quiet. Split out so
-/// considerGodClass stays short — this match alone would push it past the 20-line large-function bar.
-let private distinctSignals (ctx: GodClassCtx) (cls: ClassInfo) : (int * int) option =
+/// (non-cohesive); None otherwise, so cohesive value types and under-typed files stay quiet.
+let private distinctSignals (ctx: GodClassCtx) (cls: ClassInfo) : MethodSignals option =
     let methods = List.ofSeq cls.Methods
-    // decision: pass the cohesion thresholds as one value so the typeCohesionResult call stays a single line.
+
     let thresholds =
         {
             MaxDiversityRatio = ctx.Thresholds.MaxTypeDiversityRatio
@@ -344,37 +337,37 @@ let private distinctSignals (ctx: GodClassCtx) (cls: ClassInfo) : (int * int) op
         None
     else
         match typeCohesionResult methods ctx.Language thresholds with
-        | Measured r when not r.Result -> Some(methods.Length, r.DistinctTypes)
+        | Measured r when not r.Result ->
+            Some
+                {
+                    MethodCount = methods.Length
+                    DistinctTypes = r.DistinctTypes
+                }
         | _ -> None
 
 /// Decides whether one class is a god class: diverse classes past the method-count bar become candidates,
 /// tagged High only when they cross the higher bar. InsufficientData stays quiet rather than guessing.
 let private considerGodClass (ctx: GodClassCtx) (cls: ClassInfo) : GodClassCandidate option =
-    match distinctSignals ctx cls with
-    | Some(methodCount, distinctTypes) ->
-        Some
-            {
-                Class = cls
-                Signals =
-                    {
-                        MethodCount = methodCount
-                        DistinctTypes = distinctTypes
-                    }
-                Severity =
-                    if methodCount > ctx.Thresholds.MethodCountHigh then
-                        High
-                    else
-                        Medium
-            }
-    | _ -> None
+    distinctSignals ctx cls
+    |> Option.map (fun signals ->
+        {
+            Class = cls
+            Signals = signals
+            Severity =
+                if signals.MethodCount > ctx.Thresholds.MethodCountHigh then
+                    High
+                else
+                    Medium
+        })
 
 /// Flag the worst single class whose methods span too many unrelated domain types (a god class), as one
 /// coherence violation anchored at that class's start, or None when every class is cohesive enough to be
-/// one coherent value/type. Takes its analysis context as one record so the signature stays a single line.
+/// one coherent value/type.
 let checkGodClass (classes: ClassInfo list) (ctx: GodClassCtx) : EnergyViolation option =
     let candidates = classes |> List.choose (considerGodClass ctx)
 
-    // Severity is monotonic in method count, so the worst class has the most methods.
+    // invariant: severity never decreases as method count grows, so the class with the most methods
+    // is also the most severe candidate.
     if List.isEmpty candidates then
         None
     else

@@ -24,11 +24,7 @@ open Energy.Core.LanguageAdapter
 // TreeSitter typed accessors; `.children` is an always-present list, read directly like Python's
 // port (detectors only ever hand these hooks real nodes reached from the root).
 
-/// Name the F# function-definition head node type shared by several hooks.
-///
-/// decision: shared by isFunctionDefinition/extractReturnType below — both check a node's type against
-/// this grammar node-type name; a literal repeated across both would trip the magic-string detector's
-/// own duplicate-string check.
+/// The F# grammar's node type for the head of a function definition.
 let private functionDeclarationLeft = NodeType "function_declaration_left"
 
 /// Name the F# definition node shared by existing and callable-specific classification.
@@ -625,8 +621,8 @@ let fSharpLanguageAdapter: LanguageAdapter =
             fun node ->
                 match nodeParent node with
                 | Some parent when nodeType parent = NodeType "application_expression" ->
-                    // decision: guard against the literal being the callee itself — never true in practice
-                    // (a bool can't be applied to arguments), kept for safety. Compares by `.id`.
+                    // The first child is the callee, so a literal in that position is not an argument.
+                    // Nodes are compared by id, not by structure.
                     match List.tryItem 0 (nodeChildren parent) with
                     | Some first -> nodeId first <> nodeId node
                     | None -> true

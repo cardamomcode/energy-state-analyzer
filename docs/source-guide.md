@@ -246,6 +246,7 @@ outcome, with helper contracts beside their definitions.
 - [ReportTests.fs](../tests/ReportTests.fs)
 - [RuleSelectionTests.fs](../tests/RuleSelectionTests.fs)
 - [RustTests.fs](../tests/RustTests.fs)
+- [ScanTests.fs](../tests/ScanTests.fs)
 - [SpikeTests.fs](../tests/SpikeTests.fs)
 - [SuppressionsTests.fs](../tests/SuppressionsTests.fs)
 - [SyntaxErrorTests.fs](../tests/SyntaxErrorTests.fs)

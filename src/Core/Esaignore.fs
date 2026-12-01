@@ -17,8 +17,6 @@ open Energy.Core.Paths
 ///
 /// decision: typed rather than left as a raw string so a pattern cannot be transposed with
 /// the path it is matched against.
-/// invariant: every `IgnorePattern` value has exactly its wrapped string as its JavaScript
-/// representation.
 [<Erase>]
 type IgnorePattern = IgnorePattern of string
 

@@ -14,7 +14,7 @@ open Fable.Core.JS
 open Energy.Core.Analyze
 open Energy.Core.Esaignore
 open Energy.Core.ParsedAnalysis
-open Energy.Core.TreeSitter
+open Energy.Core.Paths
 open Energy.Extension.Configuration
 open Energy.Extension.LoadedLanguage
 open Energy.Extension.Vscode.Document
@@ -33,16 +33,15 @@ let isDocumentIgnored (document: obj) =
     | folder when includeFixtures (documentUri document) -> false
     | folder ->
         let rootDir = workspaceFolderUri folder |> uriFsPath
-        // decision: fully qualified instead of an `open` — this file sits at the coherence
-        // detector's 10-import threshold, and Paths is needed at exactly this one call site.
+
         loadIgnorePatterns rootDir
-        |> isIgnored (Energy.Core.Paths.Path(documentFileName document)) (Energy.Core.Paths.Path rootDir)
+        |> isIgnored (Path(documentFileName document)) (Path rootDir)
 
 /// Analyze source while keeping native syntax-tree ownership within this synchronous call.
 let analyzeSourceWith thresholds loaded fileName source =
     // decision: both hosts use the same parser boundary; presentation receives only detached
     // findings, never live tree-sitter nodes whose tree has already been released.
-    analyzeParsedSource loaded.Parser loaded.Adapter (Energy.Core.Paths.Path fileName) source thresholds
+    analyzeParsedSource loaded.Parser loaded.Adapter (Path fileName) source thresholds
 
 /// Read default workspace thresholds and analyze supplied source with a loaded parser. Configuration or
 /// analysis failures remain Result errors for the caller.
