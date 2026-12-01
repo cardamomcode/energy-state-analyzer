@@ -10,7 +10,7 @@
 module Energy.Core.PythonTypeInfo.Functions
 
 open Energy.Core.Position
-open Energy.Core.PythonTypeInfo
+open Energy.Core.PythonTypeInfo.Model
 open Energy.Core.TreeSitter
 
 /// Named boolean flags for whether a Python parameter carries a default value.

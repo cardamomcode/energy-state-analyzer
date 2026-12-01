@@ -10,7 +10,7 @@
 module Energy.Core.PythonTypeInfo.Imports
 
 open Energy.Core.Position
-open Energy.Core.PythonTypeInfo
+open Energy.Core.PythonTypeInfo.Model
 open Energy.Core.TreeSitter
 
 /// Collect direct dotted names and identifiers from a plain import, using the first as its module and a

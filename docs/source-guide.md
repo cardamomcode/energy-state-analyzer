@@ -161,7 +161,7 @@ outcome, with helper contracts beside their definitions.
 - [Extraction.fs](../src/Core/PythonTypeInfo/Extraction.fs)
 - [Functions.fs](../src/Core/PythonTypeInfo/Functions.fs)
 - [Imports.fs](../src/Core/PythonTypeInfo/Imports.fs)
-- [PythonTypeInfo.fs](../src/Core/PythonTypeInfo/PythonTypeInfo.fs)
+- [Model.fs](../src/Core/PythonTypeInfo/Model.fs)
 
 ### src/Extension
 
