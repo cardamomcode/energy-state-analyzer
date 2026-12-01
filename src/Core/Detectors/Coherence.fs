@@ -1,7 +1,7 @@
 // # Coherence
 //
 // Coherence evaluates file responsibility using a collected inventory of functions, classes, and imports.
-// Large-function counts, function sprawl, class families, god-class diversity, and import signals
+// Large-function counts (by lines that carry code), function sprawl, class families, god-class diversity, and import signals
 // contribute distinct findings. CoherenceCollection.fs owns membership, FunctionSprawl.fs the free-function
 // check, and Config.fs the thresholds.
 //
@@ -30,35 +30,57 @@ open Energy.Core.Detectors.TestFile
 // copy. The function-count sprawl thresholds (utils/generic/high), the large-function line count and
 // count bar, and the severity multiplier are all configured the same way as the import signals.
 
-/// Count a callable's source lines from its anchor to the end of its body.
+/// Node types that hold commentary in one grammar or another.
+let private commentTypes =
+    [ "comment"; "line_comment"; "block_comment"; "multiline_comment"; "xml_doc" ]
+    |> List.map TreeSitter.NodeType
+
+/// Recognize a comment or a documentation string: text a reader skips when following the code.
 ///
-/// decision: tree-sitter-fsharp attaches the FOLLOWING binding's xml_doc block to the end of the
-/// previous declaration_expression, so the raw body end row counts another function's doc comment
-/// as this function's lines — adding doc lines above one function used to resize its neighbor and
-/// push it across the large-function threshold (guarded by the DocCommentBoundary fixtures).
-/// Skip trailing documentation nodes when locating the body's last line.
-let private lineCount (callable: LanguageAdapter.CallableView) : int =
-    let lastCodeChild =
-        TreeSitter.nodeChildren callable.Body
-        |> List.rev
-        |> List.tryFind (fun c -> TreeSitter.nodeType c <> TreeSitter.NodeType "xml_doc")
+/// decision: a statement that is only a string literal is documentation. That is the Python docstring;
+/// no supported language gives such a statement work to do.
+let private isDocumentation (language: LanguageAdapter.LanguageAdapter) (node: TreeSitter.Node) : bool =
+    let nodeType = Some(TreeSitter.nodeType node)
 
-    let bodyEndRow =
-        match lastCodeChild with
-        | Some child -> TreeSitter.nodeEndRow child
-        | None -> TreeSitter.nodeEndRow callable.Body
+    let isBareString () =
+        match TreeSitter.nodeNamedChildren node with
+        | [ only ] -> language.NodeTypes.StringLiteral = Some(TreeSitter.nodeType only)
+        | _ -> false
 
-    bodyEndRow - TreeSitter.nodeStartRow callable.Anchor + 1
+    List.contains (TreeSitter.nodeType node) commentTypes
+    || nodeType = language.NodeTypes.Comment
+    || (nodeType = language.NodeTypes.ExpressionStatement && isBareString ())
+
+/// List the source rows that carry a token of code beneath a node.
+let rec private codeRows (language: LanguageAdapter.LanguageAdapter) (node: TreeSitter.Node) : int list =
+    if isDocumentation language node then
+        []
+    else
+        match TreeSitter.nodeChildren node with
+        | [] -> [ TreeSitter.nodeStartRow node .. TreeSitter.nodeEndRow node ]
+        | children -> children |> List.collect (codeRows language)
+
+/// Count the lines of a callable that carry code, from its anchor to the end of its body.
+///
+/// decision: blank lines, comments, and documentation strings are not counted. A six-line method under
+/// a thirty-line docstring is not a large function, and counting raw span made a file of documented
+/// methods read as sprawl and penalized documenting them. It also covers tree-sitter-fsharp attaching
+/// the following binding's xml_doc block to the end of the previous declaration (guarded by the
+/// DocCommentBoundary fixtures).
+let private lineCount (language: LanguageAdapter.LanguageAdapter) (callable: LanguageAdapter.CallableView) : int =
+    codeRows language callable.Anchor @ codeRows language callable.Body
+    |> List.distinct
+    |> List.length
 
 /// Longest functions named in a large-function message.
 let private maxFunctionsShown = 3
 
 /// Name the longest functions with their line counts, longest first.
-let private longestEvidence (largeFunctions: LanguageAdapter.CallableView list) : string =
-    largeFunctions
-    |> List.sortByDescending lineCount
+let private longestEvidence (sized: (LanguageAdapter.CallableView * int) list) : string =
+    sized
+    |> List.sortByDescending snd
     |> List.truncate maxFunctionsShown
-    |> List.map (fun callable -> sprintf "%s (%d)" (FunctionSprawl.displayName callable) (lineCount callable))
+    |> List.map (fun (callable, lines) -> sprintf "%s (%d)" (FunctionSprawl.displayName callable) lines)
     |> String.concat ", "
 
 /// Flag files with too many large functions, regardless of total function count — a module with 30 small
@@ -66,17 +88,19 @@ let private longestEvidence (largeFunctions: LanguageAdapter.CallableView list) 
 let private checkLargeFunctionSprawl
     (functions: LanguageAdapter.CallableView list)
     (thresholds: CoherenceThresholds)
+    (language: LanguageAdapter.LanguageAdapter)
     (positions: Position.PositionLookup)
     : Violation.EnergyViolation option =
     let largeFunctions =
         functions
-        |> List.filter (fun fn -> lineCount fn > thresholds.LargeFunctionLines)
+        |> List.map (fun callable -> callable, lineCount language callable)
+        |> List.filter (fun (_, lines) -> lines > thresholds.LargeFunctionLines)
 
     if largeFunctions.Length <= thresholds.MaxLargeFunctions then
         None
     else
         let position =
-            positions.toPosition (TreeSitter.nodeStartIndex largeFunctions.[0].Anchor)
+            positions.toPosition (TreeSitter.nodeStartIndex (fst largeFunctions.[0]).Anchor)
 
         Some
             {
@@ -93,7 +117,7 @@ let private checkLargeFunctionSprawl
                         Violation.Medium
                 Message =
                     sprintf
-                        "%d functions exceed %d lines; the longest are %s. Large functions carry more complexity than function count alone suggests."
+                        "%d functions exceed %d lines of code; the longest are %s. Large functions carry more complexity than function count alone suggests."
                         largeFunctions.Length
                         thresholds.LargeFunctionLines
                         (longestEvidence largeFunctions)
@@ -141,7 +165,7 @@ let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContex
             importFindings
             @ ([
                 functionCountFinding
-                checkLargeFunctionSprawl allFunctions ctx.Options.Coherence ctx.Positions
+                checkLargeFunctionSprawl allFunctions ctx.Options.Coherence ctx.Language ctx.Positions
                 ClassRelatedness.checkClassRelatedness
                     Classes
                     ctx.Options.Coherence.SingleDomainNameShare

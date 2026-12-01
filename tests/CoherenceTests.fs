@@ -192,6 +192,7 @@ let private countedOnceTests =
         "Python: a module whose functions mostly work on one type is cohesive", "dominant_type"
         "Python: built-in value types are not counted as unrelated types", "builtin_types"
         "Python: overloads pool their types into one responsibility", "overload_family"
+        "Python: documentation, comments, and blank lines do not make a function large", "documented_functions"
     ]
     |> List.map (fun (name, fixtureStem) ->
         testAsync (
@@ -347,7 +348,7 @@ let private evidenceTests =
                             Line = 16
                             Fragments =
                                 [
-                                    "7 functions exceed 20 lines; the longest are long_case (22), test_take_case (22)"
+                                    "7 functions exceed 20 lines of code; the longest are long_case (22), test_take_case (22)"
                                 ]
                         }
                         {
