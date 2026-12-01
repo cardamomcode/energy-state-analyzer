@@ -1,7 +1,7 @@
 // # TestUtils
 //
-// The integration harness loads real grammar WASMs and fixture source, caches pending grammar/parse tasks,
-// and runs the registered analyzer pipeline. Named scenarios are located by a textual fixture convention
+// The integration harness reads fixture source, caches pending parse tasks over the grammars held by
+// GrammarCache.fs, and runs the registered analyzer pipeline. Named scenarios are located by a textual fixture convention
 // rather than absolute line numbers. Cached fixture trees remain live for the test process; SpikeTests.fs
 // checks tree release and ParsedAnalysisTests.fs checks typed parse failure.
 //
@@ -58,30 +58,9 @@ type LanguageFixtureCase =
         Expectations: FixtureExpectation list
     }
 
-/// Pending grammar loads shared by every fixture that uses the same grammar WASM.
-let private grammarLoads =
-    System.Collections.Generic.Dictionary<string, Task<Grammar>>()
-
 /// Pending parses shared by tests that use the same immutable source fixture and grammar.
 let private fixtureParses =
     System.Collections.Generic.Dictionary<string, Task<string * Node>>()
-
-/// Load one grammar instance per WASM path, including when tests request it concurrently.
-///
-/// decision: caches the pending task, not only its result, because Quill starts async cases in
-/// parallel and simultaneous cache misses would otherwise instantiate the same WASM repeatedly.
-let private getOrLoadGrammar grammarPath =
-    match grammarLoads.TryGetValue grammarPath with
-    | true, pending -> pending
-    | false, _ ->
-        let pending =
-            task {
-                do! init ()
-                return! load languageCtor (Path grammarPath)
-            }
-
-        grammarLoads.Add(grammarPath, pending)
-        pending
 
 /// Parse a fixture once and share its pending task and immutable syntax tree across test cases.
 ///
@@ -100,7 +79,7 @@ let parseFixture (language: Energy.Core.LanguageAdapter.LanguageAdapter) (relati
         let pending =
             task {
                 let sourceCode = readFileSync (Path sourcePath) (Encoding "utf8")
-                let! grammar = getOrLoadGrammar grammarPath
+                let! grammar = Energy.Tests.GrammarCache.getOrLoadGrammar grammarPath
                 let parser = makeParser parserCtor
                 setLanguage parser grammar |> ignore
                 let tree = parse parser sourceCode

@@ -9,6 +9,7 @@
          Order matters: dependencies first (Helpers before the test modules, Main last). -->
     <Compile Include="Helpers.fs" />
     <Compile Include="SpikeTests.fs" />
+    <Compile Include="GrammarCache.fs" />
     <Compile Include="TestUtils.fs" />
     <Compile Include="CallableTestUtils.fs" />
     <Compile Include="ConfigTests.fs" />
