@@ -9,6 +9,9 @@
 
 module Energy.CliModes
 
+// decision: mode dispatch intentionally re-opens every CLI surface (nodes, runtime, scan, reports,
+// languages) so each mode reads as one wiring block — splitting it would scatter the entry points.
+//esa-ignore: coherence
 open System.Threading.Tasks
 
 open Fable.Core.JsInterop
@@ -25,9 +28,6 @@ open Energy.Core.ReportDiff
 open Energy.Core.ReportHuman
 open Energy.Core.Scan
 open Energy.Core.Violation
-// decision: mode dispatch intentionally re-opens every CLI surface (nodes, runtime, scan, reports,
-// languages) so each mode reads as one wiring block — splitting it would scatter the entry points.
-//esa-ignore: coherence
 open Energy.Languages.Registry
 
 /// Represent the renderable report formats plus agent-only JSON as an exhaustive DU.

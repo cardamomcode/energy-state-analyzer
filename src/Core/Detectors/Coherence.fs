@@ -195,6 +195,23 @@ let private checkLargeFunctionSprawl
                 Hotspots = []
             }
 
+/// Keep one callable per free-function name, in source order; unnamed callables are all kept.
+///
+/// decision: free functions that share a name are one responsibility written several times —
+/// Python `@overload` stubs beside their implementation, C++ overloads, Erlang arities, or the two
+/// branches of a conditional-compilation block. Counting each spelling made a single overloaded
+/// function read as sprawl. The large-function check still sees every definition.
+let private distinctResponsibilities
+    (functions: LanguageAdapter.CallableView list)
+    : LanguageAdapter.CallableView list =
+    let seen = System.Collections.Generic.HashSet<string>()
+
+    functions
+    |> List.filter (fun callable ->
+        match callable.BindingName with
+        | Some name when not (System.String.IsNullOrEmpty name) -> seen.Add name
+        | _ -> true)
+
 /// The "Utils/Helpers Sprawl" detector. Methods are grouped by enclosing class (see
 /// collectFunctionsClassesAndImports), so the function-count sprawl check only sees free-standing
 /// functions; class methods are judged separately by checkClassRelatedness.
@@ -205,6 +222,7 @@ let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContex
     let countedFunctions =
         FreeFunctions
         |> List.filter (fun callable -> not (isRustTestCode ctx.Language ctx.FileName callable.Anchor))
+        |> distinctResponsibilities
 
     let Classes = collected.Classes
     let Imports = collected.Imports

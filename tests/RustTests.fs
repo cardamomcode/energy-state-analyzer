@@ -222,6 +222,45 @@ let tests =
                     )
             )
             testAsync (
+                "attributes a nested use tree to the modules that supply each name",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! source, tree = parseFixture Rust.rustLanguageAdapter "rust/nested_imports.rs"
+                            assertThat (nodeHasError tree) isFalse
+
+                            let imports =
+                                nodesOfType (NodeType "use_declaration") tree
+                                |> List.collect Rust.rustLanguageAdapter.ImportInfo
+
+                            assertThat (imports |> List.map _.Source) (isEqualTo [ "crate::harness" ])
+
+                            assertThat
+                                (imports |> List.collect _.Bindings |> List.map _.ImportedName)
+                                (isEqualTo
+                                    [
+                                        "external::Launch"
+                                        "external::PreparationControl"
+                                        "external::Settle"
+                                        "external::Settlement"
+                                        "process::LaunchSpec"
+                                        "sbx::client::CreateOutcome"
+                                        "sbx::client::LocalClient"
+                                        "sbx::client::RecordedIntent"
+                                        "sbx::MountAccess"
+                                        "sbx::SandboxAgent"
+                                        "sbx::SandboxName"
+                                    ])
+
+                            let coherence =
+                                analyzeFixture source tree Rust.rustLanguageAdapter "nested_imports.rs"
+                                |> List.filter (fun violation -> violation.Type = Coherence)
+
+                            assertThat (coherence |> List.map _.Message) (isEqualTo [])
+                        }
+                    )
+            )
+            testAsync (
                 "groups separately declared members under their shared source",
                 fun _ ->
                     toAsync (
