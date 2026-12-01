@@ -15,7 +15,6 @@ webpack.config.js
 vsc-extension-quickstart.md
 Justfile
 RELEASING.md
-AGENT_DECISION_COMMENTS.md
 CLAUDE.md
 energy-state.md
 dist/extension.js

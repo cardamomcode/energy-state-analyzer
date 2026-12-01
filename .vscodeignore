@@ -28,7 +28,6 @@ energy-state.md
 .github/**
 RELEASING.md
 Justfile
-AGENT_DECISION_COMMENTS.md
 .npmignore
 
 # Local analysis artifacts and contributor tooling are not package contents.

@@ -103,10 +103,11 @@ let summarizeFile result = ...
 // decision: use the safe Node binding so a missing file reports instead of throwing.
 ```
 
-When adding or editing a definition that carries an Agent Decision Comment (see
-`AGENT_DECISION_COMMENTS.md`), lead with the prose summary first, then the annotations — do not
-start the block with `decision:`/`invariant:`/`tradeoff:`/`assumption:`. Keep the annotation lines
-themselves as-is; only the leading prose is new.
+When adding or editing a definition that carries an Agent Decision Comment (see the `adc` skill),
+lead with the prose summary first, then the annotations — do not start the block with
+`decision:`/`invariant:`/`tradeoff:`/`assumption:`. Prose states **what** the definition does for
+its callers; directives constrain **how** it may be implemented and changed. Neither describes how
+the code works.
 
 ## Build and packaging
 
@@ -159,6 +160,6 @@ behavior change, land it separately rather than mixing it into the behavioral ch
 ShipIt release automation is described in `RELEASING.md`. Use Conventional Commit subjects; do
 not hand-edit generated changelog entries or package versions.
 
-This repository uses Agent Decision Comments. Read `AGENT_DECISION_COMMENTS.md` before modifying
-governed code, preserve active `decision:` and `invariant:` comments, and add one for a
-non-obvious durable design choice.
+This repository uses Agent Decision Comments. Use the `adc` skill (specification:
+<https://github.com/dbrattli/adc>) before modifying governed code, preserve active `decision:` and
+`invariant:` comments, and add one for a non-obvious durable design choice.
