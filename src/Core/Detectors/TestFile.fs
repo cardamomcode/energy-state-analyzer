@@ -135,20 +135,21 @@ let private isRustTestFunction (node: Node) : bool =
     nodeType node = NodeType "function_item"
     && hasTestAttribute (nodePreviousNamedSibling node)
 
-/// Exclude Rust test-only callables from the file responsibility count.
-///
-/// decision: tests exercise production responsibilities rather than adding new ones; this scope
-/// check does not remove test callables from complexity or large-function analysis.
-let isRustTestCode (language: LanguageAdapter) (fileName: string) (node: Node) : bool =
-    if language.Id <> "rust" then
-        false
-    elif isTestFile fileName then
-        true
-    else
-        /// Check this node and its ancestors for a test-only module or function boundary.
-        let rec inTestScope current =
-            isRustTestModule language current
-            || isRustTestFunction current
-            || (nodeParent current |> Option.exists inTestScope)
+/// Recognize a node inside a Rust inline test module or test-marked function of a production file.
+let isRustInlineTestCode (language: LanguageAdapter) (node: Node) : bool =
+    /// Check this node and its ancestors for a test-only module or function boundary.
+    let rec inTestScope current =
+        isRustTestModule language current
+        || isRustTestFunction current
+        || (nodeParent current |> Option.exists inTestScope)
 
-        inTestScope node
+    language.Id = "rust" && inTestScope node
+
+/// Recognize Rust test code: anything in a test file, or inline test code in a production file.
+///
+/// decision: tests exercise production responsibilities rather than adding new ones, so they stay
+/// out of the file responsibility count. This check does not remove test callables from the
+/// per-function complexity detectors.
+let isRustTestCode (language: LanguageAdapter) (fileName: string) (node: Node) : bool =
+    language.Id = "rust"
+    && (isTestFile fileName || isRustInlineTestCode language node)
