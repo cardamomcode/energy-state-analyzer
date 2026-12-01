@@ -26,8 +26,9 @@ Lean contracts below have an explicit extraction and checking command.
    typed error, never partial findings from a failed analysis.
 4. [Analyze](../src/Core/Analyze.fs) builds the document context and runs
    [DetectorPipeline](../src/Core/DetectorPipeline.fs). Stages accumulate findings in
-   reverse order; Analyze restores order and applies
-   [Suppressions](../src/Core/Suppressions.fs) once to the complete result.
+   reverse order; Analyze restores order, leads with the
+   [SyntaxErrors](../src/Core/SyntaxErrors.fs) finding when the tree contains parser errors, and
+   applies [Suppressions](../src/Core/Suppressions.fs) once to the complete result.
 5. [Violation](../src/Core/Violation.fs) defines the detached result and stable public
    rule identities. [Report](../src/Core/Report.fs) computes additive scores, while
    [ReportHuman](../src/Core/ReportHuman.fs) provides a separate prioritization view.
@@ -124,6 +125,7 @@ outcome, with helper contracts beside their definitions.
 - [ReportSarif.fs](../src/Core/ReportSarif.fs)
 - [Scan.fs](../src/Core/Scan.fs)
 - [Suppressions.fs](../src/Core/Suppressions.fs)
+- [SyntaxErrors.fs](../src/Core/SyntaxErrors.fs)
 - [TreeSitter.fs](../src/Core/TreeSitter.fs)
 - [TypeCohesion.fs](../src/Core/TypeCohesion.fs)
 - [Violation.fs](../src/Core/Violation.fs)
@@ -237,5 +239,6 @@ outcome, with helper contracts beside their definitions.
 - [RustTests.fs](../tests/RustTests.fs)
 - [SpikeTests.fs](../tests/SpikeTests.fs)
 - [SuppressionsTests.fs](../tests/SuppressionsTests.fs)
+- [SyntaxErrorTests.fs](../tests/SyntaxErrorTests.fs)
 - [TestUtils.fs](../tests/TestUtils.fs)
 - [TsxTests.fs](../tests/TsxTests.fs)

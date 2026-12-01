@@ -150,6 +150,14 @@ let nodeIsNamed (node: Node) : bool = nativeOnly
 [<Emit("$0.hasError")>]
 let nodeHasError (node: Node) : bool = nativeOnly
 
+/// Report whether this node is itself an error node covering text the grammar could not place.
+[<Emit("$0.isError")>]
+let nodeIsError (node: Node) : bool = nativeOnly
+
+/// Report whether the parser inserted this zero-width node to recover from missing required syntax.
+[<Emit("$0.isMissing")>]
+let nodeIsMissing (node: Node) : bool = nativeOnly
+
 /// Read the identity of a node within its live tree for matching wrappers, operands, and branches.
 [<Emit("$0.id")>]
 let nodeId (node: Node) : int = nativeOnly

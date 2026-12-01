@@ -76,6 +76,7 @@ let private knownTypes =
         "recovery-dominance", RecoveryDominance
         "oversized-recovery-block", OversizedRecoveryBlock
         "suppression", Suppression
+        "syntax-error", SyntaxError
     ]
     |> Map.ofList
 

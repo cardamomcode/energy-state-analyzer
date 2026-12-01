@@ -1,8 +1,8 @@
 // # Analyze
 //
 // Analysis is the host-independent document boundary. A host supplies source, a live parsed root, a
-// language adapter, and options; this module builds positions, runs DetectorPipeline, and applies
-// Suppressions to the complete ordered findings. AnalysisResult contains detached data that presentation
+// language adapter, and options; this module builds positions, runs DetectorPipeline, reports a tree with
+// parser errors through SyntaxErrors, and applies Suppressions to the complete ordered findings. AnalysisResult contains detached data that presentation
 // can retain after the tree is released. See ParsedAnalysis.fs for ownership and boundary failures.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
@@ -79,11 +79,17 @@ let private applySuppressionStage (ctx: AnalysisContext) (violations: EnergyViol
     let suppressed = applySuppressions violations ctx.Source
     suppressed.Violations @ suppressed.SuppressionNotes
 
-/// Run enabled detectors, restore forward finding order, and apply suppressions once to the complete
-/// result.
+/// Run enabled detectors, restore forward finding order, lead with any syntax-error finding, and apply
+/// suppressions once to the complete result.
+///
+/// decision: the syntax-error finding is not a toggleable detector stage. It qualifies every other
+/// finding in the file, so it is always produced and can only be silenced by a reasoned `esa-ignore`.
 let runPipeline (ctx: AnalysisContext) : EnergyViolation list =
     let completed = ctx |> detectorPipeline
-    completed.Violations |> List.rev |> applySuppressionStage completed
+
+    Energy.Core.SyntaxErrors.syntaxErrorFindings ctx.Tree
+    @ List.rev completed.Violations
+    |> applySuppressionStage completed
 
 /// Create a fresh document context with an offset lookup and no findings; the caller retains ownership of
 /// the live tree.

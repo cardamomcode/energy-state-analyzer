@@ -41,6 +41,10 @@ rules do not yet classify Rust `Result`/`Option` propagation.
 - [ESA015: Parse, don't validate](parse-dont-validate.md), checks whose successful return loses the checked property.
 - [ESA012: Opaque boolean literal](opaque-boolean-literal.md), an unlabeled `true`/`false` at a call site.
 
+## Analysis completeness
+
+- [ESA018: Syntax errors](syntax-errors.md), a file the parser could not read completely, so its other findings may be missing.
+
 ## Suppression
 
 - [ESA014: Suppression (`esa-ignore`)](suppression.md), silence a specific violation with a comment, without disabling the detector everywhere else.

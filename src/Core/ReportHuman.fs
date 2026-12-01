@@ -113,6 +113,7 @@ let private categoryLabel =
     | OversizedRecoveryBlock -> "Oversized Recovery Block"
     | ParseDontValidate -> "Parse, don't validate"
     | Suppression -> "Suppression directives"
+    | SyntaxError -> "Syntax errors"
 
 /// Explain the reading burden behind each reported category.
 let private categoryBlurb =
@@ -139,6 +140,7 @@ let private categoryBlurb =
     | ParseDontValidate -> Some "a checked property that is not preserved in the returned type"
     | Suppression ->
         Some "an esa-ignore comment that names an unknown violation type, or no longer matches any violation"
+    | SyntaxError -> Some "a file the parser could not read completely, so its other findings may be incomplete"
     | Complexity
     | Cognitive -> None
 
