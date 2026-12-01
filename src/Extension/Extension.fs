@@ -38,6 +38,9 @@ type private ExtensionState =
         Grammar: GrammarContext
         Diagnostics: obj
         mutable Decorations: DecorationSet
+        // The last analysis failure shown as a notification; analysis re-runs on every edit, so an
+        // unchanged failure must not notify again.
+        mutable NotifiedFailure: string option
     }
 
 /// Current activation's grammar caches, diagnostics collection, and replaceable decoration handles; None
@@ -52,6 +55,25 @@ let private clearIgnored editor current =
     let document = editorDocument editor
     applyDecorations editor current.Decorations []
     deleteDiagnostics current.Diagnostics (documentUri document)
+
+/// Unwrap an analysis outcome for presentation, clearing findings on failure and notifying the user
+/// once per distinct failure.
+///
+/// decision: a failed analysis, such as an invalid `.esaconfig.json`, shows a notification. An editor
+/// that only logs the failure and paints nothing is indistinguishable from an editor showing clean code.
+let private violationsOrNotify current outcome =
+    match outcome with
+    | Ok violations ->
+        current.NotifiedFailure <- None
+        violations
+    | Error analysisError ->
+        let message = analysisErrorMessage analysisError
+
+        if current.NotifiedFailure <> Some message then
+            current.NotifiedFailure <- Some message
+            showErrorMessage window ("Energy State Analyzer: " + message)
+
+        []
 
 /// Check object identity against the active editor's document after asynchronous work; no active editor
 /// returns false.
@@ -95,7 +117,7 @@ let private analyzeActiveEditor () : Task<unit> =
                     clearIgnored editor current
                 | Ok(Some loaded) ->
                     console.log ("📄 Analyzing " + loaded.Adapter.Id + " file: " + documentFileName document)
-                    let violations = analyzeDocument loaded document
+                    let violations = analyzeDocument loaded document |> violationsOrNotify current
                     console.log ("🔍 Found " + string<int> violations.Length + " energy violations")
                     applyDecorations editor current.Decorations violations
                     updateProblemsPanel current.Diagnostics document violations
@@ -163,6 +185,7 @@ let activate (context: obj) : Task<unit> =
                         Grammar = grammar
                         Diagnostics = diagnostics
                         Decorations = decorations
+                        NotifiedFailure = None
                     }
 
             addSubscription context diagnostics

@@ -56,13 +56,13 @@ let private analyze loaded document =
     |> Result.bind (fun thresholds ->
         analyzeSourceWith thresholds loaded (documentFileName document) (documentText document))
 
-/// Analyze the active document, clearing decorations on a typed boundary failure.
+/// Analyze the active document, logging a typed boundary failure and returning it to the caller.
 ///
-/// decision: handles typed boundary failures at the document boundary to retain the extension's
-/// existing UX: report the error but clear decorations rather than leave stale findings visible.
+/// decision: the failure is returned, not flattened to an empty finding list, so the composition root
+/// can clear stale decorations and also tell the user why nothing is shown.
 let analyzeDocument loaded document =
-    match analyze loaded document with
-    | Ok result -> result.Violations
-    | Error analysisError ->
+    analyze loaded document
+    |> Result.map _.Violations
+    |> Result.mapError (fun analysisError ->
         logError "Error analyzing document:" analysisError
-        []
+        analysisError)
