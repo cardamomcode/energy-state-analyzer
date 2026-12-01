@@ -428,6 +428,12 @@ let kotlinLanguageAdapter: LanguageAdapter =
         // compiler still sees the underlying primitive), so it wouldn't actually catch the swap this
         // warning is about, unlike Python's NewType/TS's branded type/F#'s single-case union, which this
         // field's other adapters correctly point to.
+        GetBranchCondition =
+            fun node ->
+                if List.contains (nodeType node) [ NodeType "if_expression" ] then
+                    nodeField "condition" node
+                else
+                    None
         DistinctTypeAdvice = "a value class (@JvmInline value class)"
         BooleanLabelAdvice = "Name it at the call site with a named argument"
         GetEqualityComparisons =

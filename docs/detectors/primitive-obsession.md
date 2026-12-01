@@ -1,6 +1,6 @@
 # Primitive Obsession
 
-Flags strings and numbers standing in for what should be a distinct, validated type. Two independent sub-checks, both driven through the same per-language traversal.
+Flags strings, numbers, and booleans standing in for what should be a distinct, validated type. Independent sub-checks, all driven through the same per-language traversal.
 
 ## What it flags
 
@@ -9,6 +9,10 @@ Flags strings and numbers standing in for what should be a distinct, validated t
 In Python, a pair is suppressed only when *both* parameters are keyword-only (after a bare `*` or `*args` in the signature), since the signature itself then makes a positional call impossible. Named-parameter naming is still a weaker mitigation than a distinct type (`NewType`, a dataclass, etc.), since nothing stops a future `**kwargs`-splat call from transposing the values by hand, but that gap isn't worth detecting. This suppression doesn't apply to TypeScript, Kotlin, or C++, which have no enforcing keyword-only boundary, or F#, whose named arguments are limited to member and constructor calls and do not prevent a positional call.
 
 **Boolean blindness.** Two or more boolean parameters (`bool` in Python, F#, C++, and Rust; `boolean` in TypeScript; `Boolean` in Kotlin) anywhere in a signature, not just adjacent ones, are flagged separately from the swap-risk check above. `exportData(compress: bool, notify: bool, overwrite: bool)` reads the same at a positional call site regardless of which flag controls what, and so does `exportData(mode: bool, name: str, notify: bool)`: a non-boolean parameter between two booleans breaks swap-*adjacency*, but it does nothing to fix the blindness, since the domain still permits fewer combinations than the type system allows. A boolean is excluded from the count only when the language's keyword-only mechanism forces every call site to name it (e.g. Python's `*`/`*args` boundary). The suggested fix is a single named type covering the valid combinations (an enum, a discriminated union), not a distinct type per flag, since wrapping each boolean separately keeps the combinatorial explosion, only the swap risk goes away.
+
+**Flag argument.** A signature's only positional boolean parameter is flagged (low) when a branch in the body tests it directly: `if verbose`, `if (!verbose)`, `if not verbose`, or a conditional expression such as `verbose ? a : b`. The caller is then choosing one of two behaviors with a value that says nothing at the call site. A boolean that is only stored, returned, or passed on (`widget.visible = visible`) is data and stays clean, which is what separates `setVisible(visible)` from `export(report, verbose)` without judging names. Runs on Python, F#, TypeScript, Kotlin, C++, C#, and Rust.
+
+This is the declaration-side counterpart of the [opaque boolean literal](opaque-boolean-literal.md) call-site rule, which does not report a call's sole boolean argument. A declaration exists only for your own code, so a dependency's flag parameter is never reported, and one finding covers every call site. The suggested fix is two clearly named functions or an enum naming the two modes. Signatures with two or more booleans are left to the boolean-blindness check above. The parameter is matched by spelling, so a shadowing local is not resolved, and a compound condition such as `verbose && ready`, a `match`/`switch` on the flag, and a comparison such as `verbose == true` are not followed. A keyword-only Python boolean is not reported, since every call site names it. A function whose callers pass a computed value instead of a literal, such as a conditional combinator, can be a legitimate exception.
 
 **Stringly-typed control flow.** A variable compared against 3 or more distinct string literals within one function is a de facto enum encoded as strings, with no exhaustiveness checking and no typo protection at the type level. Runs on Python, F#, TypeScript, Kotlin, and C++; Python additionally flags a variable checked against a literal tuple/list/set in one `in` expression, and F# additionally flags the idiomatic `match` on string-literal cases dispatching on one variable, since the two are the same de facto enum expressed in each language's dominant form. Inequality checks (`!=`, `<>`) don't count toward the distinct values, because excluding one value doesn't choose among the variable's states.
 
@@ -22,6 +26,11 @@ def haversine(lat: float, lon: float, alt: float):
 def export_data(compress: bool, notify: bool):
     # flagged (boolean blindness): export_data(True, False) doesn't say which flag is which
     ...
+
+def export(report: str, verbose: bool):
+    # flagged (flag argument): export(report, True) picks a code path with a bare boolean
+    if verbose:
+        ...
 
 def handle(status: str):
     if status == "pending": ...

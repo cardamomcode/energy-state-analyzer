@@ -481,6 +481,12 @@ let cPlusPlusLanguageAdapter: LanguageAdapter =
                     "wchar_t"
                 ]
         KeywordOnlyBoundaryTypes = []
+        GetBranchCondition =
+            fun node ->
+                if List.contains (nodeType node) [ NodeType "if_statement"; NodeType "conditional_expression" ] then
+                    nodeField "condition" node
+                else
+                    None
         DistinctTypeAdvice = "a small value type (for example, a struct or enum class)"
         BooleanLabelAdvice =
             "C++ has no named arguments, so pass a named constant or a designated field of an aggregate"

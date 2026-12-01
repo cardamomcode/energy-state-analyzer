@@ -19,8 +19,12 @@ open Energy.Core.Context
 ///
 /// A disabled detector is skipped entirely (its stage is a no-op), so enabling or disabling one has
 /// no effect on the others — the flags are independent toggles, not a master switch.
+///
+/// decision: the flag-argument finding on `enabled` is accepted. This is a conditional-stage
+/// combinator whose callers pass each detector's option value, never a literal, so no call site reads
+/// as a bare true/false.
 let private runWhen
-    (enabled: bool)
+    (enabled: bool) // esa-ignore: primitive-obsession
     (stage: AnalysisContext -> AnalysisContext)
     (ctx: AnalysisContext)
     : AnalysisContext =

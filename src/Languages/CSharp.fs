@@ -381,6 +381,12 @@ let cSharpLanguageAdapter: LanguageAdapter =
                     "ushort"
                 ]
         KeywordOnlyBoundaryTypes = []
+        GetBranchCondition =
+            fun node ->
+                if List.contains (nodeType node) [ NodeType "if_statement"; NodeType "conditional_expression" ] then
+                    nodeField "condition" node
+                else
+                    None
         DistinctTypeAdvice = "a readonly record struct or enum"
         BooleanLabelAdvice = "Name it at the call site with a named argument (name: true)"
         GetEqualityComparisons =
