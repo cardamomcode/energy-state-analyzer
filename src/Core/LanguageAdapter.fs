@@ -477,6 +477,9 @@ type LanguageAdapter =
         // Whether an import only assembles a public facade rather than supplying local implementation.
         // The filename is available for languages whose facade convention depends on the file role.
         IsReExport: string -> Node -> bool
+        // Whether an import statement only brings in types that compilation erases. This identifies the
+        // statement only; whether it counts toward import signals is project policy.
+        IsTypeOnlyImport: Node -> bool
         // Whether a normalized import source names the language's standard library. Dependency breadth
         // leaves these out: they are the platform every file stands on, not coupling the project chose.
         IsStandardLibraryImport: string -> bool

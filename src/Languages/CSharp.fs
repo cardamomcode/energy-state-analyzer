@@ -446,6 +446,7 @@ let cSharpLanguageAdapter: LanguageAdapter =
                     }
                 ]
         IsReExport = fun _ _ -> false
+        IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isDotNet
         ModuleScopeTypes = []
         IsClassDefinition =

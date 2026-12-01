@@ -15,6 +15,7 @@ open Fable.Core
 type private ValueKind =
     | Integer
     | Number
+    | Boolean
     | Text
     | NumberList
     | TextList
@@ -41,6 +42,9 @@ let private isNumber (value: obj) : bool = nativeOnly
 
 [<Emit("Number.isInteger($0)")>]
 let private isInteger (value: obj) : bool = nativeOnly
+
+[<Emit("typeof $0 === 'boolean'")>]
+let private isBoolean (value: obj) : bool = nativeOnly
 
 [<Emit("typeof $0 === 'string'")>]
 let private isText (value: obj) : bool = nativeOnly
@@ -83,6 +87,7 @@ let private rootSchema =
                     "siblingOpenThreshold", Value Integer
                     "importBreadthThreshold", Value Integer
                     "highImportBreadthThreshold", Value Integer
+                    "countTypeOnlyImports", Value Boolean
                     "memberImportFanOutThreshold", Value Integer
                     "utilsFileFunctionCount", Value Integer
                     "genericFunctionCount", Value Integer
@@ -108,6 +113,7 @@ let private kindName kind =
     match kind with
     | Integer -> "an integer"
     | Number -> "a number"
+    | Boolean -> "true or false"
     | Text -> "a string"
     | NumberList -> "an array of numbers"
     | TextList -> "an array of strings"
@@ -117,6 +123,7 @@ let private matchesKind kind (value: obj) =
     match kind with
     | Integer -> isNumber value && isInteger value
     | Number -> isNumber value
+    | Boolean -> isBoolean value
     | Text -> isText value
     | NumberList -> isListOf value isNumber
     | TextList -> isListOf value isText

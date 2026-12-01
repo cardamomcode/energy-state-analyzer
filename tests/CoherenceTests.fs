@@ -1123,6 +1123,18 @@ let tests =
                 Fixture = "typescript/coherence/active/index.ts"
                 ExpectSprawl = true
             }
+            {
+                Name = "TypeScript: type-only imports count toward import sprawl by default"
+                Language = TypeScript.typeScriptLanguageAdapter
+                Fixture = "typescript/coherence/typeOnly/index.ts"
+                ExpectSprawl = true
+            }
+            {
+                Name = "TypeScript: imports whose specifiers are each marked type retain import sprawl"
+                Language = TypeScript.typeScriptLanguageAdapter
+                Fixture = "typescript/coherence/inlineTypeSpecifiers/index.ts"
+                ExpectSprawl = true
+            }
         ]
         |> List.map reExportTest
 
@@ -1188,6 +1200,58 @@ let tests =
                         assertThat (hitsWithMessage [ "Import sprawl" ] relaxed |> List.length > 0) isTrue
                         // with both thresholds raised past the fixture's 7 siblings and 12 modules, no import signal fires at all.
                         assertThat (coherenceHits quiet |> List.length) (isEqualTo 0)
+                    }
+                )
+        )
+
+    // A project that caps runtime imports in its own lint can leave `import type` statements out of both
+    // import signals, but an import whose specifiers are each marked `type` still loads its module and keeps counting.
+    let typeOnlyImportsCanBeExcluded =
+        let findings (countTypeOnly: bool) (fixture: string) =
+            task {
+                let! (sourceCode, tree) = parseFixture TypeScript.typeScriptLanguageAdapter fixture
+
+                let input =
+                    {
+                        Source = sourceCode
+                        Tree = tree
+                        Language = TypeScript.typeScriptLanguageAdapter
+                        FileName = "index.ts"
+                    }
+
+                let options =
+                    { defaultThresholds with
+                        Coherence =
+                            { defaultThresholds.Coherence with
+                                CountTypeOnlyImports = countTypeOnly
+                            }
+                    }
+
+                return analyzeWith options input |> _.Violations
+            }
+
+        testAsync (
+            "TypeScript: countTypeOnlyImports false leaves import type statements out of sprawl and fan-out",
+            fun _ ->
+                toAsync (
+                    task {
+                        let sprawl = hitsWithMessage [ "Import sprawl" ]
+                        let fanOut = hitsWithMessage [ "Import member fan-out" ]
+                        let! typeOnly = findings false "typescript/coherence/typeOnly/index.ts"
+                        let! requireDefault = findings true "typescript/coherence/typeOnlyRequire/index.ts"
+                        let! requireOff = findings false "typescript/coherence/typeOnlyRequire/index.ts"
+                        let! fanOutDefault = findings true "typescript/coherence/typeOnlyFanOut/index.ts"
+                        let! fanOutOff = findings false "typescript/coherence/typeOnlyFanOut/index.ts"
+
+                        let! inlineSpecifiers =
+                            findings false "typescript/coherence/inlineTypeSpecifiers/index.ts"
+
+                        assertThat (sprawl typeOnly).IsEmpty isTrue
+                        assertThat (sprawl requireDefault).IsEmpty isFalse
+                        assertThat (sprawl requireOff).IsEmpty isTrue
+                        assertThat (fanOut fanOutDefault).IsEmpty isFalse
+                        assertThat (fanOut fanOutOff).IsEmpty isTrue
+                        assertThat (sprawl inlineSpecifiers).IsEmpty isFalse
                     }
                 )
         )
@@ -1368,6 +1432,7 @@ let tests =
         @ [
             fSharpScopeSprawl
             siblingThresholdIsConfigurable
+            typeOnlyImportsCanBeExcluded
             functionCountThresholdIsConfigurable
             methodCountThresholdIsConfigurable
             kotlinMemberFanOut

@@ -658,6 +658,7 @@ let fSharpLanguageAdapter: LanguageAdapter =
         // F# usage rarely reaches for. Left unmodeled; every method-bearing F# file is still covered by
         // the free-function checks above, unaffected by this gap.
         IsReExport = fun _ _ -> false
+        IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isDotNet
         ModuleScopeTypes = [ NodeType "module_defn" ]
         IsClassDefinition = fun _ -> false

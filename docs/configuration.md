@@ -54,6 +54,7 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
     "highFunctionCount": 15,
     "importBreadthThreshold": 10,
     "highImportBreadthThreshold": 15,
+    "countTypeOnlyImports": true,
     "memberImportFanOutThreshold": 10,
     "siblingOpenThreshold": 7,
     "godClassMethodCountMedium": 15,
@@ -106,6 +107,7 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `coherence` | `highFunctionCount` | `15` | Function count above which a function-count sprawl finding is high energy instead of medium. |
 | `coherence` | `importBreadthThreshold` | `10` | Number of distinct imported modules outside the standard library above which a file is flagged for import sprawl. |
 | `coherence` | `highImportBreadthThreshold` | `15` | Number of distinct imported modules outside the standard library above which an import finding is high energy instead of medium. |
+| `coherence` | `countTypeOnlyImports` | `true` | TypeScript only: set to `false` to leave `import type` statements out of import breadth and member fan-out. |
 | `coherence` | `memberImportFanOutThreshold` | `10` | Number of members imported from one module at which the file is flagged for member fan-out. Kotlin ignores this key and uses a fixed bar of 30. |
 | `coherence` | `siblingOpenThreshold` | `7` | F# only: number of opened modules sharing one parent namespace at which the file is flagged for import scope sprawl. |
 | `coherence` | `godClassMethodCountMedium` | `15` | Method count a class must exceed before it is measured as a possible [god class](detectors/god-class.md). |

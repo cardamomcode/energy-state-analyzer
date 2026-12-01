@@ -379,6 +379,7 @@ let erlangLanguageAdapter: LanguageAdapter =
         IsExplicitConstant = fun node -> nodeType node = NodeType "pp_define"
         ImportInfo = importInfo
         IsReExport = fun _ _ -> false
+        IsTypeOnlyImport = fun _ -> false
         IsStandardLibraryImport = StandardLibrary.isErlang
         ModuleScopeTypes = []
         IsClassDefinition = fun _ -> false

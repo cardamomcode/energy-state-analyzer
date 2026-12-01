@@ -16,6 +16,8 @@ type ImportSite =
     {
         Info: LanguageAdapter.ImportInfo
         Node: TreeSitter.Node
+        // The statement only names types, so compilation erases it.
+        TypeOnly: bool
     }
 
 /// Functions, classes, and imports collected for whole-file coherence scoring.
@@ -109,11 +111,17 @@ let private normalizeImportSource (node: TreeSitter.Node) (importInfo: LanguageA
         importInfo
 
 /// Collect the class or import established by the current syntax node.
+///
+/// decision: re-exports are left out because they supply no implementation work to the file; counting
+/// them would grade a facade as coupling. Type-only imports are kept and marked, because the names they
+/// bring still enter the file's vocabulary; whether they count is project policy, applied by the detector.
 let private collectStructure language fileName node currentClass : Collected =
     match currentClass with
     | Some cls -> { empty with Classes = [ cls ] }
     | None when isImportNode language node && language.IsReExport fileName node -> empty
     | None when isImportNode language node ->
+        let typeOnly = language.IsTypeOnlyImport node
+
         { empty with
             Imports =
                 language.ImportInfo node
@@ -121,6 +129,7 @@ let private collectStructure language fileName node currentClass : Collected =
                     {
                         Info = normalizeImportSource node info
                         Node = node
+                        TypeOnly = typeOnly
                     })
         }
     | None -> empty

@@ -120,8 +120,16 @@ let analyzeFileCoherence (ctx: Context.AnalysisContext) : Context.AnalysisContex
     let functionCountFinding =
         FunctionSprawl.check countedFunctions ctx.FileName ctx.Options.Coherence ctx.Language ctx.Positions
 
+    // decision: type-only imports count by default, because a reader still has to know every module a file
+    // names. A project whose own lint already caps runtime imports can opt out so the two counts agree.
+    let countedImports =
+        if ctx.Options.Coherence.CountTypeOnlyImports then
+            collected.Imports
+        else
+            collected.Imports |> List.filter (fun site -> not site.TypeOnly)
+
     let importFindings =
-        ImportCoherence.check collected.Imports ctx.Language ctx.Positions ctx.Options.Coherence
+        ImportCoherence.check countedImports ctx.Language ctx.Positions ctx.Options.Coherence
 
     // decision: a test file is judged on its imports only. Many long test functions, a helper class
     // beside a test class, and a test class with many methods are how tests are written, not signs
