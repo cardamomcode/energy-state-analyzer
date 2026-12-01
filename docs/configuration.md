@@ -16,7 +16,7 @@ Start by fixing a finding when it exposes real design friction. Change a thresho
 
 ## The config file: `.esaconfig.json`
 
-Add a `.esaconfig.json` file to configure thresholds, ratios, and magic-number/string allowlists for a whole project — shared between the editor's live analysis and the CLI/CI scan, so one file drives both. It carries the **detail** values (thresholds, allowlists, ratios). Toggles (`enabled`, `includeTestFiles`, `includeFixtures`) and colors stay in VS Code settings; see [Extension Settings](../README.md#extension-settings) — they are not read from this file.
+Add a `.esaconfig.json` file to configure thresholds, ratios, and magic-number/string allowlists for a whole project — shared between the editor's live analysis and the CLI/CI scan, so one file drives both. It carries the **detail** values (thresholds, allowlists, ratios). Toggles (`enabled`, `includeTestFiles`, `includeFixtures`) and colors stay in VS Code settings; see [Extension Settings](../README.md#extension-settings) — they are not read from this file. The CLI switches rules per run with [`--only` and `--disable`](cli.md#running-a-subset-of-rules---only-and---disable).
 
 ### Discovery
 
@@ -153,7 +153,7 @@ npx energy-state-analyzer src \
   --include-test-files
 ```
 
-Recognized flags: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `--high-cyclomatic`, `--medium-cognitive`, `--high-cognitive`, `--medium-parameter-count`, `--high-parameter-count`, and `--include-test-files`. Each threshold flag overrides only the value it provides, so a file can set cyclomatic thresholds while a CI run tightens just cognitive. The magic allowlists, `enabled` flags, and `minDuplicates` all come from the merged base (file over defaults) — only `--include-test-files` overrides them.
+Recognized flags: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `--high-cyclomatic`, `--medium-cognitive`, `--high-cognitive`, `--medium-parameter-count`, `--high-parameter-count`, and `--include-test-files`. Each threshold flag overrides only the value it provides, so a file can set cyclomatic thresholds while a CI run tightens just cognitive. The magic allowlists and `minDuplicates` come from the merged base (file over defaults); `--include-test-files` overrides the test-file exemption, and `--only`/`--disable` switch whole rules off for the run.
 
 `--include-test-files` enables magic-number, magic-string, and opaque-boolean findings in test files;
 all three exempt test files by default.

@@ -76,7 +76,9 @@ let analysisErrorMessage error =
 /// Apply source directives after detection, retaining unsuppressed findings and appending invalid or stale
 /// directive notes.
 let private applySuppressionStage (ctx: AnalysisContext) (violations: EnergyViolation list) =
-    let suppressed = applySuppressions violations ctx.Source
+    let suppressed =
+        applySuppressionsWhere (Energy.Core.RuleSelection.isRuleEnabled ctx.Options) violations ctx.Source
+
     suppressed.Violations @ suppressed.SuppressionNotes
 
 /// Run enabled detectors, restore forward finding order, lead with any syntax-error finding, and apply

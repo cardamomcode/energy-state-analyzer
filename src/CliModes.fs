@@ -67,6 +67,7 @@ let private usageLines =
         "Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N"
         "Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)"
         "         --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)"
+        "         --only <rules> | --disable <rules> (comma-separated report types, e.g. magic,coherence)"
         "         --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)"
         "         --help, --version"
         "Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened file, 2 usage or configuration error"

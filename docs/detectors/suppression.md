@@ -40,6 +40,7 @@ if very_deeply_nested_condition():  # esa-ignore: nesting
 Two situations produce their own low-severity `suppression` finding instead of silently doing nothing:
 
 - **Unused directive** — the violation it named doesn't exist (anymore). Usually means the underlying issue was already fixed and the comment is now dead weight.
+  A directive is not reported as unused when it names a rule that is switched off for the run (the editor's `enabled` settings, or the CLI's `--only`/`--disable`), since the run cannot tell whether it is still needed. The same holds for a bare `esa-ignore` while any rule is off.
 - **Unknown type name** — a typo like `esa-ignore: nseting`. An unrecognized type never falls back to "suppress everything"; it matches nothing, which is what surfaces it as unused.
 
 Both show up in the editor and in every CLI report format like any other finding, so a suppression can't quietly outlive the thing it was suppressing.

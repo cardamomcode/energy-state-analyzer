@@ -43,6 +43,7 @@
     <Compile Include="GrammarTests.fs" />
     <Compile Include="ParsedAnalysisTests.fs" />
     <Compile Include="SyntaxErrorTests.fs" />
+    <Compile Include="RuleSelectionTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
   <ItemGroup>

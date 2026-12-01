@@ -52,4 +52,5 @@ let main _ =
             GrammarTests.tests
             ParsedAnalysisTests.tests
             SyntaxErrorTests.tests
+            RuleSelectionTests.tests
         ]
