@@ -132,7 +132,7 @@ Add a `.esaignore` file next to where you run the CLI (or the extension's worksp
 # comment
 src/test/fixtures     # a literal path — matches it and everything under it
 generated             # a bare name with no '/' matches at any depth
-*.generated.ts        # a basename glob
+*.generated.ts        # a basename glob: '*' stands for any run of characters in the file name
 ```
 
 This isn't a full `.gitignore` engine: no negation, no `**`, no brace expansion — just literal path/prefix matches and single-segment basename globs. A richer, TOML-based config file (`.esaconfig.toml`) covering ignore patterns plus other project-wide settings is a likely follow-up.

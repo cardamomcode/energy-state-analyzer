@@ -225,6 +225,7 @@ outcome, with helper contracts beside their definitions.
 - [DetectorFixtureMatrixTests.fs](../tests/DetectorFixtureMatrixTests.fs)
 - [ErlangTests.fs](../tests/ErlangTests.fs)
 - [ErrorShadowingTests.fs](../tests/ErrorShadowingTests.fs)
+- [EsaignoreTests.fs](../tests/EsaignoreTests.fs)
 - [ExtensionPresentationTests.fs](../tests/ExtensionPresentationTests.fs)
 - [GrammarCache.fs](../tests/GrammarCache.fs)
 - [GrammarTests.fs](../tests/GrammarTests.fs)
