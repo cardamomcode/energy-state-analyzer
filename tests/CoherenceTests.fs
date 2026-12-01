@@ -1124,10 +1124,10 @@ let tests =
                 ExpectSprawl = true
             }
             {
-                Name = "TypeScript: type-only imports do not have import sprawl"
+                Name = "TypeScript: type-only imports count toward import sprawl by default"
                 Language = TypeScript.typeScriptLanguageAdapter
                 Fixture = "typescript/coherence/typeOnly/index.ts"
-                ExpectSprawl = false
+                ExpectSprawl = true
             }
             {
                 Name = "TypeScript: imports whose specifiers are each marked type retain import sprawl"
@@ -1200,6 +1200,48 @@ let tests =
                         assertThat (hitsWithMessage [ "Import sprawl" ] relaxed |> List.length > 0) isTrue
                         // with both thresholds raised past the fixture's 7 siblings and 12 modules, no import signal fires at all.
                         assertThat (coherenceHits quiet |> List.length) (isEqualTo 0)
+                    }
+                )
+        )
+
+    // A project that caps runtime imports in its own lint can leave `import type` statements out, but an
+    // import whose specifiers are each marked `type` still loads its module and keeps counting.
+    let typeOnlyImportsCanBeExcluded =
+        let sprawlWithoutTypeOnly (fixture: string) =
+            task {
+                let! (sourceCode, tree) = parseFixture TypeScript.typeScriptLanguageAdapter fixture
+
+                let input =
+                    {
+                        Source = sourceCode
+                        Tree = tree
+                        Language = TypeScript.typeScriptLanguageAdapter
+                        FileName = "index.ts"
+                    }
+
+                let options =
+                    { defaultThresholds with
+                        Coherence =
+                            { defaultThresholds.Coherence with
+                                CountTypeOnlyImports = false
+                            }
+                    }
+
+                return analyzeWith options input |> _.Violations |> hitsWithMessage [ "Import sprawl" ]
+            }
+
+        testAsync (
+            "TypeScript: countTypeOnlyImports false leaves import type statements out of import sprawl",
+            fun _ ->
+                toAsync (
+                    task {
+                        let! typeOnly = sprawlWithoutTypeOnly "typescript/coherence/typeOnly/index.ts"
+
+                        let! inlineSpecifiers =
+                            sprawlWithoutTypeOnly "typescript/coherence/inlineTypeSpecifiers/index.ts"
+
+                        assertThat typeOnly.IsEmpty isTrue
+                        assertThat inlineSpecifiers.IsEmpty isFalse
                     }
                 )
         )
@@ -1380,6 +1422,7 @@ let tests =
         @ [
             fSharpScopeSprawl
             siblingThresholdIsConfigurable
+            typeOnlyImportsCanBeExcluded
             functionCountThresholdIsConfigurable
             methodCountThresholdIsConfigurable
             kotlinMemberFanOut

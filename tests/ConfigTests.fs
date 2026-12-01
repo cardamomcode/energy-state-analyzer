@@ -94,6 +94,7 @@ let defaultsTests =
                         assertThat defaultCoherenceThresholds.SiblingOpenThreshold (isEqualTo 7)
                         assertThat defaultCoherenceThresholds.ImportBreadthThreshold (isEqualTo 10)
                         assertThat defaultCoherenceThresholds.HighImportBreadthThreshold (isEqualTo 15)
+                        assertThat defaultCoherenceThresholds.CountTypeOnlyImports isTrue
                         assertThat defaultCoherenceThresholds.MemberImportFanOutThreshold (isEqualTo 10)
                         assertThat defaultCoherenceThresholds.UtilsFileFunctionCount (isEqualTo 8)
                         assertThat defaultCoherenceThresholds.GenericFunctionCount (isEqualTo 12)
@@ -441,6 +442,17 @@ let tests =
                     | _ -> failwith "Expected wrongly typed values to fail"
             )
             test (
+                "a quoted boolean is rejected rather than read as true",
+                fun _ ->
+                    let path = tempConfigPath ()
+                    writeTextFile path """{"coherence":{"countTypeOnlyImports":"false"}}"""
+
+                    match loadAnalyzeOptionsFromConfigPath path with
+                    | Error(ConfigInvalid(_, message)) ->
+                        assertThat (message.Contains "\"coherence.countTypeOnlyImports\" must be true or false") isTrue
+                    | _ -> failwith "Expected a quoted boolean to fail"
+            )
+            test (
                 "a file that sets every supported key loads, including $schema and null values",
                 fun _ ->
                     let merged =
@@ -455,6 +467,7 @@ let tests =
     "largeFunctionLines": 30, "maxLargeFunctions": 6, "singleDomainNameShare": 0.6,
     "maxTypeDiversityRatio": 0.5, "minTypedCoverage": 0.4, "siblingOpenThreshold": 9,
     "importBreadthThreshold": 12, "highImportBreadthThreshold": 20, "memberImportFanOutThreshold": 7,
+    "countTypeOnlyImports": false,
     "utilsFileFunctionCount": 9, "genericFunctionCount": 20, "highFunctionCount": 30,
     "godClassMethodCountMedium": 12, "godClassMethodCountHigh": 22, "largeFunctionSeverityMultiplier": 2
   },
@@ -471,6 +484,7 @@ let tests =
                     assertThat merged.Nesting.MediumThreshold (isEqualTo 2)
                     assertThat merged.Nesting.HighThreshold (isEqualTo defaultNestingThresholds.HighThreshold)
                     assertThat merged.Coherence.MethodCountHigh (isEqualTo 22)
+                    assertThat merged.Coherence.CountTypeOnlyImports isFalse
                     assertThat merged.ErrorShadowing.RecoveryBlock.MaxLines (isEqualTo 25)
                     assertThat merged.MagicString.MinDuplicates (isEqualTo 4)
             )

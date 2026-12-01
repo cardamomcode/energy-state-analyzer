@@ -76,6 +76,8 @@ type CoherenceThresholds =
         SiblingOpenThreshold: int
         ImportBreadthThreshold: int
         HighImportBreadthThreshold: int
+        /// Whether TypeScript `import type` statements count toward import breadth and member fan-out.
+        CountTypeOnlyImports: bool
         MemberImportFanOutThreshold: int
         UtilsFileFunctionCount: int
         GenericFunctionCount: int
@@ -225,6 +227,7 @@ let defaultAnalyzeOptions =
                 SiblingOpenThreshold = 7
                 ImportBreadthThreshold = 10
                 HighImportBreadthThreshold = 15
+                CountTypeOnlyImports = true
                 MemberImportFanOutThreshold = 10
                 UtilsFileFunctionCount = 8
                 GenericFunctionCount = 12
@@ -403,6 +406,7 @@ type FileCoherence =
         SiblingOpenThreshold: int option
         ImportBreadthThreshold: int option
         HighImportBreadthThreshold: int option
+        CountTypeOnlyImports: bool option
         MemberImportFanOutThreshold: int option
         UtilsFileFunctionCount: int option
         GenericFunctionCount: int option
@@ -489,6 +493,12 @@ let private readNumber (section: obj option) (key: string) : float option =
     section
     |> Option.bind (fun section -> field section key)
     |> Option.map unbox<float>
+
+/// Read a boolean config field; ConfigSchema has already rejected any non-boolean value.
+let private readBool (section: obj option) (key: string) : bool option =
+    section
+    |> Option.bind (fun section -> field section key)
+    |> Option.map unbox<bool>
 
 /// Read an optional array-valued configuration field and expose it as an F# list; this cast does not
 /// validate individual element types.
@@ -582,6 +592,7 @@ let parseFileConfig (raw: obj) : FileConfig =
                 SiblingOpenThreshold = readNumber coherence "siblingOpenThreshold" |> Option.map int
                 ImportBreadthThreshold = readNumber coherence "importBreadthThreshold" |> Option.map int
                 HighImportBreadthThreshold = readNumber coherence "highImportBreadthThreshold" |> Option.map int
+                CountTypeOnlyImports = readBool coherence "countTypeOnlyImports"
                 MemberImportFanOutThreshold = readNumber coherence "memberImportFanOutThreshold" |> Option.map int
                 UtilsFileFunctionCount = readNumber coherence "utilsFileFunctionCount" |> Option.map int
                 GenericFunctionCount = readNumber coherence "genericFunctionCount" |> Option.map int
@@ -686,6 +697,8 @@ let mergeOptions (defaults: AnalyzeOptions) (file: FileConfig) : AnalyzeOptions 
                     Option.defaultValue
                         defaults.Coherence.HighImportBreadthThreshold
                         file.Coherence.HighImportBreadthThreshold
+                CountTypeOnlyImports =
+                    Option.defaultValue defaults.Coherence.CountTypeOnlyImports file.Coherence.CountTypeOnlyImports
                 MemberImportFanOutThreshold =
                     Option.defaultValue
                         defaults.Coherence.MemberImportFanOutThreshold
