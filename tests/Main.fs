@@ -57,6 +57,7 @@ let main _ =
                     RecoveryRuleTests.tests
                     SuppressionsTests.tests
                     EsaignoreTests.tests
+                    ScanTests.tests
                     DetectorFixtureMatrixTests.tests
                     ReportTests.tests
                     ExtensionPresentationTests.tests

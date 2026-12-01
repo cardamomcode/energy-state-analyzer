@@ -14,8 +14,6 @@ open type Scriptorium.Quill.Test
 
 open Energy.Core.TreeSitter
 open Energy.Core.Violation
-open Energy.Core.Scan
-open Energy.Core.FsPath
 open Energy.Core.TypeCohesion
 open Energy.Languages
 open Energy.Languages.Registry
@@ -71,29 +69,6 @@ let tests =
                         assertThat resolved (isEqualTo (Some "cpp"))
 
                     assertThat (resolveLanguageForFile "Widget.HPP.IN" |> Option.map _.Id) (isEqualTo (Some "cpp"))
-            )
-            test (
-                "keeps compound glob suffixes exact",
-                fun _ ->
-                    let resolved = resolveSupportedFiles [ "tests/scan-fixtures/**/*.hpp.in" ] (cwd ())
-
-                    // decision: fully qualified instead of an `open` — this file sits at the coherence
-                    // detector's 10-import threshold, and Paths is needed at exactly this one assertion.
-                    let (Energy.Core.Paths.Path file) = List.head resolved
-
-                    assertThat resolved.Length (isEqualTo 1)
-                    assertThat (file.EndsWith("widget.hpp.in", System.StringComparison.Ordinal)) isTrue
-            )
-            test (
-                "skips generated and dependency directories when recursively scanning",
-                fun _ ->
-                    let resolved =
-                        resolveSupportedFiles [ "tests/scan-fixtures/ignored-directories" ] (cwd ())
-
-                    let paths = resolved |> List.map (fun (Energy.Core.Paths.Path path) -> path)
-
-                    assertThat paths.Length (isEqualTo 1)
-                    assertThat ((List.head paths).EndsWith("source.py", System.StringComparison.Ordinal)) isTrue
             )
             test (
                 "does not claim C, CUDA, or Objective-C++ suffixes",
