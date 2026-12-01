@@ -221,6 +221,7 @@ outcome, with helper contracts beside their definitions.
 - [ErlangTests.fs](../tests/ErlangTests.fs)
 - [ErrorShadowingTests.fs](../tests/ErrorShadowingTests.fs)
 - [ExtensionPresentationTests.fs](../tests/ExtensionPresentationTests.fs)
+- [GrammarCache.fs](../tests/GrammarCache.fs)
 - [GrammarTests.fs](../tests/GrammarTests.fs)
 - [Helpers.fs](../tests/Helpers.fs)
 - [InversionTests.fs](../tests/InversionTests.fs)
