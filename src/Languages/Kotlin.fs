@@ -81,8 +81,9 @@ let private hasNarrowingContract (definition: Node) : bool =
 
 /// Read the polarity of Kotlin's true/false identifier tokens; None for any other node.
 ///
-/// decision: shared by IsBooleanLiteral and BooleanLiteralValue so each literal text is compared
-/// once per file — a second comparison would trip the magic-string detector on our own source.
+/// invariant: a node is a boolean literal exactly when it has a polarity — IsBooleanLiteral and
+/// BooleanLiteralValue are both defined by this function, because the grammar gives `true`/`false` no
+/// literal node of their own to recognize them by.
 let private booleanLiteralPolarity (node: Node) : BooleanLiteralPolarity option =
     if nodeType node <> NodeType "identifier" then
         None
@@ -207,11 +208,7 @@ let private expectedInfixIdentifierCount = 3
 // correct on its own for the hooks below. Every hook operates on a raw `Node` through the TreeSitter
 // typed accessors; `.children` is an always-present list, read directly like Python's port.
 
-/// Detect a user_type node, factored out to avoid stringly-typed branch checks.
-///
-/// decision: split out of getBaseClassNames/getTypedParameter into their own function, rather than
-/// several `c.type === '...'` comparisons inline — that shape is exactly what the primitive-obsession
-/// detector's stringly-typed-control-flow check flags as a switch-like branch on an ad hoc string tag.
+/// Report whether a node is a Kotlin user_type.
 let private isUserType (node: Node) : bool = nodeType node = NodeType "user_type"
 
 /// Detect a parameter's type annotation, accepting both plain and nullable forms.
@@ -267,9 +264,6 @@ let private isAnnotatedConstValMisparse (node: Node) : bool =
     | None -> false
 
 /// Extract a single delegation specifier's target name.
-///
-/// decision: split out of getBaseClassNames into its own function, rather than several `c.type ===
-/// '...'` comparisons inline — same rationale as isUserType above.
 let private delegationSpecifierName (specifier: Node) : string option =
     nodeChildren specifier
     |> List.tryFind isUserType

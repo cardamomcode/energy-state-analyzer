@@ -9,10 +9,10 @@
 
 module Energy.Core.Analyze
 
-// Open every sibling analyzer module here because composing the full detector pipeline is this file's sole job.
+// decision: Analyze.fs is the single detector composition point shared by the extension and CLI.
 //
-// decision: Analyze.fs is the single detector composition point shared by the extension and CLI, so it
-// must open every sibling module to wire them — the breadth is its job, not a name-resolution smell.
+// Composing the full pipeline means opening every sibling analyzer module, so the import-breadth
+// finding is suppressed for this file.
 //esa-ignore: coherence
 open Energy.Core.Violation
 open Energy.Core.Position

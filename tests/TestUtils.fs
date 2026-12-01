@@ -33,8 +33,6 @@ open Energy.Core.TreeSitter
 //
 // decision: typed rather than left as a raw string so it cannot be transposed with the
 // source text it is searched in.
-// invariant: every `FunctionName` value has exactly its wrapped string as its JavaScript
-// representation.
 /// Fixture function-name text kept distinct from full source text at assertion call sites.
 [<Erase>]
 type FunctionName = FunctionName of string

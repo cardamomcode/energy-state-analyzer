@@ -52,7 +52,9 @@ type Parser = obj
 ///
 /// decision: uses an erased single-case union so grammar-specific names are type-safe in F# without
 /// changing web-tree-sitter's string-valued JavaScript API.
-/// invariant: every `NodeType` value has exactly its wrapped string as its JavaScript representation.
+/// invariant: a `NodeType` is its backing string at run time — `nodeType` types web-tree-sitter's
+/// `node.type` string as `NodeType` without constructing one, so equality with `NodeType "..."` is
+/// string equality.
 [<Erase>]
 type NodeType = NodeType of string
 

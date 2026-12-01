@@ -27,19 +27,11 @@ open Energy.Core.LanguageAdapter
 /// Minimum word count for an import binding spelled `original as local`.
 let private minimumAliasedImportParts = 3
 
-/// Name TS's type-annotation node type shared across hooks.
-///
-/// decision: shared by extractTypedParameter/extractReturnType below — both check for TS's
-/// type-annotation grammar node (`: <type>`); a literal repeated across both would trip the
-/// magic-string detector's own duplicate-string check.
+/// TypeScript's node type for a type annotation (`: <type>`).
 let private typeAnnotationNodeType = NodeType "type_annotation"
 
-/// Name TS's type-identifier node type shared across hooks.
-///
-/// decision: shared by getClassName/getBaseClassNames below — both check a node's type against TS's
-/// grammar node-type name for a class's own name identifier (distinct from a plain `identifier`,
-/// which lower-cased bindings use); a literal repeated across both would trip the magic-string
-/// detector's own duplicate-string check.
+/// TypeScript's node type for a class's own name identifier, distinct from the plain `identifier`
+/// that lower-cased bindings use.
 let private typeIdentifierNodeType = NodeType "type_identifier"
 /// Grammar identity for try_statement nodes, used to recognize syntax without comparing arbitrary source
 /// text.
@@ -184,11 +176,6 @@ let private errorHandlingRegion (node: Node) : ErrorHandlingRegion option =
             })
 
 /// Extract the extends_clause target names from a class heritage subtree.
-///
-/// decision: split out of getBaseClassNames into their own functions, each checking a single node
-/// type, rather than several `c.type === '...'` comparisons against the same `heritage` subtree in
-/// one function — that shape is exactly what the primitive-obsession detector's stringly-typed
-/// control-flow check flags as a switch-like branch on an ad hoc string tag.
 let private extendsTargetNames (heritage: Node) : string list =
     let extendsClause =
         nodeChildren heritage

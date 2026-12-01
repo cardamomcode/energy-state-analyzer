@@ -223,15 +223,16 @@ let private importInfo node =
             })
     | _ -> []
 
-/// Preserve the protected and recovery expressions of an Erlang try.
+/// Preserve the protected and recovery expressions of an Erlang try. A `try ... of` yields no region,
+/// so error-boundary rules do not report it.
 let private errorHandlingRegion node : ErrorHandlingRegion option =
     if
         nodeType node <> NodeType "try_expr"
         || (nodeNamedChildren node
             |> List.exists (fun child -> nodeType child = NodeType "cr_clause"))
     then
-        // decision: `try ... of` has a separate success continuation not represented by the
-        // shared error-region denominator. Skip it until that continuation can be counted.
+        // `try ... of` has a separate success continuation that the shared error-region denominator
+        // does not represent.
         None
     else
         let children = nodeNamedChildren node
