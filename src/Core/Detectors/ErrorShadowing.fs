@@ -210,5 +210,6 @@ let analyzeErrorShadowing (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "errorShadowing"
+        IsEnabled = fun options -> options.ErrorShadowing.Enabled
         Run = analyzeErrorShadowing
     }

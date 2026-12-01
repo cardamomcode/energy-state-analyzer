@@ -12,7 +12,8 @@ syntax cannot tell it from `setVisible(true)`, `Ok(true)`, or `Promise.resolve(t
 name or the wrapped value already says what the literal means. The callee is also often a dependency
 the caller cannot change, and naming the argument makes pervasive calls such as C#'s
 `ConfigureAwait(false)` worse rather than better. A flag parameter in your own code is a design
-question for the function's declaration, not for each of its call sites.
+question for the function's declaration, not for each of its call sites;
+[primitive obsession](primitive-obsession.md)'s flag-argument check reports it there.
 
 Test files are exempt by default: assertions such as `assert_equal(actual, True)` intentionally
 pass expected boolean values. Recognition follows the same test-directory and filename rules as

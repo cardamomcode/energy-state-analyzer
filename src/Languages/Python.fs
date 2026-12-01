@@ -374,6 +374,14 @@ let pythonLanguageAdapter: LanguageAdapter =
         GenericBrackets = { Open = "["; Close = "]" }
         PrimitiveTypeNames = Set.ofList [ "str"; "int"; "float"; "bool"; "bytes" ]
         KeywordOnlyBoundaryTypes = [ NodeType "keyword_separator"; NodeType "list_splat_pattern" ]
+        // A conditional expression (`a if test else b`) has no field names; its test is the second child.
+        GetBranchCondition =
+            fun node ->
+                match nodeType node with
+                | NodeType "if_statement"
+                | NodeType "elif_clause" -> nodeField "condition" node
+                | NodeType "conditional_expression" -> List.tryItem 1 (nodeNamedChildren node)
+                | _ -> None
         DistinctTypeAdvice = "NewType or a dataclass"
         BooleanLabelAdvice = "Name it at the call site with a keyword argument"
         GetEqualityComparisons =

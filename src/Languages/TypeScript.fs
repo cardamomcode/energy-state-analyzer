@@ -375,6 +375,12 @@ let typeScriptLanguageAdapter: LanguageAdapter =
         PrimitiveTypeNames = Set.ofList [ "string"; "number"; "boolean" ]
         // TS has no enforced-keyword-only parameter syntax — see language.ts's field doc.
         KeywordOnlyBoundaryTypes = []
+        GetBranchCondition =
+            fun node ->
+                if List.contains (nodeType node) [ NodeType "if_statement"; NodeType "ternary_expression" ] then
+                    nodeField "condition" node
+                else
+                    None
         DistinctTypeAdvice = "a branded type (a nominal/opaque type with zero runtime overhead)"
         BooleanLabelAdvice = "Name it at the call site with an object-literal field"
         GetEqualityComparisons =

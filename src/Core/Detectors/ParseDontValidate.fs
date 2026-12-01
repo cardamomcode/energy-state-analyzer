@@ -136,5 +136,6 @@ let analyzeParseDontValidate (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "parseDontValidate"
+        IsEnabled = fun options -> options.ParseDontValidate.Enabled
         Run = analyzeParseDontValidate
     }

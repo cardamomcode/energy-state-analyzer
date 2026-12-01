@@ -250,6 +250,12 @@ let rustLanguageAdapter: LanguageAdapter =
                     "String"
                 ]
         KeywordOnlyBoundaryTypes = []
+        GetBranchCondition =
+            fun node ->
+                if List.contains (nodeType node) [ NodeType "if_expression" ] then
+                    nodeField "condition" node
+                else
+                    None
         DistinctTypeAdvice = "a newtype struct or enum"
         BooleanLabelAdvice = "Rust has no named arguments, so bind it to a named local or constant"
         // Single-literal constructors such as `Some("x")` unwrap so the literal is the compared operand.

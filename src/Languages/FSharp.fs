@@ -512,6 +512,12 @@ let fSharpLanguageAdapter: LanguageAdapter =
         // F#'s named-argument syntax is optional at the call site, so it doesn't prevent a future
         // positional call — not a valid swap-risk mitigation. See language.ts's field doc.
         KeywordOnlyBoundaryTypes = []
+        GetBranchCondition =
+            fun node ->
+                if List.contains (nodeType node) [ NodeType "if_expression" ] then
+                    nodeField "guard" node
+                else
+                    None
         DistinctTypeAdvice = "a single-case union type"
         BooleanLabelAdvice = "Name it at the call site with named-argument syntax (name = true)"
         GetEqualityComparisons =

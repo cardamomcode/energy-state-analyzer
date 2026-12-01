@@ -239,5 +239,6 @@ let analyzeFunctionComplexity (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "cyclomatic"
+        IsEnabled = fun options -> options.Cyclomatic.Enabled
         Run = analyzeFunctionComplexity
     }

@@ -90,5 +90,6 @@ let analyzeParameterCount (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "parameterCount"
+        IsEnabled = fun options -> options.ParameterCount.Enabled
         Run = analyzeParameterCount
     }

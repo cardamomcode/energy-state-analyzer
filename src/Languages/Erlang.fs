@@ -346,6 +346,8 @@ let erlangLanguageAdapter: LanguageAdapter =
         GenericBrackets = { Open = "<"; Close = ">" }
         PrimitiveTypeNames = Set.empty
         KeywordOnlyBoundaryTypes = []
+        // Erlang parameters carry no static types, so no boolean parameter is ever recognized.
+        GetBranchCondition = fun _ -> None
         DistinctTypeAdvice = "a tagged tuple or record"
         BooleanLabelAdvice = "Erlang has no named arguments, so bind it to a named variable or macro"
         GetEqualityComparisons = equalityComparisons

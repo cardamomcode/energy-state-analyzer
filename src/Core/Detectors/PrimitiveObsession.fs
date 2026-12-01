@@ -1,7 +1,8 @@
 // # PrimitiveObsession
 //
 // Primitive-obsession analysis combines typed-signature swap risks, multiple positional boolean
-// parameters, and repeated string choices in named function bodies. Keyword-only boundaries can eliminate
+// parameters, a lone boolean parameter that selects a code path, and repeated string choices in named
+// function bodies. Keyword-only boundaries can eliminate
 // positional risk, while language adapters preserve type text and split multi-head declarations. String
 // comparisons are grouped by variable spelling within each analyzed head; this is syntax analysis without
 // symbol resolution.
@@ -103,10 +104,69 @@ let private findBooleanBlindness (typed: TypedParameterNode list) (positions: Po
             }
     | _ -> None
 
+/// Spellings of prefix negation across the supported languages: `!flag` and `not flag`.
+let private negationPrefixes = [ "!"; "not " ]
+
+/// Reduce a branch condition to the name it tests, dropping parentheses and one leading negation.
+let private testedName (condition: Node) =
+    let text = (nodeText condition).Replace("(", "").Replace(")", "").Trim()
+
+    negationPrefixes
+    |> List.tryFind (fun prefix -> text.StartsWith(prefix, System.StringComparison.Ordinal))
+    |> Option.map (fun prefix -> text.Substring(prefix.Length).Trim())
+    |> Option.defaultValue text
+
+/// Detects a lone positional boolean parameter that a branch in the body tests directly: the caller
+/// picks one of two behaviors with a bare `true`/`false`.
+///
+/// decision: this is the declaration-side counterpart of the opaque-boolean call-site rule, which
+/// leaves a sole boolean argument alone. A declaration exists only for the project's own code, so a
+/// dependency's flag parameter is never reported, and one finding covers every call site.
+/// decision: a boolean that is only stored, returned, or passed on is data, not a flag, so it stays
+/// quiet; that separates `setVisible(visible)` from `configure(verbose)` without judging names.
+/// decision: two or more booleans are left to `findBooleanBlindness`, whose enum advice covers them.
+/// tradeoff: the parameter is matched by spelling, so a shadowing local or a compound condition such as
+/// `verbose && ready` is not followed.
+let private findFlagArgument
+    (typed: TypedParameterNode list)
+    (body: Node)
+    (positions: PositionLookup)
+    (language: LanguageAdapter)
+    =
+    /// Find whether any branch in this subtree tests the supplied parameter name directly.
+    let rec branchesOn name node =
+        (language.GetBranchCondition node
+         |> Option.exists (fun condition -> testedName condition = name))
+        || (nodeChildren node |> List.exists (branchesOn name))
+
+    match
+        typed
+        |> List.filter (fun p -> Set.contains p.Type booleanTypeNames && not p.KeywordOnly)
+    with
+    | [ flag ] when branchesOn flag.Name body ->
+        let position = positions.toPosition (nodeStartIndex flag.Node)
+
+        Some
+            {
+                Line = position.Line
+                Column = position.Column
+                Type = PrimitiveObsession
+                Severity = Low
+                Message =
+                    $"Flag argument: boolean parameter '%s{flag.Name}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+                Hotspots = []
+            }
+    | _ -> None
+
 /// Collect recognized typed parameters while tracking keyword-only boundaries, then report adjacent
-/// primitive swap risks and multiple positional booleans. Parameters without recognized annotations supply
-/// no typed entry.
-let private findParameterCollisions (paramsNode: Node) (positions: PositionLookup) (language: LanguageAdapter) =
+/// primitive swap risks, multiple positional booleans, and a lone boolean flag tested in the supplied
+/// body. Parameters without recognized annotations supply no typed entry.
+let private findParameterCollisions
+    (paramsNode: Node)
+    (body: Node)
+    (positions: PositionLookup)
+    (language: LanguageAdapter)
+    =
     let _, typed =
         nodeChildren paramsNode
         |> List.fold
@@ -131,6 +191,7 @@ let private findParameterCollisions (paramsNode: Node) (positions: PositionLooku
 
     findSwapRiskViolations typed positions language
     @ Option.toList (findBooleanBlindness typed positions)
+    @ Option.toList (findFlagArgument typed body positions language)
 
 /// Remove a literal's enclosing first and last characters; callers supply quoted string text of at least
 /// two characters.
@@ -248,7 +309,7 @@ let analyzePrimitiveObsession (ctx: AnalysisContext) : AnalysisContext =
                 |> List.collect (fun head ->
                     let parameterViolations =
                         match findParametersNode head.ParametersRoot ctx.Language.NodeTypes.Parameters with
-                        | Some parameters -> findParameterCollisions parameters ctx.Positions ctx.Language
+                        | Some parameters -> findParameterCollisions parameters head.Body ctx.Positions ctx.Language
                         | None -> []
 
                     parameterViolations
@@ -266,5 +327,6 @@ let analyzePrimitiveObsession (ctx: AnalysisContext) : AnalysisContext =
 let detector: Detector =
     {
         Name = "primitiveObsession"
+        IsEnabled = fun options -> options.PrimitiveObsession.Enabled
         Run = analyzePrimitiveObsession
     }

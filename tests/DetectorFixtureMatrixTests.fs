@@ -577,6 +577,41 @@ let tests =
                 ]
         ]
 
+    let flagArgument =
+        commonCases
+            {
+                Python = "flag_argument.py"
+                TypeScript = "flagArgument.ts"
+                FSharp = "FlagArgument.fs"
+                Kotlin = "FlagArgument.kt"
+                CPlusPlus = "flag_argument.cpp"
+                CSharp = "FlagArgument.cs"
+            }
+            [
+                ProducesFinding(FunctionName "flaggedFlagArgument", Some Low)
+                ProducesFinding(FunctionName "flaggedNegatedFlag", Some Low)
+                ProducesFinding(FunctionName "flaggedConditionalExpressionFlag", Some Low)
+                StaysClean(FunctionName "cleanStoredBoolean")
+                StaysClean(FunctionName "cleanForwardedBoolean")
+            ]
+        @ [
+            fixture
+                "Python (keyword-only flag)"
+                Python.pythonLanguageAdapter
+                "python/flag_argument.py"
+                [ StaysClean(FunctionName "cleanKeywordOnlyFlag") ]
+            fixture
+                "Rust"
+                Rust.rustLanguageAdapter
+                "rust/flag_argument.rs"
+                [
+                    ProducesFinding(FunctionName "flagged_flag_argument", Some Low)
+                    ProducesFinding(FunctionName "flagged_negated_flag", Some Low)
+                    StaysClean(FunctionName "clean_stored_boolean")
+                    StaysClean(FunctionName "clean_forwarded_boolean")
+                ]
+        ]
+
     let opaqueBoolean =
         allLanguages
             {
@@ -1055,6 +1090,7 @@ let tests =
                             ]
                     ]
             yield! detectorParityTests "primitive obsession" PrimitiveObsession primitiveObsession
+            yield! detectorParityTests "flag argument" PrimitiveObsession flagArgument
             yield!
                 detectorParityTests
                     "Rust primitive obsession"

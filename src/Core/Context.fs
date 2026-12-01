@@ -47,8 +47,12 @@ let addViolations (findings: EnergyViolation list) (ctx: AnalysisContext) : Anal
 
 /// A named detector stage over the shared context. Each stage receives all document facts and the
 /// findings emitted by preceding stages, then returns the updated context for the next stage.
+///
+/// decision: a detector states for itself which option enables it, so the pipeline selects stages
+/// from the options and never calls a stage that is not meant to run.
 type Detector =
     {
         Name: string
+        IsEnabled: AnalyzeOptions -> bool
         Run: AnalysisContext -> AnalysisContext
     }

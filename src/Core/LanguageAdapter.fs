@@ -377,6 +377,11 @@ type LanguageAdapter =
         // type text if it carries an explicit annotation, else None (untyped/inferred -> None). Drives
         // the primitive-obsession detector's parameter-swap-risk check.
         ExtractTypedParameter: Node -> TypedParameter option
+        // Given any node, returns the tested expression when the node is a two-way branch (an `if`
+        // statement or expression, an `elif`, or a conditional/ternary expression), else None. Drives the
+        // primitive-obsession detector's flag-argument check; loops and multi-way dispatch are not branches
+        // here.
+        GetBranchCondition: Node -> Node option
         // Given a function-definition node, returns its declared return-type text if annotated, else None
         // (inferred/untyped — same null-and-skip convention as ExtractTypedParameter). Drives the
         // file-coherence detector's type-cohesion signal alongside ExtractTypedParameter.
