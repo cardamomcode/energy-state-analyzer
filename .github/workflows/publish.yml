@@ -64,10 +64,23 @@ jobs:
       - name: Install F# tools
         run: dotnet tool restore
 
+      # Package once so both registries receive the same VSIX. It is written
+      # outside the workspace so `npm publish` below cannot pick it up.
+      - name: Package extension
+        run: npx vsce package --no-dependencies --out "$RUNNER_TEMP/extension.vsix"
+
+      # --skip-duplicate keeps a re-run from failing here when an earlier
+      # attempt published to this registry and then failed further down.
       - name: Publish to VS Code Marketplace
-        run: npx vsce publish --no-dependencies --pat "$VSCE_PAT"
+        run: npx vsce publish --packagePath "$RUNNER_TEMP/extension.vsix" --skip-duplicate --pat "$VSCE_PAT"
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      # No token: ovsx exchanges this job's OIDC ID token (id-token: write)
+      # for a short-lived one, which Open VSX accepts for the trusted
+      # publisher registered on this repository and workflow file.
+      - name: Publish to Open VSX
+        run: npx ovsx publish --packagePath "$RUNNER_TEMP/extension.vsix" --skip-duplicate --trusted-publishing
 
       - name: Update npm (trusted publishing needs >=11.5.1)
         run: npm install -g npm@latest

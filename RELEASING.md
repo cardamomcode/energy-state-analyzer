@@ -30,9 +30,12 @@ Releases are driven entirely by CI — there's nothing to run locally:
    `src/Core/ReportSarif.fs` (via a regex updater), and updates `CHANGELOG.md`.
    Configure additional updaters in `CHANGELOG.md`'s frontmatter, not by hand-editing
    version literals.
-3. Merging that PR triggers the release job, which runs `vsce publish` and
-   `npm publish` (so the headless CLI is installable via `npx energy-state-analyzer`
-   without cloning the repo), then tags the commit and creates a GitHub release.
+3. Merging that PR triggers the release job, which packages the extension once
+   and publishes that VSIX to the VS Code Marketplace (`vsce publish`) and to
+   [Open VSX](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer)
+   (`ovsx publish`), runs `npm publish` (so the headless CLI is installable via
+   `npx energy-state-analyzer` without cloning the repo), then tags the commit
+   and creates a GitHub release.
 
 To preview what the next release PR would contain without pushing anything,
 run `just shipit` locally (requires `dotnet tool restore` once, and a `GH_TOKEN`
@@ -42,6 +45,14 @@ env var with repo access).
 
 - `VSCE_PAT` repository secret (a Marketplace "Manage" PAT — see the publisher
   setup steps in this repo's history/README).
+- Open VSX publishing uses trusted publishing (OIDC), so there is no `OVSX_PAT`
+  secret. The trusted publisher is registered at open-vsx.org → Settings →
+  Trusted Publishers for the extension `cardamom-code/energy-state-analyzer`:
+  GitHub repository `cardamomcode/energy-state-analyzer`, workflow `publish.yml`.
+  Renaming the workflow file or moving the repository breaks the match until the
+  registration is updated. The namespace uses the same ID as the Marketplace
+  publisher so the extension ID is `cardamom-code.energy-state-analyzer` on both
+  registries.
 - npm publishing uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers)
   (OIDC) instead of a long-lived token — no `NPM_TOKEN` secret needed. Since the
   package doesn't exist on npm yet, the very first publish has to be done manually
@@ -50,6 +61,7 @@ env var with repo access).
   Settings → Trusted publishing: org/user `cardamomcode`, repo
   `energy-state-analyzer`, workflow filename `publish.yml`, allowed action
   `npm publish`. After that, CI publishes with no credentials at all — the
-  `release` job's `id-token: write` permission handles the OIDC exchange.
+  `release` job's `id-token: write` permission handles the OIDC exchange for
+  both npm and Open VSX.
 - `GITHUB_TOKEN` (provided automatically in Actions) or `gh` CLI authenticated
   locally (for ShipIt to open/update the release PR).
