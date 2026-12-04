@@ -7,7 +7,7 @@ Flags numeric literals used outside of a named binding, an index/key position, o
 Numbers get no free pass for "looking like prose" the way strings do, so this stays broad: any numeric literal not covered by an exemption is a candidate. A literal is exempt when it's:
 
 - In the configured allowlist (see below).
-- Bound to a module-level (or explicitly-marked constant) name, e.g. `MAX_RETRIES = 5` at module scope, Kotlin's `const val`, or a C++ `const`/`constexpr` declaration or enumerator.
+- Bound to a module-level (or explicitly-marked constant) name, e.g. `MAX_RETRIES = 5` at module scope, Kotlin's `const val`, or a C++ `const`/`constexpr` declaration or enumerator, or a Python `type` alias such as `type Arity4 = Literal[4]`. An inline `Literal[4]` annotation is still flagged; name the literal type with an alias.
 - Used as an index or subscript key, e.g. `items[0]`.
 - A default parameter value, e.g. `def f(retries=3):`.
 - In a test file: a `test`/`tests` directory, or a file whose name starts or ends with `test` (e.g. `test_pricing.py`, `pricing_test.ts`, `PricingTest.kt`, `pricing.test.ts`). Rust also recognizes the plural `tests.rs` and `pricing_tests.rs`, plus inline test modules such as `#[cfg(test)] mod tests` within a production file. Other detectors still apply to tests, since tests should stay reasoned-about; this exemption applies to the magic-value and opaque-boolean detectors, since literal test inputs and expected values are inherently self-contained.

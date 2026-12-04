@@ -491,9 +491,12 @@ let pythonLanguageAdapter: LanguageAdapter =
             fun node ->
                 nodeParent node
                 |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
-        // Python has no dedicated compile-time-constant marker — module-scope assignment is the only
-        // signal (see isInConstantContext in MagicNumber.fs).
-        IsExplicitConstant = fun _ -> false
+        // decision: a `type` alias statement names the literals in its value, so `type Arity4 =
+        // Literal[4]` is a constant definition at any depth. An inline `Literal[4]` annotation stays
+        // visible so the detector keeps steering literal types toward a named alias. Python has no
+        // other compile-time-constant marker — module-scope assignment is the remaining signal (see
+        // isInConstantContext in MagicNumber.fs).
+        IsExplicitConstant = fun node -> nodeType node = NodeType "type_alias_statement"
         // Preserve `from` bindings separately from module imports: the former expands the local vocabulary,
         // while the latter retains qualified use. A multi-source `import a, b` yields both dependencies.
         ImportInfo = PythonAdapterSyntax.importInfo

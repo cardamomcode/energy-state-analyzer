@@ -125,6 +125,35 @@ let tests =
                     ))
             )
             testAsync (
+                "Python: a type alias names its literals while an inline literal type stays flagged",
+                (fun _ ->
+                    toAsync (
+                        task {
+                            let! (sourceCode, tree) =
+                                parseFixture Python.pythonLanguageAdapter "python/magic_number.py"
+
+                            let magic =
+                                analyzeFixture sourceCode tree Python.pythonLanguageAdapter "magic_number.py"
+                                |> List.filter (fun v -> v.Type = Magic)
+
+                            let magicIn name =
+                                violationsIn magic (findFunctionRange sourceCode (FunctionName name))
+                                |> List.map (fun v -> v.Message)
+
+                            let moduleAliasLine =
+                                sourceCode.Split('\n')
+                                |> Array.findIndex (fun line -> line.StartsWith "type Arity")
+
+                            assertThat (magic |> List.filter (fun v -> v.Line = moduleAliasLine)) (isEqualTo [])
+                            assertThat (magicIn "exemptNamedLiteralType") (isEqualTo [])
+
+                            assertThat
+                                (magicIn "flaggedInlineLiteralType")
+                                (isEqualTo [ "Magic number: 4. Consider extracting to a named constant." ])
+                        }
+                    ))
+            )
+            testAsync (
                 "Python: module constants, index literals, and defaults are exempt",
                 (fun _ ->
                     toAsync (
