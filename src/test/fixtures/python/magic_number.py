@@ -1,5 +1,7 @@
 MAX_RETRIES = 5
 
+type Arity = Literal[3, 4]
+
 
 # clean — not flagged by magic number
 def cleanCommonValues(x):
@@ -26,3 +28,21 @@ def cleanNegativeValue(flag):
     if flag:
         return -1
     return 1
+
+
+# clean — not flagged by magic number
+def exemptNamedLiteralType(arity: Arity) -> Arity:
+    type Width = Literal[12]
+    return arity
+
+
+# flagged — magic number
+def flaggedInlineLiteralType(arity: Literal[4]) -> int:
+    return arity
+
+
+# flagged — magic number
+def flaggedAliasConstraint(age):
+    type Age = Annotated[int, Field(ge=18)]
+    type Padded = Annotated[Literal[4], Len(768)]
+    return age

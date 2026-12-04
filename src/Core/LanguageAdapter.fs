@@ -478,9 +478,11 @@ type LanguageAdapter =
         IsSoleCallArgument: Node -> bool
         // Whether this ancestor node is explicitly marked by the language as a compile-time constant (Kotlin's
         // `const val`), as opposed to merely sitting at module scope. Stronger, scope-independent signal —
-        // exempts magic-number flagging even nested inside a class/companion object. Always false for languages
-        // with no such marker (Python, TS, F#), which rely on the module-scope heuristic alone. Called on every
-        // ancestor while walking up from the literal (not just ones matching nodeTypes.Assignment).
+        // exempts magic-number flagging even nested inside a class/companion object. The marker may be
+        // narrower than a declaration: Python marks only a `Literal[...]` type inside a `type` alias, so the
+        // alias names those members and nothing else in its value. Always false for languages with no such
+        // marker (TS, F#), which rely on the module-scope heuristic alone. Called on every ancestor while
+        // walking up from the literal (not just ones matching nodeTypes.Assignment).
         IsExplicitConstant: Node -> bool
         // Given an import node, preserves both its dependency source and the names it introduces locally.
         // Coherence uses these separately: source count measures dependency breadth; bindings/open forms
