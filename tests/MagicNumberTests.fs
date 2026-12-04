@@ -142,7 +142,8 @@ let tests =
 
                             let moduleAliasLine =
                                 sourceCode.Split('\n')
-                                |> Array.findIndex (fun line -> line.StartsWith "type Arity")
+                                |> Array.findIndex (fun line ->
+                                    line.StartsWith("type Arity", System.StringComparison.Ordinal))
 
                             assertThat (magic |> List.filter (fun v -> v.Line = moduleAliasLine)) (isEqualTo [])
                             assertThat (magicIn "exemptNamedLiteralType") (isEqualTo [])
