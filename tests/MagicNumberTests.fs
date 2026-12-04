@@ -125,7 +125,7 @@ let tests =
                     ))
             )
             testAsync (
-                "Python: a type alias names its literals while an inline literal type stays flagged",
+                "Python: a type alias names its Literal members while other alias numbers and inline literal types stay flagged",
                 (fun _ ->
                     toAsync (
                         task {
@@ -151,6 +151,14 @@ let tests =
                             assertThat
                                 (magicIn "flaggedInlineLiteralType")
                                 (isEqualTo [ "Magic number: 4. Consider extracting to a named constant." ])
+
+                            assertThat
+                                (magicIn "flaggedAliasConstraint")
+                                (isEqualTo
+                                    [
+                                        "Magic number: 18. Consider extracting to a named constant."
+                                        "Magic number: 768. Consider extracting to a named constant."
+                                    ])
                         }
                     ))
             )

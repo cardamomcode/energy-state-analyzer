@@ -225,6 +225,37 @@ let private isFormattedStringParent (node: Node) (parent: Node) =
     | nodeType when nodeType = attributeNodeType -> firstChild && isFormatCall parent
     | _ -> false
 
+/// Python's node type for a subscripted type such as `Literal[4]` or `Annotated[int, Len(8)]`:
+/// the type's name as an identifier, followed by a type_parameter holding the bracketed members.
+let private genericTypeNodeType = NodeType "generic_type"
+
+/// Python's node type for a `type Name = value` alias statement.
+let private typeAliasStatementNodeType = NodeType "type_alias_statement"
+
+/// Whether a node sits anywhere inside a `type` alias statement.
+let rec private isInsideTypeAlias (node: Node) : bool =
+    match nodeParent node with
+    | Some parent -> nodeType parent = typeAliasStatementNodeType || isInsideTypeAlias parent
+    | None -> false
+
+/// Recognize a `Literal[...]` type inside a `type` alias statement, so the alias names the
+/// literals listed as its members.
+// decision: `type Arity4 = Literal[4]` is a constant definition at any depth, because the alias
+// names the member. An inline `Literal[4]` annotation stays visible so the detector keeps steering
+// literal types toward a named alias.
+// decision: only the members of `Literal[...]` are named. Other numbers in an alias value, such as
+// the bounds in `type Age = Annotated[int, Field(ge=18)]`, are arguments nothing names, so they
+// stay visible.
+// decision: the type is recognized by the bare name `Literal`, without symbol resolution. A
+// qualified `typing.Literal[4]` parses as a subscript, whose key the detector already exempts.
+let private isAliasedLiteralType (node: Node) : bool =
+    nodeType node = genericTypeNodeType
+    && (node
+        |> nodeNamedChildren
+        |> List.tryHead
+        |> Option.exists (fun name -> nodeType name = identifierNodeType && nodeText name = "Literal"))
+    && isInsideTypeAlias node
+
 /// Map Python grammar constructs to the shared detector contracts.
 let pythonLanguageAdapter: LanguageAdapter =
     {
@@ -491,12 +522,9 @@ let pythonLanguageAdapter: LanguageAdapter =
             fun node ->
                 nodeParent node
                 |> Option.exists (fun arguments -> List.length (nodeNamedChildren arguments) = 1)
-        // decision: a `type` alias statement names the literals in its value, so `type Arity4 =
-        // Literal[4]` is a constant definition at any depth. An inline `Literal[4]` annotation stays
-        // visible so the detector keeps steering literal types toward a named alias. Python has no
-        // other compile-time-constant marker — module-scope assignment is the remaining signal (see
-        // isInConstantContext in MagicNumber.fs).
-        IsExplicitConstant = fun node -> nodeType node = NodeType "type_alias_statement"
+        // Python has no other compile-time-constant marker — module-scope assignment is the remaining
+        // signal (see isInConstantContext in MagicNumber.fs).
+        IsExplicitConstant = isAliasedLiteralType
         // Preserve `from` bindings separately from module imports: the former expands the local vocabulary,
         // while the latter retains qualified use. A multi-source `import a, b` yields both dependencies.
         ImportInfo = PythonAdapterSyntax.importInfo

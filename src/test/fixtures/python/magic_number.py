@@ -39,3 +39,10 @@ def exemptNamedLiteralType(arity: Arity) -> Arity:
 # flagged — magic number
 def flaggedInlineLiteralType(arity: Literal[4]) -> int:
     return arity
+
+
+# flagged — magic number
+def flaggedAliasConstraint(age):
+    type Age = Annotated[int, Field(ge=18)]
+    type Padded = Annotated[Literal[4], Len(768)]
+    return age
