@@ -99,6 +99,11 @@ pub fn is_cpp(source: &str) -> bool {
         .any(|header| header == source)
 }
 
+/// Whether an Erlang include comes from one of the two applications every release contains.
+pub fn is_erlang(source: &str) -> bool {
+    matches!(source.split('/').next(), Some("kernel" | "stdlib"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -158,5 +163,13 @@ mod tests {
         for source in ["vector.h", "boost/optional.hpp", "<vector>", "unistd.h", ""] {
             assert!(!is_cpp(source), "{source}");
         }
+    }
+
+    #[test]
+    fn an_erlang_include_from_kernel_or_stdlib_is_recognized_by_its_first_segment() {
+        assert!(is_erlang("kernel/include/file.hrl"));
+        assert!(is_erlang("stdlib/include/assert.hrl"));
+        assert!(!is_erlang("eunit/include/eunit.hrl"));
+        assert!(!is_erlang("records.hrl"));
     }
 }

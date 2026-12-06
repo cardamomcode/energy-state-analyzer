@@ -1,0 +1,294 @@
+//! # Erlang
+//!
+//! Adapter for the `tree-sitter-erlang` grammar.
+//!
+//! decision: the atoms `true` and `false` are boolean literals by their exact text. Every other
+//! atom is a symbolic value, neither a string nor a boolean to the detectors.
+
+mod clauses;
+mod control_flow;
+mod recovery;
+mod validation;
+
+use esa_grammars::{Grammar, Node, ParsedSource};
+
+use self::clauses::{CLAUSE_BODY, FUN_DECL, body_items, callable_views, declaration_clause};
+use self::control_flow::{
+    CASE_EXPR, CATCH_CLAUSE, CR_CLAUSE, IF_EXPR, RECEIVE_EXPR, boolean_operator, branch_count,
+    cognitive_structure,
+};
+use self::recovery::{TRY_EXPR, error_handling_region};
+use self::validation::guarded_validation;
+use super::comparison_syntax::ComparisonOperators;
+use super::standard_library::is_erlang;
+use super::structure::{GenericBrackets, ImportBinding, ImportInfo, ImportKind};
+use super::{
+    CasePatternSyntax, EqualityComparison, FunctionHead, LanguageAdapter, NodeKinds,
+    field_pattern_slot,
+};
+use crate::traversal::{children, named_children};
+
+const ATOM: &str = "atom";
+const INTEGER: &str = "integer";
+const STRING: &str = "string";
+const EXPR_ARGS: &str = "expr_args";
+const IMPORT_ATTRIBUTE: &str = "import_attribute";
+const INCLUDE: &str = "pp_include";
+const INCLUDE_LIB: &str = "pp_include_lib";
+const BOOLEAN_ATOMS: [&str; 2] = ["true", "false"];
+
+const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
+    equal: &["==", "=:="],
+    not_equal: &["/=", "=/="],
+};
+
+pub static ADAPTER: LanguageAdapter = LanguageAdapter {
+    grammar: Grammar::Erlang,
+    import_info,
+    is_re_export: |_, _, _| false,
+    is_type_only_import: |_| false,
+    is_standard_library_import: is_erlang,
+    module_scope_kinds: &[],
+    // Erlang has no classes.
+    is_class_definition: |_| false,
+    class_name: |_, _| None,
+    base_class_names: |_, _| Vec::new(),
+    is_static_method: |_, _| false,
+    generic_brackets: GenericBrackets {
+        open: "<",
+        close: ">",
+    },
+    is_inline_test_code: |_| false,
+    kinds: NodeKinds {
+        integer_literal: Some(INTEGER),
+        float_literal: Some("float"),
+        assignment: Some("match_expr"),
+        expression_statement: None,
+        module: Some("source_file"),
+        export_statement: None,
+        string_literal: Some(STRING),
+        comment: Some("comment"),
+        block: Some(CLAUSE_BODY),
+        // decision: an `if` is a clause dispatch, so the detectors that read an if/else tree do
+        // not apply. Complexity and nesting see it through the control-flow hooks.
+        if_statement: None,
+        else_clause: None,
+        import_statement: Some(IMPORT_ATTRIBUTE),
+        import_from_statement: Some(INCLUDE),
+        additional_import_kinds: &[INCLUDE_LIB],
+        parameters: Some(EXPR_ARGS),
+    },
+    subscript_kinds: &[],
+    numeric_literal_text: |node, parsed| parsed.text_of(node),
+    // The number of a `name/arity` reference is part of the name.
+    is_structural_number: |node, _| node.parent().is_some_and(|parent| parent.kind() == "arity"),
+    is_explicit_constant: |node, _| node.kind() == "pp_define",
+    is_default_parameter_value: |_| false,
+    nesting_control_kinds: &[CASE_EXPR, IF_EXPR, RECEIVE_EXPR, TRY_EXPR],
+    decision_kinds: &[CASE_EXPR, IF_EXPR, RECEIVE_EXPR, CATCH_CLAUSE],
+    callable_views,
+    is_function_definition: |node| node.kind() == FUN_DECL,
+    boolean_operator,
+    is_try_else_clause: |_| false,
+    cyclomatic_branch_count: branch_count,
+    cognitive_structure,
+    is_formatted_or_interpolated_string: |_, _| false,
+    equality_comparisons,
+    membership_comparisons: |_, _| Vec::new(),
+    case_patterns: CasePatternSyntax {
+        wrappers: &["tuple", "list"],
+        is_pattern_slot: |parent, child| field_pattern_slot(CR_CLAUSE, "pat", parent, child),
+    },
+    key_lookups: None,
+    else_if_branches: |_| Vec::new(),
+    // Parameters carry no static types, so none is primitive and none is a boolean flag.
+    primitive_type_names: &[],
+    distinct_type_advice: "a tagged tuple or record",
+    keyword_only_boundary_kinds: &[],
+    branch_condition: |_| None,
+    match_string_cases: |_| None,
+    error_handling_region,
+    function_logical_items: body_items,
+    function_heads: |node| {
+        declaration_clause(node)
+            .map(|clause| FunctionHead {
+                parameters_root: clause,
+                body: clause,
+            })
+            .into_iter()
+            .collect()
+    },
+    guarded_validation,
+    typed_parameter: |_, _| None,
+    return_type: |_, _| None,
+    variable_reference_kinds: &["var"],
+    is_match_case_literal: |node, _| matches!(node.kind(), ATOM | INTEGER),
+    is_boolean_literal: |node, parsed| {
+        node.kind() == ATOM && BOOLEAN_ATOMS.contains(&parsed.text_of(node).as_str())
+    },
+    is_positional_call_argument: |node| {
+        node.parent()
+            .filter(|arguments| arguments.kind() == EXPR_ARGS)
+            .and_then(|arguments| arguments.parent())
+            .is_some_and(|call| call.kind() == "call")
+    },
+    is_sole_call_argument: |node| {
+        node.parent()
+            .is_some_and(|arguments| arguments.named_child_count() == 1)
+    },
+    boolean_label_advice: "Erlang has no named arguments, so bind it to a named variable or macro",
+};
+
+/// The comparison a binary expression makes, between its `lhs` and `rhs` fields.
+///
+/// invariant: `=` is a pattern match, not an equality, and yields nothing.
+fn equality_comparisons<'tree>(
+    node: Node<'tree>,
+    parsed: &ParsedSource,
+) -> Vec<EqualityComparison<'tree>> {
+    if node.kind() != "binary_op_expr" {
+        return Vec::new();
+    }
+    let polarity = children(node)
+        .into_iter()
+        .find_map(|child| EQUALITY_OPERATORS.polarity(&parsed.text_of(child)));
+    match (
+        node.child_by_field_name("lhs"),
+        node.child_by_field_name("rhs"),
+        polarity,
+    ) {
+        (Some(left), Some(right), Some(polarity)) => vec![EqualityComparison {
+            left,
+            right,
+            polarity,
+        }],
+        _ => Vec::new(),
+    }
+}
+
+/// What an attribute brings in. An `-import` names a module and the functions taken from it. An
+/// `-include` or `-include_lib` names a header, one per string, without its quotes.
+fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
+    match node.kind() {
+        IMPORT_ATTRIBUTE => {
+            let bindings = named_children(node)
+                .into_iter()
+                .filter(|child| child.kind() == "fa")
+                .filter_map(|item| item.child_by_field_name("fun"))
+                .map(|name| {
+                    let name = parsed.text_of(name);
+                    ImportBinding {
+                        imported_name: name.clone(),
+                        local_name: name,
+                    }
+                })
+                .collect();
+            node.child_by_field_name("module")
+                .map(|module| ImportInfo {
+                    kind: ImportKind::Module,
+                    source: parsed.text_of(module),
+                    bindings,
+                })
+                .into_iter()
+                .collect()
+        }
+        INCLUDE | INCLUDE_LIB => named_children(node)
+            .into_iter()
+            .filter(|child| child.kind() == STRING)
+            .map(|path| ImportInfo {
+                kind: ImportKind::Header,
+                source: parsed.text_of(path).trim_matches('"').to_owned(),
+                bindings: Vec::new(),
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use esa_grammars::{Grammar, ParsedSource};
+
+    use super::*;
+    use crate::detectors::magic_number::magic_number;
+    use crate::detectors::opaque_boolean::opaque_boolean;
+    use crate::detectors::test_support::erlang_findings;
+    use crate::options::Options;
+    use crate::traversal::{Step, walk};
+
+    /// Every import of a source, as `kind source [names]`.
+    fn imports(source: &str) -> Vec<String> {
+        let parsed = ParsedSource::parse(Grammar::Erlang, source).unwrap();
+        walk(parsed.tree().root_node())
+            .filter_map(|step| match step {
+                Step::Enter(node) => Some(import_info(node, &parsed)),
+                Step::Leave(_) => None,
+            })
+            .flatten()
+            .map(|info| {
+                let names: Vec<String> = info
+                    .bindings
+                    .into_iter()
+                    .map(|binding| binding.local_name)
+                    .collect();
+                format!("{:?} {} {names:?}", info.kind, info.source)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_import_names_its_functions_and_an_include_is_a_header() {
+        let source = "-module(m).\n-import(lists, [map/2, foldl/3]).\n-include(\"records.hrl\").\n-include_lib(\"kernel/include/file.hrl\").\n";
+        assert_eq!(
+            imports(source),
+            [
+                "Module lists [\"map\", \"foldl\"]",
+                "Header records.hrl []",
+                "Header kernel/include/file.hrl []"
+            ]
+        );
+    }
+
+    #[test]
+    fn equality_operators_compare_and_a_pattern_match_does_not() {
+        let parsed =
+            ParsedSource::parse(Grammar::Erlang, "f(A, B) -> C = A, A =:= B, A /= C.").unwrap();
+        let found: Vec<String> = walk(parsed.tree().root_node())
+            .filter_map(|step| match step {
+                Step::Enter(node) => Some(equality_comparisons(node, &parsed)),
+                Step::Leave(_) => None,
+            })
+            .flatten()
+            .map(|comparison| {
+                format!(
+                    "{} {:?} {}",
+                    parsed.text_of(comparison.left),
+                    comparison.polarity,
+                    parsed.text_of(comparison.right)
+                )
+            })
+            .collect();
+
+        assert_eq!(found, ["A Equal B", "A NotEqual C"]);
+    }
+
+    #[test]
+    fn an_arity_and_a_macro_definition_are_not_magic_numbers() {
+        let source = "-module(m).\n-export([f/7]).\n-define(LIMIT, 30).\nf(X) -> G = fun lists:map/2, X * 50.\n";
+        let found = erlang_findings(magic_number, source, &Options::default());
+
+        assert_eq!(found.len(), 1);
+        assert!(found[0].message.starts_with("Magic number: 50."));
+    }
+
+    #[test]
+    fn a_boolean_atom_among_several_call_arguments_is_opaque() {
+        let source = "f() ->\n    g(1, true),\n    h(false),\n    g(1, other).\n";
+        let found = erlang_findings(opaque_boolean, source, &Options::default());
+
+        assert_eq!(
+            found.iter().map(|finding| finding.line).collect::<Vec<_>>(),
+            [1]
+        );
+    }
+}
