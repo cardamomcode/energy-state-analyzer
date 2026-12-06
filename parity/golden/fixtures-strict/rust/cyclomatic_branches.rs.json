@@ -1,0 +1,88 @@
+{
+  "filePath": "rust/cyclomatic_branches.rs",
+  "score": 21,
+  "counts": {
+    "low": 1,
+    "medium": 5,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 2,
+    "complexity": 1,
+    "parameters": 2,
+    "primitive-obsession": 1
+  },
+  "violations": [
+    {
+      "line": 10,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'ready' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 6,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 2. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 11,
+          "weight": 1
+        },
+        {
+          "line": 14,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 11,
+          "weight": 1
+        },
+        {
+          "line": 14,
+          "weight": 0
+        }
+      ]
+    }
+  ]
+}

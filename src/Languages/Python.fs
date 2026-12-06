@@ -124,7 +124,9 @@ let private callableViews (node: Node) : CallableView list =
                 Parameters = parametersOf parametersNodeType node
             }
         ]
-    | nodeType when nodeType = lambdaNodeType ->
+    // decision: only the named node is a lambda. The grammar gives the `lambda` keyword token the
+    // same node type as the expression, and the token is not a callable.
+    | nodeType when nodeType = lambdaNodeType && nodeIsNamed node ->
         let role, bindingName = anonymousBinding node
 
         [
