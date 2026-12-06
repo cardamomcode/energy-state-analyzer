@@ -1,0 +1,242 @@
+//! # C# structure
+//!
+//! What the C# adapter knows about a file's structure: its `using` directives, its types, the
+//! role of a lambda or anonymous method, and what is static or constant.
+
+use esa_grammars::{Node, ParsedSource};
+
+use super::validation::PARAMETER;
+use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
+use crate::traversal::{children, named_children};
+
+const DECLARATION_LIST: &str = "declaration_list";
+const FIELD_DECLARATION: &str = "field_declaration";
+const STATIC: &str = "static";
+const CONST: &str = "const";
+
+/// The parameters of a callable: those of its parameter list, or the single parameter of a lambda
+/// written without parentheses.
+pub fn parameters_of(node: Node) -> Vec<Node> {
+    match node.child_by_field_name("parameters") {
+        Some(single) if single.kind() == "implicit_parameter" => vec![single],
+        Some(list) => children(list)
+            .into_iter()
+            .filter(|child| child.kind() == PARAMETER)
+            .collect(),
+        None => Vec::new(),
+    }
+}
+
+/// The role and name of a lambda or anonymous method: bound when it initializes a field of a
+/// type, inline otherwise.
+///
+/// invariant: one that initializes a local variable is inline, but keeps the variable's name.
+/// C# has no module level, so there is no module binding.
+pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
+    let Some(declarator) = node
+        .parent()
+        .filter(|parent| parent.kind() == "variable_declarator")
+    else {
+        return (CallableRole::InlineAnonymous, None);
+    };
+    let name = declarator
+        .child_by_field_name("name")
+        .map(|name| parsed.text_of(name));
+    let is_class_member = declarator
+        .parent()
+        .and_then(|declaration| declaration.parent())
+        .filter(|field| field.kind() == FIELD_DECLARATION)
+        .and_then(|field| field.parent())
+        .is_some_and(|owner| owner.kind() == DECLARATION_LIST);
+    let role = if is_class_member {
+        CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember)
+    } else {
+        CallableRole::InlineAnonymous
+    };
+    (role, name)
+}
+
+/// Whether a node's direct children include one spelled `word`.
+fn has_child_spelled(node: Node, word: &str, parsed: &ParsedSource) -> bool {
+    children(node)
+        .into_iter()
+        .any(|child| parsed.text_of(child) == word)
+}
+
+/// Whether a callable, or a declaration it sits in below the nearest type body, is `static`.
+///
+/// invariant: the search goes outward from the callable and stops at the first declaration list,
+/// which is itself still tested.
+pub fn is_static_method(node: Node, parsed: &ParsedSource) -> bool {
+    for candidate in std::iter::successors(Some(node), |candidate| candidate.parent()) {
+        if has_child_spelled(candidate, STATIC, parsed) {
+            return true;
+        }
+        if candidate.kind() == DECLARATION_LIST {
+            return false;
+        }
+    }
+    false
+}
+
+/// Whether a node is a `const` field declaration.
+pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
+    node.kind() == FIELD_DECLARATION && has_child_spelled(node, CONST, parsed)
+}
+
+/// What a `using` directive brings in: the namespace its last named child spells, as a module.
+///
+/// invariant: an alias (`using A = B.C;`) and a `using static` are read the same way, by their
+/// last named child.
+pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
+    let source = named_children(node)
+        .last()
+        .map_or_else(|| parsed.text_of(node), |name| parsed.text_of(*name));
+    vec![ImportInfo {
+        kind: ImportKind::Module,
+        source,
+        bindings: Vec::new(),
+    }]
+}
+
+/// A class, struct, record, or interface.
+pub fn is_class_definition(node: Node) -> bool {
+    matches!(
+        node.kind(),
+        "class_declaration" | "struct_declaration" | "record_declaration" | "interface_declaration"
+    )
+}
+
+pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
+    children(node)
+        .into_iter()
+        .find(|child| child.kind() == "identifier")
+        .map(|name| parsed.text_of(name))
+}
+
+/// The entries of a type's base list, each as written, generic arguments included.
+pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
+    children(node)
+        .into_iter()
+        .find(|child| child.kind() == "base_list")
+        .map(named_children)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|base| parsed.text_of(base))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use esa_grammars::Grammar;
+
+    use super::*;
+    use crate::traversal::{Step, walk};
+
+    fn parse(source: &str) -> ParsedSource {
+        ParsedSource::parse(Grammar::CSharp, source).unwrap()
+    }
+
+    /// The first named node of the kind `kind`, in source order.
+    fn first<'tree>(parsed: &'tree ParsedSource, kind: &str) -> Node<'tree> {
+        for step in walk(parsed.tree().root_node()) {
+            if let Step::Enter(node) = step
+                && node.kind() == kind
+                && node.is_named()
+            {
+                return node;
+            }
+        }
+        panic!("no {kind} in the source");
+    }
+
+    #[test]
+    fn a_using_directive_imports_the_namespace_it_ends_with_as_a_module() {
+        let source_of = |source: &str| {
+            let parsed = parse(source);
+            let info = import_info(first(&parsed, "using_directive"), &parsed).remove(0);
+            assert_eq!((info.kind, info.bindings.len()), (ImportKind::Module, 0));
+            info.source
+        };
+
+        assert_eq!(source_of("using System.Text;"), "System.Text");
+        assert_eq!(source_of("using static System.Math;"), "System.Math");
+        assert_eq!(source_of("using J = Newtonsoft.Json;"), "Newtonsoft.Json");
+    }
+
+    fn binding(source: &str) -> (CallableRole, Option<String>) {
+        let parsed = parse(source);
+        anonymous_binding(first(&parsed, "lambda_expression"), &parsed)
+    }
+
+    #[test]
+    fn a_lambda_that_initializes_a_field_is_a_bound_class_member() {
+        assert_eq!(
+            binding("class C { Func<int, int> f = x => x; }"),
+            (
+                CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember),
+                Some("f".to_owned())
+            )
+        );
+    }
+
+    #[test]
+    fn a_lambda_in_a_local_is_inline_but_named_and_an_argument_is_neither() {
+        assert_eq!(
+            binding("class C { void M() { Func<int, int> g = x => x; } }"),
+            (CallableRole::InlineAnonymous, Some("g".to_owned()))
+        );
+        assert_eq!(
+            binding("class C { void M() { Run(x => x); } }"),
+            (CallableRole::InlineAnonymous, None)
+        );
+    }
+
+    #[test]
+    fn a_method_is_static_by_its_own_modifier_and_a_lambda_by_its_field_s() {
+        let is_static = |source: &str, kind: &str| {
+            let parsed = parse(source);
+            is_static_method(first(&parsed, kind), &parsed)
+        };
+
+        assert!(is_static(
+            "class C { static void M() {} }",
+            "method_declaration"
+        ));
+        assert!(is_static(
+            "class C { static Func<int> f = () => 1; }",
+            "lambda_expression"
+        ));
+        assert!(!is_static(
+            "static class C { void M() {} }",
+            "method_declaration"
+        ));
+    }
+
+    #[test]
+    fn classes_structs_records_and_interfaces_are_types_with_their_base_list_as_written() {
+        for (source, kind) in [
+            ("class A : B, IC<int> {}", "class_declaration"),
+            ("struct A : B, IC<int> {}", "struct_declaration"),
+            ("record A : B, IC<int> {}", "record_declaration"),
+            ("interface A : B, IC<int> {}", "interface_declaration"),
+        ] {
+            let parsed = parse(source);
+            let node = first(&parsed, kind);
+            assert!(is_class_definition(node));
+            assert_eq!(class_name(node, &parsed), Some("A".to_owned()));
+            assert_eq!(base_class_names(node, &parsed), ["B", "IC<int>"]);
+        }
+    }
+
+    #[test]
+    fn a_const_field_is_an_explicit_constant_and_a_readonly_one_is_not() {
+        let constant = |source: &str| {
+            let parsed = parse(source);
+            is_explicit_constant(first(&parsed, FIELD_DECLARATION), &parsed)
+        };
+
+        assert!(constant("class C { const int Limit = 30; }"));
+        assert!(!constant("class C { static readonly int Limit = 30; }"));
+    }
+}

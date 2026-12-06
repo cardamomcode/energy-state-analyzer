@@ -5,6 +5,7 @@
 
 pub mod cognitive_syntax;
 pub mod comparison_syntax;
+mod csharp;
 mod kotlin;
 mod python;
 pub mod standard_library;
@@ -347,6 +348,7 @@ pub fn adapter_for(grammar: Grammar) -> Option<&'static LanguageAdapter> {
         Grammar::TypeScript => Some(&typescript::ADAPTER),
         Grammar::Tsx => Some(&typescript::TSX_ADAPTER),
         Grammar::Kotlin => Some(&kotlin::ADAPTER),
-        Grammar::FSharp | Grammar::Cpp | Grammar::CSharp | Grammar::Erlang | Grammar::Rust => None,
+        Grammar::CSharp => Some(&csharp::ADAPTER),
+        Grammar::FSharp | Grammar::Cpp | Grammar::Erlang | Grammar::Rust => None,
     }
 }
