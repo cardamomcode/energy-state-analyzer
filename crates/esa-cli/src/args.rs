@@ -110,9 +110,6 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     {
         return Err(not_ported(&format!("--{name}")));
     }
-    if let Some(pattern) = paths.iter().find(|path| path.contains('*')) {
-        return Err(not_ported(&format!("the wildcard path {pattern}")));
-    }
 
     let flag = |name: String| flags.get(&name).and_then(|value| integer(value));
     let thresholds = |measure: &str| ThresholdFlags {
@@ -331,16 +328,10 @@ mod tests {
 
     #[test]
     fn features_not_ported_yet_are_refused_by_name() {
-        let expected = [
-            (
-                "--base-ref main",
-                "--base-ref is not supported by the native analyzer yet",
-            ),
-            (
-                "src/**/*.py",
-                "the wildcard path src/**/*.py is not supported by the native analyzer yet",
-            ),
-        ];
+        let expected = [(
+            "--base-ref main",
+            "--base-ref is not supported by the native analyzer yet",
+        )];
         for (line, message) in expected {
             assert_eq!(parse_words(line), Err(message.to_owned()), "{line}");
         }

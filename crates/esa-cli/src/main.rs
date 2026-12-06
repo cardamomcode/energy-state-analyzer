@@ -4,11 +4,11 @@
 //! line (`docs/cli.md`) and prints the same reports with the same exit codes, so the output parity
 //! harness can check it against the golden files (`parity/README.md`).
 //!
-//! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
-//! the JSON, Markdown, human, and SARIF reports, `--only`, `--disable`, `--fail-on`,
-//! `--include-test-files`, and every rule with its settings from flags and `.esaconfig.json`, for
-//! every language. Everything else of the reference command line is refused by name with exit
-//! code 2; nothing is ever skipped silently.
+//! The port is incremental. What is implemented: scanning files, directories, and `dir/**/*.ext`
+//! wildcards, `.esaignore`, the JSON, Markdown, human, and SARIF reports, `--only`, `--disable`,
+//! `--fail-on`, `--include-test-files`, and every rule with its settings from flags and
+//! `.esaconfig.json`, for every language. Everything else of the reference command line is
+//! refused by name with exit code 2; nothing is ever skipped silently.
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
 //! files) → this file (reading, analyzing, printing, and the exit code).
@@ -146,9 +146,12 @@ fn scan(request: &Request) -> Result<Vec<FileResult>, Failure> {
 }
 
 /// Reject a named path that cannot contribute a file: one that does not exist, or a file whose
-/// suffix no grammar handles.
+/// suffix no grammar handles. A wildcard is never rejected; it may match nothing.
 fn validate_paths(inputs: &[String], directory: &Path) -> Result<(), String> {
     for input in inputs {
+        if scan::is_wildcard(input) {
+            continue;
+        }
         let path = paths::resolve(directory, input);
         match fs::metadata(&path) {
             Err(_) => return Err(format!("Input path not found: {input}")),

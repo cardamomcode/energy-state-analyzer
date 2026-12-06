@@ -45,6 +45,15 @@ const PRUNED_NAMES: [&str; 24] = [
     ".ruff_cache",
 ];
 
+const WILDCARD: char = '*';
+const SEPARATOR: char = '/';
+const CURRENT_DIRECTORY: &str = ".";
+
+/// Whether an input is a wildcard pattern and not the name of a file or directory.
+pub fn is_wildcard(input: &str) -> bool {
+    input.contains(WILDCARD)
+}
+
 /// Where a scan runs and what it leaves out.
 pub struct ScanRoot<'a> {
     /// The absolute directory that relative inputs and ignore patterns are resolved against.
@@ -82,9 +91,51 @@ impl ScanRoot<'_> {
         Ok(())
     }
 
-    /// The supported files an input names: the file itself, or everything beneath a directory.
-    /// An input that does not exist, is unsupported, or is ignored contributes nothing.
+    /// The supported files a wildcard input names: everything beneath the directory in front of
+    /// its first `*`, kept when its path ends with the pattern's literal suffix.
+    ///
+    /// decision: only the form `dir/**/*.suffix` is meant. The directory is whatever precedes
+    /// the last `/` in front of the first `*` (the current directory without one), and the
+    /// suffix is whatever follows the last `*`. Nothing between the two is read, so no glob
+    /// engine with semantics of its own is involved, and a compound suffix such as `.hpp.in`
+    /// stays exact.
+    /// invariant: the suffix filters only when it starts with a dot; it is compared without
+    /// regard to letter case. A directory that does not exist yields nothing, and the directory
+    /// itself is not tested against the ignore patterns.
+    fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
+        let first_star = pattern.find(WILDCARD).unwrap_or(pattern.len());
+        let directory = match pattern[..first_star].rfind(SEPARATOR) {
+            Some(end) => &pattern[..end],
+            None => CURRENT_DIRECTORY,
+        };
+        let suffix = pattern
+            .rfind(WILDCARD)
+            .map_or("", |last_star| &pattern[last_star + WILDCARD.len_utf8()..]);
+        let extension = suffix.starts_with('.').then(|| suffix.to_lowercase());
+
+        let path = resolve(self.directory, directory);
+        let is_directory =
+            !directory.is_empty() && fs::metadata(&path).is_ok_and(|found| found.is_dir());
+        if !is_directory {
+            return Ok(());
+        }
+        let mut beneath = Vec::new();
+        self.walk(&path, &mut beneath)?;
+        files.extend(beneath.into_iter().filter(|file| {
+            extension
+                .as_ref()
+                .is_none_or(|extension| file.to_string_lossy().to_lowercase().ends_with(extension))
+        }));
+        Ok(())
+    }
+
+    /// The supported files an input names: the file itself, everything beneath a directory, or
+    /// what a wildcard matches. An input that does not exist, is unsupported, or is ignored
+    /// contributes nothing.
     fn expand(&self, input: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
+        if is_wildcard(input) {
+            return self.expand_wildcard(input, files);
+        }
         let path = resolve(self.directory, input);
         let Ok(metadata) = fs::metadata(&path) else {
             return Ok(());
@@ -202,6 +253,42 @@ mod tests {
             scan(&directory, &["target"], &[]),
             ["target/t.py"],
             "a named directory is scanned"
+        );
+    }
+
+    #[test]
+    fn a_wildcard_names_every_file_with_its_suffix_beneath_its_directory() {
+        let directory = tree(
+            "scan-wildcard",
+            &[
+                "src/a.py",
+                "src/deep/b.PY",
+                "src/c.ts",
+                "src/node_modules/d.py",
+                "src/gen/e.py",
+                "top.py",
+            ],
+        );
+        let found = |pattern: &str| scan(&directory, &[pattern], &["gen"]);
+        assert_eq!(found("src/**/*.py"), ["src/a.py", "src/deep/b.PY"]);
+        assert_eq!(found("*.py"), ["src/a.py", "src/deep/b.PY", "top.py"]);
+        assert_eq!(found("src/*"), ["src/a.py", "src/c.ts", "src/deep/b.PY"]);
+        assert_eq!(found("missing/**/*.py"), [] as [&str; 0]);
+    }
+
+    #[test]
+    fn only_the_directory_before_the_first_star_and_the_suffix_after_the_last_are_read() {
+        let directory = tree(
+            "scan-wildcard-shape",
+            &["src/a/x.py", "src/b/y.py", "src/b/z.ts"],
+        );
+        let found = |pattern: &str| scan(&directory, &[pattern], &[]);
+        // The part between the stars is not a filter.
+        assert_eq!(found("src/a*/*.py"), ["src/a/x.py", "src/b/y.py"]);
+        // A suffix that does not start with a dot is not a filter either.
+        assert_eq!(
+            found("src/**/*y.py"),
+            ["src/a/x.py", "src/b/y.py", "src/b/z.ts"]
         );
     }
 }

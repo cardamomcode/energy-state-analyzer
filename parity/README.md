@@ -36,7 +36,7 @@ others.
 | --- | --- |
 | `name` | Directory name under `golden/`: lowercase letters, digits, and `-`. |
 | `corpus` | Directory, relative to the repository root, the analyzer runs in. |
-| `paths` | Scan targets relative to `corpus`. Defaults to `["."]`. |
+| `paths` | Scan targets relative to `corpus`: files, directories, or `dir/**/*.ext` wildcards. Defaults to `["."]`. |
 | `report` | `json`, `md`, `human`, or `sarif`. |
 | `args` | Extra analyzer flags. Defaults to none. |
 
@@ -73,8 +73,8 @@ is under a `test` directory, where those checks do not run. The unit tests in
 The SARIF report carries the tool's version, which the harness masks. The native analyzer reports
 its own crate version there until it is released under the product's version.
 
-A reference feature the port lacks (`--base-ref`, a wildcard path) is refused by name with exit
-code 2, never run with less analysis.
+A reference feature the port lacks (`--base-ref`) is refused by name with exit code 2, never run
+with less analysis.
 
 ## When a check fails
 
