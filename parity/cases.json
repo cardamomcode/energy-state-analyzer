@@ -22,6 +22,12 @@
     { "name": "fixtures-report-md", "corpus": "src/test/fixtures", "report": "md" },
     { "name": "python-report-human", "corpus": "src/test/fixtures", "paths": ["python"], "report": "human" },
     { "name": "python-report-sarif", "corpus": "src/test/fixtures", "paths": ["python"], "report": "sarif" },
-    { "name": "scan-walk", "corpus": "tests/scan-fixtures", "report": "json" }
+    { "name": "scan-walk", "corpus": "tests/scan-fixtures", "report": "json" },
+    {
+      "name": "scan-wildcard",
+      "corpus": "tests/scan-fixtures",
+      "paths": ["ignored-directories/**/*.py", "*.hpp.in"],
+      "report": "json"
+    }
   ]
 }

@@ -63,6 +63,9 @@ enum Verdict {
     Different,
 }
 
+/// What marks a scan path as a pattern the analyzer expands itself.
+const WILDCARD: char = '*';
+
 /// One case to execute: the paths the analyzer scans, which differ from the case's own under
 /// `--only`.
 struct Planned<'a> {
@@ -89,9 +92,11 @@ fn run(request: &Request) -> Result<Verdict, String> {
         .into_iter()
         .filter_map(|case| {
             let paths = scan_paths(case, only)?;
-            let present = paths
-                .iter()
-                .all(|path| root.join(case.corpus.as_str()).join(path.as_str()).exists());
+            // A wildcard names no single path, so there is nothing to look for.
+            let present = paths.iter().all(|path| {
+                path.as_str().contains(WILDCARD)
+                    || root.join(case.corpus.as_str()).join(path.as_str()).exists()
+            });
             present.then_some(Planned { case, paths })
         })
         .collect();
