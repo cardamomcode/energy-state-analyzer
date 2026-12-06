@@ -112,6 +112,22 @@
                 "text": "Energy State Analyzer Recovery Dominance finding"
               },
               "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/recovery-dominance.md"
+            },
+            {
+              "id": "ESA014",
+              "name": "Suppression",
+              "shortDescription": {
+                "text": "Energy State Analyzer suppression finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/suppression.md"
+            },
+            {
+              "id": "ESA018",
+              "name": "SyntaxError",
+              "shortDescription": {
+                "text": "Energy State Analyzer syntax-error finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/syntax-errors.md"
             }
           ]
         }
@@ -3622,6 +3638,414 @@
           ],
           "properties": {
             "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 44,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 55,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 73,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 44,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 55,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA014",
+          "level": "note",
+          "message": {
+            "text": "Unused esa-ignore — no matching violation found. Remove it or fix the type list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 44,
+                  "startColumn": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA014",
+          "level": "note",
+          "message": {
+            "text": "esa-ignore names unknown violation type(s): nseting, nesting-depth."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 55,
+                  "startColumn": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA014",
+          "level": "note",
+          "message": {
+            "text": "Unused esa-ignore — no matching violation found. Remove it or fix the type list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 55,
+                  "startColumn": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA014",
+          "level": "note",
+          "message": {
+            "text": "Unused esa-ignore — no matching violation found. Remove it or fix the type list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions.py"
+                },
+                "region": {
+                  "startLine": 62,
+                  "startColumn": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions_file.py"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/suppressions_file.py"
+                },
+                "region": {
+                  "startLine": 23,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA018",
+          "level": "note",
+          "message": {
+            "text": "Syntax error: the parser could not read this file completely, starting here, so other findings may be missing. Fix the syntax and re-run. If this code compiles, the bundled grammar does not support the construct: add `esa-ignore: syntax-error` with a reason."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/syntax_error.py"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/syntax_error.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/syntax_error.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA018",
+          "level": "note",
+          "message": {
+            "text": "Syntax error: the parser could not read this file completely, starting here, so other findings may be missing. Fix the syntax and re-run. If this code compiles, the bundled grammar does not support the construct: add `esa-ignore: syntax-error` with a reason."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/syntax_error_unrecovered.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
             "hotspots": []
           }
         }

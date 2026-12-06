@@ -35,14 +35,13 @@ const PRUNED_DIRECTORIES: [&str; 9] = [
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
-    let result = match arguments.split_first() {
-        Some((command, roots)) if command == "list" && !roots.is_empty() => list(roots),
-        Some((command, [out])) if command == "break" => {
-            listed_files().and_then(|files| break_all(&files, out))
-        }
-        Some((command, [out])) if command == "dump" => {
-            listed_files().and_then(|files| dump_all(&files, out))
-        }
+    let result = match arguments
+        .split_first()
+        .map(|(command, rest)| (command.as_str(), rest))
+    {
+        Some(("list", roots)) if !roots.is_empty() => list(roots),
+        Some(("break", [out])) => listed_files().and_then(|files| break_all(&files, out)),
+        Some(("dump", [out])) => listed_files().and_then(|files| dump_all(&files, out)),
         _ => Err(USAGE.to_owned()),
     };
     match result {

@@ -1,0 +1,54 @@
+{
+  "filePath": "cpp/cognitive_complexity.cpp",
+  "score": 25,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 1
+  },
+  "byType": {
+    "nesting": 5
+  },
+  "violations": [
+    {
+      "line": 14,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 24,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 24,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 28,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

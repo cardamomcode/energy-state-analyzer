@@ -14,7 +14,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**62 files scanned** — 33 with no findings, 29 flagged
+**66 files scanned** — 33 with no findings, 33 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -132,6 +132,22 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 6 findings (4 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 
+## python/suppressions.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 5 findings (5 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Nesting depth**: 2 findings (2 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+- **Suppression directives**: 4 findings (4 low) — an esa-ignore comment that names an unknown violation type, or no longer matches any violation.
+
+## python/suppressions_file.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+
+## python/syntax_error.py — Medium (score 5.0)
+
+- **Syntax errors**: 1 finding (1 low) — a file the parser could not read completely, so its other findings may be incomplete.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
 ## python/flag_argument.py — Low (score 2.0)
 
 - **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -149,6 +165,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 
+## python/syntax_error_unrecovered.py — Low (score 2.0)
+
+- **Syntax errors**: 1 finding (1 low) — a file the parser could not read completely, so its other findings may be incomplete.
+
 ## Total evaluation
 
 **Repo score: 10.0 (Critical)** — driven by the worst file in the scan, `python/anonymous_callable_analysis.py` (extremely complex; restructure into smaller, independently understandable and testable units).
@@ -158,9 +178,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 33 |
-| Low | 4 |
-| Medium | 18 |
+| Low | 5 |
+| Medium | 21 |
 | High | 6 |
 | Critical | 1 |
 
-**124 total findings** (17 high, 80 medium, 27 low) — breadth of issues across the scan, independent of peak severity.
+**141 total findings** (17 high, 91 medium, 33 low) — breadth of issues across the scan, independent of peak severity.

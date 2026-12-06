@@ -1,0 +1,166 @@
+{
+  "filePath": "csharp/CyclomaticComplexity.cs",
+  "score": 151,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 15
+  },
+  "byType": {
+    "nesting": 19
+  },
+  "violations": [
+    {
+      "line": 12,
+      "column": 47,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 81,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 13,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 47,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 7. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 81,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 8. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 13,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 9. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 48,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 10. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 24,
+      "column": 47,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 24,
+      "column": 81,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 13,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 47,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 7. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 81,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 8. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 13,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 9. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 48,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 10. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 83,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 11. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 13,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 12. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 48,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 13. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 83,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 14. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 13,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 15. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

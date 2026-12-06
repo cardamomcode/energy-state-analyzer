@@ -1,0 +1,104 @@
+{
+  "filePath": "python/suppressions.py",
+  "score": 32,
+  "counts": {
+    "low": 4,
+    "medium": 7,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 5,
+    "nesting": 2,
+    "suppression": 4
+  },
+  "violations": [
+    {
+      "line": 9,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 54,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 54,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 27,
+      "type": "suppression",
+      "severity": "low",
+      "message": "Unused esa-ignore — no matching violation found. Remove it or fix the type list.",
+      "hotspots": []
+    },
+    {
+      "line": 54,
+      "column": 27,
+      "type": "suppression",
+      "severity": "low",
+      "message": "esa-ignore names unknown violation type(s): nseting, nesting-depth.",
+      "hotspots": []
+    },
+    {
+      "line": 54,
+      "column": 27,
+      "type": "suppression",
+      "severity": "low",
+      "message": "Unused esa-ignore — no matching violation found. Remove it or fix the type list.",
+      "hotspots": []
+    },
+    {
+      "line": 61,
+      "column": 11,
+      "type": "suppression",
+      "severity": "low",
+      "message": "Unused esa-ignore — no matching violation found. Remove it or fix the type list.",
+      "hotspots": []
+    }
+  ]
+}

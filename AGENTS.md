@@ -28,6 +28,7 @@ just test          # Fable Scriptorium suite under Node
 just parity        # Compare CLI output over all fixtures with parity/golden/
 just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
 just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
+just native-parity # Check the native analyzer against the golden files it should already match
 just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
 just pack          # Production bundles + .vsix
 just clean         # Generated outputs and packages
@@ -138,6 +139,23 @@ file and over broken variants of every fixture. Two rules follow:
 
 Native code must parse through `ParsedSource::parse`, which hands the text to the parser as UTF-16.
 With UTF-8 input the native parser recovers from syntax errors differently from the reference.
+
+### Native analyzer
+
+`crates/esa-core` (analysis, no I/O) and `crates/esa-cli` (the `esa` binary) are an incremental Rust
+port of `src/Core`, `src/Languages`, and the CLI. The F# implementation remains the product and the
+reference; the port is correct exactly when its output equals the golden files.
+
+- **Port by reading the F# source's prose and directives**, then prove the result with
+  `just native-parity`. Carry each `decision:`/`invariant:` into the Rust doc comment it governs.
+- **Nothing unported is skipped silently.** A flag, configuration key, report format, or language the
+  port lacks is refused by name (exit code `2`, or `1` for a file in an unported language), so a native
+  run never reports a file as clean without having analyzed it.
+- **Widen `just native-parity` and its CI step together** when a detector or language is ported, and
+  list the detector in `DETECTORS` in `crates/esa-core/src/analyze.rs` at its place in the reference
+  pipeline order.
+- A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
+  ported; the golden files are never edited to fit the port.
 
 ## Build and packaging
 

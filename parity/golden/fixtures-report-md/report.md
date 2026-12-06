@@ -1,6 +1,6 @@
 # Energy State Report
 
-**257 files scanned** — 109 with no findings, 148 with findings
+**261 files scanned** — 109 with no findings, 152 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -199,6 +199,10 @@
 | python/parse_dont_validate.py | 56 | 0 | 11 | 12 |
 | python/primitive_obsession.py | 19 | 0 | 4 | 3 |
 | python/recovery_rules.py | 96 | 4 | 15 | 0 |
+| python/suppressions.py | 32 | 0 | 7 | 4 |
+| python/suppressions_file.py | 8 | 0 | 2 | 0 |
+| python/syntax_error.py | 9 | 0 | 2 | 1 |
+| python/syntax_error_unrecovered.py | 1 | 0 | 0 | 1 |
 | rust/adapter.rs | 70 | 0 | 17 | 2 |
 | rust/cognitive_rules.rs | 1 | 0 | 0 | 1 |
 | rust/coherence/active/mod.rs | 4 | 0 | 1 | 0 |
@@ -262,4 +266,4 @@
 | typescript/primitiveObsession.ts | 14 | 0 | 3 | 2 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 4227** (147 high, 681 medium, 180 low)
+**Total score: 4277** (147 high, 692 medium, 186 low)

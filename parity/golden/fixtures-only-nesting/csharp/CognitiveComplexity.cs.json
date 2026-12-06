@@ -1,0 +1,54 @@
+{
+  "filePath": "csharp/CognitiveComplexity.cs",
+  "score": 25,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 1
+  },
+  "byType": {
+    "nesting": 5
+  },
+  "violations": [
+    {
+      "line": 11,
+      "column": 60,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 73,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 60,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 73,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 86,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

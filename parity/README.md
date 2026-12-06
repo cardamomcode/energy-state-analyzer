@@ -60,6 +60,17 @@ change the golden files.
 documents. Run totals are left out, because a narrowed run has different totals by construction.
 This is how to measure progress one language at a time.
 
+## The native analyzer
+
+`crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. `just native-parity` checks
+it against the golden files for the part it implements: currently the `fixtures-only-nesting` case
+(`--only nesting`), narrowed to the Python fixtures. That covers the nesting rule, `esa-ignore`
+directives, syntax-error findings, the JSON report, and the scan itself.
+
+A reference feature the port lacks is refused by name, and a file in a language without ported
+detectors fails the run, so every other case reports that it could not be run instead of passing
+with less analysis.
+
 ## When a check fails
 
 If the change in output is intended, run `just parity-bless`, review the diff of `parity/golden/`
