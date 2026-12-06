@@ -1,12 +1,13 @@
 {
   "filePath": "csharp/PrimitiveObsession.cs",
-  "score": 5,
+  "score": 6,
   "counts": {
-    "low": 1,
+    "low": 2,
     "medium": 1,
     "high": 0
   },
   "byType": {
+    "magic": 1,
     "primitive-obsession": 2
   },
   "violations": [
@@ -24,6 +25,14 @@
       "type": "primitive-obsession",
       "severity": "low",
       "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 39,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

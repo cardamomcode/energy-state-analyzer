@@ -158,7 +158,9 @@ npx energy-state-analyzer src \
 Recognized flags: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `--high-cyclomatic`, `--medium-cognitive`, `--high-cognitive`, `--medium-parameter-count`, `--high-parameter-count`, and `--include-test-files`. Each threshold flag overrides only the value it provides, so a file can set cyclomatic thresholds while a CI run tightens just cognitive. The magic allowlists and `minDuplicates` come from the merged base (file over defaults); `--include-test-files` overrides the test-file exemption, and `--only`/`--disable` switch whole rules off for the run.
 
 `--include-test-files` enables magic-number, magic-string, and opaque-boolean findings in test files;
-all three exempt test files by default.
+all three exempt test files by default. A test file is one under a `test` or `tests` directory, or
+one whose name starts or ends with the word `test`. The path is read from the working directory
+(in the editor, from the workspace folder), so directories above the project do not count.
 For Rust, this includes files under `test/` or `tests/`, plus `test_*.rs`, `*_test.rs`,
 `tests.rs`, and `*_tests.rs`. In a production Rust file, inline modules named
 `test`/`tests` (including names such as `smoke_tests`) or directly marked

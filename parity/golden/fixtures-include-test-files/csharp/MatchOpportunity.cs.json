@@ -1,12 +1,13 @@
 {
   "filePath": "csharp/MatchOpportunity.cs",
-  "score": 11,
+  "score": 20,
   "counts": {
     "low": 11,
     "medium": 0,
-    "high": 0
+    "high": 1
   },
   "byType": {
+    "coherence": 1,
     "magic": 10,
     "match-opportunity": 1
   },
@@ -97,6 +98,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 3 classes in one file split into 3 unrelated groups: {MixedConditions} vs {ThreeWayChain} vs {InequalityChain}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]

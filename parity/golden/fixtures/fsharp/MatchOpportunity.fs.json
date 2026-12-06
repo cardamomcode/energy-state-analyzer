@@ -1,12 +1,13 @@
 {
   "filePath": "fsharp/MatchOpportunity.fs",
-  "score": 2,
+  "score": 9,
   "counts": {
-    "low": 2,
+    "low": 9,
     "medium": 0,
     "high": 0
   },
   "byType": {
+    "magic": 7,
     "match-opportunity": 1,
     "primitive-obsession": 1
   },
@@ -25,6 +26,62 @@
       "type": "match-opportunity",
       "severity": "low",
       "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 11,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 33,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 34,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

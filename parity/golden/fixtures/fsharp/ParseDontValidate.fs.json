@@ -1,12 +1,13 @@
 {
   "filePath": "fsharp/ParseDontValidate.fs",
-  "score": 54,
+  "score": 55,
   "counts": {
-    "low": 14,
+    "low": 15,
     "medium": 10,
     "high": 0
   },
   "byType": {
+    "magic": 1,
     "parse-dont-validate": 14,
     "primitive-obsession": 10
   },
@@ -201,6 +202,14 @@
       "type": "parse-dont-validate",
       "severity": "low",
       "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

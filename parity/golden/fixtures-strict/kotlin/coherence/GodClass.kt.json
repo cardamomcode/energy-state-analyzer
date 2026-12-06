@@ -1,12 +1,13 @@
 {
   "filePath": "kotlin/coherence/GodClass.kt",
-  "score": 72,
+  "score": 76,
   "counts": {
     "low": 0,
-    "medium": 18,
+    "medium": 19,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "parameters": 16,
     "primitive-obsession": 2
   },
@@ -153,6 +154,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: this class has 16 methods spanning 10 unrelated types. Its methods touch too many distinct concerns to be one responsibility — consider splitting it, or confirm these are one cohesive API (e.g. a tagged union of combinators over a single domain type).",
       "hotspots": []
     }
   ]

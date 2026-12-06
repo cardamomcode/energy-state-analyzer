@@ -1,12 +1,13 @@
 {
   "filePath": "erlang/ParseDontValidate.erl",
-  "score": 10,
+  "score": 14,
   "counts": {
     "low": 10,
-    "medium": 0,
+    "medium": 1,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "parse-dont-validate": 10
   },
   "violations": [
@@ -88,6 +89,14 @@
       "type": "parse-dont-validate",
       "severity": "low",
       "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 21 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

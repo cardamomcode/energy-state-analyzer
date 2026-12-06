@@ -1,12 +1,14 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 1,
+  "score": 9,
   "counts": {
-    "low": 1,
+    "low": 9,
     "medium": 0,
     "high": 0
   },
   "byType": {
+    "magic": 6,
+    "opaque-boolean": 2,
     "primitive-obsession": 1
   },
   "violations": [
@@ -16,6 +18,70 @@
       "type": "primitive-obsession",
       "severity": "low",
       "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (completed, failed, queued). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
+      "column": 34,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'True' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 34,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'True' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"queued\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"retries\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 21,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 61,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     }
   ]

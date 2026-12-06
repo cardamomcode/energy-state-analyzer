@@ -1,12 +1,13 @@
 {
   "filePath": "typescript/primitiveObsession.ts",
-  "score": 14,
+  "score": 15,
   "counts": {
-    "low": 2,
+    "low": 3,
     "medium": 3,
     "high": 0
   },
   "byType": {
+    "magic": 1,
     "match-opportunity": 1,
     "primitive-obsession": 4
   },
@@ -49,6 +50,14 @@
       "type": "match-opportunity",
       "severity": "low",
       "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

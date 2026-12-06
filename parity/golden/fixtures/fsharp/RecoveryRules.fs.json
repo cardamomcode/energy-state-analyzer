@@ -1,12 +1,13 @@
 {
   "filePath": "fsharp/RecoveryRules.fs",
-  "score": 61,
+  "score": 74,
   "counts": {
     "low": 0,
-    "medium": 4,
-    "high": 5
+    "medium": 5,
+    "high": 6
   },
   "byType": {
+    "coherence": 2,
     "error-shadowing": 2,
     "oversized-recovery-block": 2,
     "recovery-dominance": 5
@@ -82,6 +83,22 @@
       "type": "error-shadowing",
       "severity": "high",
       "message": "Broad protected scope: 8 logical items (80%) of 10 function logical items. Narrow the protected region to operations this boundary can recover from.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 14 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "hotspots": []
+    },
+    {
+      "line": 62,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "8 functions exceed 20 lines of code; the longest are separateHandlers (28), overLimit (25), commentedLimit (25). Large functions carry more complexity than function count alone suggests.",
       "hotspots": []
     }
   ]

@@ -1,12 +1,13 @@
 {
   "filePath": "python/coherence/entropy_dump.py",
-  "score": 13,
+  "score": 17,
   "counts": {
     "low": 1,
-    "medium": 3,
+    "medium": 4,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "magic": 1,
     "primitive-obsession": 3
   },
@@ -41,6 +42,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 0.2. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 8,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 13 functions in one file spanning 7 unrelated types (most used: str ×7, bool ×3, int ×3). None of them reference one another. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

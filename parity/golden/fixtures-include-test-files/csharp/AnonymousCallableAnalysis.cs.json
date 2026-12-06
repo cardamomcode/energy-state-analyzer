@@ -1,13 +1,14 @@
 {
   "filePath": "csharp/AnonymousCallableAnalysis.cs",
-  "score": 121,
+  "score": 130,
   "counts": {
     "low": 49,
     "medium": 9,
-    "high": 4
+    "high": 5
   },
   "byType": {
     "cognitive": 3,
+    "coherence": 1,
     "complexity": 2,
     "magic": 49,
     "nesting": 5,
@@ -428,6 +429,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 6. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 9 classes in one file split into 9 unrelated groups: {CleanAnonymousCallable} vs {MediumAnonymousCyclomatic} vs {HighAnonymousCyclomatic} vs {MediumAnonymousCognitive} vs {HighAnonymousCognitive} vs {MediumAnonymousParameters} vs {HighAnonymousParameters} vs {AnonymousParameterForms} vs {NestedCallableExample}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     },
     {

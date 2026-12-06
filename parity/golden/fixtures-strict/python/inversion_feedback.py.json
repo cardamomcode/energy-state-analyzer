@@ -1,13 +1,14 @@
 {
   "filePath": "python/inversion_feedback.py",
-  "score": 463,
+  "score": 467,
   "counts": {
     "low": 3,
-    "medium": 34,
+    "medium": 35,
     "high": 36
   },
   "byType": {
     "cognitive": 15,
+    "coherence": 1,
     "complexity": 15,
     "inversion": 6,
     "magic": 3,
@@ -197,6 +198,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 14 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     },
     {

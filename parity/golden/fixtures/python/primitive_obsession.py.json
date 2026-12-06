@@ -1,12 +1,13 @@
 {
   "filePath": "python/primitive_obsession.py",
-  "score": 19,
+  "score": 23,
   "counts": {
-    "low": 3,
+    "low": 7,
     "medium": 4,
     "high": 0
   },
   "byType": {
+    "magic": 4,
     "match-opportunity": 1,
     "primitive-obsession": 6
   },
@@ -65,6 +66,38 @@
       "type": "match-opportunity",
       "severity": "low",
       "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"active\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

@@ -1,13 +1,14 @@
 {
   "filePath": "cpp/parse_dont_validate.cpp",
-  "score": 51,
+  "score": 52,
   "counts": {
-    "low": 11,
+    "low": 12,
     "medium": 10,
     "high": 0
   },
   "byType": {
     "inversion": 2,
+    "magic": 1,
     "parse-dont-validate": 11,
     "primitive-obsession": 8
   },
@@ -178,6 +179,14 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

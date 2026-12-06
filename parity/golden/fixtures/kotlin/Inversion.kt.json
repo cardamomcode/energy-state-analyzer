@@ -1,13 +1,14 @@
 {
   "filePath": "kotlin/Inversion.kt",
-  "score": 24,
+  "score": 27,
   "counts": {
-    "low": 0,
+    "low": 3,
     "medium": 6,
     "high": 0
   },
   "byType": {
     "inversion": 3,
+    "magic": 3,
     "primitive-obsession": 3
   },
   "violations": [
@@ -57,6 +58,30 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

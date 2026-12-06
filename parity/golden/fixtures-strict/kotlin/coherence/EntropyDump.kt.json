@@ -1,12 +1,13 @@
 {
   "filePath": "kotlin/coherence/EntropyDump.kt",
-  "score": 70,
+  "score": 74,
   "counts": {
     "low": 1,
-    "medium": 15,
+    "medium": 16,
     "high": 1
   },
   "byType": {
+    "coherence": 1,
     "magic": 1,
     "parameters": 13,
     "primitive-obsession": 3
@@ -146,6 +147,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 0.2. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 13 functions in one file spanning 7 unrelated types (most used: String ×7, Boolean ×3, Int ×3). None of them reference one another. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

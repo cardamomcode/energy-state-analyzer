@@ -1,13 +1,14 @@
 {
   "filePath": "csharp/Inversion.cs",
-  "score": 95,
+  "score": 104,
   "counts": {
     "low": 6,
     "medium": 11,
-    "high": 5
+    "high": 6
   },
   "byType": {
     "cognitive": 3,
+    "coherence": 1,
     "complexity": 3,
     "inversion": 2,
     "magic": 6,
@@ -118,6 +119,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 8. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 3 classes in one file split into 3 unrelated groups: {EarlyReturns} vs {DominantBlock} vs {ValidationChain}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     },
     {

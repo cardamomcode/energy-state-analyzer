@@ -43,7 +43,7 @@ let private analyzeFile rootDir grammar settings (Path fileName as file) =
                     loaded
                     |> Result.bind (function
                         | None -> Error(UnsupportedLanguage fileName)
-                        | Some language -> analyzeSourceWith settings language fileName source)
+                        | Some language -> analyzeSourceWith settings language (relativePath rootDir file) source)
                     |> Result.map (fun violations ->
                         let fileResult: Energy.Core.Report.FileResult =
                             {

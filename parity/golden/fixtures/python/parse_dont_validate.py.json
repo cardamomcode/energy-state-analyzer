@@ -1,13 +1,14 @@
 {
   "filePath": "python/parse_dont_validate.py",
-  "score": 56,
+  "score": 57,
   "counts": {
-    "low": 12,
+    "low": 13,
     "medium": 11,
     "high": 0
   },
   "byType": {
     "inversion": 2,
+    "magic": 1,
     "parse-dont-validate": 12,
     "primitive-obsession": 9
   },
@@ -194,6 +195,14 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

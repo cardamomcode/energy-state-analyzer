@@ -15,27 +15,82 @@ pub fn is_supported(file_name: &str) -> bool {
     Grammar::for_file_name(file_name).is_some()
 }
 
-/// The findings of a file's bytes, analyzed under the given name.
+/// The two names a file goes by.
+///
+/// decision: the analysis knows a file by its path from the working directory, the path the
+/// report shows, and not by its absolute path. Rules that read the path, such as the test-file
+/// check, then give the same answer wherever the project is checked out: a checkout under
+/// `~/tests/` is not a tree of test files.
+#[derive(Clone, Copy)]
+pub struct FileNames<'a> {
+    /// The path as the caller gave it, which selects the grammar and names the file in a failure.
+    pub given: &'a str,
+    /// The path from the working directory, which the rules see.
+    pub reported: &'a str,
+}
+
+/// The findings of a file's bytes.
 ///
 /// decision: invalid UTF-8 is replaced, not rejected, as the reference's reader does.
 pub fn analyze_named(
-    file_name: &str,
+    names: FileNames,
     bytes: &[u8],
     options: &Options,
 ) -> Result<Vec<Violation>, String> {
-    let grammar = Grammar::for_file_name(file_name)
-        .ok_or_else(|| format!("Unsupported file type: {file_name}"))?;
+    let given = names.given;
+    let grammar =
+        Grammar::for_file_name(given).ok_or_else(|| format!("Unsupported file type: {given}"))?;
     let source = String::from_utf8_lossy(bytes);
-    analyze(file_name, &source, grammar, options)
-        .map_err(|error| format!("Could not analyze {file_name}: {error}"))
+    analyze(names.reported, &source, grammar, options)
+        .map_err(|error| format!("Could not analyze {given}: {error}"))
 }
 
-/// The findings of the file at `path`, analyzed and named in messages as `file_name`.
+/// The findings of the file at `path`.
 pub fn read_and_analyze(
-    file_name: &str,
+    names: FileNames,
     path: &Path,
     options: &Options,
 ) -> Result<Vec<Violation>, String> {
-    let bytes = fs::read(path).map_err(|error| format!("Could not read {file_name}: {error}"))?;
-    analyze_named(file_name, &bytes, options)
+    let bytes =
+        fs::read(path).map_err(|error| format!("Could not read {}: {error}", names.given))?;
+    analyze_named(names, &bytes, options)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SOURCE: &[u8] = b"def f(x):\n    return x * 42\n";
+
+    fn findings(given: &str, reported: &str) -> usize {
+        analyze_named(FileNames { given, reported }, SOURCE, &Options::default())
+            .expect("the sample is analyzed")
+            .len()
+    }
+
+    #[test]
+    fn a_test_directory_above_the_working_directory_does_not_make_a_test_file() {
+        assert_eq!(findings("/home/me/tests/project/src/a.py", "src/a.py"), 1);
+    }
+
+    #[test]
+    fn a_test_directory_in_the_reported_path_makes_a_test_file() {
+        assert_eq!(findings("/home/me/project/tests/a.py", "tests/a.py"), 0);
+    }
+
+    #[test]
+    fn the_given_name_selects_the_grammar_and_names_the_file_in_a_failure() {
+        let failure = analyze_named(
+            FileNames {
+                given: "/home/me/notes.txt",
+                reported: "notes.py",
+            },
+            SOURCE,
+            &Options::default(),
+        );
+        assert_eq!(
+            failure,
+            Err("Unsupported file type: /home/me/notes.txt".to_owned())
+        );
+    }
 }

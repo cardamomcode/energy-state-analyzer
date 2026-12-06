@@ -1,12 +1,13 @@
 {
   "filePath": "typescript/parseDontValidate.ts",
-  "score": 54,
+  "score": 58,
   "counts": {
     "low": 14,
-    "medium": 10,
+    "medium": 11,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "inversion": 2,
     "magic": 1,
     "parse-dont-validate": 13,
@@ -203,6 +204,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 100. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 2 classes in one file split into 2 unrelated groups: {Positive} vs {CheckedAmount}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]
