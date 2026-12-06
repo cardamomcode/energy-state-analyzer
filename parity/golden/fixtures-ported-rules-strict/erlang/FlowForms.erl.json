@@ -1,0 +1,67 @@
+{
+  "filePath": "erlang/FlowForms.erl",
+  "score": 16,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 2,
+    "complexity": 2
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 3,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 9,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 3,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 9,
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

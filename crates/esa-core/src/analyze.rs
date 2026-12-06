@@ -8,6 +8,8 @@ use std::fmt;
 
 use esa_grammars::{Grammar, ParseError, ParsedSource};
 
+use crate::detectors::cognitive::cognitive;
+use crate::detectors::cyclomatic::cyclomatic;
 use crate::detectors::nesting::nesting;
 use crate::languages::{LanguageAdapter, adapter_for};
 use crate::options::Options;
@@ -35,10 +37,20 @@ pub struct Detector {
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
 /// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting, in that order; a ported detector takes its place in that sequence.
-pub const DETECTORS: [Detector; 1] = [Detector {
-    rule: Rule::Nesting,
-    run: nesting,
-}];
+pub const DETECTORS: [Detector; 3] = [
+    Detector {
+        rule: Rule::Cognitive,
+        run: cognitive,
+    },
+    Detector {
+        rule: Rule::Complexity,
+        run: cyclomatic,
+    },
+    Detector {
+        rule: Rule::Nesting,
+        run: nesting,
+    },
+];
 
 /// Why a document could not be analyzed. A failed analysis yields no findings at all.
 #[derive(Debug)]

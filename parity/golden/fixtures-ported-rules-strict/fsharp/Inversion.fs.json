@@ -1,0 +1,86 @@
+{
+  "filePath": "fsharp/Inversion.fs",
+  "score": 31,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 3
+  },
+  "byType": {
+    "cognitive": 1,
+    "complexity": 1,
+    "nesting": 2
+  },
+  "violations": [
+    {
+      "line": 3,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 9. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 4,
+          "weight": 1
+        },
+        {
+          "line": 5,
+          "weight": 2
+        },
+        {
+          "line": 6,
+          "weight": 3
+        },
+        {
+          "line": 6,
+          "weight": 1
+        },
+        {
+          "line": 7,
+          "weight": 1
+        },
+        {
+          "line": 9,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 4,
+          "weight": 1
+        },
+        {
+          "line": 5,
+          "weight": 2
+        },
+        {
+          "line": 6,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

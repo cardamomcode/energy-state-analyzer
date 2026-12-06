@@ -100,12 +100,24 @@ pub fn parse_rule_names(raw: &str) -> Result<BTreeSet<Rule>, String> {
 
 /// Nesting is reported above 3 enclosing control nodes and is high severity above 5.
 const DEFAULT_NESTING: Thresholds = Thresholds { medium: 3, high: 5 };
+/// A callable is reported above 10 independent paths and is high severity above 15.
+const DEFAULT_CYCLOMATIC: Thresholds = Thresholds {
+    medium: 10,
+    high: 15,
+};
+/// A callable is reported above a cognitive score of 15 and is high severity above 25.
+const DEFAULT_COGNITIVE: Thresholds = Thresholds {
+    medium: 15,
+    high: 25,
+};
 
 /// Everything a run's detectors read besides the source.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
     pub rules: RuleSelection,
     pub nesting: Thresholds,
+    pub cyclomatic: Thresholds,
+    pub cognitive: Thresholds,
 }
 
 impl Default for Options {
@@ -114,6 +126,8 @@ impl Default for Options {
         Self {
             rules: RuleSelection::All,
             nesting: DEFAULT_NESTING,
+            cyclomatic: DEFAULT_CYCLOMATIC,
+            cognitive: DEFAULT_COGNITIVE,
         }
     }
 }

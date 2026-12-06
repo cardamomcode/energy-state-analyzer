@@ -151,9 +151,10 @@ reference; the port is correct exactly when its output equals the golden files.
 - **Nothing unported is skipped silently.** A flag, configuration key, report format, or language the
   port lacks is refused by name (exit code `2`, or `1` for a file in an unported language), so a native
   run never reports a file as clean without having analyzed it.
-- **Widen `just native-parity` and its CI step together** when a detector or language is ported, and
-  list the detector in `DETECTORS` in `crates/esa-core/src/analyze.rs` at its place in the reference
-  pipeline order.
+- **Widen the parity check when a detector or language is ported.** Add the rule to the
+  `fixtures-ported-rules` and `fixtures-ported-rules-strict` cases in `parity/cases.json`, keep
+  `just native-parity` and its CI step in step, and list the detector in `DETECTORS` in
+  `crates/esa-core/src/analyze.rs` at its place in the reference pipeline order.
 - A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
   ported; the golden files are never edited to fit the port.
 

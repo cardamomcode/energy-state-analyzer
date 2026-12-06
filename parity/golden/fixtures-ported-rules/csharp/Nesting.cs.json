@@ -1,0 +1,92 @@
+{
+  "filePath": "csharp/Nesting.cs",
+  "score": 34,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 2
+  },
+  "byType": {
+    "cognitive": 1,
+    "nesting": 5
+  },
+  "violations": [
+    {
+      "line": 23,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 25,
+          "weight": 1
+        },
+        {
+          "line": 25,
+          "weight": 2
+        },
+        {
+          "line": 25,
+          "weight": 3
+        },
+        {
+          "line": 25,
+          "weight": 4
+        },
+        {
+          "line": 25,
+          "weight": 5
+        },
+        {
+          "line": 25,
+          "weight": 6
+        },
+        {
+          "line": 25,
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "line": 15,
+      "column": 52,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 52,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 63,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 74,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 32,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

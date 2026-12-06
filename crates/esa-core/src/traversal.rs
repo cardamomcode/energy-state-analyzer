@@ -19,16 +19,34 @@ pub enum Step<'tree> {
 /// steps between them belong to that node's descendants.
 pub struct Walk<'tree> {
     cursor: TreeCursor<'tree>,
-    next: Option<Step<'tree>>,
+    state: State<'tree>,
     depth: usize,
+    skip_children: bool,
+}
+
+/// Where the walk stands: what it returned last decides what comes next.
+enum State<'tree> {
+    NotStarted(Node<'tree>),
+    After(Step<'tree>),
+    Finished,
 }
 
 /// Walk `root` and everything beneath it.
 pub fn walk(root: Node<'_>) -> Walk<'_> {
     Walk {
         cursor: root.walk(),
-        next: Some(Step::Enter(root)),
+        state: State::NotStarted(root),
         depth: 0,
+        skip_children: false,
+    }
+}
+
+impl Walk<'_> {
+    /// Do not descend into the node most recently entered: its `Leave` is the next step.
+    ///
+    /// invariant: only meaningful directly after an `Enter`; the request is spent by the next step.
+    pub fn skip_children(&mut self) {
+        self.skip_children = true;
     }
 }
 
@@ -36,26 +54,43 @@ impl<'tree> Iterator for Walk<'tree> {
     type Item = Step<'tree>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        let step = self.next.take()?;
-        self.next = match step {
-            Step::Enter(node) if self.cursor.goto_first_child() => {
+        let skip = std::mem::take(&mut self.skip_children);
+        let step = match self.state {
+            State::Finished => return None,
+            State::NotStarted(root) => Step::Enter(root),
+            State::After(Step::Enter(_)) if !skip && self.cursor.goto_first_child() => {
                 self.depth += 1;
-                let _ = node;
-                Some(Step::Enter(self.cursor.node()))
+                Step::Enter(self.cursor.node())
             }
-            Step::Enter(node) => Some(Step::Leave(node)),
-            Step::Leave(_) if self.depth == 0 => None,
-            Step::Leave(_) if self.cursor.goto_next_sibling() => {
-                Some(Step::Enter(self.cursor.node()))
+            State::After(Step::Enter(node)) => Step::Leave(node),
+            State::After(Step::Leave(_)) if self.depth == 0 => {
+                self.state = State::Finished;
+                return None;
             }
-            Step::Leave(_) => {
+            State::After(Step::Leave(_)) if self.cursor.goto_next_sibling() => {
+                Step::Enter(self.cursor.node())
+            }
+            State::After(Step::Leave(_)) => {
                 self.cursor.goto_parent();
                 self.depth -= 1;
-                Some(Step::Leave(self.cursor.node()))
+                Step::Leave(self.cursor.node())
             }
         };
+        self.state = State::After(step);
         Some(step)
     }
+}
+
+/// The direct children of a node, anonymous tokens included, in source order.
+pub fn children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
+    let mut cursor = node.walk();
+    node.children(&mut cursor).collect()
+}
+
+/// The direct named children of a node in source order.
+pub fn named_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
+    let mut cursor = node.walk();
+    node.named_children(&mut cursor).collect()
 }
 
 #[cfg(test)]
@@ -105,5 +140,35 @@ mod tests {
         assert!(steps.iter().all(|step| match step {
             Step::Enter(node) | Step::Leave(node) => node.end_byte() <= first.end_byte(),
         }));
+    }
+
+    #[test]
+    fn skipping_children_goes_straight_to_the_leave_of_the_entered_node() {
+        let parsed = ParsedSource::parse(Grammar::Python, "x = 1\ny = 2\n").unwrap();
+        let mut steps = walk(parsed.tree().root_node());
+        let mut trace = Vec::new();
+        while let Some(step) = steps.next() {
+            match step {
+                Step::Enter(node) => {
+                    trace.push(format!("+{}", node.kind()));
+                    if node.kind() == "expression_statement" {
+                        steps.skip_children();
+                    }
+                }
+                Step::Leave(node) => trace.push(format!("-{}", node.kind())),
+            }
+        }
+
+        assert_eq!(
+            trace,
+            [
+                "+module",
+                "+expression_statement",
+                "-expression_statement",
+                "+expression_statement",
+                "-expression_statement",
+                "-module"
+            ]
+        );
     }
 }

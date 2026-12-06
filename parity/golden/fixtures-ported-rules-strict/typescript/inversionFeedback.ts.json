@@ -1,0 +1,848 @@
+{
+  "filePath": "typescript/inversionFeedback.ts",
+  "score": 353,
+  "counts": {
+    "low": 0,
+    "medium": 32,
+    "high": 25
+  },
+  "byType": {
+    "cognitive": 16,
+    "complexity": 16,
+    "nesting": 25
+  },
+  "violations": [
+    {
+      "line": 1,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 2,
+          "weight": 1
+        },
+        {
+          "line": 3,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 13,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 25,
+          "weight": 1
+        },
+        {
+          "line": 27,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 38,
+          "weight": 1
+        },
+        {
+          "line": 39,
+          "weight": 2
+        },
+        {
+          "line": 42,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 50,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 5. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 51,
+          "weight": 1
+        },
+        {
+          "line": 53,
+          "weight": 1
+        },
+        {
+          "line": 55,
+          "weight": 1
+        },
+        {
+          "line": 57,
+          "weight": 1
+        },
+        {
+          "line": 59,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 66,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 68,
+          "weight": 1
+        },
+        {
+          "line": 69,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 78,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 6. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 80,
+          "weight": 1
+        },
+        {
+          "line": 81,
+          "weight": 2
+        },
+        {
+          "line": 82,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 92,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 10. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 94,
+          "weight": 1
+        },
+        {
+          "line": 95,
+          "weight": 2
+        },
+        {
+          "line": 96,
+          "weight": 3
+        },
+        {
+          "line": 97,
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "line": 108,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 15. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 109,
+          "weight": 1
+        },
+        {
+          "line": 110,
+          "weight": 2
+        },
+        {
+          "line": 111,
+          "weight": 3
+        },
+        {
+          "line": 112,
+          "weight": 4
+        },
+        {
+          "line": 113,
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "line": 125,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 8. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 126,
+          "weight": 1
+        },
+        {
+          "line": 128,
+          "weight": 1
+        },
+        {
+          "line": 129,
+          "weight": 2
+        },
+        {
+          "line": 131,
+          "weight": 1
+        },
+        {
+          "line": 132,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 142,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 143,
+          "weight": 1
+        },
+        {
+          "line": 144,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 152,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 153,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 163,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 7. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 164,
+          "weight": 1
+        },
+        {
+          "line": 165,
+          "weight": 2
+        },
+        {
+          "line": 167,
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "line": 166,
+      "column": 12,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 167,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 177,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 7. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 178,
+          "weight": 1
+        },
+        {
+          "line": 180,
+          "weight": 1
+        },
+        {
+          "line": 181,
+          "weight": 2
+        },
+        {
+          "line": 182,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 190,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 191,
+          "weight": 1
+        },
+        {
+          "line": 192,
+          "weight": 2
+        },
+        {
+          "line": 193,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 2,
+          "weight": 1
+        },
+        {
+          "line": 3,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 13,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 25,
+          "weight": 1
+        },
+        {
+          "line": 27,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 38,
+          "weight": 1
+        },
+        {
+          "line": 39,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 50,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 5. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 51,
+          "weight": 1
+        },
+        {
+          "line": 53,
+          "weight": 2
+        },
+        {
+          "line": 55,
+          "weight": 3
+        },
+        {
+          "line": 57,
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "line": 66,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 68,
+          "weight": 1
+        },
+        {
+          "line": 69,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 78,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 80,
+          "weight": 1
+        },
+        {
+          "line": 81,
+          "weight": 2
+        },
+        {
+          "line": 82,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 92,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 5. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 94,
+          "weight": 1
+        },
+        {
+          "line": 95,
+          "weight": 2
+        },
+        {
+          "line": 96,
+          "weight": 3
+        },
+        {
+          "line": 97,
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "line": 108,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 109,
+          "weight": 1
+        },
+        {
+          "line": 110,
+          "weight": 2
+        },
+        {
+          "line": 111,
+          "weight": 3
+        },
+        {
+          "line": 112,
+          "weight": 4
+        },
+        {
+          "line": 113,
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "line": 125,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 126,
+          "weight": 1
+        },
+        {
+          "line": 129,
+          "weight": 2
+        },
+        {
+          "line": 132,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 142,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 143,
+          "weight": 1
+        },
+        {
+          "line": 144,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 152,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 153,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 163,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 164,
+          "weight": 1
+        },
+        {
+          "line": 165,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 166,
+      "column": 12,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 167,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 177,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 5. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 178,
+          "weight": 1
+        },
+        {
+          "line": 180,
+          "weight": 2
+        },
+        {
+          "line": 181,
+          "weight": 3
+        },
+        {
+          "line": 182,
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "line": 190,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 191,
+          "weight": 1
+        },
+        {
+          "line": 192,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 53,
+      "column": 11,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 55,
+      "column": 11,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 57,
+      "column": 11,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 81,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 82,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 95,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 16,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 110,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 111,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 112,
+      "column": 16,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 113,
+      "column": 20,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 129,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 132,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 144,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 165,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 167,
+      "column": 16,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 180,
+      "column": 11,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 181,
+      "column": 8,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 182,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 192,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}
