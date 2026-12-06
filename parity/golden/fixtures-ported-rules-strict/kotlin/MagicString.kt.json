@@ -1,14 +1,15 @@
 {
   "filePath": "kotlin/MagicString.kt",
-  "score": 72,
+  "score": 78,
   "counts": {
-    "low": 0,
+    "low": 6,
     "medium": 18,
     "high": 0
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
+    "magic": 6,
     "parameters": 10
   },
   "violations": [
@@ -90,6 +91,54 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"retries\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 74,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 51,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 55,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"tenant\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {

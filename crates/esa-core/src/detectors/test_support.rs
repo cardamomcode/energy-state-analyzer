@@ -32,7 +32,18 @@ impl Reported {
     }
 }
 
+/// The findings of one detector for Python source in a file with a name no test-file rule matches.
 pub fn python_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    python_findings_in("module.py", detector, source, options)
+}
+
+/// The findings of one detector for Python source in the file `file_name`.
+pub fn python_findings_in(
+    file_name: &str,
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
     options: &Options,
@@ -40,6 +51,7 @@ pub fn python_findings(
     let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
     let language = adapter_for(Grammar::Python).unwrap();
     detector(&Document {
+        file_name,
         source,
         parsed: &parsed,
         language,

@@ -1,14 +1,15 @@
 {
   "filePath": "kotlin/MatchOpportunity.kt",
-  "score": 95,
+  "score": 102,
   "counts": {
-    "low": 0,
+    "low": 7,
     "medium": 8,
     "high": 7
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "magic": 7,
     "nesting": 6,
     "parameters": 3
   },
@@ -35,6 +36,62 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 25,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 25,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

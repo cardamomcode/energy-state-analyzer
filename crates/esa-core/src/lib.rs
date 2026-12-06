@@ -6,7 +6,7 @@
 //!
 //! It is a port of `src/Core` and `src/Languages`, checked against the reference implementation by
 //! the output parity harness (`parity/README.md`). The port is incremental: `languages::adapter_for`
-//! and `analyze::DETECTORS` list what exists so far, and anything else is refused, never skipped.
+//! and `detectors::DETECTORS` list what exists so far, and anything else is refused, never skipped.
 //!
 //! Reading path: `rule` and `violation` (what a finding is) → `options` (what a run is asked to do) →
 //! `analyze` (the pipeline) → `detectors`, `syntax_errors`, `suppressions` (its stages) → `report`
@@ -15,11 +15,13 @@
 pub mod analyze;
 pub mod detectors;
 pub mod languages;
+pub mod number;
 pub mod options;
 pub mod report;
 pub mod rule;
 pub mod suppressions;
 pub mod syntax_errors;
+pub mod test_file;
 pub mod text;
 pub mod traversal;
 pub mod violation;

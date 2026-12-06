@@ -21,6 +21,8 @@ pub struct Request {
     pub cyclomatic: ThresholdFlags,
     pub cognitive: ThresholdFlags,
     pub parameter_count: ThresholdFlags,
+    /// Whether the literal rules also look at test files.
+    pub include_test_files: bool,
     pub fail_on: Severity,
 }
 
@@ -63,7 +65,7 @@ const INTEGER_FLAGS: [&str; 8] = [
 ];
 
 /// Reference flags the native analyzer recognizes but does not implement yet.
-const NOT_PORTED_FLAGS: [&str; 2] = ["base-ref", "include-test-files"];
+const NOT_PORTED_FLAGS: [&str; 1] = ["base-ref"];
 
 const BOOLEAN_FLAG: &str = "include-test-files";
 const FLAG_PREFIX: &str = "--";
@@ -127,6 +129,7 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         cyclomatic: thresholds("cyclomatic"),
         cognitive: thresholds("cognitive"),
         parameter_count: thresholds("parameter-count"),
+        include_test_files: flags.contains_key(BOOLEAN_FLAG),
         fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
     })))
 }
@@ -318,10 +321,6 @@ mod tests {
             (
                 "--base-ref main",
                 "--base-ref is not supported by the native analyzer yet",
-            ),
-            (
-                "src --include-test-files",
-                "--include-test-files is not supported by the native analyzer yet",
             ),
             (
                 "src/**/*.py",

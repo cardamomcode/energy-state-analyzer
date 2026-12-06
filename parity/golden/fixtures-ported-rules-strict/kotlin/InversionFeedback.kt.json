@@ -1,14 +1,15 @@
 {
   "filePath": "kotlin/InversionFeedback.kt",
-  "score": 488,
+  "score": 491,
   "counts": {
-    "low": 0,
+    "low": 3,
     "medium": 32,
     "high": 40
   },
   "byType": {
     "cognitive": 16,
     "complexity": 16,
+    "magic": 3,
     "nesting": 25,
     "parameters": 15
   },
@@ -131,6 +132,30 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 58,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 133,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

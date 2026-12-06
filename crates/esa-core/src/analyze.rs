@@ -8,54 +8,34 @@ use std::fmt;
 
 use esa_grammars::{Grammar, ParseError, ParsedSource};
 
-use crate::detectors::cognitive::cognitive;
-use crate::detectors::cyclomatic::cyclomatic;
-use crate::detectors::nesting::nesting;
-use crate::detectors::parameter_count::parameter_count;
+use crate::detectors::DETECTORS;
 use crate::languages::{LanguageAdapter, adapter_for};
-use crate::options::Options;
+use crate::options::{Options, RuleSelection, SELECTABLE_RULES};
 use crate::suppressions::apply_suppressions;
 use crate::syntax_errors::syntax_error_findings;
 use crate::violation::{Rule, Violation};
 
 /// Everything a detector reads: the source, its tree, the grammar's adapter, and the options.
 pub struct Document<'a> {
+    /// The file's path as the host knows it; only the test-file rules read it.
+    pub file_name: &'a str,
     pub source: &'a str,
     pub parsed: &'a ParsedSource,
     pub language: &'a LanguageAdapter,
     pub options: &'a Options,
 }
 
-/// One detector: the rule that switches it and the function that runs it.
-pub struct Detector {
-    pub rule: Rule,
-    pub run: fn(&Document) -> Vec<Violation>,
-}
-
-/// The detectors in the order their findings appear in a result.
+/// The rules a selection switches on that no detector implements yet, in their public order.
 ///
-/// invariant: this order is part of the report contract. The reference runs primitive obsession,
-/// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
-/// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
-/// nesting, in that order; a ported detector takes its place in that sequence.
-pub const DETECTORS: [Detector; 4] = [
-    Detector {
-        rule: Rule::Parameters,
-        run: parameter_count,
-    },
-    Detector {
-        rule: Rule::Cognitive,
-        run: cognitive,
-    },
-    Detector {
-        rule: Rule::Complexity,
-        run: cyclomatic,
-    },
-    Detector {
-        rule: Rule::Nesting,
-        run: nesting,
-    },
-];
+/// invariant: a host must refuse a run for which this is not empty. A rule that was not checked
+/// is never reported as a rule without findings.
+pub fn rules_without_detector(selection: &RuleSelection) -> Vec<Rule> {
+    let has_detector = |rule: &Rule| DETECTORS.iter().any(|detector| detector.rule == *rule);
+    SELECTABLE_RULES
+        .into_iter()
+        .filter(|rule| selection.is_enabled(*rule) && !has_detector(rule))
+        .collect()
+}
 
 /// Why a document could not be analyzed. A failed analysis yields no findings at all.
 #[derive(Debug)]
@@ -90,6 +70,7 @@ impl std::error::Error for AnalysisError {}
 /// decision: the syntax-error finding is not a switchable detector — it qualifies every other
 /// finding in the file, so it is always produced and only an `esa-ignore` can silence it.
 pub fn analyze(
+    file_name: &str,
     source: &str,
     grammar: Grammar,
     options: &Options,
@@ -97,6 +78,7 @@ pub fn analyze(
     let language = adapter_for(grammar).ok_or(AnalysisError::LanguageNotPorted(grammar))?;
     let parsed = ParsedSource::parse(grammar, source).map_err(AnalysisError::Parse)?;
     let document = Document {
+        file_name,
         source,
         parsed: &parsed,
         language,
@@ -129,7 +111,7 @@ mod tests {
 
     #[test]
     fn a_document_yields_its_detector_findings() {
-        let findings = analyze(DEEP, Grammar::Python, &Options::default()).unwrap();
+        let findings = analyze("module.py", DEEP, Grammar::Python, &Options::default()).unwrap();
         assert_eq!(rules_of(&findings), [Rule::Nesting]);
     }
 
@@ -139,13 +121,16 @@ mod tests {
             rules: RuleSelection::AllExcept(BTreeSet::from([Rule::Nesting])),
             ..Options::default()
         };
-        assert_eq!(analyze(DEEP, Grammar::Python, &options).unwrap(), []);
+        assert_eq!(
+            analyze("module.py", DEEP, Grammar::Python, &options).unwrap(),
+            []
+        );
     }
 
     #[test]
     fn the_syntax_finding_leads_and_directive_findings_trail() {
         let source = format!("{DEEP}def f(:\n    pass\nx = 1  # esa-ignore: nesting\n");
-        let findings = analyze(&source, Grammar::Python, &Options::default()).unwrap();
+        let findings = analyze("module.py", &source, Grammar::Python, &Options::default()).unwrap();
 
         assert_eq!(
             rules_of(&findings),
@@ -157,14 +142,30 @@ mod tests {
     fn a_suppressed_finding_is_removed() {
         let source = DEEP.replace("    if e:", "    if e:  # esa-ignore: nesting");
         assert_eq!(
-            analyze(&source, Grammar::Python, &Options::default()).unwrap(),
+            analyze("module.py", &source, Grammar::Python, &Options::default()).unwrap(),
             []
         );
     }
 
     #[test]
+    fn a_selection_that_needs_an_unported_detector_names_the_rules_it_lacks() {
+        let ported = RuleSelection::Only(BTreeSet::from([Rule::Magic, Rule::Nesting]));
+        let mixed = RuleSelection::Only(BTreeSet::from([Rule::Magic, Rule::Coherence]));
+
+        assert_eq!(rules_without_detector(&ported), []);
+        assert_eq!(rules_without_detector(&mixed), [Rule::Coherence]);
+        assert!(rules_without_detector(&RuleSelection::All).contains(&Rule::Inversion));
+    }
+
+    #[test]
     fn a_language_without_an_adapter_is_an_error_not_a_clean_result() {
-        let error = analyze("fn main() {}", Grammar::Rust, &Options::default()).unwrap_err();
+        let error = analyze(
+            "module.py",
+            "fn main() {}",
+            Grammar::Rust,
+            &Options::default(),
+        )
+        .unwrap_err();
         assert_eq!(
             error.to_string(),
             "rust is not supported by the native analyzer yet"

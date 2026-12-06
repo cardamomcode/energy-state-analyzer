@@ -1,14 +1,15 @@
 {
   "filePath": "fsharp/CognitiveComplexity.fs",
-  "score": 136,
+  "score": 142,
   "counts": {
-    "low": 0,
+    "low": 6,
     "medium": 7,
     "high": 12
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "magic": 6,
     "nesting": 10,
     "parameters": 3
   },
@@ -35,6 +36,54 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 27,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 27,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 31,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 6. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

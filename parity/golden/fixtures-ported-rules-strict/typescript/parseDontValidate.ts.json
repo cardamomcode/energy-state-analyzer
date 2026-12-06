@@ -1,14 +1,15 @@
 {
   "filePath": "typescript/parseDontValidate.ts",
-  "score": 368,
+  "score": 369,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 92,
     "high": 0
   },
   "byType": {
     "cognitive": 28,
     "complexity": 28,
+    "magic": 1,
     "nesting": 2,
     "parameters": 34
   },
@@ -283,6 +284,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

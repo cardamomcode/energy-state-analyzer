@@ -1,12 +1,13 @@
 {
   "filePath": "typescript/anonymousMagicNumbers.ts",
-  "score": 4,
+  "score": 8,
   "counts": {
-    "low": 0,
+    "low": 4,
     "medium": 1,
     "high": 0
   },
   "byType": {
+    "magic": 4,
     "parameters": 1
   },
   "violations": [
@@ -16,6 +17,38 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 43,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 41. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 61,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 43. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 47. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

@@ -60,6 +60,7 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
         let language = adapter_for(Grammar::Python).unwrap();
         nesting(&Document {
+            file_name: "module.py",
             source,
             parsed: &parsed,
             language,

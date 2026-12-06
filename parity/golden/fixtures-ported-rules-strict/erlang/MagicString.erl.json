@@ -1,14 +1,15 @@
 {
   "filePath": "erlang/MagicString.erl",
-  "score": 36,
+  "score": 38,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 9,
     "high": 0
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "magic": 2,
     "parameters": 3
   },
   "violations": [
@@ -34,6 +35,22 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 14,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {

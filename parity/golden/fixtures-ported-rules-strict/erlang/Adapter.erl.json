@@ -1,14 +1,15 @@
 {
   "filePath": "erlang/Adapter.erl",
-  "score": 66,
+  "score": 71,
   "counts": {
-    "low": 0,
+    "low": 5,
     "medium": 12,
     "high": 2
   },
   "byType": {
     "cognitive": 5,
     "complexity": 4,
+    "magic": 5,
     "parameters": 5
   },
   "violations": [
@@ -50,6 +51,46 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 20. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 30. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 40. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

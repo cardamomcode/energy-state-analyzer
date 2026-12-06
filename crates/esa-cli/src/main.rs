@@ -5,11 +5,11 @@
 //! harness can check it against the golden files (`parity/README.md`).
 //!
 //! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
-//! the JSON report, `--only`, `--disable`, `--fail-on`, and the nesting, cyclomatic, cognitive, and
-//! parameter-count rules with their thresholds from flags and `.esaconfig.json`, for Python.
-//! Everything else of the reference command line is refused by
-//! name with exit code 2, and a file in a language without detectors yet fails the run with exit
-//! code 1; neither is ever skipped silently.
+//! the JSON report, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and the nesting,
+//! cyclomatic, cognitive, parameter-count, and magic rules with their settings from flags and
+//! `.esaconfig.json`, for Python. Everything else of the reference command line is refused by name
+//! with exit code 2, as is a run that selects a rule without a detector, and a file in a language
+//! without detectors yet fails the run with exit code 1; nothing is ever skipped silently.
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
 //! files) → this file (reading, analyzing, printing, and the exit code).
@@ -29,7 +29,7 @@ use std::{env, fs};
 
 use args::{Invocation, Request};
 use esa_core::Grammar;
-use esa_core::analyze::analyze;
+use esa_core::analyze::{analyze, rules_without_detector};
 use esa_core::options::Options;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
 use scan::ScanRoot;
@@ -110,6 +110,14 @@ fn scan(request: &Request) -> Result<Vec<FileResult>, Failure> {
         .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
     validate_paths(&request.paths, &directory).map_err(Failure::Usage)?;
     let options = resolve_options(request, &directory).map_err(Failure::Usage)?;
+    let missing = rules_without_detector(&options.rules);
+    if !missing.is_empty() {
+        let names: Vec<&str> = missing.into_iter().map(|rule| rule.name()).collect();
+        return Err(Failure::Usage(format!(
+            "these rules are not supported by the native analyzer yet: {} (leave them out with --disable or --only)",
+            names.join(", ")
+        )));
+    }
 
     let io_failure = |error| Failure::Analysis(format!("{error}"));
     let ignore_patterns = ignore::load_patterns(&directory).map_err(io_failure)?;
@@ -157,6 +165,8 @@ fn resolve_options(request: &Request, directory: &Path) -> Result<Options, Strin
     options.cyclomatic = request.cyclomatic.over(options.cyclomatic);
     options.cognitive = request.cognitive.over(options.cognitive);
     options.parameter_count = request.parameter_count.over(options.parameter_count);
+    options.magic_number.include_test_files = request.include_test_files;
+    options.magic_string.include_test_files = request.include_test_files;
     Ok(options)
 }
 
@@ -167,7 +177,7 @@ fn analyze_file(file: &Path, directory: &Path, options: &Options) -> Result<File
     let bytes = fs::read(file).map_err(|error| format!("Could not read {shown}: {error}"))?;
     // decision: invalid UTF-8 is replaced, not rejected, as the reference's reader does.
     let source = String::from_utf8_lossy(&bytes);
-    let violations = analyze(&source, grammar, options)
+    let violations = analyze(&file.to_string_lossy(), &source, grammar, options)
         .map_err(|error| format!("Could not analyze {shown}: {error}"))?;
     Ok(FileResult {
         file_path: paths::relative(directory, file),

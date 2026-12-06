@@ -1,14 +1,15 @@
 {
   "filePath": "kotlin/MagicNumber.kt",
-  "score": 32,
+  "score": 35,
   "counts": {
-    "low": 0,
+    "low": 3,
     "medium": 8,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
+    "magic": 3,
     "parameters": 4
   },
   "violations": [
@@ -42,6 +43,30 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 24,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1.08. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 50. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 15.75. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

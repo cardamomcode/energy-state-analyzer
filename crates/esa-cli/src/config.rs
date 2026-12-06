@@ -6,7 +6,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use esa_core::options::{Options, Thresholds};
+use esa_core::options::{MagicStringOptions, Options, Thresholds};
 use serde_json::Value;
 
 /// The name of the project configuration file.
@@ -117,11 +117,11 @@ const ROOT: Entry = Entry::Section(&[
         ]),
     ),
     (
-        "magicNumber",
+        MAGIC_NUMBER_KEY,
         Entry::Section(&[("allowlist", Entry::Value(Kind::NumberList))]),
     ),
     (
-        "magicString",
+        MAGIC_STRING_KEY,
         Entry::Section(&[
             ("minDuplicates", Entry::Value(Kind::Integer)),
             ("allowlist", Entry::Value(Kind::TextList)),
@@ -134,7 +134,11 @@ const CYCLOMATIC_KEY: &str = "cyclomaticComplexity";
 const COGNITIVE_KEY: &str = "cognitiveComplexity";
 /// The top-level keys whose settings the native analyzer reads.
 const PARAMETER_COUNT_KEY: &str = "parameterCount";
-const PORTED_KEYS: [&str; 5] = [
+const MAGIC_NUMBER_KEY: &str = "magicNumber";
+const MAGIC_STRING_KEY: &str = "magicString";
+const PORTED_KEYS: [&str; 7] = [
+    MAGIC_NUMBER_KEY,
+    MAGIC_STRING_KEY,
     SCHEMA_KEY,
     NESTING_KEY,
     CYCLOMATIC_KEY,
@@ -245,12 +249,36 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
             high: boundary("highThreshold").unwrap_or(defaults.high),
         }
     };
+    let allowed_numbers = sections
+        .get(MAGIC_NUMBER_KEY)
+        .and_then(|section| section.get("allowlist"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_f64);
+    let magic_string = |key: &str| {
+        sections
+            .get(MAGIC_STRING_KEY)
+            .and_then(|section| section.get(key))
+    };
+    let allowed_strings = magic_string("allowlist")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|value| value.as_str().map(str::to_owned));
     let defaults = Options::default();
     Ok(Options {
         nesting: thresholds(NESTING_KEY, defaults.nesting),
         cyclomatic: thresholds(CYCLOMATIC_KEY, defaults.cyclomatic),
         cognitive: thresholds(COGNITIVE_KEY, defaults.cognitive),
         parameter_count: thresholds(PARAMETER_COUNT_KEY, defaults.parameter_count),
+        magic_number: defaults.magic_number.clone().allowing(allowed_numbers),
+        magic_string: MagicStringOptions {
+            min_duplicates: magic_string("minDuplicates")
+                .and_then(integer)
+                .unwrap_or(defaults.magic_string.min_duplicates),
+            ..defaults.magic_string.clone().allowing(allowed_strings)
+        },
         ..defaults
     })
 }
@@ -340,11 +368,35 @@ mod tests {
     #[test]
     fn a_valid_section_for_an_unported_detector_is_refused_by_name() {
         let problems =
-            options_from(&json!({ "magicNumber": { "allowlist": [7] }, "coherence": null }))
+            options_from(&json!({ "matchOpportunity": { "minBranches": 7 }, "coherence": null }))
                 .unwrap_err();
         assert_eq!(
             problems,
-            ["\"magicNumber\" is not supported by the native analyzer yet"]
+            ["\"matchOpportunity\" is not supported by the native analyzer yet"]
+        );
+    }
+
+    #[test]
+    fn magic_string_settings_add_to_the_structural_strings_and_set_the_threshold() {
+        let options = options_from(
+            &json!({ "magicString": { "minDuplicates": 3, "allowlist": ["id", "utf-8"] } }),
+        )
+        .unwrap();
+
+        assert_eq!(options.magic_string.min_duplicates, 3);
+        assert_eq!(
+            options.magic_string.allowlist,
+            ["", "utf-8", "__main__", "id"]
+        );
+    }
+
+    #[test]
+    fn a_magic_number_allowlist_adds_to_the_structural_values() {
+        let options =
+            options_from(&json!({ "magicNumber": { "allowlist": [60, 1, 2.5] } })).unwrap();
+        assert_eq!(
+            options.magic_number.allowlist,
+            [0.0, 1.0, -1.0, 2.0, 60.0, 2.5]
         );
     }
 

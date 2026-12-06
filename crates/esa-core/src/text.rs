@@ -32,9 +32,36 @@ pub fn is_js_blank(text: &str) -> bool {
     text.chars().all(is_js_whitespace)
 }
 
+/// `text` without its first and last UTF-16 code unit, as the reference strips the delimiters of
+/// a literal; `None` when the text has fewer than two units.
+///
+/// invariant: exactly one unit is removed at each end whatever it is, so a prefixed or
+/// triple-quoted string keeps part of its delimiters.
+pub fn without_delimiters(text: &str) -> Option<String> {
+    let units: Vec<u16> = text.encode_utf16().collect();
+    match units.as_slice() {
+        [_, inner @ .., _] => Some(String::from_utf16_lossy(inner)),
+        _ => None,
+    }
+}
+
+/// The length of `text` in UTF-16 code units, which is what the reference's string length counts.
+pub fn utf16_length(text: &str) -> usize {
+    text.encode_utf16().count()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn delimiters_are_one_code_unit_at_each_end() {
+        assert_eq!(without_delimiters("\"key\"").as_deref(), Some("key"));
+        assert_eq!(without_delimiters("''").as_deref(), Some(""));
+        assert_eq!(without_delimiters("r'x'").as_deref(), Some("'x"));
+        assert_eq!(without_delimiters("x"), None);
+        assert_eq!(utf16_length("a\u{1F600}"), 3);
+    }
 
     #[test]
     fn trimming_follows_the_javascript_whitespace_set() {
