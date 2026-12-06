@@ -33,7 +33,7 @@ pub struct GuardSyntax {
     /// Whether a statement is documentation and not executable work.
     pub is_non_executable: fn(Node) -> bool,
     /// The polarity of a boolean literal, when this node is one.
-    pub boolean_literal_value: fn(Node) -> Option<BooleanLiteralPolarity>,
+    pub boolean_literal_value: fn(Node, &ParsedSource) -> Option<BooleanLiteralPolarity>,
     /// Whether the function's signature already carries the checked property to its callers. The
     /// condition is absent for the check before a guard is extracted and present after it, for a
     /// language whose contracts apply to one particular parameter.
@@ -75,11 +75,12 @@ fn callee(syntax: &GuardSyntax, application: Node, parsed: &ParsedSource) -> Opt
 }
 
 /// Whether a return statement returns exactly a `false` literal.
-fn is_falsy_return(syntax: &GuardSyntax, statement: Node) -> bool {
+fn is_falsy_return(syntax: &GuardSyntax, statement: Node, parsed: &ParsedSource) -> bool {
     syntax.return_kind == Some(statement.kind())
         && match executable_children(syntax, statement).as_slice() {
             [value] => {
-                (syntax.boolean_literal_value)(*value) == Some(BooleanLiteralPolarity::False)
+                (syntax.boolean_literal_value)(*value, parsed)
+                    == Some(BooleanLiteralPolarity::False)
             }
             _ => false,
         }
@@ -99,7 +100,7 @@ fn rejects(syntax: &GuardSyntax, branch: Node, parsed: &ParsedSource) -> bool {
                 || (statement.kind() == APPLICATION
                     && callee(syntax, *statement, parsed)
                         .is_some_and(|name| syntax.failure_calls.contains(&name.as_str())))
-                || is_falsy_return(syntax, *statement)
+                || is_falsy_return(syntax, *statement, parsed)
         }
         _ => false,
     }
@@ -107,8 +108,12 @@ fn rejects(syntax: &GuardSyntax, branch: Node, parsed: &ParsedSource) -> bool {
 
 /// A success value: a boolean literal is a bare verdict, anything else is taken as the input
 /// handed back.
-fn classify<'tree>(syntax: &GuardSyntax, value: Node<'tree>) -> ValidationSuccess<'tree> {
-    match (syntax.boolean_literal_value)(value) {
+fn classify<'tree>(
+    syntax: &GuardSyntax,
+    value: Node<'tree>,
+    parsed: &ParsedSource,
+) -> ValidationSuccess<'tree> {
+    match (syntax.boolean_literal_value)(value, parsed) {
         Some(_) => ValidationSuccess::BareBoolean(value),
         None => ValidationSuccess::UnchangedInput(value),
     }
@@ -125,7 +130,7 @@ fn value_or_empty<'tree>(
     {
         ValidationSuccess::NoValue
     } else {
-        classify(syntax, value)
+        classify(syntax, value, parsed)
     }
 }
 
@@ -200,10 +205,10 @@ pub fn extract<'tree>(
         // bare `false` and the else branch is itself the success value. A statement grammar's
         // branches are blocks or clauses, never bare literals, so it cannot match here.
         [condition, then_branch, else_branch]
-            if (syntax.boolean_literal_value)(*then_branch)
+            if (syntax.boolean_literal_value)(*then_branch, parsed)
                 == Some(BooleanLiteralPolarity::False) =>
         {
-            (*condition, classify(syntax, *else_branch))
+            (*condition, classify(syntax, *else_branch, parsed))
         }
         _ => return None,
     };

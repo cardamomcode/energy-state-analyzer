@@ -1,0 +1,391 @@
+//! # Kotlin
+//!
+//! Adapter for the `tree-sitter-kotlin` grammar.
+//!
+//! The grammar has no node for `else`: the next `if_expression` of an `else if` chain is a direct
+//! child of the previous one. The detectors that follow such chains handle that shape themselves.
+
+mod recovery;
+mod structure;
+mod validation;
+
+use esa_grammars::{Grammar, Node, ParsedSource};
+
+use self::recovery::{body_items, error_handling_region};
+use self::structure::{
+    PROPERTY_DECLARATION, SOURCE_FILE, anonymous_binding, base_class_names, class_name,
+    import_info, is_explicit_constant,
+};
+use self::validation::{
+    CALL_EXPRESSION, PARAMETER, boolean_literal_polarity, guarded_validation, return_type,
+    typed_parameter,
+};
+use super::cognitive_syntax::classify;
+use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
+use super::standard_library::is_kotlin;
+use super::structure::{CallableRole, GenericBrackets};
+use super::{
+    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
+    KeyLookupSyntax, LanguageAdapter, NodeKinds, field_pattern_slot,
+};
+use crate::traversal::{children, named_children};
+
+const FUNCTION_DECLARATION: &str = "function_declaration";
+const LAMBDA_LITERAL: &str = "lambda_literal";
+const FUNCTION_VALUE_PARAMETERS: &str = "function_value_parameters";
+const IF_EXPRESSION: &str = "if_expression";
+const FOR_STATEMENT: &str = "for_statement";
+const WHILE_STATEMENT: &str = "while_statement";
+const WHEN_EXPRESSION: &str = "when_expression";
+const WHEN_ENTRY: &str = "when_entry";
+const CATCH_BLOCK: &str = "catch_block";
+const BINARY_EXPRESSION: &str = "binary_expression";
+const VALUE_ARGUMENTS: &str = "value_arguments";
+const VALUE_ARGUMENT: &str = "value_argument";
+const NAVIGATION_EXPRESSION: &str = "navigation_expression";
+const STRING_LITERAL: &str = "string_literal";
+const NUMBER_LITERAL: &str = "number_literal";
+const FLOAT_LITERAL: &str = "float_literal";
+/// How a `when` entry that matches anything is spelled; with one, a `when` has no unmatched path.
+const FALLBACK_ENTRY: &str = "else ->";
+/// How far before a default value its parameter stands among the parameter list's children: the
+/// parameter, then `=`, then the value.
+const DEFAULT_VALUE_OFFSET: usize = 2;
+
+const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
+    equal: &["===", "=="],
+    not_equal: &["!==", "!="],
+};
+
+pub static ADAPTER: LanguageAdapter = LanguageAdapter {
+    grammar: Grammar::Kotlin,
+    import_info,
+    is_re_export: |_, _, _| false,
+    is_type_only_import: |_| false,
+    is_standard_library_import: is_kotlin,
+    module_scope_kinds: &[],
+    is_class_definition: |node| node.kind() == "class_declaration",
+    class_name,
+    base_class_names,
+    is_static_method: |_, _| false,
+    generic_brackets: GenericBrackets {
+        open: "<",
+        close: ">",
+    },
+    // Kotlin has no test code inside production files.
+    is_inline_test_code: |_| false,
+    kinds: NodeKinds {
+        integer_literal: Some(NUMBER_LITERAL),
+        float_literal: Some(FLOAT_LITERAL),
+        // decision: a property declaration (`val name = value`), not an `assignment`, which is a
+        // bare reassignment. The magic-number rule asks whether a literal is the value of a
+        // named declaration.
+        assignment: Some(PROPERTY_DECLARATION),
+        expression_statement: None,
+        module: Some(SOURCE_FILE),
+        export_statement: None,
+        string_literal: Some(STRING_LITERAL),
+        // tradeoff: the grammar has line and block comments and this names one kind, so a block
+        // comment is not recognized as a comment where a detector asks.
+        comment: Some("line_comment"),
+        block: Some("block"),
+        if_statement: Some(IF_EXPRESSION),
+        else_clause: None,
+        import_statement: Some("import"),
+        import_from_statement: None,
+        additional_import_kinds: &[],
+        parameters: Some(FUNCTION_VALUE_PARAMETERS),
+    },
+    subscript_kinds: &["index_expression"],
+    numeric_literal_text: |node, parsed| parsed.text_of(node),
+    is_structural_number: |_, _| false,
+    is_explicit_constant,
+    is_default_parameter_value,
+    nesting_control_kinds: &[
+        IF_EXPRESSION,
+        FOR_STATEMENT,
+        WHILE_STATEMENT,
+        "try_expression",
+    ],
+    decision_kinds: &[
+        IF_EXPRESSION,
+        FOR_STATEMENT,
+        WHILE_STATEMENT,
+        WHEN_EXPRESSION,
+        CATCH_BLOCK,
+    ],
+    callable_views,
+    is_function_definition: |node| node.kind() == FUNCTION_DECLARATION,
+    boolean_operator,
+    // A `try` expression has no `else` in this language.
+    is_try_else_clause: |_| false,
+    cyclomatic_branch_count,
+    cognitive_structure,
+    is_formatted_or_interpolated_string: |node, _| {
+        children(node)
+            .into_iter()
+            .any(|part| part.kind() == "interpolation")
+    },
+    equality_comparisons: |node, parsed| {
+        binary_comparisons(&EQUALITY_OPERATORS, BINARY_EXPRESSION, node, parsed)
+    },
+    // `x in listOf(…)` tests against a call, not a literal collection; repeated equality checks
+    // still add up.
+    membership_comparisons: |_, _| Vec::new(),
+    // A `when` with a subject puts each comma-separated alternative in its own `condition` field.
+    case_patterns: CasePatternSyntax {
+        wrappers: &[],
+        is_pattern_slot: |parent, child| field_pattern_slot(WHEN_ENTRY, "condition", parent, child),
+    },
+    // The grammar has no callee field: a method call's first named child is a navigation
+    // expression whose last named child is the method name.
+    key_lookups: Some(KeyLookupSyntax {
+        call: CALL_EXPRESSION,
+        argument_list: VALUE_ARGUMENTS,
+        argument_item: Some(VALUE_ARGUMENT),
+        method_name: |call, parsed| {
+            named_children(call)
+                .first()
+                .filter(|callee| callee.kind() == NAVIGATION_EXPRESSION)
+                .and_then(|callee| named_children(*callee).last().copied())
+                .map(|name| parsed.text_of(name))
+        },
+        max_arguments: 1,
+        disqualifying_arguments: &[],
+    }),
+    // There is no flat branch node; see the file comment.
+    else_if_branches: |_| Vec::new(),
+    primitive_type_names: &[
+        "Int", "Long", "Short", "Byte", "Double", "Float", "Boolean", "String", "Char",
+    ],
+    // decision: a value class and not a typealias. A typealias is a synonym the compiler sees
+    // through, so it would not catch the swapped arguments the finding is about.
+    distinct_type_advice: "a value class (@JvmInline value class)",
+    // Named arguments are optional at every call site; no syntax forces them.
+    keyword_only_boundary_kinds: &[],
+    branch_condition: |node| {
+        (node.kind() == IF_EXPRESSION)
+            .then(|| node.child_by_field_name("condition"))
+            .flatten()
+    },
+    // A `when` on strings is read through its entry conditions as equality comparisons.
+    match_string_cases: |_| None,
+    error_handling_region,
+    function_logical_items: body_items,
+    // One definition node is one function.
+    function_heads: |node| {
+        vec![FunctionHead {
+            parameters_root: node,
+            body: node,
+        }]
+    },
+    guarded_validation,
+    typed_parameter,
+    return_type,
+    variable_reference_kinds: &["identifier", NAVIGATION_EXPRESSION],
+    is_match_case_literal: |node| {
+        matches!(node.kind(), STRING_LITERAL | NUMBER_LITERAL | FLOAT_LITERAL)
+    },
+    is_boolean_literal: |node, parsed| boolean_literal_polarity(node, parsed).is_some(),
+    is_positional_call_argument,
+    is_sole_call_argument: |node| {
+        node.parent()
+            .and_then(|argument| argument.parent())
+            .is_some_and(|arguments| arguments.named_child_count() == 1)
+    },
+    boolean_label_advice: "Name it at the call site with a named argument",
+};
+
+/// The children of the kind `item` in the first direct child of `node` with the kind `container`.
+fn items_of<'tree>(node: Node<'tree>, container: &str, item: &str) -> Vec<Node<'tree>> {
+    children(node)
+        .into_iter()
+        .find(|child| child.kind() == container)
+        .map(children)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|child| child.kind() == item)
+        .collect()
+}
+
+/// Function declarations and lambdas, each measured over the whole node.
+///
+/// invariant: a lambda's parameters are the ones it declares; the implicit `it` does not count.
+fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
+    let (role, binding_name, parameters) = match node.kind() {
+        FUNCTION_DECLARATION => (
+            CallableRole::NamedDefinition,
+            node.child_by_field_name("name")
+                .map(|name| parsed.text_of(name)),
+            items_of(node, FUNCTION_VALUE_PARAMETERS, PARAMETER),
+        ),
+        LAMBDA_LITERAL => {
+            let (role, name) = anonymous_binding(node, parsed);
+            let parameters = items_of(node, "lambda_parameters", "variable_declaration");
+            (role, name, parameters)
+        }
+        _ => return Vec::new(),
+    };
+    vec![CallableView {
+        anchor: node,
+        body: node,
+        return_type_root: node,
+        role,
+        binding_name,
+        parameters,
+    }]
+}
+
+fn boolean_operator(node: Node) -> Option<BooleanOperator> {
+    if node.kind() != BINARY_EXPRESSION {
+        return None;
+    }
+    children(node)
+        .into_iter()
+        .find_map(|child| match child.kind() {
+            "&&" => Some(BooleanOperator::And),
+            "||" => Some(BooleanOperator::Or),
+            _ => None,
+        })
+}
+
+/// A `when` has one outcome per entry, plus the unmatched path unless an `else` entry catches it.
+///
+/// invariant: the `else` entry is found by searching each entry's text for `else ->`.
+fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
+    if node.kind() != WHEN_EXPRESSION {
+        return None;
+    }
+    let entries: Vec<Node> = named_children(node)
+        .into_iter()
+        .filter(|child| child.kind() == WHEN_ENTRY)
+        .collect();
+    let has_fallback = entries
+        .iter()
+        .any(|entry| parsed.text_of(*entry).contains(FALLBACK_ENTRY));
+    Some(entries.len() + usize::from(!has_fallback))
+}
+
+fn cognitive_structure<'tree>(
+    node: Node<'tree>,
+    parsed: &ParsedSource,
+) -> Option<CognitiveStructure<'tree>> {
+    const DECISIONS: [&str; 6] = [
+        IF_EXPRESSION,
+        FOR_STATEMENT,
+        WHILE_STATEMENT,
+        WHEN_EXPRESSION,
+        CATCH_BLOCK,
+        "do_while_statement",
+    ];
+    classify(&DECISIONS, node, parsed)
+}
+
+/// Whether a literal is the default value of a parameter.
+///
+/// decision: a default value is not inside its `parameter` node. The parameter list is flat, so
+/// the value follows an `=` that follows the parameter, as siblings.
+fn is_default_parameter_value(node: Node) -> bool {
+    node.parent()
+        .filter(|list| list.kind() == FUNCTION_VALUE_PARAMETERS)
+        .is_some_and(|list| {
+            let siblings = children(list);
+            siblings
+                .iter()
+                .position(|sibling| sibling.id() == node.id())
+                .filter(|index| *index >= DEFAULT_VALUE_OFFSET)
+                .is_some_and(|index| {
+                    siblings[index - 1].kind() == "="
+                        && siblings[index - DEFAULT_VALUE_OFFSET].kind() == PARAMETER
+                })
+        })
+}
+
+/// Whether a node is a call argument passed by position.
+///
+/// decision: every argument is wrapped in a `value_argument`, named or not. A named one starts
+/// with its name and `=`, so the node must be the wrapper's first child.
+fn is_positional_call_argument(node: Node) -> bool {
+    node.parent()
+        .filter(|argument| argument.kind() == VALUE_ARGUMENT)
+        .is_some_and(|argument| {
+            let in_call = argument
+                .parent()
+                .filter(|arguments| arguments.kind() == VALUE_ARGUMENTS)
+                .and_then(|arguments| arguments.parent())
+                .is_some_and(|call| call.kind() == CALL_EXPRESSION);
+            in_call
+                && argument
+                    .child(0)
+                    .is_some_and(|first| first.id() == node.id())
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::detectors::cyclomatic::cyclomatic;
+    use crate::detectors::magic_number::magic_number;
+    use crate::detectors::opaque_boolean::opaque_boolean;
+    use crate::detectors::parameter_count::parameter_count;
+    use crate::detectors::test_support::kotlin_findings;
+    use crate::options::Options;
+
+    fn complexities(source: &str) -> Vec<i64> {
+        let mut options = Options::default();
+        options.cyclomatic.medium = 0;
+        kotlin_findings(cyclomatic, source, &options)
+            .iter()
+            .map(|finding| finding.number())
+            .collect()
+    }
+
+    #[test]
+    fn a_function_and_each_lambda_in_it_are_callables() {
+        assert_eq!(complexities("fun f() {\n    val g = { 1 }\n}\n"), [1, 1]);
+    }
+
+    #[test]
+    fn a_when_counts_its_entries_and_the_unmatched_path_unless_it_has_an_else() {
+        let open = "fun f(x: Int): Int {\n    when (x) {\n        1 -> return 1\n        2 -> return 2\n    }\n    return 0\n}\n";
+        let closed = "fun f(x: Int): Int {\n    return when (x) {\n        1 -> 1\n        2 -> 2\n        else -> 0\n    }\n}\n";
+
+        assert_eq!(complexities(open), [3]);
+        assert_eq!(complexities(closed), [3]);
+    }
+
+    #[test]
+    fn declared_parameters_count_and_the_implicit_it_does_not() {
+        let mut options = Options::default();
+        options.parameter_count.medium = 0;
+        let counts: Vec<i64> = kotlin_findings(
+            parameter_count,
+            "fun f(a: Int, b: Int = 2) {\n    listOf(1).map { it }\n    listOf(1).map { x -> x }\n}\n",
+            &options,
+        )
+        .iter()
+        .map(|finding| finding.number())
+        .collect();
+
+        assert_eq!(counts, [2, 1]);
+    }
+
+    #[test]
+    fn default_values_and_const_vals_are_not_magic_numbers() {
+        let source = "const val LIMIT = 30\nval size = 40\nfun f(a: Int = 10): Int {\n    return a * 50\n}\n";
+        let found = kotlin_findings(magic_number, source, &Options::default());
+
+        assert_eq!(found.len(), 1);
+        assert!(found[0].message.starts_with("Magic number: 50."));
+    }
+
+    #[test]
+    fn a_positional_boolean_is_opaque_and_a_named_or_sole_one_is_not() {
+        let source = "fun f() {\n    g(1, true)\n    g(1, flag = false)\n    h(true)\n}\n";
+        let found = kotlin_findings(opaque_boolean, source, &Options::default());
+
+        assert_eq!(
+            found.iter().map(|finding| finding.line).collect::<Vec<_>>(),
+            [1]
+        );
+    }
+}

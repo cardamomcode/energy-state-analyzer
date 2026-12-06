@@ -1,0 +1,175 @@
+//! # Kotlin validation
+//!
+//! What the Kotlin adapter knows about types in a signature, boolean literals, and check-only
+//! validators.
+
+use esa_grammars::{Node, ParsedSource};
+
+use super::recovery::FUNCTION_BODY;
+use crate::languages::validation_syntax::{GuardSyntax, extract};
+use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
+use crate::traversal::{children, named_children};
+
+const IDENTIFIER: &str = "identifier";
+pub const PARAMETER: &str = "parameter";
+pub const CALL_EXPRESSION: &str = "call_expression";
+const COLON: &str = ":";
+/// The function a body calls first to declare a compiler contract.
+const CONTRACT: &str = "contract";
+
+static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
+    containers: &[FUNCTION_BODY, "block"],
+    conditional: "if_expression",
+    rejections: &["throw_expression"],
+    return_kind: Some("return_expression"),
+    failure_calls: &[],
+    empty_values: &["Unit"],
+    is_non_executable: |_| false,
+    boolean_literal_value: boolean_literal_polarity,
+    preserves_checked_information: has_narrowing_contract,
+};
+
+/// The polarity of a `true` or `false` token; `None` for any other node.
+///
+/// decision: the grammar has no boolean literal node; `true` and `false` are identifiers. Their
+/// text decides, which is safe because both are hard keywords and cannot name anything.
+/// invariant: a node is a boolean literal exactly when it has a polarity.
+pub fn boolean_literal_polarity(
+    node: Node,
+    parsed: &ParsedSource,
+) -> Option<BooleanLiteralPolarity> {
+    if node.kind() != IDENTIFIER {
+        return None;
+    }
+    match parsed.text_of(node).as_str() {
+        "true" => Some(BooleanLiteralPolarity::True),
+        "false" => Some(BooleanLiteralPolarity::False),
+        _ => None,
+    }
+}
+
+/// Whether a function body has a `contract { … }` call among its top-level statements.
+///
+/// decision: a contract carries the narrowing across the call, so a contracted validator is not
+/// a plain boolean leak. The call is recognized by its callee, the identifier `contract`.
+fn has_narrowing_contract(function: Node, _condition: Option<Node>, parsed: &ParsedSource) -> bool {
+    let is_contract_call = |item: &Node| {
+        item.kind() == CALL_EXPRESSION
+            && named_children(*item).first().is_some_and(|callee| {
+                callee.kind() == IDENTIFIER && parsed.text_of(*callee) == CONTRACT
+            })
+    };
+    named_children(function)
+        .into_iter()
+        .find(|part| part.kind() == FUNCTION_BODY)
+        .and_then(|body| named_children(body).first().copied())
+        .is_some_and(|block| named_children(block).iter().any(is_contract_call))
+}
+
+/// The name and type of a parameter that has both an identifier and a type among its children.
+///
+/// decision: a nullable type counts as well as a plain one, and the text keeps its generic
+/// arguments and its `?`, so `String?` agrees with `String?` and never with `String`.
+pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
+    if node.kind() != PARAMETER {
+        return None;
+    }
+    let parts = children(node);
+    let name = parts.iter().find(|part| part.kind() == IDENTIFIER)?;
+    let stated = parts
+        .iter()
+        .find(|part| matches!(part.kind(), "user_type" | "nullable_type"))?;
+    Some(TypedParameter {
+        name: parsed.text_of(*name),
+        type_name: parsed.text_of(*stated),
+    })
+}
+
+/// The declared return type of a function: what follows the first `:` among its own children.
+///
+/// decision: only the function's own children are read. A parameter's `:` sits deeper, inside
+/// the parameter list, so it cannot be mistaken for the return type.
+pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
+    let parts = children(function);
+    let colon = parts.iter().position(|part| part.kind() == COLON)?;
+    parts.get(colon + 1).map(|stated| parsed.text_of(*stated))
+}
+
+/// The rejecting guard a function consists of, when it is a check-only validator.
+pub fn guarded_validation<'tree>(
+    head: &FunctionHead<'tree>,
+    parsed: &ParsedSource,
+) -> Option<GuardedValidation<'tree>> {
+    extract(&GUARD_SYNTAX, head, parsed)
+}
+
+#[cfg(test)]
+mod tests {
+    use esa_grammars::Grammar;
+
+    use super::*;
+    use crate::traversal::{Step, walk};
+
+    fn parse(source: &str) -> ParsedSource {
+        ParsedSource::parse(Grammar::Kotlin, source).unwrap()
+    }
+
+    /// The first named node of the kind `kind`, in source order.
+    fn first<'tree>(parsed: &'tree ParsedSource, kind: &str) -> Node<'tree> {
+        for step in walk(parsed.tree().root_node()) {
+            if let Step::Enter(node) = step
+                && node.kind() == kind
+                && node.is_named()
+            {
+                return node;
+            }
+        }
+        panic!("no {kind} in the source");
+    }
+
+    #[test]
+    fn typed_parameters_keep_generic_arguments_and_the_nullable_marker() {
+        let parsed = parse("fun f(a: String, b: List<Int>?, c: Int = 1): String? = a\n");
+        let mut found = Vec::new();
+        for step in walk(parsed.tree().root_node()) {
+            if let Step::Enter(node) = step
+                && let Some(parameter) = typed_parameter(node, &parsed)
+            {
+                found.push(format!("{}: {}", parameter.name, parameter.type_name));
+            }
+        }
+
+        assert_eq!(found, ["a: String", "b: List<Int>?", "c: Int"]);
+        assert_eq!(
+            return_type(first(&parsed, "function_declaration"), &parsed),
+            Some("String?".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_function_without_a_return_type_has_none() {
+        let parsed = parse("fun f(a: String) {}\n");
+        assert_eq!(
+            return_type(first(&parsed, "function_declaration"), &parsed),
+            None
+        );
+    }
+
+    #[test]
+    fn only_the_true_and_false_identifiers_are_boolean_literals() {
+        let parsed = parse("val a = true\nval b = false\nval c = truthy\n");
+        let mut found = Vec::new();
+        for step in walk(parsed.tree().root_node()) {
+            if let Step::Enter(node) = step
+                && let Some(polarity) = boolean_literal_polarity(node, &parsed)
+            {
+                found.push(polarity);
+            }
+        }
+
+        assert_eq!(
+            found,
+            [BooleanLiteralPolarity::True, BooleanLiteralPolarity::False]
+        );
+    }
+}

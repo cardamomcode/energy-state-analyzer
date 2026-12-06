@@ -27,7 +27,7 @@ pub fn opaque_boolean(document: &Document) -> Vec<Violation> {
     walk(document.parsed.tree().root_node())
         .filter_map(|step| match step {
             Step::Enter(node)
-                if (language.is_boolean_literal)(node)
+                if (language.is_boolean_literal)(node, document.parsed)
                     && (language.is_positional_call_argument)(node)
                     && !(language.is_sole_call_argument)(node) =>
             {
