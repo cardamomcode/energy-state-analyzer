@@ -154,6 +154,9 @@ reference; the port is correct exactly when its output equals the golden files.
 - **Widen the parity check when a language is ported.** Every rule has a detector; they are listed
   in `DETECTORS` in `crates/esa-core/src/detectors/mod.rs` in the reference pipeline order. Widen
   the directory that `just native-parity` and its CI step check to the new language's fixtures.
+- **One folder per language.** A language's adapter lives in `crates/esa-core/src/languages/<language>/`,
+  with `mod.rs` holding the adapter and its other files named by what they cover (`literals.rs`,
+  `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
 - A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
   ported; the golden files are never edited to fit the port.
 

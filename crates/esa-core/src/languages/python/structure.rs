@@ -5,7 +5,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::structure::{
+use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
 use crate::text::js_trim;

@@ -5,7 +5,7 @@
 
 use esa_grammars::Node;
 
-use super::{ErrorHandlingRegion, RecoveryBody};
+use crate::languages::{ErrorHandlingRegion, RecoveryBody};
 use crate::traversal::named_children;
 
 const BLOCK: &str = "block";
