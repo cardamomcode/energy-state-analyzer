@@ -165,7 +165,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &["identifier", ATTRIBUTE],
-    is_match_case_literal: |node| matches!(node.kind(), STRING | "integer" | "float"),
+    is_match_case_literal: |node, _| matches!(node.kind(), STRING | "integer" | "float"),
     is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
     // A keyword argument (`retries=True`) wraps the literal in its own `keyword_argument` node, so
     // a labelled boolean's parent is never the argument list itself.

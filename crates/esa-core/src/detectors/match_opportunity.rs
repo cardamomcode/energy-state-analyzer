@@ -56,20 +56,21 @@ fn chain_branches<'tree>(language: &LanguageAdapter, conditional: Node<'tree>) -
 /// decision: only equality counts as dispatch; `x != "a"` excludes one value instead of selecting
 /// a branch.
 fn compared_variable<'tree>(
-    language: &LanguageAdapter,
+    document: &Document,
     comparison: &EqualityComparison<'tree>,
 ) -> Option<Node<'tree>> {
+    let language = document.language;
     let is_variable = |node: Node| language.variable_reference_kinds.contains(&node.kind());
     let (left, right) = (comparison.left, comparison.right);
     match comparison.polarity {
         ComparisonPolarity::NotEqual => None,
         ComparisonPolarity::Equal
-            if is_variable(left) && (language.is_match_case_literal)(right) =>
+            if is_variable(left) && (language.is_match_case_literal)(right, document.parsed) =>
         {
             Some(left)
         }
         ComparisonPolarity::Equal
-            if is_variable(right) && (language.is_match_case_literal)(left) =>
+            if is_variable(right) && (language.is_match_case_literal)(left, document.parsed) =>
         {
             Some(right)
         }
@@ -85,7 +86,7 @@ fn compared_names(document: &Document, node: Node) -> Vec<String> {
     let memberships = (language.membership_comparisons)(node, document.parsed);
     let by_equality = equalities
         .iter()
-        .filter_map(|comparison| compared_variable(language, comparison));
+        .filter_map(|comparison| compared_variable(document, comparison));
     let by_membership = memberships
         .iter()
         .map(|comparison| comparison.left)

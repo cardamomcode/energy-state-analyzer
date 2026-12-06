@@ -5,6 +5,7 @@
 
 pub mod cognitive_syntax;
 pub mod comparison_syntax;
+mod cpp;
 mod csharp;
 mod kotlin;
 mod python;
@@ -319,7 +320,7 @@ pub struct LanguageAdapter {
     /// Node kinds that refer to a variable, such as a name or a member access.
     pub variable_reference_kinds: &'static [&'static str],
     /// Whether this node is a literal the language accepts as a match or switch case.
-    pub is_match_case_literal: fn(Node) -> bool,
+    pub is_match_case_literal: fn(Node, &ParsedSource) -> bool,
     pub is_boolean_literal: fn(Node, &ParsedSource) -> bool,
     /// Whether this node is passed to a call by position, without a name or label at the call site.
     pub is_positional_call_argument: fn(Node) -> bool,
@@ -349,6 +350,7 @@ pub fn adapter_for(grammar: Grammar) -> Option<&'static LanguageAdapter> {
         Grammar::Tsx => Some(&typescript::TSX_ADAPTER),
         Grammar::Kotlin => Some(&kotlin::ADAPTER),
         Grammar::CSharp => Some(&csharp::ADAPTER),
-        Grammar::FSharp | Grammar::Cpp | Grammar::Erlang | Grammar::Rust => None,
+        Grammar::Cpp => Some(&cpp::ADAPTER),
+        Grammar::FSharp | Grammar::Erlang | Grammar::Rust => None,
     }
 }

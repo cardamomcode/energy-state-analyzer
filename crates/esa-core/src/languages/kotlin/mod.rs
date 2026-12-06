@@ -183,7 +183,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &["identifier", NAVIGATION_EXPRESSION],
-    is_match_case_literal: |node| {
+    is_match_case_literal: |node, _| {
         matches!(node.kind(), STRING_LITERAL | NUMBER_LITERAL | FLOAT_LITERAL)
     },
     is_boolean_literal: |node, parsed| boolean_literal_polarity(node, parsed).is_some(),
