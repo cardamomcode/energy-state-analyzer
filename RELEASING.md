@@ -37,6 +37,11 @@ Releases are driven entirely by CI — there's nothing to run locally:
    (`ovsx publish`), runs `npm publish` (so the headless CLI is installable via
    `npx energy-state-analyzer` without cloning the repo), then tags the commit
    and creates a GitHub release.
+4. A second job then builds the native analyzer (`esa`) for six platforms
+   (`.github/workflows/native-binaries.yml`) and attaches one archive per platform,
+   each with a `.sha256` file, to that GitHub release: `esa-<rust target>.tar.gz`, or
+   `.zip` for Windows. A platform that fails does not undo the release; re-run the
+   failed job and it attaches what is missing.
 
 To preview what the next release PR would contain without pushing anything,
 run `just shipit` locally (requires `dotnet tool restore` once, and a `GH_TOKEN`

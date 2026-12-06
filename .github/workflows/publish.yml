@@ -41,6 +41,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -93,10 +95,13 @@ jobs:
       - name: Publish to npm
         run: npm publish
 
+      - name: Read the release tag
+        id: version
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Tag and create GitHub release
         run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          TAG="v$VERSION"
+          TAG="${{ steps.version.outputs.tag }}"
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
             echo "Tag $TAG already exists; skipping."
             exit 0
@@ -108,3 +113,16 @@ jobs:
           gh release create "$TAG" --title "$TAG" --notes "See [CHANGELOG.md](https://github.com/cardamomcode/energy-state-analyzer/blob/main/CHANGELOG.md) for details."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The native analyzer for each platform, attached to the release just created.
+  #
+  # decision: this follows the release and is not part of it, so a platform that fails to build
+  # does not hold back the extension or the npm package. Re-running it replaces what is attached.
+  native-binaries:
+    name: Native binaries
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/native-binaries.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
