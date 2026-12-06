@@ -54,7 +54,7 @@ pub fn cognitive_structure<'tree>(
     classify(&DECISIONS, node, parsed)
 }
 
-pub fn boolean_operator(node: Node) -> Option<BooleanOperator> {
+pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
     if node.kind() != "binary_expression" {
         return None;
     }

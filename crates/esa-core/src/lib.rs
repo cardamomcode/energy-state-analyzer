@@ -5,8 +5,8 @@
 //! behind a command line, a language server, or a WebAssembly build.
 //!
 //! It is a port of `src/Core` and `src/Languages`, checked against the reference implementation by
-//! the output parity harness (`parity/README.md`). The port is incremental: `languages::adapter_for`
-//! and `detectors::DETECTORS` list what exists so far, and anything else is refused, never skipped.
+//! the output parity harness (`parity/README.md`). Every rule (`detectors::DETECTORS`) and every
+//! language (`languages::adapter_for`) of the reference is ported.
 //!
 //! Reading path: `rule` and `violation` (what a finding is) → `options` (what a run is asked to do) →
 //! `analyze` (the pipeline) → `detectors`, `syntax_errors`, `suppressions` (its stages) → `report`

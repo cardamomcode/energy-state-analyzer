@@ -6,9 +6,8 @@
 //!
 //! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
 //! the JSON report, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and every rule
-//! with its settings from flags and `.esaconfig.json`, for Python, TypeScript, TSX, Kotlin, C#, C++, Erlang, and Rust. Everything else of the
-//! reference command line is refused by name with exit code 2, and a file in a language without
-//! detectors yet fails the run with exit code 1; nothing is ever skipped silently.
+//! with its settings from flags and `.esaconfig.json`, for every language. Everything else of the
+//! reference command line is refused by name with exit code 2; nothing is ever skipped silently.
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
 //! files) → this file (reading, analyzing, printing, and the exit code).

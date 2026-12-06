@@ -9,7 +9,6 @@ use esa_grammars::Node;
 
 use super::callables::{Measure, MeasuredRule, callables, finding_above};
 use crate::analyze::Document;
-use crate::languages::LanguageAdapter;
 use crate::traversal::{Step, walk};
 use crate::violation::{Hotspot, Rule, Violation};
 
@@ -23,9 +22,10 @@ const REPLACED_PATHS: i64 = 1;
 /// Whether a node is a decision: an adapter decision kind, a boolean operator, or a `try`'s else.
 ///
 /// invariant: the complexity and the hotspots use this one predicate, so they agree on what counts.
-fn is_decision(language: &LanguageAdapter, node: Node) -> bool {
+fn is_decision(document: &Document, node: Node) -> bool {
+    let language = document.language;
     language.decision_kinds.contains(&node.kind())
-        || (language.boolean_operator)(node).is_some()
+        || (language.boolean_operator)(node, document.parsed).is_some()
         || (language.is_try_else_clause)(node)
 }
 
@@ -38,7 +38,7 @@ fn is_decision(language: &LanguageAdapter, node: Node) -> bool {
 /// lean: `def AddDecisionContract (outcomes : Nat) (before after : Int) : Prop := after = before + outcomes - 1`
 fn contribution(document: &Document, node: Node) -> i64 {
     let language = document.language;
-    let outcomes = if (language.boolean_operator)(node).is_some() {
+    let outcomes = if (language.boolean_operator)(node, document.parsed).is_some() {
         BINARY_OUTCOMES
     } else {
         (language.cyclomatic_branch_count)(node, document.parsed).unwrap_or(BINARY_OUTCOMES)
@@ -68,7 +68,7 @@ pub fn measure(document: &Document, body: Node) -> Measure {
     while let Some(step) = steps.next() {
         match step {
             Step::Enter(node) => {
-                let decision = is_decision(language, node);
+                let decision = is_decision(document, node);
                 if decision {
                     let added = contribution(document, node);
                     value += added;
@@ -83,7 +83,7 @@ pub fn measure(document: &Document, body: Node) -> Measure {
                     depth += 1;
                 }
             }
-            Step::Leave(node) if is_decision(language, node) && !is_nested_callable(node) => {
+            Step::Leave(node) if is_decision(document, node) && !is_nested_callable(node) => {
                 depth -= 1
             }
             Step::Leave(_) => {}
