@@ -1,8 +1,8 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 37,
+  "score": 38,
   "counts": {
-    "low": 1,
+    "low": 2,
     "medium": 9,
     "high": 0
   },
@@ -10,11 +10,20 @@
     "cognitive": 1,
     "complexity": 1,
     "inversion": 1,
+    "logical-control-flow": 1,
     "match-opportunity": 1,
     "nesting": 2,
     "parameters": 4
   },
   "violations": [
+    {
+      "line": 111,
+      "column": 4,
+      "type": "logical-control-flow",
+      "severity": "low",
+      "message": "If-statement disguised as '&&'. Consider an explicit if-statement instead.",
+      "hotspots": []
+    },
     {
       "line": 90,
       "column": 4,

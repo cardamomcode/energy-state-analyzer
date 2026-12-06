@@ -1,17 +1,34 @@
 {
   "filePath": "typescript/logicalControlFlow.ts",
-  "score": 36,
+  "score": 38,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 9,
     "high": 0
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "logical-control-flow": 2,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 9,
+      "column": 4,
+      "type": "logical-control-flow",
+      "severity": "low",
+      "message": "If-statement disguised as '&&'. Consider an explicit if-statement instead.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 4,
+      "type": "logical-control-flow",
+      "severity": "low",
+      "message": "If-statement disguised as '||'. Consider an explicit if-statement instead.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,
