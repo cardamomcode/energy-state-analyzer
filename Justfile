@@ -51,7 +51,7 @@ analyze *args:
     @paths="{{args}}"; [ -z "$paths" ] && paths=src; npm run analyze -- $paths
 
 # Run the F# analyzers (fsharp-analyzers + G-Research rules) over one or more .fsproj. Emits a
-# SARIF report per project under fsharp-analyzer-reports/ for CI code-scanning. With no args, it
+# SARIF report per project under fsharp-analyzer-reports/. With no args, it
 # checks src/. Examples: `just fsharp-analyze`, `just fsharp-analyze src/EnergyState.fsproj cli/
 # EnergyState.Cli.fsproj`.
 fsharp-analyze *args:
@@ -61,15 +61,6 @@ fsharp-analyze *args:
       mkdir -p fsharp-analyzer-reports; \
       echo ">> analyzing $p"; dotnet msbuild /t:AnalyzeFSharpProject "$p" || true; \
     done
-
-# Trigger the CI workflow against a branch (main by default) to scan the default branch and upload
-# SARIF to GitHub Code Scanning. PR uploads only populate the PR-level view, so this is how you push
-# a scan of main itself. Use after the ci.yml schedule/dispatch change merges. Examples:
-# `just fsharp-scan-main`, `just fsharp-scan-main refs/heads/main`.
-fsharp-scan-main *args:
-    @ref="{{args}}"; [ -z "$ref" ] && ref=main; \
-    echo ">> triggering CI on $ref"; \
-    gh workflow trigger ci.yml --ref "$ref" || { echo "gh workflow trigger failed (is gh authenticated with write access?)" >&2; exit 1; };
 
 # Transpile and run the F# Scriptorium suite
 test:

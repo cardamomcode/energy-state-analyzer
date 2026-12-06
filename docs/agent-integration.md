@@ -211,9 +211,7 @@ workflow with:
 Replace `<tag>` with a published release tag. The job needs `contents: read` and
 `pull-requests: write` permissions to check out the code and post the PR comment.
 
-See [`action.yml`](../action.yml). For code-scanning integration, the `fsharp-analyzers` CI job in
-this repo uploads SARIF per project to GitHub Code Scanning, a good template for wiring any
-SARIF-consuming analyzer into CI. See [AGENTS.md](../AGENTS.md) (the "F# analyzers" section) for that SARIF-in-CI pattern.
+See [`action.yml`](../action.yml).
 
 ## Local git hooks
 

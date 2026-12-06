@@ -23,7 +23,7 @@ just format        # Format F# source and tests
 just format-check  # CI formatting check
 just md-lint       # Check markdown formatting (CI check)
 just analyze       # Build, then run the F# CLI against src/ or supplied paths
-just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SARIF for CI
+just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SARIF
 just test          # Fable Scriptorium suite under Node
 just parity        # Compare CLI output over all fixtures with parity/golden/
 just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
@@ -178,18 +178,14 @@ sources, tests, `fable-out/`, `fable_modules/`, `bin/`, `obj/`, and maps exclude
 
 ## F# analyzers (fsharp-analyzers)
 
-Beyond our own product analyzer, the repo runs the [fsharp-analyzers](https://g-research.github.io/fsharp-analyzers/) rule set over our written F# via a dedicated CI job (`fsharp-analyzers` in `.github/workflows/ci.yml`). It is wired through MSBuild:
+Beyond our own product analyzer, the repo runs the [fsharp-analyzers](https://g-research.github.io/fsharp-analyzers/) rule set over our written F#. CI does not run it; run it locally with `just fsharp-analyze [paths]`. It is wired through MSBuild:
 
 - `Directory.Build.props` adds `FSharp.Analyzers.Build` (the `AnalyzeFSharpProject` target) and `G-Research.FSharp.Analyzers` (the rules), and sets `RunAnalyzers=false` so these external rules never fire during Fable transpilation — the check is driven only through the explicit target.
 - `Directory.Build.targets` sets `FSharpAnalyzersOtherFlags` (`--analyzers-path`, `--code-root`, `--report`). The rule package version in that path (`GResearchAnalyzersVersion` in `Directory.Build.props`, currently `0.28.0`) must match the SDK the rules were built against; pair it with matching tooling versions in `.config/dotnet-tools.json` (`fsharp-analyzers`), or the CLI refuses to load the analyzer DLL on an SDK-version mismatch.
 - `Directory.Build.*` are evaluated for every project, so their XML must be valid: **XML comments may not contain `--`** (write "the analyzers-path flag", not `--analyzers-path` inside a comment) — otherwise every project fails MSBuild evaluation and no SARIF is produced.
-- The `fsharp-analyzers` dotnet tool (0.43.0) is restored by the existing `dotnet tool restore` step; run it locally with `just fsharp-analyze [paths]`.
+- The `fsharp-analyzers` dotnet tool (0.43.0) is restored by `dotnet tool restore`.
 
-The job is **soft-gated**: the `AnalyzeFSharpProject` target ignores the CLI exit code, so findings never fail the build, and a real restore/build/analysis error surfaces via the "Verify analyzer report exists" step (which fails loudly) instead of being hidden. A SARIF uploads per project to GitHub Code Scanning for triage over time. To make it blocking once the backlog clears, change the verify step to fail when results are non-empty.
-
-**Default-branch scanning.** GitHub marks a tool as scanning the default branch only after it receives a SARIF upload tied to a commit *on that branch*. PR uploads populate just the PR-level view (the `?query=pr:N` Code Scanning filter); a successful **push to `main`** — which fires on every merge — is what populates the repository-wide alerts, so keep the job's `push: branches: [main]` trigger intact. The job also triggers on `pull_request` (PR-level view) and `workflow_dispatch` (manual scan), and declares `permissions: security_events: write` so those non-PR contexts can upload SARIF. That permission is required for the SARIF upload step; without it, push-to-`main` uploads fail even though analysis succeeds.
-
-To force a scan of `main` on demand, run `just fsharp-scan-main` (or the equivalent `gh workflow trigger ci.yml --ref main`); it dispatches the CI job against `main` and uploads its SARIF. Use this if a push-to-`main` run fails — a failed upload leaves the default branch unscanned until one succeeds. Then check [Code Scanning](https://github.com/cardamomcode/energy-state-analyzer/security/code-scanning) for the default branch.
+The check is **soft-gated**: the `AnalyzeFSharpProject` target ignores the CLI exit code, so findings never fail the build. It writes one SARIF report per project under `fsharp-analyzer-reports/`.
 
 ## Before committing or opening a PR
 
@@ -200,7 +196,8 @@ reset it back to `origin/main` and carry the work on a feature branch instead. T
 change reviewable through a PR and preserves ShipIt's release flow, which reads conventional
 commit subjects from merged PRs.
 
-Run `just format`, `just lint`, `just md-lint`, and `just analyze`. Triage every analyzer finding:
+Run `just format`, `just lint`, `just md-lint`, and `just analyze`. After changing F#, also run
+`just test`: CI runs neither the F# unit tests nor the Fantomas check. Triage every analyzer finding:
 
 - **Real violation**: fix it.
 - **Wrong implementation**: add a fixture and integration test, then fix the detector.
