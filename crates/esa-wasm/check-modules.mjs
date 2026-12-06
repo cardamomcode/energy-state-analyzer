@@ -18,9 +18,17 @@ const CONFIG_FILE = join(MODULES, "check.esaconfig.json");
 const DIFFERENCES_SHOWN = 10;
 
 const strict = (mediumThreshold, highThreshold) => ({ mediumThreshold, highThreshold });
+// `disabled` names editor settings for the modules; `disable` names the same rules for the CLI.
 const RUNS = [
   { name: "defaults", config: {}, includeTestFiles: false },
   { name: "test files included", config: {}, includeTestFiles: true },
+  {
+    name: "checks switched off",
+    config: {},
+    includeTestFiles: false,
+    disabled: ["nesting", "coherence", "cyclomaticComplexity", "recoveryDominance"],
+    disable: "nesting,coherence,complexity,recovery-dominance",
+  },
   {
     name: "strict thresholds",
     config: {
@@ -75,10 +83,18 @@ function filesBeneath(directory) {
 /** The native analyzer's report of the corpus: its reports by file path, and how many files it scanned. */
 function nativeReport(run) {
   writeFileSync(CONFIG_FILE, JSON.stringify(run.config));
-  const flags = [".", "--config", CONFIG_FILE, "--fail-on", "high"];
+  const flags = [
+    ".",
+    "--config",
+    CONFIG_FILE,
+    "--fail-on",
+    "high",
+    ...(run.includeTestFiles ? ["--include-test-files"] : []),
+    ...(run.disable ? ["--disable", run.disable] : []),
+  ];
   let output;
   try {
-    output = execFileSync(NATIVE, run.includeTestFiles ? [...flags, "--include-test-files"] : flags, {
+    output = execFileSync(NATIVE, flags, {
       cwd: CORPUS,
       encoding: "utf8",
       maxBuffer: 1 << 30,
@@ -106,6 +122,7 @@ function moduleReport(run, modules, files) {
       source: readFileSync(path, "utf8"),
       config: run.config,
       includeTestFiles: run.includeTestFiles,
+      disabled: run.disabled ?? [],
     });
     if (response.error) throw new Error(`${path}: ${response.error}`);
     const [file] = response.report.files;

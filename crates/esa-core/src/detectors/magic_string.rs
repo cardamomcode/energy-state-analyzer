@@ -156,10 +156,12 @@ fn decision_string(document: &Document, node: Node) -> Option<String> {
 ///
 /// invariant: findings are ordered by first occurrence, and occurrences are counted by exact
 /// content.
-/// invariant: a test file yields nothing unless the options include test files.
+/// invariant: a test file yields nothing unless the options include test files, and no file
+/// yields anything when strings are switched off.
 pub fn magic_string(document: &Document) -> Vec<Violation> {
     let options = &document.options.magic_string;
-    if !options.include_test_files && is_test_file(document.file_name) {
+    let skipped = !options.include_test_files && is_test_file(document.file_name);
+    if !options.enabled || skipped {
         return Vec::new();
     }
 
@@ -314,5 +316,15 @@ mod tests {
             python_findings_in("test_state.py", magic_string, source, &options).len(),
             1
         );
+    }
+
+    #[test]
+    fn nothing_is_reported_when_strings_are_switched_off() {
+        let source = "def f(c):\n    return c[\"name\"] + c[\"name\"] + c[\"name\"]\n";
+        let mut options = Options::default();
+        assert!(!python_findings(magic_string, source, &options).is_empty());
+
+        options.magic_string.enabled = false;
+        assert!(python_findings(magic_string, source, &options).is_empty());
     }
 }

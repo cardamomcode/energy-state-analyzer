@@ -121,12 +121,15 @@ fn finding(document: &Document, literal: Node) -> Option<Violation> {
 ///
 /// invariant: a literal is evaluated once and its children are not visited — in some grammars
 /// they are fragments of the same value, not values of their own.
-/// invariant: a test file yields nothing unless the options include test files.
+/// invariant: a test file yields nothing unless the options include test files, and no file
+/// yields anything when numbers are switched off.
 pub fn magic_number(document: &Document) -> Vec<Violation> {
-    if !document.options.magic_number.include_test_files && is_test_file(document.file_name) {
+    let options = &document.options.magic_number;
+    let skipped = !options.include_test_files && is_test_file(document.file_name);
+    if !options.enabled || skipped {
         return Vec::new();
     }
-    let skips_test_modules = !document.options.magic_number.include_test_files;
+    let skips_test_modules = !options.include_test_files;
     let kinds = &document.language.kinds;
     let mut findings = Vec::new();
     let mut steps = walk(document.parsed.tree().root_node());
@@ -251,6 +254,16 @@ mod tests {
         assert_eq!(
             python_findings_in("tests/pricing.py", magic_number, source, &options).len(),
             1
+        );
+    }
+
+    #[test]
+    fn nothing_is_reported_when_numbers_are_switched_off() {
+        let mut options = Options::default();
+        options.magic_number.enabled = false;
+
+        assert!(
+            python_findings(magic_number, "def f(x):\n    return x * 42\n", &options).is_empty()
         );
     }
 }
