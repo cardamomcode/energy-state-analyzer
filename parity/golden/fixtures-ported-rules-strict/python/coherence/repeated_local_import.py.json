@@ -1,0 +1,94 @@
+{
+  "filePath": "python/coherence/repeated_local_import.py",
+  "score": 40,
+  "counts": {
+    "low": 0,
+    "medium": 10,
+    "high": 0
+  },
+  "byType": {
+    "parameters": 10
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 24,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 49,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

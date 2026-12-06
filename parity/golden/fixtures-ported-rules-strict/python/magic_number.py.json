@@ -1,16 +1,73 @@
 {
   "filePath": "python/magic_number.py",
-  "score": 16,
+  "score": 44,
   "counts": {
     "low": 0,
-    "medium": 4,
+    "medium": 11,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 2
+    "complexity": 2,
+    "parameters": 7
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 12,
       "column": 0,

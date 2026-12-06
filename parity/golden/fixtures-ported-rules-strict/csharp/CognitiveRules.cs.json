@@ -1,17 +1,202 @@
 {
   "filePath": "csharp/CognitiveRules.cs",
-  "score": 216,
+  "score": 423,
   "counts": {
     "low": 0,
     "medium": 45,
-    "high": 4
+    "high": 27
   },
   "byType": {
     "cognitive": 21,
     "complexity": 18,
-    "nesting": 10
+    "nesting": 10,
+    "parameters": 23
   },
   "violations": [
+    {
+      "line": 2,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 42,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 52,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 57,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 62,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 67,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 82,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 92,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 102,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 107,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 112,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 7,
       "column": 0,

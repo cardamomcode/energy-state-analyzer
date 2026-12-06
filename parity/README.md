@@ -64,9 +64,9 @@ This is how to measure progress one language at a time.
 
 `crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. `just native-parity` checks
 it against the golden files for the part it implements: currently the `fixtures-ported-rules` case
-(`--only cognitive,complexity,nesting`) and `fixtures-ported-rules-strict`, the same rules with
+(`--only cognitive,complexity,nesting,parameters`) and `fixtures-ported-rules-strict`, the same rules with
 thresholds low enough that almost every callable is reported, both narrowed to the Python fixtures.
-That covers the three rules with their hotspots, `esa-ignore` directives, syntax-error findings, the
+That covers the four rules with their hotspots, `esa-ignore` directives, syntax-error findings, the
 JSON report, and the scan itself.
 
 When a rule is ported, add it to the `--only` list of both cases (and its thresholds to the strict

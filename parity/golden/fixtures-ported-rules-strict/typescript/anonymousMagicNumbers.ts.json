@@ -1,0 +1,22 @@
+{
+  "filePath": "typescript/anonymousMagicNumbers.ts",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 16,
+      "column": 28,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

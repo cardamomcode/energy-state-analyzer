@@ -1,16 +1,57 @@
 {
   "filePath": "kotlin/FlagArgument.kt",
-  "score": 24,
+  "score": 44,
   "counts": {
     "low": 0,
-    "medium": 6,
+    "medium": 11,
     "high": 0
   },
   "byType": {
     "cognitive": 3,
-    "complexity": 3
+    "complexity": 3,
+    "parameters": 5
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

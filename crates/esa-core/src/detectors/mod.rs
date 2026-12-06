@@ -6,5 +6,6 @@ pub mod callables;
 pub mod cognitive;
 pub mod cyclomatic;
 pub mod nesting;
+pub mod parameter_count;
 #[cfg(test)]
 pub mod test_support;

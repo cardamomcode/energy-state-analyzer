@@ -1,17 +1,42 @@
 {
   "filePath": "csharp/Inversion.cs",
-  "score": 56,
+  "score": 73,
   "counts": {
     "low": 0,
-    "medium": 5,
-    "high": 4
+    "medium": 7,
+    "high": 5
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
-    "nesting": 3
+    "nesting": 3,
+    "parameters": 3
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

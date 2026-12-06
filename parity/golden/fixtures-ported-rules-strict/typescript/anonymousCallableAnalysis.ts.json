@@ -1,17 +1,98 @@
 {
   "filePath": "typescript/anonymousCallableAnalysis.ts",
-  "score": 173,
+  "score": 228,
   "counts": {
     "low": 0,
-    "medium": 5,
-    "high": 17
+    "medium": 12,
+    "high": 20
   },
   "byType": {
     "cognitive": 6,
     "complexity": 5,
-    "nesting": 11
+    "nesting": 11,
+    "parameters": 10
   },
   "violations": [
+    {
+      "line": 0,
+      "column": 31,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 35,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 41,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 34,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 52,
+      "column": 40,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 35,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 41,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 39,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 88,
+      "column": 21,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 35,

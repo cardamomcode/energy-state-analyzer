@@ -1,18 +1,75 @@
 {
   "filePath": "python/suppressions.py",
-  "score": 270,
+  "score": 328,
   "counts": {
     "low": 4,
-    "medium": 8,
-    "high": 26
+    "medium": 9,
+    "high": 32
   },
   "byType": {
     "cognitive": 7,
     "complexity": 7,
     "nesting": 20,
+    "parameters": 7,
     "suppression": 4
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 48,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 59,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

@@ -1,17 +1,50 @@
 {
   "filePath": "csharp/Nesting.cs",
-  "score": 177,
+  "score": 193,
   "counts": {
     "low": 0,
-    "medium": 6,
+    "medium": 10,
     "high": 17
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
-    "nesting": 15
+    "nesting": 15,
+    "parameters": 4
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

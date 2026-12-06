@@ -76,7 +76,7 @@ const ROOT: Entry = Entry::Section(&[
     (NESTING_KEY, THRESHOLD_PAIR),
     (CYCLOMATIC_KEY, THRESHOLD_PAIR),
     (COGNITIVE_KEY, THRESHOLD_PAIR),
-    ("parameterCount", THRESHOLD_PAIR),
+    (PARAMETER_COUNT_KEY, THRESHOLD_PAIR),
     (
         "coherence",
         Entry::Section(&[
@@ -133,7 +133,14 @@ const NESTING_KEY: &str = "nesting";
 const CYCLOMATIC_KEY: &str = "cyclomaticComplexity";
 const COGNITIVE_KEY: &str = "cognitiveComplexity";
 /// The top-level keys whose settings the native analyzer reads.
-const PORTED_KEYS: [&str; 4] = [SCHEMA_KEY, NESTING_KEY, CYCLOMATIC_KEY, COGNITIVE_KEY];
+const PARAMETER_COUNT_KEY: &str = "parameterCount";
+const PORTED_KEYS: [&str; 5] = [
+    SCHEMA_KEY,
+    NESTING_KEY,
+    CYCLOMATIC_KEY,
+    COGNITIVE_KEY,
+    PARAMETER_COUNT_KEY,
+];
 
 impl Kind {
     fn description(self) -> &'static str {
@@ -243,6 +250,7 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         nesting: thresholds(NESTING_KEY, defaults.nesting),
         cyclomatic: thresholds(CYCLOMATIC_KEY, defaults.cyclomatic),
         cognitive: thresholds(COGNITIVE_KEY, defaults.cognitive),
+        parameter_count: thresholds(PARAMETER_COUNT_KEY, defaults.parameter_count),
         ..defaults
     })
 }

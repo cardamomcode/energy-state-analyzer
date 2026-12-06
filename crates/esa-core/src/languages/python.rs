@@ -13,6 +13,12 @@ const LAMBDA: &str = "lambda";
 const MATCH_STATEMENT: &str = "match_statement";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
 const FALLBACK_CASE: &str = "case _";
+const PARAMETER_KINDS: [&str; 4] = [
+    "identifier",
+    "default_parameter",
+    "typed_parameter",
+    "typed_default_parameter",
+];
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     nesting_control_kinds: &[
@@ -40,17 +46,36 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     cognitive_structure,
 };
 
+/// The explicit parameters in the first direct child of `node` with the kind `container`.
+///
+/// decision: a parameter is an identifier or a default, typed, or typed-default parameter. `self`
+/// and `cls` are identifiers and count; `*args`, `**kwargs`, and the `/` and `*` separators do not.
+fn parameters_of<'tree>(container: &str, node: Node<'tree>) -> Vec<Node<'tree>> {
+    let explicit = |parameters: Node<'tree>| {
+        children(parameters)
+            .into_iter()
+            .filter(|child| PARAMETER_KINDS.contains(&child.kind()))
+            .collect()
+    };
+    children(node)
+        .into_iter()
+        .find(|child| child.kind() == container)
+        .map(explicit)
+        .unwrap_or_default()
+}
+
 /// Named functions and lambdas, each measured over its `body` field.
 fn callable_views(node: Node<'_>) -> Vec<CallableView<'_>> {
-    match node.kind() {
-        FUNCTION_DEFINITION | LAMBDA => {
-            vec![CallableView {
-                anchor: node,
-                body: node.child_by_field_name("body").unwrap_or(node),
-            }]
-        }
-        _ => Vec::new(),
-    }
+    let container = match node.kind() {
+        FUNCTION_DEFINITION => "parameters",
+        LAMBDA => "lambda_parameters",
+        _ => return Vec::new(),
+    };
+    vec![CallableView {
+        anchor: node,
+        body: node.child_by_field_name("body").unwrap_or(node),
+        parameters: parameters_of(container, node),
+    }]
 }
 
 fn boolean_operator(node: Node) -> Option<BooleanOperator> {

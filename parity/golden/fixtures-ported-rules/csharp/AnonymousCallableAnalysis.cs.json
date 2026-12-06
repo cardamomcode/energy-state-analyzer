@@ -1,17 +1,42 @@
 {
   "filePath": "csharp/AnonymousCallableAnalysis.cs",
-  "score": 55,
+  "score": 72,
   "counts": {
     "low": 0,
-    "medium": 7,
-    "high": 3
+    "medium": 9,
+    "high": 4
   },
   "byType": {
     "cognitive": 3,
     "complexity": 2,
-    "nesting": 5
+    "nesting": 5,
+    "parameters": 3
   },
   "violations": [
+    {
+      "line": 93,
+      "column": 54,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 103,
+      "column": 8,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 110,
+      "column": 8,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 28,
       "column": 61,

@@ -1,16 +1,49 @@
 {
   "filePath": "csharp/PrimitiveObsession.cs",
-  "score": 26,
+  "score": 42,
   "counts": {
     "low": 0,
-    "medium": 2,
+    "medium": 6,
     "high": 2
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 2
+    "complexity": 2,
+    "parameters": 4
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 15,
       "column": 4,

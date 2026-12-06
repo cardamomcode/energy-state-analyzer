@@ -1,16 +1,41 @@
 {
   "filePath": "python/cyclomatic_complexity.py",
-  "score": 44,
+  "score": 56,
   "counts": {
     "low": 0,
-    "medium": 2,
+    "medium": 5,
     "high": 4
   },
   "byType": {
     "cognitive": 3,
-    "complexity": 3
+    "complexity": 3,
+    "parameters": 3
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 8,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

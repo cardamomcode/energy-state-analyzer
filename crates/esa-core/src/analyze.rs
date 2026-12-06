@@ -11,6 +11,7 @@ use esa_grammars::{Grammar, ParseError, ParsedSource};
 use crate::detectors::cognitive::cognitive;
 use crate::detectors::cyclomatic::cyclomatic;
 use crate::detectors::nesting::nesting;
+use crate::detectors::parameter_count::parameter_count;
 use crate::languages::{LanguageAdapter, adapter_for};
 use crate::options::Options;
 use crate::suppressions::apply_suppressions;
@@ -37,7 +38,11 @@ pub struct Detector {
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
 /// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting, in that order; a ported detector takes its place in that sequence.
-pub const DETECTORS: [Detector; 3] = [
+pub const DETECTORS: [Detector; 4] = [
+    Detector {
+        rule: Rule::Parameters,
+        run: parameter_count,
+    },
     Detector {
         rule: Rule::Cognitive,
         run: cognitive,

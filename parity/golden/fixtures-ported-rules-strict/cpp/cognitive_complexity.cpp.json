@@ -1,17 +1,42 @@
 {
   "filePath": "cpp/cognitive_complexity.cpp",
-  "score": 133,
+  "score": 145,
   "counts": {
     "low": 0,
-    "medium": 4,
+    "medium": 7,
     "high": 13
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
-    "nesting": 11
+    "nesting": 11,
+    "parameters": 3
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

@@ -105,6 +105,8 @@ const DEFAULT_CYCLOMATIC: Thresholds = Thresholds {
     medium: 10,
     high: 15,
 };
+/// A callable is reported above 5 explicit parameters and is high severity above 8.
+const DEFAULT_PARAMETER_COUNT: Thresholds = Thresholds { medium: 5, high: 8 };
 /// A callable is reported above a cognitive score of 15 and is high severity above 25.
 const DEFAULT_COGNITIVE: Thresholds = Thresholds {
     medium: 15,
@@ -118,6 +120,7 @@ pub struct Options {
     pub nesting: Thresholds,
     pub cyclomatic: Thresholds,
     pub cognitive: Thresholds,
+    pub parameter_count: Thresholds,
 }
 
 impl Default for Options {
@@ -128,6 +131,7 @@ impl Default for Options {
             nesting: DEFAULT_NESTING,
             cyclomatic: DEFAULT_CYCLOMATIC,
             cognitive: DEFAULT_COGNITIVE,
+            parameter_count: DEFAULT_PARAMETER_COUNT,
         }
     }
 }
