@@ -2,7 +2,17 @@
 //!
 //! Adapter for the `tree-sitter-python` grammar.
 
-use super::LanguageAdapter;
+use esa_grammars::{Node, ParsedSource};
+
+use super::cognitive_syntax::classify;
+use super::{BooleanOperator, CallableView, CognitiveStructure, LanguageAdapter};
+use crate::traversal::{children, named_children};
+
+const FUNCTION_DEFINITION: &str = "function_definition";
+const LAMBDA: &str = "lambda";
+const MATCH_STATEMENT: &str = "match_statement";
+/// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
+const FALLBACK_CASE: &str = "case _";
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     nesting_control_kinds: &[
@@ -11,6 +21,87 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "while_statement",
         "with_statement",
         "try_statement",
-        "match_statement",
+        MATCH_STATEMENT,
     ],
+    decision_kinds: &[
+        "if_statement",
+        "elif_clause",
+        "while_statement",
+        "for_statement",
+        "except_clause",
+        "conditional_expression",
+        MATCH_STATEMENT,
+    ],
+    callable_views,
+    is_function_definition: |node| node.kind() == FUNCTION_DEFINITION,
+    boolean_operator,
+    is_try_else_clause,
+    cyclomatic_branch_count,
+    cognitive_structure,
 };
+
+/// Named functions and lambdas, each measured over its `body` field.
+fn callable_views(node: Node<'_>) -> Vec<CallableView<'_>> {
+    match node.kind() {
+        FUNCTION_DEFINITION | LAMBDA => {
+            vec![CallableView {
+                anchor: node,
+                body: node.child_by_field_name("body").unwrap_or(node),
+            }]
+        }
+        _ => Vec::new(),
+    }
+}
+
+fn boolean_operator(node: Node) -> Option<BooleanOperator> {
+    if node.kind() != "boolean_operator" {
+        return None;
+    }
+    children(node)
+        .into_iter()
+        .find_map(|child| match child.kind() {
+            "and" => Some(BooleanOperator::And),
+            "or" => Some(BooleanOperator::Or),
+            _ => None,
+        })
+}
+
+/// decision: `else_clause` is shared by `if`, `for`, `while`, and `try`, but only a `try`'s else
+/// is a decision point, as in ruff's C901.
+fn is_try_else_clause(node: Node) -> bool {
+    node.kind() == "else_clause"
+        && node
+            .parent()
+            .is_some_and(|parent| parent.kind() == "try_statement")
+}
+
+/// A `match` has one outcome per `case`, plus the unmatched path unless a `case _` catches it.
+fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
+    if node.kind() != MATCH_STATEMENT {
+        return None;
+    }
+    let cases: Vec<Node> = named_children(node)
+        .into_iter()
+        .flat_map(named_children)
+        .filter(|child| child.kind() == "case_clause")
+        .collect();
+    let has_fallback = cases
+        .iter()
+        .any(|case| parsed.text_of(*case).contains(FALLBACK_CASE));
+    Some(cases.len() + usize::from(!has_fallback))
+}
+
+fn cognitive_structure<'tree>(
+    node: Node<'tree>,
+    parsed: &ParsedSource,
+) -> Option<CognitiveStructure<'tree>> {
+    const DECISIONS: [&str; 6] = [
+        "if_statement",
+        "elif_clause",
+        "for_statement",
+        "while_statement",
+        "except_clause",
+        MATCH_STATEMENT,
+    ];
+    classify(&DECISIONS, node, parsed)
+}

@@ -1,0 +1,67 @@
+{
+  "filePath": "csharp/MagicNumber.cs",
+  "score": 16,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 2,
+    "complexity": 2
+  },
+  "violations": [
+    {
+      "line": 10,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 10,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 19,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 10,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 19,
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

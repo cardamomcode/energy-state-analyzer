@@ -1,0 +1,61 @@
+//! # Detector test support
+//!
+//! Runs one detector over Python source and reduces its findings to what tests compare.
+
+use esa_grammars::{Grammar, ParsedSource};
+
+use crate::analyze::Document;
+use crate::languages::adapter_for;
+use crate::options::Options;
+use crate::violation::{Severity, Violation};
+
+/// One finding, with hotspots as `(line, weight)` pairs.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Reported {
+    pub line: usize,
+    pub column: usize,
+    pub severity: Severity,
+    pub message: String,
+    pub hotspots: Vec<(usize, usize)>,
+}
+
+impl Reported {
+    /// The first number in the message: the measure the finding reports.
+    pub fn number(&self) -> i64 {
+        let digits: String = self
+            .message
+            .chars()
+            .skip_while(|c| !c.is_ascii_digit())
+            .take_while(char::is_ascii_digit)
+            .collect();
+        digits.parse().expect("the message states its measure")
+    }
+}
+
+pub fn python_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
+    let language = adapter_for(Grammar::Python).unwrap();
+    detector(&Document {
+        source,
+        parsed: &parsed,
+        language,
+        options,
+    })
+    .into_iter()
+    .map(|finding| Reported {
+        line: finding.line,
+        column: finding.column,
+        severity: finding.severity,
+        message: finding.message,
+        hotspots: finding
+            .hotspots
+            .iter()
+            .map(|hotspot| (hotspot.line, hotspot.weight))
+            .collect(),
+    })
+    .collect()
+}

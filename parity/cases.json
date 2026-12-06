@@ -8,10 +8,21 @@
       "args": ["--include-test-files"]
     },
     {
-      "name": "fixtures-only-nesting",
+      "name": "fixtures-ported-rules",
       "corpus": "src/test/fixtures",
       "report": "json",
-      "args": ["--only", "nesting"]
+      "args": ["--only", "cognitive,complexity,nesting"]
+    },
+    {
+      "name": "fixtures-ported-rules-strict",
+      "corpus": "src/test/fixtures",
+      "report": "json",
+      "args": [
+        "--only", "cognitive,complexity,nesting",
+        "--medium-cognitive", "0", "--high-cognitive", "4",
+        "--medium-cyclomatic", "1", "--high-cyclomatic", "3",
+        "--medium-nesting", "0", "--high-nesting", "1"
+      ]
     },
     { "name": "fixtures-report-md", "corpus": "src/test/fixtures", "report": "md" },
     { "name": "python-report-human", "corpus": "src/test/fixtures", "paths": ["python"], "report": "human" },

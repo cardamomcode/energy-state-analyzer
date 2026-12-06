@@ -5,8 +5,8 @@
 //! harness can check it against the golden files (`parity/README.md`).
 //!
 //! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
-//! `.esaconfig.json` nesting thresholds, the JSON report, `--only`, `--disable`, `--fail-on`, and
-//! the nesting thresholds, for Python. Everything else of the reference command line is refused by
+//! the JSON report, `--only`, `--disable`, `--fail-on`, and the nesting, cyclomatic, and cognitive
+//! rules with their thresholds from flags and `.esaconfig.json`, for Python. Everything else of the reference command line is refused by
 //! name with exit code 2, and a file in a language without detectors yet fails the run with exit
 //! code 1; neither is ever skipped silently.
 //!
@@ -20,6 +20,7 @@ mod paths;
 mod scan;
 #[cfg(test)]
 mod test_support;
+mod threshold_flags;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -151,8 +152,9 @@ fn resolve_options(request: &Request, directory: &Path) -> Result<Options, Strin
         None => Options::default(),
     };
     options.rules = request.rules.clone();
-    options.nesting.medium = request.medium_nesting.unwrap_or(options.nesting.medium);
-    options.nesting.high = request.high_nesting.unwrap_or(options.nesting.high);
+    options.nesting = request.nesting.over(options.nesting);
+    options.cyclomatic = request.cyclomatic.over(options.cyclomatic);
+    options.cognitive = request.cognitive.over(options.cognitive);
     Ok(options)
 }
 

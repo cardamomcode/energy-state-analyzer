@@ -9,14 +9,17 @@ use std::collections::BTreeMap;
 use esa_core::options::{RuleSelection, parse_rule_names};
 use esa_core::violation::Severity;
 
+use crate::threshold_flags::ThresholdFlags;
+
 /// A parsed scan request. Absent thresholds keep their absence so configuration can supply them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Request {
     pub paths: Vec<String>,
     pub config_file: Option<String>,
     pub rules: RuleSelection,
-    pub medium_nesting: Option<i64>,
-    pub high_nesting: Option<i64>,
+    pub nesting: ThresholdFlags,
+    pub cyclomatic: ThresholdFlags,
+    pub cognitive: ThresholdFlags,
     pub fail_on: Severity,
 }
 
@@ -58,13 +61,9 @@ const INTEGER_FLAGS: [&str; 8] = [
 ];
 
 /// Reference flags the native analyzer recognizes but does not implement yet.
-const NOT_PORTED_FLAGS: [&str; 8] = [
+const NOT_PORTED_FLAGS: [&str; 4] = [
     "base-ref",
     "include-test-files",
-    "medium-cyclomatic",
-    "high-cyclomatic",
-    "medium-cognitive",
-    "high-cognitive",
     "medium-parameter-count",
     "high-parameter-count",
 ];
@@ -118,12 +117,18 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         return Err(not_ported(&format!("the wildcard path {pattern}")));
     }
 
+    let flag = |name: String| flags.get(&name).and_then(|value| integer(value));
+    let thresholds = |measure: &str| ThresholdFlags {
+        medium: flag(format!("medium-{measure}")),
+        high: flag(format!("high-{measure}")),
+    };
     Ok(Invocation::Scan(Request {
         paths,
         config_file: flags.get("config").cloned(),
         rules,
-        medium_nesting: flags.get("medium-nesting").and_then(|value| integer(value)),
-        high_nesting: flags.get("high-nesting").and_then(|value| integer(value)),
+        nesting: thresholds("nesting"),
+        cyclomatic: thresholds("cyclomatic"),
+        cognitive: thresholds("cognitive"),
         fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
     }))
 }
@@ -225,13 +230,27 @@ mod tests {
     #[test]
     fn paths_and_flags_may_be_mixed_and_a_repeated_flag_keeps_its_last_value() {
         let parsed = request(
-            "a.py --medium-nesting 1 src --medium-nesting 2 --high-nesting -4 --config c.json",
+            "a.py --medium-nesting 1 src --medium-nesting 2 --high-nesting -4 --config c.json --high-cyclomatic 7 --medium-cognitive 0",
         );
 
         assert_eq!(parsed.paths, ["a.py", "src"]);
         assert_eq!(
-            (parsed.medium_nesting, parsed.high_nesting),
+            (parsed.nesting.medium, parsed.nesting.high),
             (Some(2), Some(-4))
+        );
+        assert_eq!(
+            parsed.cyclomatic,
+            ThresholdFlags {
+                medium: None,
+                high: Some(7)
+            }
+        );
+        assert_eq!(
+            parsed.cognitive,
+            ThresholdFlags {
+                medium: Some(0),
+                high: None
+            }
         );
         assert_eq!(parsed.config_file.as_deref(), Some("c.json"));
         assert_eq!(
@@ -307,8 +326,8 @@ mod tests {
                 "--include-test-files is not supported by the native analyzer yet",
             ),
             (
-                "src --high-cyclomatic 3",
-                "--high-cyclomatic is not supported by the native analyzer yet",
+                "src --high-parameter-count 3",
+                "--high-parameter-count is not supported by the native analyzer yet",
             ),
             (
                 "src/**/*.py",

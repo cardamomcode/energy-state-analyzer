@@ -1,0 +1,220 @@
+//! # Cyclomatic
+//!
+//! Reports callables whose cyclomatic complexity exceeds the configured threshold. The measure is
+//! McCabe's V(G) = E − N + 2P over a reduced control-flow graph of one callable: straight-line
+//! code is collapsed, and every decision replaces the current exit edges with one edge per
+//! outcome. Each finding carries the decisions as hotspots for an editor heatmap.
+
+use esa_grammars::Node;
+
+use super::callables::{Measure, MeasuredRule, callables, finding_above};
+use crate::analyze::Document;
+use crate::languages::LanguageAdapter;
+use crate::traversal::{Step, walk};
+use crate::violation::{Hotspot, Rule, Violation};
+
+/// The complexity of a callable without any decision: one path from entry to exit.
+const STRAIGHT_LINE_COMPLEXITY: i64 = 1;
+/// The outcomes of a decision the adapter gives no branch count for, and of a boolean operator.
+const BINARY_OUTCOMES: usize = 2;
+
+/// Whether a node is a decision: an adapter decision kind, a boolean operator, or a `try`'s else.
+///
+/// invariant: the complexity and the hotspots use this one predicate, so they agree on what counts.
+fn is_decision(language: &LanguageAdapter, node: Node) -> bool {
+    language.decision_kinds.contains(&node.kind())
+        || (language.boolean_operator)(node).is_some()
+        || (language.is_try_else_clause)(node)
+}
+
+/// What one decision adds to the complexity: its outcomes minus the one path it replaces.
+///
+/// decision: a boolean operator always has two outcomes; any other decision has the adapter's
+/// branch count, or two when the adapter gives none.
+/// lean: `def AddDecisionContract (outcomes : Nat) (before after : Int) : Prop := after = before + outcomes - 1`
+fn contribution(document: &Document, node: Node) -> usize {
+    let language = document.language;
+    let outcomes = if (language.boolean_operator)(node).is_some() {
+        BINARY_OUTCOMES
+    } else {
+        (language.cyclomatic_branch_count)(node, document.parsed).unwrap_or(BINARY_OUTCOMES)
+    };
+    outcomes.saturating_sub(1)
+}
+
+/// The cyclomatic complexity of the syntax under `body`, with one hotspot per decision.
+///
+/// The graph is not built: inserting a decision with k outcomes before the exit adds one node and
+/// k edges while keeping the graph connected (P = 1), so E − N + 2P grows by k − 1 per decision
+/// from the value 1 of the single entry-to-exit edge.
+///
+/// invariant: a callable nested in `body` is not descended into — it is measured as its own
+/// callable — though the nested callable's own node still counts if it is a decision.
+/// invariant: a hotspot's weight is its contribution times one more than the number of decisions
+/// enclosing it, and hotspots are in source order.
+pub fn measure(document: &Document, body: Node) -> Measure {
+    let language = document.language;
+    let is_nested_callable =
+        |node: Node| node != body && !(language.callable_views)(node).is_empty();
+    let mut value = STRAIGHT_LINE_COMPLEXITY;
+    let mut hotspots = Vec::new();
+    let mut depth: usize = 0;
+
+    let mut steps = walk(body);
+    while let Some(step) = steps.next() {
+        match step {
+            Step::Enter(node) => {
+                let decision = is_decision(language, node);
+                if decision {
+                    let added = contribution(document, node);
+                    value += added as i64;
+                    hotspots.push(Hotspot {
+                        line: document.parsed.start_of(node).line,
+                        weight: added * (1 + depth),
+                    });
+                }
+                if is_nested_callable(node) {
+                    steps.skip_children();
+                } else if decision {
+                    depth += 1;
+                }
+            }
+            Step::Leave(node) if is_decision(language, node) && !is_nested_callable(node) => {
+                depth -= 1
+            }
+            Step::Leave(_) => {}
+        }
+    }
+    Measure { value, hotspots }
+}
+
+/// Report every callable whose cyclomatic complexity exceeds the medium threshold.
+pub fn cyclomatic(document: &Document) -> Vec<Violation> {
+    let rule = MeasuredRule {
+        rule: Rule::Complexity,
+        thresholds: document.options.cyclomatic,
+        message: |complexity| {
+            format!(
+                "High cyclomatic complexity: {complexity}. Consider breaking down this function."
+            )
+        },
+    };
+    callables(document)
+        .into_iter()
+        .filter_map(|callable| {
+            finding_above(
+                document,
+                &rule,
+                callable.anchor,
+                measure(document, callable.body),
+            )
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::detectors::test_support::{Reported, python_findings};
+    use crate::options::{Options, Thresholds};
+    use crate::violation::Severity;
+
+    fn every_callable() -> Options {
+        Options {
+            cyclomatic: Thresholds { medium: 0, high: 3 },
+            ..Options::default()
+        }
+    }
+
+    fn reported(source: &str) -> Vec<Reported> {
+        python_findings(cyclomatic, source, &every_callable())
+    }
+
+    fn complexities(source: &str) -> Vec<i64> {
+        reported(source).iter().map(Reported::number).collect()
+    }
+
+    #[test]
+    fn straight_line_code_has_complexity_one() {
+        assert_eq!(complexities("def f():\n    return 1\n"), [1]);
+    }
+
+    #[test]
+    fn each_decision_and_each_boolean_operator_adds_one() {
+        let source = "def f(a, b, c):\n    if a and b or c:\n        pass\n    elif a:\n        pass\n    for x in a:\n        pass\n    return 1 if a else 2\n";
+        assert_eq!(complexities(source), [7]);
+    }
+
+    #[test]
+    fn a_match_adds_its_cases_and_an_unmatched_path_only_without_a_fallback() {
+        let open = "def f(x):\n    match x:\n        case 1:\n            pass\n        case 2:\n            pass\n";
+        let closed = format!("{open}        case _:\n            pass\n");
+
+        assert_eq!(complexities(open), [3]);
+        assert_eq!(complexities(&closed), [3]);
+    }
+
+    #[test]
+    fn only_the_else_of_a_try_is_a_decision() {
+        let source = "def f(a):\n    try:\n        pass\n    except E:\n        pass\n    else:\n        pass\n    while a:\n        pass\n    else:\n        pass\n";
+        assert_eq!(complexities(source), [4]);
+    }
+
+    #[test]
+    fn a_nested_callable_is_measured_on_its_own_and_reported_after_its_parent() {
+        let source = "def outer(a):\n    if a:\n        pass\n    def inner(b):\n        if b:\n            pass\n        if b:\n            pass\n";
+        let found = reported(source);
+
+        assert_eq!(
+            found
+                .iter()
+                .map(|f| (f.line, f.number()))
+                .collect::<Vec<_>>(),
+            [(0, 2), (3, 3)]
+        );
+    }
+
+    #[test]
+    fn a_lambda_is_a_callable_and_so_is_its_keyword_token() {
+        // The grammar gives the `lambda` keyword the same kind as the lambda expression, so the
+        // adapter yields a second, empty callable at the same position, as the reference does.
+        let found = reported("g = lambda c: c if c else 0\n");
+
+        assert_eq!(
+            found
+                .iter()
+                .map(|f| (f.line, f.column, f.number()))
+                .collect::<Vec<_>>(),
+            [(0, 4, 2), (0, 4, 1)]
+        );
+    }
+
+    #[test]
+    fn hotspots_weigh_each_decision_by_the_decisions_enclosing_it() {
+        let source = "def f(a, b):\n    if a:\n        while b:\n            pass\n    if b:\n        pass\n";
+        let found = reported(source);
+
+        assert_eq!(found[0].hotspots, [(1, 1), (2, 2), (4, 1)]);
+    }
+
+    #[test]
+    fn severity_escalates_past_the_high_threshold() {
+        let source = "def f(a):\n    if a:\n        pass\n    if a:\n        pass\n    if a:\n        pass\n";
+        let found = reported(source);
+
+        assert_eq!((found[0].number(), found[0].severity), (4, Severity::High));
+        assert_eq!((found[0].line, found[0].column), (0, 0));
+    }
+
+    #[test]
+    fn nothing_is_reported_at_the_default_threshold_for_ten_paths() {
+        let body: String = (0..9).map(|_| "    if a:\n        pass\n").collect();
+        let source = format!("def f(a):\n{body}");
+
+        assert_eq!(
+            python_findings(cyclomatic, &source, &Options::default()),
+            []
+        );
+        assert_eq!(complexities(&source), [10]);
+    }
+}

@@ -6,7 +6,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use esa_core::options::Options;
+use esa_core::options::{Options, Thresholds};
 use serde_json::Value;
 
 /// The name of the project configuration file.
@@ -74,8 +74,8 @@ const ERROR_SHADOWING_MODE: Entry = Entry::Section(&[
 const ROOT: Entry = Entry::Section(&[
     (SCHEMA_KEY, Entry::Value(Kind::Text)),
     (NESTING_KEY, THRESHOLD_PAIR),
-    ("cyclomaticComplexity", THRESHOLD_PAIR),
-    ("cognitiveComplexity", THRESHOLD_PAIR),
+    (CYCLOMATIC_KEY, THRESHOLD_PAIR),
+    (COGNITIVE_KEY, THRESHOLD_PAIR),
     ("parameterCount", THRESHOLD_PAIR),
     (
         "coherence",
@@ -130,6 +130,10 @@ const ROOT: Entry = Entry::Section(&[
 ]);
 
 const NESTING_KEY: &str = "nesting";
+const CYCLOMATIC_KEY: &str = "cyclomaticComplexity";
+const COGNITIVE_KEY: &str = "cognitiveComplexity";
+/// The top-level keys whose settings the native analyzer reads.
+const PORTED_KEYS: [&str; 4] = [SCHEMA_KEY, NESTING_KEY, CYCLOMATIC_KEY, COGNITIVE_KEY];
 
 impl Kind {
     fn description(self) -> &'static str {
@@ -215,27 +219,30 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
     }
     let not_ported: Vec<String> = sections
         .iter()
-        .filter(|(key, value)| {
-            !matches!(key.as_str(), SCHEMA_KEY | NESTING_KEY) && !value.is_null()
-        })
+        .filter(|(key, value)| !PORTED_KEYS.contains(&key.as_str()) && !value.is_null())
         .map(|(key, _)| format!("\"{key}\" is not supported by the native analyzer yet"))
         .collect();
     if !not_ported.is_empty() {
         return Err(not_ported);
     }
 
-    let nesting = |key: &str| {
-        sections
-            .get(NESTING_KEY)
-            .and_then(|section| section.get(key))
-            .and_then(integer)
+    let thresholds = |section: &str, defaults: Thresholds| {
+        let boundary = |key: &str| {
+            sections
+                .get(section)
+                .and_then(|section| section.get(key))
+                .and_then(integer)
+        };
+        Thresholds {
+            medium: boundary("mediumThreshold").unwrap_or(defaults.medium),
+            high: boundary("highThreshold").unwrap_or(defaults.high),
+        }
     };
     let defaults = Options::default();
     Ok(Options {
-        nesting: esa_core::options::Thresholds {
-            medium: nesting("mediumThreshold").unwrap_or(defaults.nesting.medium),
-            high: nesting("highThreshold").unwrap_or(defaults.nesting.high),
-        },
+        nesting: thresholds(NESTING_KEY, defaults.nesting),
+        cyclomatic: thresholds(CYCLOMATIC_KEY, defaults.cyclomatic),
+        cognitive: thresholds(COGNITIVE_KEY, defaults.cognitive),
         ..defaults
     })
 }
@@ -254,6 +261,31 @@ mod tests {
             options_from(&json!({ "$schema": "x", "nesting": null })),
             Ok(Options::default())
         );
+    }
+
+    #[test]
+    fn each_ported_measure_reads_its_own_section() {
+        let options = options_from(&json!({
+            "cyclomaticComplexity": { "mediumThreshold": 4 },
+            "cognitiveComplexity": { "highThreshold": 30 },
+        }))
+        .unwrap();
+
+        assert_eq!(
+            options.cyclomatic,
+            Thresholds {
+                medium: 4,
+                high: 15
+            }
+        );
+        assert_eq!(
+            options.cognitive,
+            Thresholds {
+                medium: 15,
+                high: 30
+            }
+        );
+        assert_eq!(options.nesting, Options::default().nesting);
     }
 
     #[test]

@@ -78,7 +78,8 @@ jobs:
       - name: Check the native analyzer against the golden files
         run: |
           cargo build --quiet --release -p esa-cli
-          cargo run --quiet --release -p esa-parity -- check --case fixtures-only-nesting --only python -- "$PWD/target/release/esa"
+          cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules --only python -- "$PWD/target/release/esa"
+          cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules-strict --only python -- "$PWD/target/release/esa"
 
   # F# analyzer check (fsharp-analyzers + G-Research rules), mirroring how Fable runs its own.
   # Soft-gated: the AnalyzeFSharpProject target ignores the CLI exit code, so the job succeeds
