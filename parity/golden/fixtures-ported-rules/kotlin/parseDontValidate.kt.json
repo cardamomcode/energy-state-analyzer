@@ -1,16 +1,81 @@
 {
   "filePath": "kotlin/parseDontValidate.kt",
-  "score": 21,
+  "score": 53,
   "counts": {
     "low": 13,
-    "medium": 2,
+    "medium": 10,
     "high": 0
   },
   "byType": {
     "inversion": 2,
-    "parse-dont-validate": 13
+    "parse-dont-validate": 13,
+    "primitive-obsession": 8
   },
   "violations": [
+    {
+      "line": 5,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 18,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 25,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: Int' and 'limit: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 6,
       "column": 4,

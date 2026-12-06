@@ -1,16 +1,89 @@
 {
   "filePath": "python/parse_dont_validate.py",
-  "score": 20,
+  "score": 56,
   "counts": {
     "low": 12,
-    "medium": 2,
+    "medium": 11,
     "high": 0
   },
   "byType": {
     "inversion": 2,
-    "parse-dont-validate": 12
+    "parse-dont-validate": 12,
+    "primitive-obsession": 9
   },
   "violations": [
+    {
+      "line": 8,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 18,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 50,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 57,
+      "column": 25,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 9,
       "column": 4,

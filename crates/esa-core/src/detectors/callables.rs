@@ -8,7 +8,7 @@ use esa_grammars::Node;
 use crate::analyze::Document;
 use crate::languages::CallableView;
 use crate::options::Thresholds;
-use crate::traversal::{Step, walk};
+use crate::traversal::{Step, children, walk};
 use crate::violation::{Hotspot, Rule, Severity, Violation};
 
 /// Every callable of the document, named or anonymous.
@@ -62,5 +62,18 @@ pub fn finding_above(
             message: (rule.message)(measure.value),
             hotspots: measure.hotspots,
         }
+    })
+}
+/// The first node of `kind` that is a direct child of `root` or, failing that, of a descendant,
+/// trying descendants in source order.
+///
+/// decision: direct children are tried before descending, because a grammar may place the
+/// parameters one level below the definition while most have them directly under it.
+pub fn parameters_node<'tree>(root: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
+    walk(root).find_map(|step| match step {
+        Step::Enter(node) => children(node)
+            .into_iter()
+            .find(|child| child.kind() == kind),
+        Step::Leave(_) => None,
     })
 }

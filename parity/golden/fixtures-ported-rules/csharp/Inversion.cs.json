@@ -1,15 +1,32 @@
 {
   "filePath": "csharp/Inversion.cs",
-  "score": 8,
+  "score": 16,
   "counts": {
     "low": 0,
-    "medium": 2,
+    "medium": 4,
     "high": 0
   },
   "byType": {
-    "inversion": 2
+    "inversion": 2,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 32,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 38,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
     {
       "line": 16,
       "column": 8,

@@ -1,15 +1,48 @@
 {
   "filePath": "kotlin/PrimitiveObsession.kt",
-  "score": 1,
+  "score": 14,
   "counts": {
-    "low": 1,
-    "medium": 0,
+    "low": 2,
+    "medium": 3,
     "high": 0
   },
   "byType": {
-    "match-opportunity": 1
+    "match-opportunity": 1,
+    "primitive-obsession": 4
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'x: Int' and 'y: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 28,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 39,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
     {
       "line": 12,
       "column": 4,

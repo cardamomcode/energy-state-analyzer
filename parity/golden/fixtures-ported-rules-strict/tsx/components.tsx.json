@@ -1,9 +1,9 @@
 {
   "filePath": "tsx/components.tsx",
-  "score": 76,
+  "score": 96,
   "counts": {
     "low": 9,
-    "medium": 10,
+    "medium": 15,
     "high": 3
   },
   "byType": {
@@ -11,9 +11,50 @@
     "complexity": 3,
     "magic": 8,
     "opaque-boolean": 1,
-    "parameters": 7
+    "parameters": 7,
+    "primitive-obsession": 5
   },
   "violations": [
+    {
+      "line": 31,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'a: number' and 'b: number' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 45,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'b: number' and 'c: number' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 56,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'c: number' and 'd: number' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 67,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'd: number' and 'e: number' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 78,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'e: number' and 'f: number' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 27,
       "column": 35,

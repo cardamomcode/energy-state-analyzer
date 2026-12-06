@@ -1,8 +1,8 @@
 {
   "filePath": "erlang/Primitive.erl",
-  "score": 42,
+  "score": 43,
   "counts": {
-    "low": 2,
+    "low": 3,
     "medium": 10,
     "high": 0
   },
@@ -10,9 +10,18 @@
     "cognitive": 3,
     "complexity": 3,
     "magic": 2,
-    "parameters": 4
+    "parameters": 4,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 4,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'Mode' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 0,

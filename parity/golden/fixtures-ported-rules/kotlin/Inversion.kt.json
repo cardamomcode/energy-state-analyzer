@@ -1,15 +1,40 @@
 {
   "filePath": "kotlin/Inversion.kt",
-  "score": 12,
+  "score": 24,
   "counts": {
     "low": 0,
-    "medium": 3,
+    "medium": 6,
     "high": 0
   },
   "byType": {
-    "inversion": 3
+    "inversion": 3,
+    "primitive-obsession": 3
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
     {
       "line": 13,
       "column": 4,

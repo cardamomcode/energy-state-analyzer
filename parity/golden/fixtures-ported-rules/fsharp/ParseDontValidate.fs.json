@@ -1,15 +1,96 @@
 {
   "filePath": "fsharp/ParseDontValidate.fs",
-  "score": 14,
+  "score": 54,
   "counts": {
     "low": 14,
-    "medium": 0,
+    "medium": 10,
     "high": 0
   },
   "byType": {
-    "parse-dont-validate": 14
+    "parse-dont-validate": 14,
+    "primitive-obsession": 10
   },
   "violations": [
+    {
+      "line": 5,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 29,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 42,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 49,
+      "column": 19,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 52,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 59,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 67,
+      "column": 26,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 6,
       "column": 4,

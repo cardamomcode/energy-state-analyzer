@@ -1,17 +1,26 @@
 {
   "filePath": "cpp/coherence/clean.cpp",
-  "score": 16,
+  "score": 20,
   "counts": {
     "low": 0,
-    "medium": 4,
+    "medium": 5,
     "high": 0
   },
   "byType": {
     "cognitive": 1,
     "complexity": 1,
-    "parameters": 2
+    "parameters": 2,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 17,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: std::string' and 'data: std::string' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 0,

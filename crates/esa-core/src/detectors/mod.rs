@@ -15,6 +15,8 @@ pub mod nesting;
 pub mod opaque_boolean;
 pub mod parameter_count;
 pub mod parse_dont_validate;
+pub mod primitive_obsession;
+mod stringly_typed;
 #[cfg(test)]
 pub mod test_support;
 
@@ -36,7 +38,11 @@ pub struct Detector {
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
 /// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting, in that order; a ported detector takes its place in that sequence.
-pub const DETECTORS: [Detector; 12] = [
+pub const DETECTORS: [Detector; 13] = [
+    Detector {
+        rules: &[Rule::PrimitiveObsession],
+        run: primitive_obsession::primitive_obsession,
+    },
     Detector {
         rules: &[Rule::ParseDontValidate],
         run: parse_dont_validate::parse_dont_validate,

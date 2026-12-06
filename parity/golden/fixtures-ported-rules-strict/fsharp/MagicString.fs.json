@@ -1,9 +1,9 @@
 {
   "filePath": "fsharp/MagicString.fs",
-  "score": 63,
+  "score": 67,
   "counts": {
     "low": 3,
-    "medium": 15,
+    "medium": 16,
     "high": 0
   },
   "byType": {
@@ -11,9 +11,18 @@
     "complexity": 4,
     "magic": 3,
     "nesting": 1,
-    "parameters": 6
+    "parameters": 6,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 25,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'status: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

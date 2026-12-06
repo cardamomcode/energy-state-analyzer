@@ -1,0 +1,334 @@
+//! # Primitive obsession
+//!
+//! Reports primitives standing in for domain types, per function: adjacent parameters of one
+//! primitive type that a caller can swap, several boolean parameters, a lone boolean parameter
+//! that selects a code path, and a variable compared against many string literals.
+
+use esa_grammars::Node;
+
+use super::callables::parameters_node;
+use super::stringly_typed::stringly_typed_control_flow;
+use crate::analyze::Document;
+use crate::languages::FunctionHead;
+use crate::text::js_trim;
+use crate::traversal::{Step, children, walk};
+use crate::violation::{Rule, Severity, Violation};
+
+/// The boolean type as spelled across the supported languages.
+const BOOLEAN_TYPE_NAMES: [&str; 3] = ["bool", "boolean", "Boolean"];
+/// Prefix negation as spelled across the supported languages.
+const NEGATION_PREFIXES: [&str; 2] = ["!", "not "];
+/// More booleans than the two the blindness message spells out are shown by this suffix.
+const SPELLED_OUT_BOOLEANS: usize = 2;
+
+/// A parameter with a type annotation.
+struct TypedParameterNode<'tree> {
+    name: String,
+    type_name: String,
+    node: Node<'tree>,
+    /// Whether it follows a keyword-only boundary, so no call can pass it by position.
+    keyword_only: bool,
+}
+
+impl TypedParameterNode<'_> {
+    fn is_positional_boolean(&self) -> bool {
+        BOOLEAN_TYPE_NAMES.contains(&self.type_name.as_str()) && !self.keyword_only
+    }
+}
+
+pub(super) fn finding(
+    document: &Document,
+    anchor: Node,
+    severity: Severity,
+    message: String,
+) -> Violation {
+    let start = document.parsed.start_of(anchor);
+    Violation {
+        line: start.line,
+        column: start.column,
+        rule: Rule::PrimitiveObsession,
+        severity,
+        message,
+        hotspots: Vec::new(),
+    }
+}
+
+/// The annotated parameters under a parameters node, in order. Parameters without an annotation
+/// are left out, so two annotated parameters around one are adjacent here.
+fn typed_parameters<'tree>(
+    document: &Document,
+    parameters: Node<'tree>,
+) -> Vec<TypedParameterNode<'tree>> {
+    let language = document.language;
+    let mut keyword_only = false;
+    let mut typed = Vec::new();
+    for node in children(parameters) {
+        if language.keyword_only_boundary_kinds.contains(&node.kind()) {
+            keyword_only = true;
+        } else if let Some(parameter) = (language.typed_parameter)(node, document.parsed) {
+            typed.push(TypedParameterNode {
+                name: parameter.name,
+                type_name: parameter.type_name,
+                node,
+                keyword_only,
+            });
+        }
+    }
+    typed
+}
+
+/// A medium finding for each pair of adjacent parameters with the same non-boolean primitive
+/// type, at the first of the pair.
+///
+/// decision: a pair is exempt only when both are keyword-only. Optional named-argument syntax does
+/// not stop a later positional call from swapping the values.
+/// decision: booleans are left to `boolean_blindness`, which does not depend on adjacency.
+fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violation> {
+    let language = document.language;
+    typed
+        .windows(2)
+        .filter_map(|pair| {
+            let (first, second) = (&pair[0], &pair[1]);
+            let swappable = first.type_name == second.type_name
+                && language.primitive_type_names.contains(&first.type_name.as_str())
+                && !BOOLEAN_TYPE_NAMES.contains(&first.type_name.as_str())
+                && !(first.keyword_only && second.keyword_only);
+            swappable.then(|| {
+                let message = format!(
+                    "Primitive obsession: consecutive parameters '{}: {}' and '{}: {}' share the same primitive type — a caller can swap them and nothing will complain. Consider {} so the type checker catches it.",
+                    first.name, first.type_name, second.name, second.type_name, language.distinct_type_advice
+                );
+                finding(document, first.node, Severity::Medium, message)
+            })
+        })
+        .collect()
+}
+
+/// A medium finding at the first boolean when a signature takes two or more positional booleans,
+/// adjacent or not.
+///
+/// decision: a keyword-only boolean is not counted — every call already has to name it.
+fn boolean_blindness(document: &Document, typed: &[TypedParameterNode]) -> Option<Violation> {
+    let booleans: Vec<&TypedParameterNode> = typed
+        .iter()
+        .filter(|parameter| parameter.is_positional_boolean())
+        .collect();
+    let [first, _, ..] = booleans.as_slice() else {
+        return None;
+    };
+    let names: Vec<&str> = booleans
+        .iter()
+        .map(|parameter| parameter.name.as_str())
+        .collect();
+    let suffix = if booleans.len() > SPELLED_OUT_BOOLEANS {
+        ", ..."
+    } else {
+        ""
+    };
+    let message = format!(
+        "Boolean blindness: this signature takes {} boolean parameters ({}), adjacent or not — a call site like f(true, false{suffix}) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+        booleans.len(),
+        names.join(", ")
+    );
+    Some(finding(document, first.node, Severity::Medium, message))
+}
+
+/// The name a branch condition tests: its text without parentheses and without one leading
+/// negation.
+fn tested_name(document: &Document, condition: Node) -> String {
+    let text = document.parsed.text_of(condition).replace(['(', ')'], "");
+    let text = js_trim(&text);
+    let positive = NEGATION_PREFIXES
+        .iter()
+        .find_map(|prefix| text.strip_prefix(prefix))
+        .map_or(text, js_trim);
+    positive.to_owned()
+}
+
+/// A low finding when the signature's only positional boolean is tested directly by a branch in
+/// the body.
+///
+/// decision: a boolean that is only stored, returned, or passed on is data, not a flag, and is
+/// not reported. Two or more booleans are left to `boolean_blindness`.
+/// tradeoff: the parameter is matched by spelling, so a shadowing local is mistaken for it and a
+/// compound condition such as `verbose and ready` is not followed.
+fn flag_argument(
+    document: &Document,
+    typed: &[TypedParameterNode],
+    body: Node,
+) -> Option<Violation> {
+    let mut booleans = typed
+        .iter()
+        .filter(|parameter| parameter.is_positional_boolean());
+    let (Some(flag), None) = (booleans.next(), booleans.next()) else {
+        return None;
+    };
+    let branches_on_flag = walk(body).any(|step| match step {
+        Step::Enter(node) => (document.language.branch_condition)(node)
+            .is_some_and(|condition| tested_name(document, condition) == flag.name),
+        Step::Leave(_) => false,
+    });
+    branches_on_flag.then(|| {
+        let message = format!(
+            "Flag argument: boolean parameter '{}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+            flag.name
+        );
+        finding(document, flag.node, Severity::Low, message)
+    })
+}
+
+/// The findings of one function head: swap risks, boolean blindness, a flag argument, then
+/// stringly-typed control flow.
+fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
+    let parameters = document
+        .language
+        .kinds
+        .parameters
+        .and_then(|kind| parameters_node(head.parameters_root, kind));
+    let typed = parameters
+        .map(|parameters| typed_parameters(document, parameters))
+        .unwrap_or_default();
+    swap_risks(document, &typed)
+        .into_iter()
+        .chain(boolean_blindness(document, &typed))
+        .chain(flag_argument(document, &typed, head.body))
+        .chain(stringly_typed_control_flow(document, head.body))
+        .collect()
+}
+
+/// Report primitive obsession for every function head, nested definitions included, in source
+/// order of the definitions.
+///
+/// decision: each logical head of a definition is analyzed on its own, so comparisons on a
+/// same-named variable in two heads never add up to one finding.
+pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
+    walk(document.parsed.tree().root_node())
+        .filter_map(|step| match step {
+            Step::Enter(node) if (document.language.is_function_definition)(node) => {
+                Some((document.language.function_heads)(node))
+            }
+            _ => None,
+        })
+        .flatten()
+        .flat_map(|head| head_findings(document, &head))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::detectors::test_support::python_findings;
+    use crate::options::Options;
+
+    /// The findings as `(line, column, severity, start of the message)`.
+    fn reported(source: &str) -> Vec<(usize, usize, Severity, String)> {
+        python_findings(primitive_obsession, source, &Options::default())
+            .into_iter()
+            .map(|finding| {
+                let kind = finding.message.split(':').next().unwrap().to_owned();
+                (finding.line, finding.column, finding.severity, kind)
+            })
+            .collect()
+    }
+
+    fn messages(source: &str) -> Vec<String> {
+        python_findings(primitive_obsession, source, &Options::default())
+            .into_iter()
+            .map(|finding| finding.message)
+            .collect()
+    }
+
+    #[test]
+    fn adjacent_parameters_of_one_primitive_type_are_a_swap_risk() {
+        let found = messages("def pay(amount: int, fee: int, note: str):\n    pass\n");
+        assert_eq!(
+            found,
+            [
+                "Primitive obsession: consecutive parameters 'amount: int' and 'fee: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            ]
+        );
+    }
+
+    #[test]
+    fn untyped_parameters_do_not_separate_and_domain_types_are_not_primitive() {
+        assert_eq!(
+            reported("def f(a: int, x, b: int = 2):\n    pass\n").len(),
+            1
+        );
+        assert!(reported("def f(a: Money, b: Money, c: int, d: str):\n    pass\n").is_empty());
+    }
+
+    #[test]
+    fn a_pair_is_exempt_only_when_both_are_keyword_only() {
+        assert!(reported("def f(*, a: int, b: int):\n    pass\n").is_empty());
+        assert!(reported("def f(*args, a: int, b: int):\n    pass\n").is_empty());
+        assert_eq!(reported("def f(a: int, *, b: int):\n    pass\n").len(), 1);
+    }
+
+    #[test]
+    fn two_positional_booleans_are_blind_wherever_they_stand() {
+        let found =
+            messages("def f(a: bool, name: str, b: bool, c: bool, *, d: bool):\n    pass\n");
+        assert_eq!(
+            found,
+            [
+                "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans."
+            ]
+        );
+        assert!(
+            messages("def f(a: bool, b: bool):\n    pass\n")[0].contains("f(true, false) doesn't")
+        );
+    }
+
+    #[test]
+    fn a_lone_boolean_is_a_flag_only_when_a_branch_tests_it() {
+        let flagged = "def f(verbose: bool):\n    if not (verbose):\n        quiet()\n";
+        let ternary = "def f(verbose: bool):\n    return a if verbose else b\n";
+        let stored = "def f(visible: bool):\n    self.visible = visible\n";
+        let compound = "def f(verbose: bool, ready):\n    if verbose and ready:\n        go()\n";
+
+        assert_eq!(
+            reported(flagged),
+            [(0, 6, Severity::Low, "Flag argument".to_owned())]
+        );
+        assert_eq!(reported(ternary).len(), 1);
+        assert!(reported(stored).is_empty());
+        assert!(reported(compound).is_empty());
+        assert!(
+            messages(flagged)[0].starts_with("Flag argument: boolean parameter 'verbose' selects")
+        );
+    }
+
+    #[test]
+    fn three_distinct_strings_compared_with_one_name_are_stringly_typed() {
+        let source = "def f(kind, other):\n    if kind == \"b\":\n        pass\n    elif \"a\" == kind:\n        pass\n    elif kind in (\"c\", \"d\", \"e\"):\n        pass\n    if other == \"x\" or other == \"y\" or other != \"z\":\n        pass\n";
+        let found = python_findings(primitive_obsession, source, &Options::default());
+
+        assert_eq!(found.len(), 1);
+        assert_eq!(
+            (found[0].line, found[0].column, found[0].severity),
+            (1, 7, Severity::Low)
+        );
+        assert_eq!(
+            found[0].message,
+            "Stringly-typed control flow: 'kind' is compared against 5 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+        );
+    }
+
+    #[test]
+    fn findings_come_per_function_parameters_first_then_names_in_order() {
+        let source = "def f(a: int, b: int):\n    if zed == \"1\" or zed == \"2\" or zed == \"3\":\n        pass\n    if abe == \"1\" or abe == \"2\" or abe == \"3\":\n        pass\n";
+        let kinds: Vec<String> = messages(source)
+            .into_iter()
+            .map(|message| message.chars().take(34).collect())
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                "Primitive obsession: consecutive p",
+                "Stringly-typed control flow: 'abe'",
+                "Stringly-typed control flow: 'zed'"
+            ]
+        );
+    }
+}

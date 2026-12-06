@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/MatchOpportunity.fs",
-  "score": 88,
+  "score": 89,
   "counts": {
-    "low": 8,
+    "low": 9,
     "medium": 11,
     "high": 4
   },
@@ -12,9 +12,18 @@
     "magic": 7,
     "match-opportunity": 1,
     "nesting": 6,
-    "parameters": 3
+    "parameters": 3,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 11,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 11,
       "column": 4,
