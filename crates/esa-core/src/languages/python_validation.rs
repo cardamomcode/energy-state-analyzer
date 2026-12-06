@@ -1,0 +1,85 @@
+//! # Python validation
+//!
+//! What the Python adapter knows about check-only validators: the statement kinds of a guard, and
+//! how parameter and return annotations are spelled.
+
+use esa_grammars::{Node, ParsedSource};
+
+use super::validation_syntax::GuardSyntax;
+use super::{BooleanLiteralPolarity, TypedParameter};
+use crate::traversal::{children, named_children};
+
+/// The node kind of a type annotation.
+const TYPE: &str = "type";
+/// Return annotations that carry a boolean validator's narrowing to its callers.
+const NARROWING_ANNOTATIONS: [&str; 2] = ["TypeGuard[", "TypeIs["];
+
+pub static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
+    containers: &["block"],
+    conditional: "if_statement",
+    rejections: &["raise_statement"],
+    return_kind: Some("return_statement"),
+    failure_calls: &[],
+    empty_values: &["None"],
+    is_non_executable: is_docstring,
+    boolean_literal_value: |node| match node.kind() {
+        "true" => Some(BooleanLiteralPolarity::True),
+        "false" => Some(BooleanLiteralPolarity::False),
+        _ => None,
+    },
+    preserves_checked_information: has_narrowing_return_annotation,
+};
+
+/// Whether a statement is a bare string literal: a docstring.
+///
+/// decision: a docstring is documentation, not executable work, so it is set aside like a comment
+/// wherever it stands. Otherwise a validator would be reported or not depending on whether it has
+/// a docstring.
+fn is_docstring(node: Node) -> bool {
+    node.kind() == "expression_statement"
+        && matches!(named_children(node).as_slice(), [only] if only.kind() == "string")
+}
+
+/// decision: a `TypeGuard` or `TypeIs` return annotation carries the narrowing across the call, so
+/// a boolean validator declared with one is not a plain boolean leak. The annotation is a `type`
+/// node directly under the function definition.
+fn has_narrowing_return_annotation(
+    function: Node,
+    _condition: Option<Node>,
+    parsed: &ParsedSource,
+) -> bool {
+    children(function)
+        .into_iter()
+        .filter(|child| child.kind() == TYPE)
+        .any(|annotation| {
+            let text = parsed.text_of(annotation);
+            NARROWING_ANNOTATIONS
+                .iter()
+                .any(|narrowing| text.contains(narrowing))
+        })
+}
+
+/// The name and annotation of a typed or typed-default parameter that has both an identifier and
+/// a type among its children.
+pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
+    if !matches!(node.kind(), "typed_parameter" | "typed_default_parameter") {
+        return None;
+    }
+    let parts = children(node);
+    let name = parts.iter().find(|part| part.kind() == "identifier")?;
+    let annotation = parts.iter().find(|part| part.kind() == TYPE)?;
+    Some(TypedParameter {
+        name: parsed.text_of(*name),
+        type_name: parsed.text_of(*annotation),
+    })
+}
+
+/// The type after the first `->` of a function definition.
+pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
+    let parts = children(function);
+    let arrow = parts.iter().position(|part| part.kind() == "->")?;
+    parts
+        .get(arrow + 1)
+        .filter(|annotation| annotation.kind() == TYPE)
+        .map(|annotation| parsed.text_of(*annotation))
+}

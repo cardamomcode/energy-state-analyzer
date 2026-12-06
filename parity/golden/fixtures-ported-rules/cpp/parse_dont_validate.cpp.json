@@ -1,15 +1,104 @@
 {
   "filePath": "cpp/parse_dont_validate.cpp",
-  "score": 8,
+  "score": 19,
   "counts": {
-    "low": 0,
+    "low": 11,
     "medium": 2,
     "high": 0
   },
   "byType": {
-    "inversion": 2
+    "inversion": 2,
+    "parse-dont-validate": 11
   },
   "violations": [
+    {
+      "line": 12,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 61,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 81,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 86,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 92,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 120,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 126,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 132,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 146,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
     {
       "line": 47,
       "column": 4,

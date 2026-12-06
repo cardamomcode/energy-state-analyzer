@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/ParseDontValidate.fs",
-  "score": 321,
+  "score": 335,
   "counts": {
-    "low": 1,
+    "low": 15,
     "medium": 80,
     "high": 0
   },
@@ -11,9 +11,122 @@
     "complexity": 25,
     "magic": 1,
     "nesting": 2,
-    "parameters": 28
+    "parameters": 28,
+    "parse-dont-validate": 14
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 92,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 100,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 105,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 112,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 139,
+      "column": 43,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 144,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 151,
+      "column": 50,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 162,
+      "column": 54,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 171,
+      "column": 58,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
     {
       "line": 5,
       "column": 0,
