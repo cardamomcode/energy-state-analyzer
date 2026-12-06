@@ -9,9 +9,11 @@ use super::python_literals::{
     ATTRIBUTE, CALL, STRING, equality_comparisons, is_aliased_literal_type,
     is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
 };
+use super::python_validation::{GUARD_SYNTAX, return_type, typed_parameter};
+use super::validation_syntax::extract;
 use super::{
-    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, KeyLookupSyntax,
-    LanguageAdapter, NodeKinds,
+    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
+    KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, named_children};
 
@@ -19,6 +21,7 @@ const FUNCTION_DEFINITION: &str = "function_definition";
 const LAMBDA: &str = "lambda";
 const MATCH_STATEMENT: &str = "match_statement";
 const CASE_CLAUSE: &str = "case_clause";
+const PARAMETERS: &str = "parameters";
 const ARGUMENT_LIST: &str = "argument_list";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
 const FALLBACK_CASE: &str = "case _";
@@ -42,6 +45,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         block: Some("block"),
         if_statement: Some("if_statement"),
         else_clause: Some("else_clause"),
+        parameters: Some(PARAMETERS),
     },
     subscript_kinds: &["subscript"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -110,6 +114,16 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .filter(|child| child.kind() == "elif_clause")
             .collect()
     },
+    // Python has no merged definitions: one definition node is one function.
+    function_heads: |node| {
+        vec![FunctionHead {
+            parameters_root: node,
+            body: node,
+        }]
+    },
+    guarded_validation: |head, parsed| extract(&GUARD_SYNTAX, head, parsed),
+    typed_parameter,
+    return_type,
     variable_reference_kinds: &["identifier", ATTRIBUTE],
     is_match_case_literal: |node| matches!(node.kind(), STRING | "integer" | "float"),
     is_boolean_literal: |node| matches!(node.kind(), "true" | "false"),
@@ -149,7 +163,7 @@ fn parameters_of<'tree>(container: &str, node: Node<'tree>) -> Vec<Node<'tree>> 
 /// Named functions and lambdas, each measured over its `body` field.
 fn callable_views(node: Node<'_>) -> Vec<CallableView<'_>> {
     let container = match node.kind() {
-        FUNCTION_DEFINITION => "parameters",
+        FUNCTION_DEFINITION => PARAMETERS,
         LAMBDA => "lambda_parameters",
         _ => return Vec::new(),
     };

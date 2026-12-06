@@ -1,0 +1,54 @@
+{
+  "filePath": "rust/parse_dont_validate.rs",
+  "score": 5,
+  "counts": {
+    "low": 5,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "parse-dont-validate": 5
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    }
+  ]
+}

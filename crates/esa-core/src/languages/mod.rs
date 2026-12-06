@@ -6,6 +6,8 @@
 pub mod cognitive_syntax;
 mod python;
 mod python_literals;
+mod python_validation;
+pub mod validation_syntax;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
@@ -66,6 +68,8 @@ pub struct NodeKinds {
     pub block: Option<&'static str>,
     pub if_statement: Option<&'static str>,
     pub else_clause: Option<&'static str>,
+    /// The node that holds a function's parameters.
+    pub parameters: Option<&'static str>,
 }
 
 /// One direct equality or inequality comparison, with both operands.
@@ -115,6 +119,57 @@ pub struct KeyLookupSyntax {
     pub max_arguments: usize,
     /// Argument kinds that make a call something other than a plain key lookup.
     pub disqualifying_arguments: &'static [&'static str],
+}
+
+/// One logical function inside a definition node. Most grammars have exactly one, the definition
+/// node itself; a grammar that merges mutually recursive definitions into one node yields several.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FunctionHead<'tree> {
+    /// The node under which this function's parameters and return type are found.
+    pub parameters_root: Node<'tree>,
+    pub body: Node<'tree>,
+}
+
+/// A parameter with a type annotation, as spelled in the source.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypedParameter {
+    pub name: String,
+    pub type_name: String,
+}
+
+/// Whether a boolean literal is `true` or `false`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BooleanLiteralPolarity {
+    True,
+    False,
+}
+
+/// What a validator returns once its guard has passed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValidationSuccess<'tree> {
+    /// A value other than a boolean literal, taken to be the input handed back.
+    UnchangedInput(Node<'tree>),
+    NoValue,
+    /// A boolean literal: a verdict that replaces the checked value.
+    BareBoolean(Node<'tree>),
+}
+
+/// When returning the checked parameter itself counts as discarding the check.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IdentityReturnPolicy {
+    /// Only when the parameter is annotated with the function's return type.
+    RequireParameterAnnotation,
+    /// Also for an untyped parameter, where the adapter has stronger syntax evidence.
+    AcceptUntypedParameter,
+}
+
+/// A rejecting guard that makes up a function, and what the function returns when it passes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GuardedValidation<'tree> {
+    pub anchor: Node<'tree>,
+    pub condition: Node<'tree>,
+    pub success: ValidationSuccess<'tree>,
+    pub identity_return_policy: IdentityReturnPolicy,
 }
 
 /// What the detectors need to know about one grammar.
@@ -176,6 +231,15 @@ pub struct LanguageAdapter {
     /// The `else if` branches a conditional holds as direct children, in a grammar that has such
     /// branch nodes.
     pub else_if_branches: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
+    /// The logical functions of a node for which `is_function_definition` holds.
+    pub function_heads: for<'tree> fn(Node<'tree>) -> Vec<FunctionHead<'tree>>,
+    /// The rejecting guard a function head consists of, when it is a check-only validator.
+    pub guarded_validation:
+        for<'tree> fn(&FunctionHead<'tree>, &ParsedSource) -> Option<GuardedValidation<'tree>>,
+    /// The name and type of a parameter node that has a type annotation.
+    pub typed_parameter: fn(Node, &ParsedSource) -> Option<TypedParameter>,
+    /// The declared return type of a function, given the node its signature hangs under.
+    pub return_type: fn(Node, &ParsedSource) -> Option<String>,
     /// Node kinds that refer to a variable, such as a name or a member access.
     pub variable_reference_kinds: &'static [&'static str],
     /// Whether this node is a literal the language accepts as a match or switch case.
