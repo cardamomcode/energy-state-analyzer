@@ -15,7 +15,8 @@ Start with [Analyze](../src/Core/Analyze.fs) and
 grammar facts enter detectors. Then follow [Cli](../src/Cli.fs) → [CliModes](../src/CliModes.fs) →
 [CliRuntime](../src/CliRuntime.fs), or [Extension](../src/Extension/Extension.fs) →
 [Grammar](../src/Extension/Grammar.fs) → [Analysis](../src/Extension/Analysis.fs) for the two host
-flows. The analyzer itself determines code-quality thresholds; this guide sets none.
+flows. The extension does not run the F# analyzer: it sends each document to an analysis module, the
+Rust core compiled to WebAssembly (`crates/esa-wasm`), and presents the findings that come back. The analyzer itself determines code-quality thresholds; this guide sets none.
 
 ## Module map
 
@@ -24,8 +25,9 @@ flows. The analyzer itself determines code-quality thresholds; this guide sets n
 | `src/Core/` | Violation model, parser facade, detector pipeline, suppressions, scanning and reports | No host state |
 | `src/Languages/` | Grammar-specific `LanguageAdapter` records for the supported languages | Static registry |
 | `src/Extension/Vscode/` | Narrow Fable facade over VS Code | No |
-| `src/Extension/Configuration*.fs` | VS Code settings and pure settings-to-threshold mapping | No |
-| `src/Extension/Grammar.fs` | Parser initialization, loaded grammar cache, in-flight load cache | Cache supplied by root |
+| `src/Extension/Configuration*.fs` | VS Code settings, the project configuration document, and the switched-off checks | No |
+| `src/Extension/Grammar.fs` | Loaded analysis-module cache, in-flight load cache | Cache supplied by root |
+| `src/Extension/LoadedLanguage.fs` / `ModuleReport.fs` / `ModuleAnalysis.fs` | One analysis module, its JSON response, and analysis through it | No |
 | `src/Extension/Analysis.fs` | Document analysis, `.esaignore`, and `includeFixtures` | No |
 | `src/Extension/DecorationModel.fs` / `Decorations.fs` | Pure decoration range/heatmap calculations and VS Code rendering | No |
 | `src/Extension/DiagnosticModel.fs` / `Diagnostics.fs` | Pure Problems mapping and VS Code diagnostic rendering | No |
@@ -74,7 +76,9 @@ one Problems entry, preserving severity ordering, tags, codes, and combined mess
 - `fable-out/cli/Main.js` → `dist/cli.js`
 
 Webpack keeps `vscode` external, bundles `web-tree-sitter`, copies `web-tree-sitter.wasm`, and
-adds the CLI shebang. Per-language grammar WASMs remain runtime files in `grammars/`. There is no
+adds the CLI shebang. Per-language grammar WASMs remain runtime files in `grammars/` for the CLI. The extension's analysis
+modules are built by `npm run modules` into `modules/`, which is not committed; `npm run package`
+builds them, `npm run compile` does not. There is no
 TypeScript compiler or loader in the product build.
 
 The registry is keyed by VS Code language ID. CLI filenames are matched against a longest-first,

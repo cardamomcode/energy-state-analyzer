@@ -20,3 +20,6 @@ fable-tests/
 
 # Rust build output for the crates/ workspace.
 target/
+
+# Analysis modules built by `npm run modules` for the extension (crates/esa-wasm).
+/modules/

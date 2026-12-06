@@ -1,0 +1,148 @@
+// # AnalysisModuleTests
+//
+// This suite loads the packaged analysis modules and analyzes source through them, as the extension does.
+// It needs the modules built into `modules/` (`npm run modules`), so it is its own suite: `npm test` runs
+// it, and CI runs it only where the modules are built.
+//
+// Reading path: [Source guide](../docs/source-guide.md).
+
+module Energy.Tests.AnalysisModuleTests
+
+open System.Collections.Generic
+
+open Scriptorium.Nib.Assertion
+open type Scriptorium.Quill.Test
+
+open Energy.Core.Analyze
+open Energy.Core.FsPath
+open Energy.Core.Violation
+open Energy.Extension.ConfigurationValues
+open Energy.Extension.ModuleAnalysis
+open Energy.Extension.Grammar
+
+/// A context that loads modules from the repository's `modules/` directory.
+let private context () : GrammarContext =
+    {
+        ExtensionPath = cwd ()
+        LoadedLanguages = Dictionary()
+        InFlightLoads = Dictionary()
+    }
+
+/// Settings with no project file and the given checks switched off.
+let private settingsWithout disabled : AnalysisSettings =
+    {
+        Config = null
+        Switches =
+            {
+                Disabled = disabled
+                IncludeTestFiles = false
+            }
+    }
+
+let private loadOrFail languageId grammar =
+    task {
+        let! loaded = getOrLoadLanguage languageId grammar
+
+        match loaded with
+        | Ok(Some language) -> return language
+        | Ok None -> return failwith ("No analysis module for " + languageId)
+        | Error error -> return failwith (analysisErrorMessage error + " (run `npm run modules` first)")
+    }
+
+/// The types of the findings for source analyzed under the given settings.
+let private typesOf settings loaded fileName source =
+    match analyzeSourceWith settings loaded fileName source with
+    | Ok result -> result.Violations |> List.map (fun violation -> violation.Type)
+    | Error error -> failwith (analysisErrorMessage error)
+
+let private pythonSource =
+    "def f(a, b, c, d, e, g, h, i):\n    if a == \"abc\":\n        return 42\n    if b == \"abc\":\n        return 1\n    return 0\n"
+
+/// Run the named analysis-module scenarios below.
+let tests =
+    testList (
+        "Extension analysis modules",
+        [
+            testAsync (
+                "source is analyzed through the module of its language",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! python = loadOrFail "python" (context ())
+
+                            assertThat
+                                (typesOf (settingsWithout []) python "src/a.py" pythonSource)
+                                (isEqualTo [ Parameters; Magic; Magic ])
+                        }
+                    )
+            )
+            testAsync (
+                "a switched-off check reports nothing, and numbers and strings switch separately",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! python = loadOrFail "python" (context ())
+
+                            let types disabled =
+                                typesOf (settingsWithout disabled) python "src/a.py" pythonSource
+
+                            assertThat (types [ "parameterCount" ]) (isEqualTo [ Magic; Magic ])
+                            assertThat (types [ "magicNumber" ]) (isEqualTo [ Parameters; Magic ])
+                            assertThat (types [ "magicNumber"; "magicString"; "parameterCount" ]) (isEqualTo [])
+                        }
+                    )
+            )
+            testAsync (
+                "every editor switch is a name the module knows",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! python = loadOrFail "python" (context ())
+
+                            assertThat
+                                (typesOf (settingsWithout switchNames) python "src/a.py" pythonSource)
+                                (isEqualTo [])
+                        }
+                    )
+            )
+            testAsync (
+                "TypeScript and TSX share one module, which parses each by its file name",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let grammar = context ()
+                            let! plain = loadOrFail "typescript" grammar
+                            let! react = loadOrFail "typescriptreact" grammar
+                            assertThat grammar.LoadedLanguages.Count (isEqualTo 1)
+
+                            let syntaxErrors loaded fileName source =
+                                typesOf (settingsWithout []) loaded fileName source
+                                |> List.filter (fun kind -> kind = SyntaxError)
+
+                            assertThat (syntaxErrors plain "a.ts" "const value = <string>input;\n") (isEqualTo [])
+                            assertThat (syntaxErrors react "a.tsx" "const view = <div />;\n") (isEqualTo [])
+                            assertThat (syntaxErrors plain "a.ts" "const view = <div />;\n") (isEqualTo [ SyntaxError ])
+                        }
+                    )
+            )
+            testAsync (
+                "a request the module rejects is a failure, and the module still answers the next one",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! python = loadOrFail "python" (context ())
+
+                            match
+                                analyzeSourceWith (settingsWithout [ "no-such-check" ]) python "src/a.py" pythonSource
+                            with
+                            | Error(AnalysisFailed _) -> ()
+                            | other -> failwith ("Expected an analysis failure, got " + string other)
+
+                            assertThat
+                                (typesOf (settingsWithout []) python "src/a.py" pythonSource)
+                                (isEqualTo [ Parameters; Magic; Magic ])
+                        }
+                    )
+            )
+        ]
+    )

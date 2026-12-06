@@ -2,8 +2,8 @@
 //
 // Configuration is resolved for the document or export resource before editor-only settings are applied.
 // Folder ownership prevents one workspace folder from supplying another document's thresholds; unscoped
-// reads use the first folder. Core/Config.fs owns project defaults and errors, and ConfigurationValues.fs
-// owns the pure overlay.
+// reads use the first folder. Core/Config.fs finds and validates the project file, ConfigurationValues.fs
+// reads the editor's switches, and the analysis module applies both.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
@@ -57,19 +57,31 @@ let private reader resource =
         GlobalBool = globalSetting resource
     }
 
-/// Read project thresholds and editor toggles for the document or export folder.
-let readAnalyzeThresholdsFor resource : Result<AnalyzeThresholds, AnalysisError> =
-    let loaded =
-        rootFor resource
-        |> Option.map loadAnalyzeOptions
-        |> Option.defaultValue (Ok defaultAnalyzeOptions)
+/// The project's configuration document for a folder, or null when no file governs it.
+///
+/// decision: the file is validated here by Core/Config.fs before the document is handed on, so a broken
+/// file is reported with the path and wording users already know, once, and not per analyzed file.
+let private configDocumentFor (root: Path) : Result<obj, AnalysisError> =
+    match findConfigFile root with
+    | None -> Ok null
+    | Some path ->
+        loadAnalyzeOptionsFromConfigPath path
+        |> Result.bind (fun _ -> readConfigJson path)
+        |> Result.mapError (configErrorMessage >> ConfigurationFailed)
 
-    loaded
-    |> Result.mapError (configErrorMessage >> ConfigurationFailed)
-    |> Result.map (ConfigurationValues.readAnalyzeThresholds (reader resource))
+/// Read the project configuration and the editor's switches for the document or export folder.
+let readAnalysisSettingsFor resource : Result<AnalysisSettings, AnalysisError> =
+    rootFor resource
+    |> Option.map configDocumentFor
+    |> Option.defaultValue (Ok null)
+    |> Result.map (fun config ->
+        {
+            Config = config
+            Switches = ConfigurationValues.readSwitches (reader resource)
+        })
 
-/// Read thresholds before a document is available, using the first workspace folder.
-let readAnalyzeThresholds () : Result<AnalyzeThresholds, AnalysisError> = readAnalyzeThresholdsFor null
+/// Read settings before a document is available, using the first workspace folder.
+let readAnalysisSettings () : Result<AnalysisSettings, AnalysisError> = readAnalysisSettingsFor null
 
 /// Read editor-only energy colors from the host settings.
 ///

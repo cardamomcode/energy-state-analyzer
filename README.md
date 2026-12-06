@@ -95,7 +95,8 @@ just test
 Fable emits JavaScript with `--lang javascript --noCache` into ignored `fable-out/`; webpack then
 creates `dist/extension.js` and `dist/cli.js`. `just lint` checks F# formatting, `just format`
 formats it, and `just analyze` runs the built F# CLI against the production F# source. Press `F5`
-for the Extension Development Host.
+for the Extension Development Host, after `npm run modules` has built the analysis modules once
+(this needs Rust with the `wasm32-unknown-unknown` target and clang).
 
 ## Extension Settings
 

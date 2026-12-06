@@ -1,15 +1,14 @@
 // # ConfigurationValues
 //
-// An injected setting reader separates editor configuration effects from policy mapping. Resolved project
-// thresholds and allowlists remain authoritative; this overlay changes enabled flags and test-file
-// inclusion only. Colors are read independently from editor settings with Core defaults, allowing direct
+// An injected setting reader separates editor configuration effects from policy mapping. The project
+// configuration file stays authoritative for thresholds and allowlists; the settings only switch checks
+// off and include test files. Colors are read independently from editor settings with Core defaults, allowing direct
 // tests without a VS Code host.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
 module Energy.Extension.ConfigurationValues
 
-open Energy.Core.Analyze
 open Energy.Core.Config
 
 /// Injected setting accessors with caller-provided fallbacks: section/key readers for booleans, numbers,
@@ -24,76 +23,63 @@ type SettingReader =
         GlobalBool: string -> bool -> bool
     }
 
-/// Apply only editor-specific toggles and test-file handling at the extension boundary.
+/// The checks an editor can switch off, each named by its settings section
+/// (`energyStateAnalyzer.<name>.enabled`). The analysis modules accept the same names.
 ///
-/// decision: the project configuration is fully resolved by Core.Config before this boundary runs.
-/// The extension changes only editor-specific toggles and test-file handling, so VS Code cannot make
-/// its analysis disagree with the CLI or CI by overriding a project threshold or allowlist.
-let readAnalyzeThresholds (reader: SettingReader) (options: AnalyzeThresholds) : AnalyzeThresholds =
-    { options with
-        Nesting =
-            { options.Nesting with
-                Enabled = reader.Bool "nesting" "enabled" options.Nesting.Enabled
-            }
-        Cyclomatic =
-            { options.Cyclomatic with
-                Enabled = reader.Bool "cyclomaticComplexity" "enabled" options.Cyclomatic.Enabled
-            }
-        Cognitive =
-            { options.Cognitive with
-                Enabled = reader.Bool "cognitiveComplexity" "enabled" options.Cognitive.Enabled
-            }
-        Coherence =
-            { options.Coherence with
-                Enabled = reader.Bool "coherence" "enabled" options.Coherence.Enabled
-            }
-        MatchOpportunity =
-            { options.MatchOpportunity with
-                Enabled = reader.Bool "matchOpportunity" "enabled" options.MatchOpportunity.Enabled
-            }
-        ParameterCount =
-            { options.ParameterCount with
-                Enabled = reader.Bool "parameterCount" "enabled" options.ParameterCount.Enabled
-            }
-        PrimitiveObsession =
-            { options.PrimitiveObsession with
-                Enabled = reader.Bool "primitiveObsession" "enabled" options.PrimitiveObsession.Enabled
-            }
-        ParseDontValidate =
-            { options.ParseDontValidate with
-                Enabled = reader.Bool "parseDontValidate" "enabled" options.ParseDontValidate.Enabled
-            }
-        OpaqueBoolean =
-            { options.OpaqueBoolean with
-                Enabled = reader.Bool "opaqueBoolean" "enabled" options.OpaqueBoolean.Enabled
-                IncludeTestFiles = reader.GlobalBool "includeTestFiles" options.OpaqueBoolean.IncludeTestFiles
-            }
-        LogicalControlFlow =
-            { options.LogicalControlFlow with
-                Enabled = reader.Bool "logicalControlFlow" "enabled" options.LogicalControlFlow.Enabled
-            }
-        Inversion =
-            { options.Inversion with
-                Enabled = reader.Bool "inversion" "enabled" options.Inversion.Enabled
-            }
-        ErrorShadowing =
-            { options.ErrorShadowing with
-                Enabled = reader.Bool "errorShadowing" "enabled" options.ErrorShadowing.Enabled
-                RecoveryDominanceEnabled =
-                    reader.Bool "recoveryDominance" "enabled" options.ErrorShadowing.RecoveryDominanceEnabled
-                OversizedRecoveryBlockEnabled =
-                    reader.Bool "oversizedRecoveryBlock" "enabled" options.ErrorShadowing.OversizedRecoveryBlockEnabled
-            }
-        MagicNumber =
-            { options.MagicNumber with
-                Enabled = reader.Bool "magicNumber" "enabled" options.MagicNumber.Enabled
-                IncludeTestFiles = reader.GlobalBool "includeTestFiles" options.MagicNumber.IncludeTestFiles
-            }
-        MagicString =
-            { options.MagicString with
-                Enabled = reader.Bool "magicString" "enabled" options.MagicString.Enabled
-                IncludeTestFiles = reader.GlobalBool "includeTestFiles" options.MagicString.IncludeTestFiles
-            }
+/// decision: magic numbers and magic strings are separate switches although both report the `magic`
+/// rule, because the settings have always offered them separately.
+let switchNames =
+    [
+        "nesting"
+        "cyclomaticComplexity"
+        "cognitiveComplexity"
+        "coherence"
+        "matchOpportunity"
+        "parameterCount"
+        "primitiveObsession"
+        "parseDontValidate"
+        "opaqueBoolean"
+        "logicalControlFlow"
+        "inversion"
+        "errorShadowing"
+        "recoveryDominance"
+        "oversizedRecoveryBlock"
+        "magicNumber"
+        "magicString"
+    ]
+
+/// What the editor's settings ask of an analysis, beyond the project configuration file.
+type AnalysisSwitches =
+    {
+        /// The checks switched off, by settings section.
+        Disabled: string list
+        /// Whether magic literals and opaque booleans are also reported in test files.
+        IncludeTestFiles: bool
+    }
+
+/// A check runs unless its setting switches it off.
+let private checkEnabledByDefault = true
+
+/// Test files are left out unless the setting includes them.
+let private testFilesIncludedByDefault = false
+
+/// Read which checks are switched off and whether test files are included. Every check is on and test
+/// files are left out unless a setting says otherwise.
+let readSwitches (reader: SettingReader) : AnalysisSwitches =
+    {
+        Disabled =
+            switchNames
+            |> List.filter (fun name -> not (reader.Bool name "enabled" checkEnabledByDefault))
+        IncludeTestFiles = reader.GlobalBool "includeTestFiles" testFilesIncludedByDefault
+    }
+
+/// Everything an analysis module is told besides the source: the project's configuration document and
+/// the editor's switches.
+type AnalysisSettings =
+    {
+        /// The parsed `.esaconfig.json` that governs the resource, or null when there is none.
+        Config: obj
+        Switches: AnalysisSwitches
     }
 
 /// Read editor-only color settings, pulling defaults from Core.Config.

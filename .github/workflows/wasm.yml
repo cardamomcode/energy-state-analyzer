@@ -2,7 +2,8 @@ name: WebAssembly modules
 
 # decision: the modules are not rebuilt for every pull request. They are the same Rust source as
 # the native analyzer, which CI checks against the golden files each time; what can break only
-# here is the build for this target, a grammar pin, or the module interface. So this runs when
+# here is the build for this target, a grammar pin, the module interface, or the extension code
+# that calls it. So this runs when
 # one of those changes, and on main so a break shows before a release. Keep the two path lists
 # the same.
 on:
@@ -14,6 +15,8 @@ on:
       - crates/esa-core/Cargo.toml
       - Cargo.toml
       - Cargo.lock
+      - src/Extension/**
+      - tests/AnalysisModuleTests.fs
       - .github/workflows/wasm.yml
   push:
     branches: [main]
@@ -23,6 +26,8 @@ on:
       - crates/esa-core/Cargo.toml
       - Cargo.toml
       - Cargo.lock
+      - src/Extension/**
+      - tests/AnalysisModuleTests.fs
       - .github/workflows/wasm.yml
   workflow_dispatch:
 
@@ -58,3 +63,16 @@ jobs:
         run: |
           cargo build --quiet --release -p esa-cli
           node crates/esa-wasm/check-modules.mjs
+
+      # The extension's suite that analyzes through the modules, as the extension loads them.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.x"
+
+      - name: Run the extension's tests against the modules
+        run: |
+          npm ci
+          dotnet tool restore
+          npm run modules
+          npm run test:modules

@@ -87,6 +87,30 @@ let violationTypeName =
     | Suppression -> "suppression"
     | SyntaxError -> "syntax-error"
 
+/// Read a finding type from its public report name; None for any other text.
+let tryParseViolationType (name: string) : ViolationType option =
+    [
+        Nesting
+        Complexity
+        Cognitive
+        Naming
+        Coherence
+        Magic
+        Parameters
+        Inversion
+        PrimitiveObsession
+        MatchOpportunity
+        LogicalControlFlow
+        OpaqueBoolean
+        RecoveryDominance
+        OversizedRecoveryBlock
+        ErrorShadowing
+        ParseDontValidate
+        Suppression
+        SyntaxError
+    ]
+    |> List.tryFind (fun kind -> violationTypeName kind = name)
+
 /// Pascal-case rule name for SARIF's tool.driver.rules[].name, kept distinct from
 /// violationTypeName's kebab-case identifier since that one is a public JSON/esa-ignore contract.
 let violationRuleName =

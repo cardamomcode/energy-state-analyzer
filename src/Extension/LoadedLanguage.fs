@@ -1,19 +1,82 @@
 // # LoadedLanguage
 //
-// A loaded language pairs an adapter with a configured parser so callers cannot accidentally analyze with
-// unrelated grammar policy. Grammar.fs creates and caches these pairs; Analysis.fs borrows them for
-// synchronous parsing and releases each resulting tree after analysis.
+// One analysis module: the Rust analysis core and one language's grammar, compiled to WebAssembly
+// (crates/esa-wasm). A module is loaded the first time a document of its language is analyzed. Text
+// crosses into the module as a JSON request and back as a JSON response; ModuleReport.fs reads the
+// response.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
 module Energy.Extension.LoadedLanguage
 
-open Energy.Core.LanguageAdapter
-open Energy.Core.TreeSitter
+open System.Threading.Tasks
 
-/// A grammar adapter paired with the parser that owns its loaded grammar.
+open Fable.Core
+
+open Energy.Core.Paths
+
+/// An analysis module ready to answer requests.
+///
+/// invariant: `Instance` is always usable. A request that traps leaves an instance's memory in an unknown
+/// state, so the instance is replaced by a fresh one before the failure is reported.
 type LoadedLanguage =
     {
-        Adapter: LanguageAdapter
-        Parser: Parser
+        /// The module's name: the language it holds, as in `modules/esa-<name>.wasm`.
+        ModuleName: string
+        /// The compiled module, kept so a fresh instance needs no second read or compile.
+        Compiled: obj
+        mutable Instance: obj
     }
+
+[<Import("readFile", "node:fs/promises")>]
+let private readFile (path: Path) : Task<obj> = nativeOnly
+
+[<Emit("WebAssembly.compile($0)")>]
+let private compile (bytes: obj) : Task<obj> = nativeOnly
+
+/// A module imports nothing from its host, so it is instantiated with no imports.
+[<Emit("new WebAssembly.Instance($0, {}).exports")>]
+let private instantiate (compiled: obj) : obj = nativeOnly
+
+/// Copy the request into the module's memory, call it, and copy the response out, releasing both buffers.
+/// The memory rules are documented in crates/esa-wasm/src/abi.rs.
+///
+/// decision: the memory view is created after each call into the module, never held across one, because
+/// a call can grow the memory and detach every earlier view.
+[<Emit("""(() => {
+    const wasm = $0;
+    const request = new TextEncoder().encode($1);
+    const requestAddress = wasm.esa_alloc(request.length);
+    new Uint8Array(wasm.memory.buffer, requestAddress, request.length).set(request);
+    const packed = wasm.esa_analyze(requestAddress, request.length);
+    wasm.esa_free(requestAddress, request.length);
+    const address = Number(packed >> 32n);
+    const length = Number(packed & 0xffffffffn);
+    const response = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, address, length));
+    wasm.esa_free(address, length);
+    return response;
+})()""")>]
+let private exchange (instance: obj) (request: string) : string = nativeOnly
+
+/// Read and compile the module at a path. A missing or invalid file fails the task.
+let loadModule (moduleName: string) (path: Path) : Task<LoadedLanguage> =
+    task {
+        let! bytes = readFile path
+        let! compiled = compile bytes
+
+        return
+            {
+                ModuleName = moduleName
+                Compiled = compiled
+                Instance = instantiate compiled
+            }
+    }
+
+/// Send one JSON request and return the JSON response, or the message of the failure that stopped the
+/// module.
+let request (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
+    try
+        Ok(exchange loaded.Instance requestText)
+    with error ->
+        loaded.Instance <- instantiate loaded.Compiled
+        Error(string<exn> error)

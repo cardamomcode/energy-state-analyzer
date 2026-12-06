@@ -43,6 +43,8 @@
     <Compile Include="ReportTests.fs" />
     <Compile Include="ExtensionPresentationTests.fs" />
     <Compile Include="GrammarTests.fs" />
+    <Compile Include="ModuleReportTests.fs" />
+    <Compile Include="AnalysisModuleTests.fs" />
     <Compile Include="DebounceTests.fs" />
     <Compile Include="ParsedAnalysisTests.fs" />
     <Compile Include="SyntaxErrorTests.fs" />

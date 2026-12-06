@@ -15,7 +15,7 @@ open Fable.Core
 open Energy.Core.Analyze
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Extension.Analysis
+open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Grammar
 open Energy.Extension.Vscode.Host
 
@@ -29,7 +29,7 @@ let private readSource (Path fileName as filePath) =
     |> Result.mapError (fun message -> SourceReadFailed(fileName, message))
 
 /// Resolve, read, and analyze one workspace file for the export report.
-let private analyzeFile rootDir grammar thresholds (Path fileName as file) =
+let private analyzeFile rootDir grammar settings (Path fileName as file) =
     task {
         match Energy.Languages.Registry.resolveLanguageForFile fileName with
         | None -> return Error(UnsupportedLanguage fileName)
@@ -43,7 +43,7 @@ let private analyzeFile rootDir grammar thresholds (Path fileName as file) =
                     loaded
                     |> Result.bind (function
                         | None -> Error(UnsupportedLanguage fileName)
-                        | Some language -> analyzeSourceWith thresholds language fileName source)
+                        | Some language -> analyzeSourceWith settings language fileName source)
                     |> Result.map (fun result ->
                         let fileResult: Energy.Core.Report.FileResult =
                             {
@@ -56,17 +56,17 @@ let private analyzeFile rootDir grammar thresholds (Path fileName as file) =
 
 /// Analyze export files sequentially in input order. Stop on the first error and return no partial report;
 /// an empty list succeeds with no rows.
-let rec private analyzeFiles rootDir grammar thresholds files =
+let rec private analyzeFiles rootDir grammar settings files =
     task {
         match files with
         | [] -> return Ok []
         | file :: remaining ->
-            let! current = analyzeFile rootDir grammar thresholds file
+            let! current = analyzeFile rootDir grammar settings file
 
             match current with
             | Error error -> return Error error
             | Ok result ->
-                let! rest = analyzeFiles rootDir grammar thresholds remaining
+                let! rest = analyzeFiles rootDir grammar settings remaining
                 return rest |> Result.map (fun results -> result :: results)
     }
 
@@ -93,12 +93,12 @@ let private resolveFiles (Path root) =
         Error(SourceReadFailed(root, string<exn> error))
 
 /// Scan a workspace and write the report beneath its root, so relative SARIF locations resolve there.
-let export (rootDir: Path) grammar thresholds : Task<Result<Path, AnalysisError>> =
+let export (rootDir: Path) grammar settings : Task<Result<Path, AnalysisError>> =
     task {
         match resolveFiles rootDir with
         | Error error -> return Error error
         | Ok files ->
-            let! analysis = analyzeFiles rootDir grammar thresholds files
+            let! analysis = analyzeFiles rootDir grammar settings files
             return analysis |> Result.bind (writeReport rootDir)
     }
 
@@ -123,9 +123,9 @@ let createCommand getGrammar () : Task<unit> =
             let resource = Energy.Extension.Vscode.Presentation.uriFromFilePath root
 
             let! result =
-                match Energy.Extension.Configuration.readAnalyzeThresholdsFor resource with
+                match Energy.Extension.Configuration.readAnalysisSettingsFor resource with
                 | Error error -> Task.FromResult(Error error)
-                | Ok thresholds -> export (Path root) grammar thresholds
+                | Ok settings -> export (Path root) grammar settings
 
             match result with
             | Error analysisError ->

@@ -46,7 +46,14 @@ let tests =
         "Extension presentation and configuration",
         [
             test (
-                "keeps project thresholds while reading editor toggles and colors from settings",
+                "an editor without overrides switches nothing off and leaves test files out",
+                fun _ ->
+                    let switches = readSwitches defaults
+                    assertThat switches.Disabled (isEqualTo [])
+                    assertThat switches.IncludeTestFiles isFalse
+            )
+            test (
+                "reads the switched-off checks, test-file inclusion, and colors from settings",
                 fun _ ->
                     let reader =
                         { defaults with
@@ -78,59 +85,21 @@ let tests =
                                         fallback
                         }
 
-                    let projectOptions =
-                        { defaultAnalyzeOptions with
-                            Nesting =
-                                { defaultNestingThresholds with
-                                    MediumThreshold = 4
-                                }
-                            Coherence =
-                                { defaultCoherenceThresholds with
-                                    SingleDomainNameShare = 0.8
-                                }
-                            MatchOpportunity =
-                                { defaultMatchOpportunityThresholds with
-                                    MinBranches = 5
-                                }
-                            ErrorShadowing =
-                                { defaultErrorShadowingThresholds with
-                                    ProtectedScope =
-                                        { defaultErrorShadowingThresholds.ProtectedScope with
-                                            Threshold = 0.6
-                                        }
-                                }
-                            MagicNumber =
-                                { defaultMagicNumberOptions with
-                                    Allowlist = [ 0.0; 1.0; -1.0; 2.0; 3.0 ]
-                                }
-                        }
-
-                    let thresholds = readAnalyzeThresholds reader projectOptions
-                    assertThat thresholds.ParseDontValidate.Enabled isFalse
+                    let switches = readSwitches reader
                     let colors = readEnergyColors reader
-                    let nesting = thresholds.Nesting
-                    let coherence = thresholds.Coherence
-                    let magicNumber = thresholds.MagicNumber
-                    let magicString = thresholds.MagicString
-                    let matchOpportunity = thresholds.MatchOpportunity
-                    let cyclomatic = thresholds.Cyclomatic
-                    let errorShadowing = thresholds.ErrorShadowing
 
-                    assertThat nesting.MediumThreshold (isEqualTo 4)
-                    assertThat coherence.SingleDomainNameShare (isEqualTo 0.8)
-                    assertThat magicNumber.Enabled isFalse
-                    // the existing `nesting` binding (declared above) reflects its toggled-off value here.
-                    assertThat nesting.Enabled isFalse
-                    assertThat cyclomatic.Enabled isTrue
-                    assertThat magicNumber.Allowlist (isEqualTo [ 0.0; 1.0; -1.0; 2.0; 3.0 ])
-                    assertThat magicNumber.IncludeTestFiles isTrue
-                    assertThat magicString.IncludeTestFiles isTrue
-                    assertThat thresholds.OpaqueBoolean.IncludeTestFiles isTrue
-                    assertThat matchOpportunity.MinBranches (isEqualTo 5)
-                    assertThat errorShadowing.RecoveryDominanceEnabled isFalse
-                    assertThat errorShadowing.OversizedRecoveryBlockEnabled isFalse
-                    assertThat errorShadowing.Enabled isTrue
-                    assertThat errorShadowing.ProtectedScope.Threshold (isEqualTo 0.6)
+                    assertThat
+                        switches.Disabled
+                        (isEqualTo
+                            [
+                                "nesting"
+                                "parseDontValidate"
+                                "recoveryDominance"
+                                "oversizedRecoveryBlock"
+                                "magicNumber"
+                            ])
+
+                    assertThat switches.IncludeTestFiles isTrue
                     assertThat colors.HighEnergy (isEqualTo "#112233")
                     assertThat colors.BackgroundOpacity (isEqualTo 0.25)
             )

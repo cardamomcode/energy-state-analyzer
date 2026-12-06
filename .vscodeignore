@@ -30,6 +30,10 @@ RELEASING.md
 Justfile
 .npmignore
 
+# The extension analyzes through the modules in modules/; the grammar files serve the npm CLI.
+# Their license and notice files stay, because the modules are built from the same grammars.
+grammars/*.wasm
+
 # Local analysis artifacts and contributor tooling are not package contents.
 .probe/**
 fsharp-analyzer-reports/**

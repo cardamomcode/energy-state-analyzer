@@ -24,7 +24,7 @@ just format-check  # CI formatting check
 just md-lint       # Check markdown formatting (CI check)
 just analyze       # Build, then run the F# CLI against src/ or supplied paths
 just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SARIF
-just test          # Fable Scriptorium suite under Node
+just test          # Fable Scriptorium suite under Node (all suites; needs `npm run modules`)
 just parity        # Compare CLI output over all fixtures with parity/golden/
 just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
 just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
@@ -41,7 +41,8 @@ Fable commands use `--lang javascript --noCache`. Fable emits ESM, so test outpu
 contracts: `dist/extension.js`, `dist/cli.js`, and the CLI shebang.
 
 Press `F5` to launch an Extension Development Host; `.vscode/tasks.json` runs the Fable and
-webpack watch pipeline.
+webpack watch pipeline. Run `npm run modules` once first: the extension analyzes through the
+modules in `modules/`, which `npm run compile` does not build.
 
 ## Architecture
 
@@ -170,9 +171,11 @@ exactly when its output equals the golden files.
 
 `crates/esa-wasm` builds the core as WebAssembly modules for a JavaScript host: one module per
 language, each holding the core and one grammar, so a host loads only the languages it meets.
-Nothing uses them yet; the extension still runs the F# build.
+The extension analyzes through them; its host code (settings, decorations, diagnostics) stays F#.
 
-- `just wasm` builds them into `target/wasm-modules/`; `just wasm-parity` checks them against the
+- `npm run modules` builds them and copies them to `modules/`, where the extension loads them;
+  `npm run package` runs it, so a release needs the Rust target and clang. `just wasm` builds them
+  into `target/wasm-modules/` only; `just wasm-parity` checks them against the
   native analyzer on every fixture. Built modules are never committed.
 - **Each language is a cargo feature** of `esa-grammars`, `esa-core`, and `esa-wasm`, all on by
   default. A new language needs its feature in all three and in `build-modules.sh`.
@@ -189,7 +192,8 @@ compiles the library project for the extension entry, then the CLI project for `
 `web-tree-sitter`, copies its WASM, and emits the fixed output names. Do not add `ts-loader`,
 `tsconfig.json`, or TypeScript product tooling back.
 
-The `.vsix` and npm package ship transpiled bundles, grammar WASMs, and metadata only. Keep F#
+The `.vsix` ships the extension bundle and the analysis modules; the npm package ships the CLI
+bundle and the grammar WASMs. Neither ships the other's. Keep F#
 sources, tests, `fable-out/`, `fable_modules/`, `bin/`, `obj/`, and maps excluded by ignore files.
 
 ## F# analyzers (fsharp-analyzers)
@@ -213,7 +217,9 @@ change reviewable through a PR and preserves ShipIt's release flow, which reads 
 commit subjects from merged PRs.
 
 Run `just format`, `just lint`, `just md-lint`, and `just analyze`. After changing F#, also run
-`just test`: CI runs neither the F# unit tests nor the Fantomas check. Triage every analyzer finding:
+`just test`, which needs `npm run modules` once. CI runs only the extension's suites
+(`npm run test:extension`, and `npm run test:modules` where the modules are built), and not the
+F# analyzer's tests or the Fantomas check. Triage every analyzer finding:
 
 - **Real violation**: fix it.
 - **Wrong implementation**: add a fixture and integration test, then fix the detector.

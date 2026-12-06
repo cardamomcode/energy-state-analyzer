@@ -17,7 +17,6 @@ open Energy.Core.Paths
 open Energy.Core.TreeSitter
 open Energy.Core.Detectors.Cyclomatic
 open Energy.Core.Violation
-open Energy.Extension.Grammar
 open Energy.Languages
 open Energy.Tests.TestUtils
 
@@ -97,39 +96,6 @@ let tests =
 
                             let cleanRange = findFunctionRange source (FunctionName "CleanMarkup")
                             assertThat (violationsIn findings cleanRange |> List.length) (isEqualTo 0)
-                        }
-                    )
-            )
-            testAsync (
-                "loads distinct TypeScript and TSX editor parsers and retains angle-bracket assertions in TS",
-                fun _ ->
-                    toAsync (
-                        task {
-                            do! initializeParser ()
-
-                            let context: GrammarContext =
-                                {
-                                    ExtensionPath = cwd ()
-                                    LoadedLanguages = Dictionary()
-                                    InFlightLoads = Dictionary()
-                                }
-
-                            let! ts = getOrLoadLanguage "typescript" context
-                            let! tsx = getOrLoadLanguage "typescriptreact" context
-
-                            match ts, tsx with
-                            | Ok(Some plain), Ok(Some react) ->
-                                assertThat plain.Adapter.Id (isEqualTo "typescript")
-                                assertThat react.Adapter.Id (isEqualTo "typescriptreact")
-
-                                assertThat
-                                    (withParsedTree plain.Parser "const value = <string>input;" nodeHasError)
-                                    isFalse
-
-                                assertThat (withParsedTree react.Parser "const view = <div />;" nodeHasError) isFalse
-                            | _ -> failwith "Expected both editor grammars to load"
-
-                            assertThat context.LoadedLanguages.Count (isEqualTo 2)
                         }
                     )
             )
