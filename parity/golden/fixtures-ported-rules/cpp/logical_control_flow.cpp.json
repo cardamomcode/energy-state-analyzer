@@ -1,0 +1,30 @@
+{
+  "filePath": "cpp/logical_control_flow.cpp",
+  "score": 2,
+  "counts": {
+    "low": 2,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "logical-control-flow": 2
+  },
+  "violations": [
+    {
+      "line": 9,
+      "column": 4,
+      "type": "logical-control-flow",
+      "severity": "low",
+      "message": "If-statement disguised as '&&'. Consider an explicit if-statement instead.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 4,
+      "type": "logical-control-flow",
+      "severity": "low",
+      "message": "If-statement disguised as '||'. Consider an explicit if-statement instead.",
+      "hotspots": []
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 306,
+  "score": 307,
   "counts": {
-    "low": 28,
+    "low": 29,
     "medium": 29,
     "high": 18
   },
@@ -10,6 +10,7 @@
     "cognitive": 11,
     "complexity": 10,
     "inversion": 1,
+    "logical-control-flow": 1,
     "magic": 26,
     "match-opportunity": 1,
     "nesting": 9,
@@ -23,6 +24,14 @@
       "type": "opaque-boolean",
       "severity": "low",
       "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Rust has no named arguments, so bind it to a named local or constant — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 111,
+      "column": 4,
+      "type": "logical-control-flow",
+      "severity": "low",
+      "message": "If-statement disguised as '&&'. Consider an explicit if-statement instead.",
       "hotspots": []
     },
     {
