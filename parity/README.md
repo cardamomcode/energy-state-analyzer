@@ -75,7 +75,7 @@ git checkout. It compares each file with its committed version: an uncommitted e
 fixtures shows up as a changed score there.
 
 The SARIF report carries the tool's version, which the harness masks. The native analyzer reports
-its own crate version there until it is released under the product's version.
+the workspace version from `Cargo.toml`, which a test keeps equal to the version in `package.json`.
 
 The port implements the whole reference command line; nothing is refused.
 
@@ -87,6 +87,7 @@ file and the finding that moved.
 
 ## Not covered
 
-- Diff mode (`--base-ref`), which needs a git history to compare against.
+- Diff mode (`--base-ref`) beyond unchanged files: a changed, new, or deleted file needs a git
+  history made for the purpose. Unit tests in `crates/esa-cli/src/diff.rs` build one.
 - Usage and configuration errors (exit code `2`) and messages on stderr.
 - The VS Code extension.

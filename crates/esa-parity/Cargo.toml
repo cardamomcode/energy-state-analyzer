@@ -1,6 +1,6 @@
 [package]
 name = "esa-parity"
-version = "0.0.0"
+version.workspace = true
 description = "Golden-file parity harness for Energy State Analyzer implementations"
 edition.workspace = true
 license.workspace = true

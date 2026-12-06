@@ -142,18 +142,19 @@ With UTF-8 input the native parser recovers from syntax errors differently from 
 
 ### Native analyzer
 
-`crates/esa-core` (analysis, no I/O) and `crates/esa-cli` (the `esa` binary) are an incremental Rust
-port of `src/Core`, `src/Languages`, and the CLI. The F# implementation remains the product and the
-reference; the port is correct exactly when its output equals the golden files.
+`crates/esa-core` (analysis, no I/O) and `crates/esa-cli` (the `esa` binary) are a Rust port of
+`src/Core`, `src/Languages`, and the CLI: every rule, language, report format, and flag. It is not
+shipped yet. The F# implementation remains the product and the reference; the port is correct
+exactly when its output equals the golden files.
 
 - **Port by reading the F# source's prose and directives**, then prove the result with
   `just native-parity`. Carry each `decision:`/`invariant:` into the Rust doc comment it governs.
-- **Nothing unported is skipped silently.** A flag, configuration key, report format, rule, or language
-  the port lacks is refused by name (exit code `2`, or `1` for a file in an unported language), so a native
-  run never reports a file as clean without having analyzed it.
-- **Widen the parity check when a language is ported.** Every rule has a detector; they are listed
-  in `DETECTORS` in `crates/esa-core/src/detectors/mod.rs` in the reference pipeline order. Add
-  the new language's fixture directory to the languages that `just native-parity` and its CI step check.
+- **Nothing is skipped silently.** If the reference gains a flag, configuration key, report format,
+  rule, or language before the port has it, the port refuses it by name (exit code `2`), so a
+  native run never reports a file as clean without having analyzed it.
+- **One version.** The crates take the workspace version in `Cargo.toml`, which equals the version
+  in `package.json`; a test in `crates/esa-cli` fails when they differ. Release tooling updates
+  both (`RELEASING.md`).
 - **One folder per language.** A language's adapter lives in `crates/esa-core/src/languages/<language>/`,
   with `mod.rs` holding the adapter and its other files named by what they cover (`literals.rs`,
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.

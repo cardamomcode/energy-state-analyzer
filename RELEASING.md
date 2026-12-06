@@ -27,7 +27,8 @@ Releases are driven entirely by CI — there's nothing to run locally:
 2. On every push to `main`, ShipIt analyzes commits since the last release and
    opens/updates a `chore: release energy-state-analyzer@<version>` PR that bumps
    `package.json`'s version (via `npm version`), the `toolVersion` constant in
-   `src/Core/ReportSarif.fs` (via a regex updater), and updates `CHANGELOG.md`.
+   `src/Core/ReportSarif.fs` and the workspace version in `Cargo.toml` (via regex updaters),
+   refreshes `Cargo.lock` (via `cargo update --workspace`), and updates `CHANGELOG.md`.
    Configure additional updaters in `CHANGELOG.md`'s frontmatter, not by hand-editing
    version literals.
 3. Merging that PR triggers the release job, which packages the extension once
