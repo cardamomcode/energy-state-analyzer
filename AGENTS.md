@@ -167,7 +167,7 @@ exactly when its output equals the golden files.
 - **Release binaries.** `.github/workflows/native-binaries.yml` builds `esa` with the `dist` profile
   for Linux, macOS, and Windows on x86-64 and ARM64, and `crates/esa-cli/pack-binary.sh` tries and
   packs each. It runs after a release, and on pull requests that change either file. The Linux
-  binaries link against glibc 2.17.
+  binaries are built in the manylinux_2_28 image and need glibc 2.28.
 - A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
   ported; the golden files are never edited to fit the port.
 
