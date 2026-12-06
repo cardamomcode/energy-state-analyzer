@@ -201,7 +201,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     boolean_label_advice: "C++ has no named arguments, so pass a named constant or a designated field of an aggregate",
 };
 
-fn boolean_operator(node: Node) -> Option<BooleanOperator> {
+fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
     if node.kind() != BINARY_EXPRESSION {
         return None;
     }

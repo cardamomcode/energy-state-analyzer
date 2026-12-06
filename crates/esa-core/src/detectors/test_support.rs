@@ -109,6 +109,15 @@ pub fn rust_findings(
     findings_in(Grammar::Rust, "module.rs", detector, source, options)
 }
 
+/// The findings of one detector for F# source in a file with a name no test-file rule matches.
+pub fn fsharp_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    findings_in(Grammar::FSharp, "Module.fs", detector, source, options)
+}
+
 fn findings_in(
     grammar: Grammar,
     file_name: &str,
@@ -117,7 +126,7 @@ fn findings_in(
     options: &Options,
 ) -> Vec<Reported> {
     let parsed = ParsedSource::parse(grammar, source).unwrap();
-    let language = adapter_for(grammar).unwrap();
+    let language = adapter_for(grammar);
     detector(&Document {
         file_name,
         source,

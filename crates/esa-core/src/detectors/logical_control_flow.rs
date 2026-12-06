@@ -30,7 +30,7 @@ pub fn logical_control_flow(document: &Document) -> Vec<Violation> {
     walk(document.parsed.tree().root_node())
         .filter_map(|step| match step {
             Step::Enter(node) if is_statement(node) => {
-                (language.boolean_operator)(node).map(|operator| (node, operator))
+                (language.boolean_operator)(node, document.parsed).map(|operator| (node, operator))
             }
             _ => None,
         })

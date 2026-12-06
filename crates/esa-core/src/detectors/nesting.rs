@@ -58,7 +58,7 @@ mod tests {
 
     fn findings(source: &str, options: &Options) -> Vec<(usize, usize, Severity, String)> {
         let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
-        let language = adapter_for(Grammar::Python).unwrap();
+        let language = adapter_for(Grammar::Python);
         nesting(&Document {
             file_name: "module.py",
             source,

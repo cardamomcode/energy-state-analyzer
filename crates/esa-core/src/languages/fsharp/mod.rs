@@ -1,0 +1,222 @@
+//! # F#
+//!
+//! Adapter for the `tree-sitter-fsharp` grammar.
+//!
+//! The grammar has no block node: the branches of an `if`, `for`, or `while` are direct
+//! children of the construct. `else` is not a node either; an else-if chain is `elif_expression`
+//! children, or an `if` nested in the else position. Types are read only where they are written;
+//! inferred types are not resolved.
+
+mod arguments;
+mod control_flow;
+mod declarations;
+mod expressions;
+mod recovery;
+
+use esa_grammars::Grammar;
+
+use self::arguments::{is_boolean_literal, is_positional_call_argument, is_sole_call_argument};
+use self::control_flow::{
+    CONTROL_KINDS, IF_EXPRESSION, boolean_operator, cognitive_structure, cyclomatic_branch_count,
+    else_if_branches,
+};
+use self::declarations::{
+    ARGUMENT_PATTERNS, FUNCTION_DEFINITION, callable_views, function_heads, import_info,
+    is_function_definition, return_type, typed_parameter,
+};
+use self::expressions::{
+    CONST, STRING, VARIABLE_REFERENCE, equality_comparisons, match_string_cases,
+};
+use self::recovery::{error_handling_region, logical_items};
+use super::standard_library::is_dotnet;
+use super::structure::GenericBrackets;
+use super::validation_syntax::{GuardSyntax, extract};
+use super::{
+    BooleanLiteralPolarity, CasePatternSyntax, LanguageAdapter, NodeKinds, field_pattern_slot,
+};
+
+const INT: &str = "int";
+const FLOAT: &str = "float";
+
+static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
+    containers: &["sequential_expression"],
+    conditional: IF_EXPRESSION,
+    rejections: &[],
+    return_kind: None,
+    failure_calls: &[
+        "invalidArg",
+        "invalidArgf",
+        "failwith",
+        "failwithf",
+        "raise",
+    ],
+    empty_values: &["()", "None"],
+    is_non_executable: |_| false,
+    boolean_literal_value: |node, parsed| {
+        if !is_boolean_literal(node, parsed) {
+            return None;
+        }
+        match parsed.text_of(node).as_str() {
+            "true" => Some(BooleanLiteralPolarity::True),
+            "false" => Some(BooleanLiteralPolarity::False),
+            _ => None,
+        }
+    },
+    // A signature in this language cannot carry a narrowing to its callers.
+    preserves_checked_information: |_, _, _| false,
+};
+
+pub static ADAPTER: LanguageAdapter = LanguageAdapter {
+    grammar: Grammar::FSharp,
+    import_info,
+    is_re_export: |_, _, _| false,
+    is_type_only_import: |_| false,
+    is_standard_library_import: is_dotnet,
+    module_scope_kinds: &["module_defn"],
+    // decision: classes are not modeled. The type definition node also covers records, unions,
+    // and modules, and every function is still covered by the free-function checks.
+    is_class_definition: |_| false,
+    class_name: |_, _| None,
+    base_class_names: |_, _| Vec::new(),
+    is_static_method: |_, _| false,
+    generic_brackets: GenericBrackets {
+        open: "<",
+        close: ">",
+    },
+    // F# has no test code inside production files.
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
+    kinds: NodeKinds {
+        integer_literal: Some(INT),
+        float_literal: Some(FLOAT),
+        // decision: a literal that is the value of any `let`, at any depth, is named: the
+        // definition and the declaration around it look the same in every scope.
+        assignment: Some(FUNCTION_DEFINITION),
+        expression_statement: None,
+        module: Some("declaration_expression"),
+        export_statement: None,
+        // tradeoff: an interpolated string is not told apart from a plain one.
+        string_literal: Some(STRING),
+        comment: Some("line_comment"),
+        block: None,
+        if_statement: Some(IF_EXPRESSION),
+        else_clause: None,
+        import_statement: Some("import_decl"),
+        import_from_statement: None,
+        additional_import_kinds: &[],
+        parameters: Some(ARGUMENT_PATTERNS),
+    },
+    // Indexing is written `.[i]` and has no node of its own.
+    subscript_kinds: &[],
+    numeric_literal_text: |node, parsed| parsed.text_of(node),
+    is_structural_number: |_, _| false,
+    // A module-level `let` is the only way to name a constant.
+    is_explicit_constant: |_, _| false,
+    is_default_parameter_value: |_| false,
+    nesting_control_kinds: &CONTROL_KINDS,
+    decision_kinds: &CONTROL_KINDS,
+    callable_views,
+    is_function_definition,
+    boolean_operator,
+    is_try_else_clause: |_| false,
+    cyclomatic_branch_count,
+    cognitive_structure,
+    is_formatted_or_interpolated_string: |_, _| false,
+    equality_comparisons,
+    membership_comparisons: |_, _| Vec::new(),
+    case_patterns: CasePatternSyntax {
+        wrappers: &[
+            CONST,
+            "disjunct_pattern",
+            "conjunct_pattern",
+            "identifier_pattern",
+            "paren_pattern",
+            "repeat_pattern",
+            "list_pattern",
+            "array_pattern",
+            "cons_pattern",
+            "as_pattern",
+        ],
+        is_pattern_slot: |parent, child, _| field_pattern_slot("rule", "pattern", parent, child),
+    },
+    key_lookups: None,
+    else_if_branches,
+    primitive_type_names: &["string", "int", "float", "bool"],
+    distinct_type_advice: "a single-case union type",
+    // A named argument is optional at the call site, so it does not prevent a positional call.
+    keyword_only_boundary_kinds: &[],
+    branch_condition: |node| {
+        (node.kind() == IF_EXPRESSION)
+            .then(|| node.child_by_field_name("guard"))
+            .flatten()
+    },
+    match_string_cases,
+    error_handling_region,
+    function_logical_items: logical_items,
+    function_heads,
+    guarded_validation: |head, parsed| extract(&GUARD_SYNTAX, head, parsed),
+    typed_parameter,
+    return_type,
+    // The node's text is already the whole, possibly dotted, name.
+    variable_reference_kinds: &[VARIABLE_REFERENCE],
+    is_match_case_literal: |node, _| matches!(node.kind(), STRING | INT | FLOAT),
+    is_boolean_literal,
+    is_positional_call_argument,
+    is_sole_call_argument,
+    boolean_label_advice: "Name it at the call site with named-argument syntax (name = true)",
+};
+
+#[cfg(test)]
+mod tests {
+    use crate::analyze::Document;
+    use crate::detectors::magic_number::magic_number;
+    use crate::detectors::magic_string::magic_string;
+    use crate::detectors::match_opportunity::match_opportunity;
+    use crate::detectors::parse_dont_validate::parse_dont_validate;
+    use crate::detectors::test_support::fsharp_findings;
+    use crate::options::Options;
+    use crate::violation::Violation;
+
+    pub const CALLS: &str = "module M\n\nlet limit = 30\n\nlet f x =\n    configure 4 true\n    enable true\n    setField (name = \"alpha\")\n    setField (name = \"alpha\")\n    if x = \"beta\" then 1 elif x = \"beta\" then 2 elif \"gamma\" = x then 3 else x * 50\n";
+
+    /// The line of each finding of one detector, under default options.
+    pub fn lines(detector: fn(&Document) -> Vec<Violation>, source: &str) -> Vec<usize> {
+        fsharp_findings(detector, source, &Options::default())
+            .into_iter()
+            .map(|finding| finding.line)
+            .collect()
+    }
+
+    #[test]
+    fn a_module_level_value_names_its_number_and_other_numbers_are_magic() {
+        assert_eq!(lines(magic_number, CALLS), [5, 9, 9]);
+    }
+
+    #[test]
+    fn a_named_argument_is_not_a_comparison_with_a_string() {
+        let found = fsharp_findings(magic_string, CALLS, &Options::default());
+        let subjects: Vec<&str> = found
+            .iter()
+            .filter_map(|finding| finding.message.split('"').nth(1))
+            .collect();
+        assert_eq!(subjects, ["beta"]);
+    }
+
+    #[test]
+    fn only_a_literal_on_the_right_of_a_comparison_is_unwrapped() {
+        let chain = |last: &str| {
+            format!("let f x =\n    if x = 1 then 1 elif x = 2 then 2 elif {last} then 3 else 4\n")
+        };
+        assert_eq!(lines(match_opportunity, &chain("x = 3")), [1]);
+        assert_eq!(
+            lines(match_opportunity, &chain("3 = x")),
+            Vec::<usize>::new()
+        );
+    }
+
+    #[test]
+    fn a_failing_guard_followed_by_the_input_is_a_validator() {
+        let source = "module M\n\nlet check (name: string) =\n    if name = \"\" then invalidArg \"name\" \"empty\"\n    name\n";
+        assert_eq!(lines(parse_dont_validate, source), [3]);
+    }
+}

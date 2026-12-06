@@ -53,7 +53,7 @@ fn boolean_parts<'tree>(document: &Document, expression: Node<'tree>) -> Vec<Boo
             }
             Pending::Expand(node) => node,
         };
-        if let Some(operator) = (language.boolean_operator)(node) {
+        if let Some(operator) = (language.boolean_operator)(node, document.parsed) {
             let operands = named_children(node);
             match (operands.first(), operands.last()) {
                 (Some(&left), Some(&right)) if left != right => {
@@ -173,7 +173,8 @@ pub fn measure(document: &Document, callable: &CallableView) -> Measure {
                 });
             }
             Work::Visit(node, nesting) => {
-                let steps = if (document.language.boolean_operator)(node).is_some() {
+                let steps = if (document.language.boolean_operator)(node, document.parsed).is_some()
+                {
                     boolean_steps(document, node, nesting)
                 } else {
                     structure_steps(document, node, nesting)

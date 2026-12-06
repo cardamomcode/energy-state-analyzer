@@ -44,21 +44,12 @@ pub fn rules_without_detector(selection: &RuleSelection) -> Vec<Rule> {
 /// Why a document could not be analyzed. A failed analysis yields no findings at all.
 #[derive(Debug)]
 pub enum AnalysisError {
-    /// The grammar parses, but its detectors' adapter has not been ported yet.
-    LanguageNotPorted(Grammar),
     Parse(ParseError),
 }
 
 impl fmt::Display for AnalysisError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::LanguageNotPorted(grammar) => {
-                write!(
-                    f,
-                    "{} is not supported by the native analyzer yet",
-                    grammar.language_id()
-                )
-            }
             Self::Parse(error) => error.fmt(f),
         }
     }
@@ -79,7 +70,7 @@ pub fn analyze(
     grammar: Grammar,
     options: &Options,
 ) -> Result<Vec<Violation>, AnalysisError> {
-    let language = adapter_for(grammar).ok_or(AnalysisError::LanguageNotPorted(grammar))?;
+    let language = adapter_for(grammar);
     let parsed = ParsedSource::parse(grammar, source).map_err(AnalysisError::Parse)?;
     let document = Document {
         file_name,
@@ -159,20 +150,5 @@ mod tests {
     #[test]
     fn every_selectable_rule_has_a_detector() {
         assert!(rules_without_detector(&RuleSelection::All).is_empty());
-    }
-
-    #[test]
-    fn a_language_without_an_adapter_is_an_error_not_a_clean_result() {
-        let error = analyze(
-            "module.fs",
-            "let main () = ()",
-            Grammar::FSharp,
-            &Options::default(),
-        )
-        .unwrap_err();
-        assert_eq!(
-            error.to_string(),
-            "fsharp is not supported by the native analyzer yet"
-        );
     }
 }

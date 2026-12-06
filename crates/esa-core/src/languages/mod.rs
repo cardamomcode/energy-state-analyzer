@@ -8,6 +8,7 @@ pub mod comparison_syntax;
 mod cpp;
 mod csharp;
 mod erlang;
+mod fsharp;
 mod kotlin;
 mod python;
 mod rust;
@@ -270,7 +271,7 @@ pub struct LanguageAdapter {
     ///
     /// decision: a hook, not a node kind — several grammars use one binary-expression kind for
     /// every infix operator and only the operator token tells `and`/`or` apart.
-    pub boolean_operator: fn(Node) -> Option<BooleanOperator>,
+    pub boolean_operator: fn(Node, &ParsedSource) -> Option<BooleanOperator>,
     /// Whether this node is the `else` of a `try`, which is a decision where other `else`s are not.
     pub is_try_else_clause: fn(Node) -> bool,
     /// The number of mutually exclusive outcomes of a multi-way decision, counting an implicit
@@ -344,20 +345,17 @@ pub fn field_pattern_slot(parent_kind: &str, field: &str, parent: Node, child: N
             .any(|slot| slot.id() == child.id())
 }
 
-/// The adapter for a grammar, or `None` while the grammar has not been ported.
-///
-/// invariant: a host must treat `None` as a failure of the run. A file that was not analyzed is
-/// never reported as a file without findings.
-pub fn adapter_for(grammar: Grammar) -> Option<&'static LanguageAdapter> {
+/// The adapter for a grammar. Every grammar has one.
+pub fn adapter_for(grammar: Grammar) -> &'static LanguageAdapter {
     match grammar {
-        Grammar::Python => Some(&python::ADAPTER),
-        Grammar::TypeScript => Some(&typescript::ADAPTER),
-        Grammar::Tsx => Some(&typescript::TSX_ADAPTER),
-        Grammar::Kotlin => Some(&kotlin::ADAPTER),
-        Grammar::CSharp => Some(&csharp::ADAPTER),
-        Grammar::Cpp => Some(&cpp::ADAPTER),
-        Grammar::Erlang => Some(&erlang::ADAPTER),
-        Grammar::Rust => Some(&rust::ADAPTER),
-        Grammar::FSharp => None,
+        Grammar::Python => &python::ADAPTER,
+        Grammar::TypeScript => &typescript::ADAPTER,
+        Grammar::Tsx => &typescript::TSX_ADAPTER,
+        Grammar::Kotlin => &kotlin::ADAPTER,
+        Grammar::CSharp => &csharp::ADAPTER,
+        Grammar::Cpp => &cpp::ADAPTER,
+        Grammar::Erlang => &erlang::ADAPTER,
+        Grammar::Rust => &rust::ADAPTER,
+        Grammar::FSharp => &fsharp::ADAPTER,
     }
 }

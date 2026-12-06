@@ -79,7 +79,7 @@ pub fn cognitive_structure<'tree>(
 }
 
 /// The short-circuit operator of a binary expression: `andalso` or `orelse`.
-pub fn boolean_operator(node: Node) -> Option<BooleanOperator> {
+pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
     if node.kind() != "binary_op_expr" {
         return None;
     }
@@ -168,7 +168,7 @@ mod tests {
     fn the_short_circuit_operators_are_boolean_operators_and_the_strict_ones_are_not() {
         let operator = |source: &str| {
             let parsed = parse(source);
-            boolean_operator(first(&parsed, "binary_op_expr"))
+            boolean_operator(first(&parsed, "binary_op_expr"), &parsed)
         };
 
         assert_eq!(

@@ -242,7 +242,7 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
     }]
 }
 
-fn boolean_operator(node: Node) -> Option<BooleanOperator> {
+fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
     if node.kind() != BINARY_EXPRESSION {
         return None;
     }
