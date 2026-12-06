@@ -1,8 +1,8 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 86,
+  "score": 88,
   "counts": {
-    "low": 6,
+    "low": 8,
     "medium": 20,
     "high": 0
   },
@@ -10,9 +10,26 @@
     "cognitive": 5,
     "complexity": 5,
     "magic": 6,
+    "opaque-boolean": 2,
     "parameters": 10
   },
   "violations": [
+    {
+      "line": 72,
+      "column": 34,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'True' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 34,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'True' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

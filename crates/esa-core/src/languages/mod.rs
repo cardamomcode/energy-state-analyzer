@@ -170,6 +170,13 @@ pub struct LanguageAdapter {
     pub case_patterns: CasePatternSyntax,
     /// `None` in a grammar where no call form is treated as a key lookup.
     pub key_lookups: Option<KeyLookupSyntax>,
+    pub is_boolean_literal: fn(Node) -> bool,
+    /// Whether this node is passed to a call by position, without a name or label at the call site.
+    pub is_positional_call_argument: fn(Node) -> bool,
+    /// Whether this node, already known to be a call argument, is the call's only argument.
+    pub is_sole_call_argument: fn(Node) -> bool,
+    /// How this language names a boolean at the call site, as a sentence fragment for a message.
+    pub boolean_label_advice: &'static str,
 }
 
 /// The adapter for a grammar, or `None` while the grammar has not been ported.

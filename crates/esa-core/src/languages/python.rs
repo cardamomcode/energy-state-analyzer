@@ -19,6 +19,7 @@ const FUNCTION_DEFINITION: &str = "function_definition";
 const LAMBDA: &str = "lambda";
 const MATCH_STATEMENT: &str = "match_statement";
 const CASE_CLAUSE: &str = "case_clause";
+const ARGUMENT_LIST: &str = "argument_list";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
 const FALLBACK_CASE: &str = "case _";
 const PARAMETER_KINDS: [&str; 4] = [
@@ -89,7 +90,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // defaulted lookup.
     key_lookups: Some(KeyLookupSyntax {
         call: CALL,
-        argument_list: "argument_list",
+        argument_list: ARGUMENT_LIST,
         argument_item: None,
         method_name: |call, parsed| {
             call.child_by_field_name("function")
@@ -100,6 +101,20 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         max_arguments: 2,
         disqualifying_arguments: &["keyword_argument", "list_splat", "dictionary_splat"],
     }),
+    is_boolean_literal: |node| matches!(node.kind(), "true" | "false"),
+    // A keyword argument (`retries=True`) wraps the literal in its own `keyword_argument` node, so
+    // a labelled boolean's parent is never the argument list itself.
+    is_positional_call_argument: |node| {
+        node.parent().is_some_and(|arguments| {
+            arguments.kind() == ARGUMENT_LIST
+                && arguments.parent().is_some_and(|call| call.kind() == CALL)
+        })
+    },
+    is_sole_call_argument: |node| {
+        node.parent()
+            .is_some_and(|arguments| arguments.named_child_count() == 1)
+    },
+    boolean_label_advice: "Name it at the call site with a keyword argument",
 };
 
 /// The explicit parameters in the first direct child of `node` with the kind `container`.

@@ -1,8 +1,8 @@
 {
   "filePath": "erlang/Adapter.erl",
-  "score": 71,
+  "score": 72,
   "counts": {
-    "low": 5,
+    "low": 6,
     "medium": 12,
     "high": 2
   },
@@ -10,9 +10,18 @@
     "cognitive": 5,
     "complexity": 4,
     "magic": 5,
+    "opaque-boolean": 1,
     "parameters": 5
   },
   "violations": [
+    {
+      "line": 14,
+      "column": 34,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Erlang has no named arguments, so bind it to a named variable or macro — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

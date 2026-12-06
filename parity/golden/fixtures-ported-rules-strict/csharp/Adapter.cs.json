@@ -1,8 +1,8 @@
 {
   "filePath": "csharp/Adapter.cs",
-  "score": 54,
+  "score": 55,
   "counts": {
-    "low": 1,
+    "low": 2,
     "medium": 2,
     "high": 5
   },
@@ -11,9 +11,18 @@
     "complexity": 1,
     "magic": 1,
     "nesting": 3,
+    "opaque-boolean": 1,
     "parameters": 2
   },
   "violations": [
+    {
+      "line": 34,
+      "column": 24,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a named argument (name: true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
     {
       "line": 9,
       "column": 4,
