@@ -62,24 +62,26 @@ This is how to measure progress one language at a time.
 
 ## The native analyzer
 
-`crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. `just native-parity` checks
-it against the golden files for the part it implements, narrowed to the Python fixtures:
+`crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. Every rule is ported, for
+Python. `just native-parity` checks it against the golden files, narrowed to the Python fixtures:
 
-- `fixtures-ported-rules` runs the ported rules, listed in its `--only` argument, at default
-  settings. The fixtures live under a `test` directory, so the literal rules skip them
-  here, which pins the test-file policy.
-- `fixtures-ported-rules-strict` runs the same rules with thresholds low enough that almost every
-  callable is reported, and with `--include-test-files`, so the literal rules report.
+- `fixtures` runs every rule at default settings. The fixtures live under a `test` directory, so
+  the literal rules skip them here, and coherence reports on imports only, which pins the test-file
+  policy.
+- `fixtures-include-test-files` adds `--include-test-files`, so the literal rules report.
+- `fixtures-strict` also lowers the thresholds until almost every callable is reported.
 
 Together they cover the rules with their hotspots, `esa-ignore` directives, syntax-error findings,
 the JSON report, and the scan itself.
 
-When a rule is ported, add it to the `--only` list of both cases (and its thresholds to the strict
-case), then run `just parity-bless`.
+No case pins what coherence reports about a production file's functions and classes: every fixture
+is under a `test` directory, where those checks do not run. The unit tests in
+`crates/esa-core/src/detectors/coherence/tests.rs` cover them.
 
-A reference feature the port lacks is refused by name, including a rule without a detector unless
-`--only` or `--disable` leaves it out, and a file in a language without ported detectors fails the
-run, so every other case reports that it could not be run instead of passing
+When a language is ported, widen the directory `just native-parity` and its CI step check.
+
+A reference feature the port lacks is refused by name, and a file in a language without ported
+detectors fails the run, so every other case reports that it could not be run instead of passing
 with less analysis.
 
 ## When a check fails

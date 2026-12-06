@@ -5,11 +5,10 @@
 //! harness can check it against the golden files (`parity/README.md`).
 //!
 //! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
-//! the JSON report, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and the rules in
-//! `esa_core::detectors::DETECTORS` with their settings from flags and `.esaconfig.json`, for
-//! Python. Everything else of the reference command line is refused by name
-//! with exit code 2, as is a run that selects a rule without a detector, and a file in a language
-//! without detectors yet fails the run with exit code 1; nothing is ever skipped silently.
+//! the JSON report, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and every rule
+//! with its settings from flags and `.esaconfig.json`, for Python. Everything else of the
+//! reference command line is refused by name with exit code 2, and a file in a language without
+//! detectors yet fails the run with exit code 1; nothing is ever skipped silently.
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
 //! files) → this file (reading, analyzing, printing, and the exit code).

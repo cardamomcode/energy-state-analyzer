@@ -2,7 +2,7 @@
 //!
 //! Adapter for the `tree-sitter-python` grammar.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Grammar, Node, ParsedSource};
 
 use super::cognitive_syntax::classify;
 use super::python_literals::{
@@ -10,8 +10,13 @@ use super::python_literals::{
     is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
 };
 use super::python_recovery::{body_items, error_handling_region};
-use super::python_validation::{GUARD_SYNTAX, return_type, typed_parameter};
-use super::validation_syntax::extract;
+use super::python_structure::{
+    IMPORT_FROM_STATEMENT, IMPORT_STATEMENT, anonymous_binding, base_class_names, class_name,
+    import_info, is_class_definition, is_re_export, is_static_method,
+};
+use super::python_validation::{guarded_validation, return_type, typed_parameter};
+use super::standard_library::is_python;
+use super::structure::{CallableRole, GenericBrackets};
 use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
@@ -36,6 +41,22 @@ const PARAMETER_KINDS: [&str; 4] = [
 ];
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
+    grammar: Grammar::Python,
+    import_info,
+    is_re_export,
+    is_type_only_import: |_| false,
+    is_standard_library_import: is_python,
+    module_scope_kinds: &[],
+    is_class_definition,
+    class_name,
+    base_class_names,
+    is_static_method,
+    generic_brackets: GenericBrackets {
+        open: "[",
+        close: "]",
+    },
+    // Python has no test code inside production files.
+    is_inline_test_code: |_| false,
     kinds: NodeKinds {
         integer_literal: Some("integer"),
         float_literal: Some("float"),
@@ -48,6 +69,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         block: Some("block"),
         if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),
+        import_statement: Some(IMPORT_STATEMENT),
+        import_from_statement: Some(IMPORT_FROM_STATEMENT),
+        additional_import_kinds: &[],
         parameters: Some(PARAMETERS),
     },
     subscript_kinds: &["subscript"],
@@ -132,7 +156,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             body: node,
         }]
     },
-    guarded_validation: |head, parsed| extract(&GUARD_SYNTAX, head, parsed),
+    guarded_validation,
     typed_parameter,
     return_type,
     variable_reference_kinds: &["identifier", ATTRIBUTE],
@@ -172,15 +196,26 @@ fn parameters_of<'tree>(container: &str, node: Node<'tree>) -> Vec<Node<'tree>> 
 }
 
 /// Named functions and lambdas, each measured over its `body` field.
-fn callable_views(node: Node<'_>) -> Vec<CallableView<'_>> {
-    let container = match node.kind() {
-        FUNCTION_DEFINITION => PARAMETERS,
-        LAMBDA => "lambda_parameters",
+fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
+    let (container, role, binding_name) = match node.kind() {
+        FUNCTION_DEFINITION => {
+            let name = node
+                .child_by_field_name("name")
+                .map(|name| parsed.text_of(name));
+            (PARAMETERS, CallableRole::NamedDefinition, name)
+        }
+        LAMBDA => {
+            let (role, name) = anonymous_binding(node, parsed);
+            ("lambda_parameters", role, name)
+        }
         _ => return Vec::new(),
     };
     vec![CallableView {
         anchor: node,
         body: node.child_by_field_name("body").unwrap_or(node),
+        return_type_root: node,
+        role,
+        binding_name,
         parameters: parameters_of(container, node),
     }]
 }

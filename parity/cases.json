@@ -8,17 +8,10 @@
       "args": ["--include-test-files"]
     },
     {
-      "name": "fixtures-ported-rules",
-      "corpus": "src/test/fixtures",
-      "report": "json",
-      "args": ["--only", "cognitive,complexity,error-shadowing,inversion,logical-control-flow,magic,match-opportunity,nesting,opaque-boolean,oversized-recovery-block,parameters,parse-dont-validate,primitive-obsession,recovery-dominance"]
-    },
-    {
-      "name": "fixtures-ported-rules-strict",
+      "name": "fixtures-strict",
       "corpus": "src/test/fixtures",
       "report": "json",
       "args": [
-        "--only", "cognitive,complexity,error-shadowing,inversion,logical-control-flow,magic,match-opportunity,nesting,opaque-boolean,oversized-recovery-block,parameters,parse-dont-validate,primitive-obsession,recovery-dominance",
         "--medium-cognitive", "0", "--high-cognitive", "4",
         "--medium-cyclomatic", "1", "--high-cyclomatic", "3",
         "--medium-nesting", "0", "--high-nesting", "1",

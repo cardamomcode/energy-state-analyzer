@@ -7,10 +7,17 @@ pub mod cognitive_syntax;
 mod python;
 mod python_literals;
 mod python_recovery;
+mod python_structure;
 mod python_validation;
+pub mod standard_library;
+pub mod structure;
 pub mod validation_syntax;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
+
+pub use structure::{
+    AnonymousBindingScope, CallableRole, GenericBrackets, ImportBinding, ImportInfo, ImportKind,
+};
 
 /// A boolean operator: `and` or `or`, however the grammar spells and nests it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,6 +58,11 @@ pub enum CognitiveStructure<'tree> {
 pub struct CallableView<'tree> {
     pub anchor: Node<'tree>,
     pub body: Node<'tree>,
+    /// The node under which the callable's return type annotation is found.
+    pub return_type_root: Node<'tree>,
+    pub role: CallableRole,
+    /// The name the callable is defined or bound under, when it has one.
+    pub binding_name: Option<String>,
     pub parameters: Vec<Node<'tree>>,
 }
 
@@ -69,6 +81,10 @@ pub struct NodeKinds {
     pub block: Option<&'static str>,
     pub if_statement: Option<&'static str>,
     pub else_clause: Option<&'static str>,
+    pub import_statement: Option<&'static str>,
+    pub import_from_statement: Option<&'static str>,
+    /// Further kinds that import, in a grammar with more than two import forms.
+    pub additional_import_kinds: &'static [&'static str],
     /// The node that holds a function's parameters.
     pub parameters: Option<&'static str>,
 }
@@ -202,6 +218,27 @@ pub struct ErrorHandlingRegion<'tree> {
 /// invariant: a hook with nothing to report returns `None`, an empty list, or `false`; it never
 /// guesses. Hooks that read source text take the parsed source, because node offsets index it.
 pub struct LanguageAdapter {
+    pub grammar: Grammar,
+    /// The imports an import statement makes.
+    pub import_info: fn(Node, &ParsedSource) -> Vec<ImportInfo>,
+    /// Whether an import in the named file only passes names on to the file's users.
+    pub is_re_export: fn(&str, Node, &ParsedSource) -> bool,
+    /// Whether an import statement only names types, so compilation erases it.
+    pub is_type_only_import: fn(Node) -> bool,
+    /// Whether an import source belongs to the language's standard library.
+    pub is_standard_library_import: fn(&str) -> bool,
+    /// Kinds of named modules inside a file, each its own scope for free functions.
+    pub module_scope_kinds: &'static [&'static str],
+    pub is_class_definition: fn(Node) -> bool,
+    pub class_name: fn(Node, &ParsedSource) -> Option<String>,
+    /// The base classes of a class definition, as written.
+    pub base_class_names: fn(Node, &ParsedSource) -> Vec<String>,
+    /// Whether a method, given its anchor, has no instance to work on.
+    pub is_static_method: fn(Node, &ParsedSource) -> bool,
+    pub generic_brackets: GenericBrackets,
+    /// Whether a node is test code written inside a production file, such as a Rust inline test
+    /// module. Such code is judged as a test file is.
+    pub is_inline_test_code: fn(Node) -> bool,
     pub kinds: NodeKinds,
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.
@@ -220,7 +257,7 @@ pub struct LanguageAdapter {
     /// Node kinds that are a decision for cyclomatic complexity, boolean operators excluded.
     pub decision_kinds: &'static [&'static str],
     /// The callables this node starts. Most nodes start none.
-    pub callable_views: for<'tree> fn(Node<'tree>) -> Vec<CallableView<'tree>>,
+    pub callable_views: for<'tree> fn(Node<'tree>, &ParsedSource) -> Vec<CallableView<'tree>>,
     /// Whether this node is a named function definition.
     pub is_function_definition: fn(Node) -> bool,
     /// The boolean operator this node applies, when it is one.

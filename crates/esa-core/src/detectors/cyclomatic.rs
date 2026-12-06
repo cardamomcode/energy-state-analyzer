@@ -55,7 +55,7 @@ fn contribution(document: &Document, node: Node) -> usize {
 pub fn measure(document: &Document, body: Node) -> Measure {
     let language = document.language;
     let is_nested_callable =
-        |node: Node| node != body && !(language.callable_views)(node).is_empty();
+        |node: Node| node != body && !(language.callable_views)(node, document.parsed).is_empty();
     let mut value = STRAIGHT_LINE_COMPLEXITY;
     let mut hotspots = Vec::new();
     let mut depth: usize = 0;

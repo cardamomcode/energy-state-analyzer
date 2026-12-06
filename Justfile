@@ -90,13 +90,13 @@ parity-bless:
     cargo run --quiet --release -p esa-parity -- bless
 
 # Check the native analyzer (crates/esa-cli) against the golden files, for the part of the reference
-# it implements so far: the rules listed in the fixtures-ported-rules cases of parity/cases.json,
-# suppressions, and syntax errors, for Python. Widen the cases and the directory here as detectors
-# and languages are ported.
+# it implements so far: every rule, suppressions, syntax errors, and the JSON report, for Python.
+# Widen the directory here, and the CI step, as languages are ported.
 native-parity:
     cargo build --quiet --release -p esa-cli
-    cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules --only python -- "{{justfile_directory()}}/target/release/esa"
-    cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules-strict --only python -- "{{justfile_directory()}}/target/release/esa"
+    cargo run --quiet --release -p esa-parity -- check --case fixtures --only python -- "{{justfile_directory()}}/target/release/esa"
+    cargo run --quiet --release -p esa-parity -- check --case fixtures-include-test-files --only python -- "{{justfile_directory()}}/target/release/esa"
+    cargo run --quiet --release -p esa-parity -- check --case fixtures-strict --only python -- "{{justfile_directory()}}/target/release/esa"
 
 # Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
 # of every fixture, into the same trees as the bundled WebAssembly grammars.

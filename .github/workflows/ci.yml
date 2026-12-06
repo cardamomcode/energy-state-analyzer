@@ -74,12 +74,13 @@ jobs:
         run: ./crates/esa-grammars/tree-parity.sh
 
       # The native analyzer must reproduce the golden files for the part of the reference it
-      # implements so far. Keep the case and directory in step with `just native-parity`.
+      # implements so far. Keep the cases and directory in step with `just native-parity`.
       - name: Check the native analyzer against the golden files
         run: |
           cargo build --quiet --release -p esa-cli
-          cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules --only python -- "$PWD/target/release/esa"
-          cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules-strict --only python -- "$PWD/target/release/esa"
+          cargo run --quiet --release -p esa-parity -- check --case fixtures --only python -- "$PWD/target/release/esa"
+          cargo run --quiet --release -p esa-parity -- check --case fixtures-include-test-files --only python -- "$PWD/target/release/esa"
+          cargo run --quiet --release -p esa-parity -- check --case fixtures-strict --only python -- "$PWD/target/release/esa"
 
   # F# analyzer check (fsharp-analyzers + G-Research rules), mirroring how Fable runs its own.
   # Soft-gated: the AnalyzeFSharpProject target ignores the CLI exit code, so the job succeeds

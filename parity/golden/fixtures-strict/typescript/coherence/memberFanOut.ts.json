@@ -1,0 +1,22 @@
+{
+  "filePath": "typescript/coherence/memberFanOut.ts",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1
+  },
+  "violations": [
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "Import member fan-out: 10 declarations from './api-cdf' enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import.",
+      "hotspots": []
+    }
+  ]
+}

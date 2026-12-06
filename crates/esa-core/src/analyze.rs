@@ -157,13 +157,8 @@ mod tests {
     }
 
     #[test]
-    fn a_selection_that_needs_an_unported_detector_names_the_rules_it_lacks() {
-        let ported = RuleSelection::Only(BTreeSet::from([Rule::Magic, Rule::Nesting]));
-        let mixed = RuleSelection::Only(BTreeSet::from([Rule::Magic, Rule::Coherence]));
-
-        assert_eq!(rules_without_detector(&ported), []);
-        assert_eq!(rules_without_detector(&mixed), [Rule::Coherence]);
-        assert!(rules_without_detector(&RuleSelection::All).contains(&Rule::Coherence));
+    fn every_selectable_rule_has_a_detector() {
+        assert!(rules_without_detector(&RuleSelection::All).is_empty());
     }
 
     #[test]

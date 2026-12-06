@@ -5,8 +5,8 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::validation_syntax::GuardSyntax;
-use super::{BooleanLiteralPolarity, TypedParameter};
+use super::validation_syntax::{GuardSyntax, extract};
+use super::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
 use crate::traversal::{children, named_children};
 
 /// The node kind of a type annotation.
@@ -14,7 +14,7 @@ const TYPE: &str = "type";
 /// Return annotations that carry a boolean validator's narrowing to its callers.
 const NARROWING_ANNOTATIONS: [&str; 2] = ["TypeGuard[", "TypeIs["];
 
-pub static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
+static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     containers: &["block"],
     conditional: "if_statement",
     rejections: &["raise_statement"],
@@ -82,4 +82,12 @@ pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
         .get(arrow + 1)
         .filter(|annotation| annotation.kind() == TYPE)
         .map(|annotation| parsed.text_of(*annotation))
+}
+
+/// The rejecting guard a function consists of, when it is a check-only validator.
+pub fn guarded_validation<'tree>(
+    head: &FunctionHead<'tree>,
+    parsed: &ParsedSource,
+) -> Option<GuardedValidation<'tree>> {
+    extract(&GUARD_SYNTAX, head, parsed)
 }
