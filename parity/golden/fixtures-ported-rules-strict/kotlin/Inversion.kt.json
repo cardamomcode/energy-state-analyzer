@@ -1,19 +1,44 @@
 {
   "filePath": "kotlin/Inversion.kt",
-  "score": 128,
+  "score": 140,
   "counts": {
     "low": 3,
-    "medium": 11,
+    "medium": 14,
     "high": 9
   },
   "byType": {
     "cognitive": 5,
     "complexity": 5,
+    "inversion": 3,
     "magic": 3,
     "nesting": 5,
     "parameters": 5
   },
   "violations": [
+    {
+      "line": 13,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

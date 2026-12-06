@@ -1,0 +1,321 @@
+//! # Inversion
+//!
+//! Reports named functions whose main work sits inside conditions that could be inverted into
+//! guard clauses, or failing that, whose conditions nest deeply. Each function gets at most one
+//! finding, anchored at the condition the advice is about.
+
+use esa_grammars::Node;
+
+use crate::analyze::Document;
+use crate::languages::{CognitiveIncrement, CognitiveStructure, LanguageAdapter};
+use crate::text::is_js_blank;
+use crate::traversal::{Step, children, named_children, walk};
+use crate::violation::{Rule, Severity, Violation};
+
+// decision: these limits are heuristics of this detector, not published or configurable metric
+// values, so they are constants here and not options.
+
+/// The share of a function's source span above which one conditional's body dominates it.
+const DOMINANT_SPAN_RATIO: f64 = 0.5;
+/// A dominant body has more statements than this.
+const DOMINANT_BODY_STATEMENTS: usize = 2;
+/// The fewest nested else-free conditions that get guard-clause advice.
+const SHORTEST_GUARD_CHAIN: usize = 2;
+/// The fewest conditional levels that get extraction advice.
+const DEEP_CONDITION_LEVELS: usize = 3;
+/// Statement kinds that end a function after a terminal conditional.
+const RETURN_KINDS: [&str; 2] = ["return_statement", "return_expression"];
+/// Comment kinds beyond the adapter's own, in grammars with two comment spellings.
+const OTHER_COMMENT_KINDS: [&str; 2] = ["line_comment", "block_comment"];
+/// A bare `else` keyword, in grammars without an else-clause node.
+const ELSE_KEYWORD: &str = "else";
+
+fn has_kind(node: Node, kind: Option<&str>) -> bool {
+    kind == Some(node.kind())
+}
+
+fn block_child<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Option<Node<'tree>> {
+    children(node)
+        .into_iter()
+        .find(|child| has_kind(*child, language.kinds.block))
+}
+
+/// A function's block: a direct child, or a grandchild in a grammar that wraps the block in a
+/// function-body node.
+fn function_body<'tree>(language: &LanguageAdapter, function: Node<'tree>) -> Option<Node<'tree>> {
+    block_child(language, function).or_else(|| {
+        children(function)
+            .into_iter()
+            .find_map(|child| block_child(language, child))
+    })
+}
+
+/// The executable statements of a block: its named children without comments and without nodes
+/// that have no text.
+fn statements<'tree>(document: &Document, block: Node<'tree>) -> Vec<Node<'tree>> {
+    let is_comment = |node: Node| {
+        has_kind(node, document.language.kinds.comment)
+            || OTHER_COMMENT_KINDS.contains(&node.kind())
+    };
+    named_children(block)
+        .into_iter()
+        .filter(|child| !is_comment(*child) && !is_js_blank(&document.parsed.text_of(*child)))
+        .collect()
+}
+
+fn is_conditional(language: &LanguageAdapter, node: Node) -> bool {
+    has_kind(node, language.kinds.if_statement)
+}
+
+/// Whether a conditional has any alternative: an `else if` branch, an else clause, or a bare
+/// `else` keyword.
+fn has_else(language: &LanguageAdapter, conditional: Node) -> bool {
+    !(language.else_if_branches)(conditional).is_empty()
+        || children(conditional).iter().any(|child| {
+            has_kind(*child, language.kinds.else_clause) || child.kind() == ELSE_KEYWORD
+        })
+}
+
+/// The conditional a function body consists of: its only statement, or its first of two when the
+/// second is a return.
+///
+/// decision: guard advice needs a terminal function-level conditional. Following work and
+/// statements between guard levels are never set aside to manufacture a validation chain.
+fn terminal_conditional<'tree>(document: &Document, body: Node<'tree>) -> Option<Node<'tree>> {
+    let is_if = |node: &Node| is_conditional(document.language, *node);
+    match statements(document, body).as_slice() {
+        [only] if is_if(only) => Some(*only),
+        [first, fallback] if is_if(first) && RETURN_KINDS.contains(&fallback.kind()) => {
+            Some(*first)
+        }
+        _ => None,
+    }
+}
+
+/// The else-free conditionals nested directly in one another, outermost first, starting at
+/// `conditional`: each holds the next as the only statement of its block.
+///
+/// invariant: empty when `conditional` itself has an alternative; a nested conditional with an
+/// alternative ends the chain without joining it.
+fn guard_chain<'tree>(document: &Document, conditional: Node<'tree>) -> Vec<Node<'tree>> {
+    let language = document.language;
+    let mut chain = Vec::new();
+    let mut current = conditional;
+    while !has_else(language, current) {
+        chain.push(current);
+        let nested = block_child(language, current)
+            .map(|block| statements(document, block))
+            .unwrap_or_default();
+        match nested.as_slice() {
+            [only] if is_conditional(language, *only) => current = *only,
+            _ => break,
+        }
+    }
+    chain
+}
+
+/// The deepest conditional under `body` with its level, or `None` when there is none. Of several
+/// equally deep ones, the first in source order.
+///
+/// invariant: the alternatives of a conditional stay at its level; only branch bodies add one.
+/// invariant: nested function definitions and closures are not entered.
+/// decision: branch bodies come from the cognitive classification, so braces and `elif` spellings
+/// are treated the same by both rules.
+fn deepest_conditional<'tree>(
+    document: &Document,
+    body: Node<'tree>,
+) -> Option<(usize, Node<'tree>)> {
+    let language = document.language;
+    let mut deepest: Option<(usize, Node)> = None;
+    // Nodes still to visit with the number of conditional levels enclosing them, the next one last.
+    let mut pending = vec![(body, 0usize)];
+
+    while let Some((node, depth)) = pending.pop() {
+        let structure = (language.cognitive_structure)(node, document.parsed);
+        if (language.is_function_definition)(node) || structure == Some(CognitiveStructure::Closure)
+        {
+            continue;
+        }
+        let conditional = is_conditional(language, node)
+            || node
+                .parent()
+                .is_some_and(|parent| (language.else_if_branches)(parent).contains(&node));
+        if conditional && deepest.is_none_or(|(level, _)| depth + 1 > level) {
+            deepest = Some((depth + 1, node));
+        }
+        let bodies = match structure {
+            Some(CognitiveStructure::Flow(CognitiveIncrement::Hybrid, nested)) => nested,
+            Some(CognitiveStructure::Flow(_, nested)) if conditional => nested,
+            _ => Vec::new(),
+        };
+        pending.extend(
+            children(node)
+                .into_iter()
+                .rev()
+                .map(|child| (child, depth + usize::from(bodies.contains(&child)))),
+        );
+    }
+    deepest
+}
+
+/// Whether a conditional's block holds most of the function: more than two statements and more
+/// than half of the function's source span.
+fn has_dominant_body(document: &Document, function: Node, conditional: Node) -> bool {
+    block_child(document.language, conditional).is_some_and(|block| {
+        let span = |node: Node| (node.end_byte() - node.start_byte()) as f64;
+        statements(document, block).len() > DOMINANT_BODY_STATEMENTS
+            && span(block) / span(function) > DOMINANT_SPAN_RATIO
+    })
+}
+
+/// The one piece of advice for a function, with the node it is about.
+///
+/// decision: at most one inversion finding per function, the most specific that applies — guard
+/// chain, then dominant condition, then depth — so overlapping heuristics neither multiply the
+/// score nor give competing advice.
+fn recommendation<'tree>(
+    document: &Document,
+    function: Node<'tree>,
+    body: Node<'tree>,
+) -> Option<(Node<'tree>, String)> {
+    let guards = terminal_conditional(document, body)
+        .map(|first| guard_chain(document, first))
+        .unwrap_or_default();
+    match guards.as_slice() {
+        [first, ..] if guards.len() >= SHORTEST_GUARD_CHAIN => Some((
+            *first,
+            format!(
+                "These {} nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+                guards.len()
+            ),
+        )),
+        [only] if has_dominant_body(document, function, *only) => Some((
+            *only,
+            "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.".to_owned(),
+        )),
+        _ => deepest_conditional(document, body).filter(|(depth, _)| *depth >= DEEP_CONDITION_LEVELS).map(|(depth, node)| {
+            (
+                node,
+                format!(
+                    "These conditions are nested {depth} levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+                ),
+            )
+        }),
+    }
+}
+
+/// Report every named function with a block body that warrants inversion advice, at medium
+/// severity, in source order of the functions.
+pub fn inversion(document: &Document) -> Vec<Violation> {
+    let language = document.language;
+    walk(document.parsed.tree().root_node())
+        .filter_map(|step| match step {
+            Step::Enter(node) if (language.is_function_definition)(node) => Some(node),
+            _ => None,
+        })
+        .filter_map(|function| {
+            let body = function_body(language, function)?;
+            let (anchor, message) = recommendation(document, function, body)?;
+            let start = document.parsed.start_of(anchor);
+            Some(Violation {
+                line: start.line,
+                column: start.column,
+                rule: Rule::Inversion,
+                severity: Severity::Medium,
+                message,
+                hotspots: Vec::new(),
+            })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::detectors::test_support::python_findings;
+    use crate::options::Options;
+
+    /// The findings as `(line, first words of the message)`.
+    fn reported(source: &str) -> Vec<(usize, String)> {
+        python_findings(inversion, source, &Options::default())
+            .into_iter()
+            .map(|finding| {
+                (
+                    finding.line,
+                    finding.message.split('.').next().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn nested_else_free_conditions_get_guard_advice_at_the_outermost() {
+        let source =
+            "def f(a, b):\n    if a:\n        if b:\n            work()\n    return None\n";
+        let found = python_findings(inversion, source, &Options::default());
+
+        assert_eq!(
+            (found[0].line, found[0].column, found[0].severity),
+            (1, 4, Severity::Medium)
+        );
+        assert_eq!(
+            found[0].message,
+            "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+        );
+    }
+
+    #[test]
+    fn a_chain_ends_where_other_work_or_an_alternative_appears() {
+        let work_between =
+            "def f(a, b):\n    if a:\n        log()\n        if b:\n            work()\n";
+        let alternative = "def f(a, b):\n    if a:\n        if b:\n            work()\n        else:\n            other()\n";
+
+        assert!(reported(work_between).is_empty());
+        assert!(reported(alternative).is_empty());
+    }
+
+    #[test]
+    fn work_after_the_conditional_rules_out_guard_advice() {
+        assert!(
+            reported("def f(a, b):\n    if a:\n        if b:\n            work()\n    cleanup()\n")
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn one_condition_around_most_of_the_function_gets_dominant_advice() {
+        let source = "def f(a):\n    if a:\n        one()\n        two()\n        three()\n";
+        assert_eq!(
+            reported(source),
+            [(1, "This condition encloses most of the function".to_owned())]
+        );
+        assert!(reported("def f(a):\n    if a:\n        one()\n        two()\n").is_empty());
+    }
+
+    #[test]
+    fn deep_nesting_gets_extraction_advice_at_the_first_deepest_condition() {
+        let source = "def f(a):\n    x = 1\n    if a:\n        y = 2\n        if a:\n            z = 3\n            if a:\n                pass\n            if a:\n                pass\n    return x\n";
+        assert_eq!(
+            reported(source),
+            [(6, "These conditions are nested 3 levels deep".to_owned())]
+        );
+    }
+
+    #[test]
+    fn alternatives_stay_at_the_level_of_their_conditional() {
+        let source = "def f(a):\n    x = 1\n    if a:\n        pass\n    elif a:\n        pass\n    else:\n        if a:\n            pass\n    return x\n";
+        assert!(reported(source).is_empty());
+    }
+
+    #[test]
+    fn a_nested_function_is_judged_on_its_own() {
+        let source = "def outer(a):\n    x = 1\n    if a:\n        def inner(b):\n            if b:\n                if b:\n                    work()\n        y = 2\n    return x\n";
+        assert_eq!(
+            reported(source),
+            [(
+                4,
+                "These 2 nested conditions keep the main operation indented".to_owned()
+            )]
+        );
+    }
+}

@@ -1,19 +1,36 @@
 {
   "filePath": "typescript/parseDontValidate.ts",
-  "score": 369,
+  "score": 377,
   "counts": {
     "low": 1,
-    "medium": 92,
+    "medium": 94,
     "high": 0
   },
   "byType": {
     "cognitive": 28,
     "complexity": 28,
+    "inversion": 2,
     "magic": 1,
     "nesting": 2,
     "parameters": 34
   },
   "violations": [
+    {
+      "line": 41,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 141,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 4,

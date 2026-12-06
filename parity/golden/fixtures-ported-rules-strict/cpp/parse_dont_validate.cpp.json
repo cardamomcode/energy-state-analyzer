@@ -1,19 +1,36 @@
 {
   "filePath": "cpp/parse_dont_validate.cpp",
-  "score": 277,
+  "score": 285,
   "counts": {
     "low": 1,
-    "medium": 69,
+    "medium": 71,
     "high": 0
   },
   "byType": {
     "cognitive": 21,
     "complexity": 21,
+    "inversion": 2,
     "magic": 1,
     "nesting": 2,
     "parameters": 25
   },
   "violations": [
+    {
+      "line": 47,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 7,
       "column": 4,

@@ -1,19 +1,36 @@
 {
   "filePath": "cpp/cognitive_complexity.cpp",
-  "score": 152,
+  "score": 160,
   "counts": {
     "low": 7,
-    "medium": 7,
+    "medium": 9,
     "high": 13
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "inversion": 2,
     "magic": 7,
     "nesting": 11,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 15,
+      "column": 24,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 6 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

@@ -154,7 +154,7 @@ mod tests {
 
         assert_eq!(rules_without_detector(&ported), []);
         assert_eq!(rules_without_detector(&mixed), [Rule::Coherence]);
-        assert!(rules_without_detector(&RuleSelection::All).contains(&Rule::Inversion));
+        assert!(rules_without_detector(&RuleSelection::All).contains(&Rule::Coherence));
     }
 
     #[test]

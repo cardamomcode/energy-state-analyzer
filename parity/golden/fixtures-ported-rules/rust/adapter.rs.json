@@ -1,18 +1,27 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 32,
+  "score": 36,
   "counts": {
     "low": 0,
-    "medium": 8,
+    "medium": 9,
     "high": 0
   },
   "byType": {
     "cognitive": 1,
     "complexity": 1,
+    "inversion": 1,
     "nesting": 2,
     "parameters": 4
   },
   "violations": [
+    {
+      "line": 79,
+      "column": 24,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 6 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
     {
       "line": 7,
       "column": 0,

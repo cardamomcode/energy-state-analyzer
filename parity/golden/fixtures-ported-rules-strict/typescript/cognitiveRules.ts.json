@@ -1,18 +1,27 @@
 {
   "filePath": "typescript/cognitiveRules.ts",
-  "score": 482,
+  "score": 486,
   "counts": {
     "low": 0,
-    "medium": 53,
+    "medium": 54,
     "high": 30
   },
   "byType": {
     "cognitive": 25,
     "complexity": 23,
+    "inversion": 1,
     "nesting": 8,
     "parameters": 27
   },
   "violations": [
+    {
+      "line": 42,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

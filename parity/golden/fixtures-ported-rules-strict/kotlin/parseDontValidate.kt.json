@@ -1,19 +1,36 @@
 {
   "filePath": "kotlin/parseDontValidate.kt",
-  "score": 310,
+  "score": 318,
   "counts": {
     "low": 2,
-    "medium": 77,
+    "medium": 79,
     "high": 0
   },
   "byType": {
     "cognitive": 24,
     "complexity": 24,
+    "inversion": 2,
     "magic": 2,
     "nesting": 2,
     "parameters": 27
   },
   "violations": [
+    {
+      "line": 41,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 114,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 5,
       "column": 0,

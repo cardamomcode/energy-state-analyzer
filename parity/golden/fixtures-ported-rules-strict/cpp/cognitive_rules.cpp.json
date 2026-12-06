@@ -1,18 +1,27 @@
 {
   "filePath": "cpp/cognitive_rules.cpp",
-  "score": 384,
+  "score": 388,
   "counts": {
     "low": 0,
-    "medium": 42,
+    "medium": 43,
     "high": 24
   },
   "byType": {
     "cognitive": 19,
     "complexity": 17,
+    "inversion": 1,
     "nesting": 10,
     "parameters": 20
   },
   "violations": [
+    {
+      "line": 42,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

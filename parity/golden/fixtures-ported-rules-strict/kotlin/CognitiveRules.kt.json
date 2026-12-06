@@ -1,18 +1,27 @@
 {
   "filePath": "kotlin/CognitiveRules.kt",
-  "score": 458,
+  "score": 462,
   "counts": {
     "low": 0,
-    "medium": 47,
+    "medium": 48,
     "high": 30
   },
   "byType": {
     "cognitive": 23,
     "complexity": 21,
+    "inversion": 1,
     "nesting": 8,
     "parameters": 25
   },
   "violations": [
+    {
+      "line": 42,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

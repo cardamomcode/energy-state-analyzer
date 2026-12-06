@@ -63,6 +63,9 @@ pub struct NodeKinds {
     pub export_statement: Option<&'static str>,
     pub string_literal: Option<&'static str>,
     pub comment: Option<&'static str>,
+    pub block: Option<&'static str>,
+    pub if_statement: Option<&'static str>,
+    pub else_clause: Option<&'static str>,
 }
 
 /// One direct equality or inequality comparison, with both operands.
@@ -170,6 +173,9 @@ pub struct LanguageAdapter {
     pub case_patterns: CasePatternSyntax,
     /// `None` in a grammar where no call form is treated as a key lookup.
     pub key_lookups: Option<KeyLookupSyntax>,
+    /// The `else if` branches a conditional holds as direct children, in a grammar that has such
+    /// branch nodes.
+    pub else_if_branches: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
     pub is_boolean_literal: fn(Node) -> bool,
     /// Whether this node is passed to a call by position, without a name or label at the call site.
     pub is_positional_call_argument: fn(Node) -> bool,

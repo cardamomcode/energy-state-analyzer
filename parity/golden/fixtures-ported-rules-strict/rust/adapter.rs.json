@@ -1,14 +1,15 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 301,
+  "score": 305,
   "counts": {
     "low": 27,
-    "medium": 28,
+    "medium": 29,
     "high": 18
   },
   "byType": {
     "cognitive": 11,
     "complexity": 10,
+    "inversion": 1,
     "magic": 26,
     "nesting": 9,
     "opaque-boolean": 1,
@@ -21,6 +22,14 @@
       "type": "opaque-boolean",
       "severity": "low",
       "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Rust has no named arguments, so bind it to a named local or constant — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 79,
+      "column": 24,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 6 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
       "hotspots": []
     },
     {

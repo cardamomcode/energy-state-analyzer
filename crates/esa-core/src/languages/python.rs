@@ -39,6 +39,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         export_statement: None,
         string_literal: Some(STRING),
         comment: Some("comment"),
+        block: Some("block"),
+        if_statement: Some("if_statement"),
+        else_clause: Some("else_clause"),
     },
     subscript_kinds: &["subscript"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -101,6 +104,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         max_arguments: 2,
         disqualifying_arguments: &["keyword_argument", "list_splat", "dictionary_splat"],
     }),
+    else_if_branches: |node| {
+        children(node)
+            .into_iter()
+            .filter(|child| child.kind() == "elif_clause")
+            .collect()
+    },
     is_boolean_literal: |node| matches!(node.kind(), "true" | "false"),
     // A keyword argument (`retries=True`) wraps the literal in its own `keyword_argument` node, so
     // a labelled boolean's parent is never the argument list itself.

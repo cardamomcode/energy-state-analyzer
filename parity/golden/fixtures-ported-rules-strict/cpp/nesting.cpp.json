@@ -1,19 +1,44 @@
 {
   "filePath": "cpp/nesting.cpp",
-  "score": 200,
+  "score": 212,
   "counts": {
     "low": 7,
-    "medium": 10,
+    "medium": 13,
     "high": 17
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
+    "inversion": 3,
     "magic": 7,
     "nesting": 15,
     "parameters": 4
   },
   "violations": [
+    {
+      "line": 2,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,
