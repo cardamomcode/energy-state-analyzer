@@ -1,0 +1,103 @@
+name: Native binaries
+
+# Builds the native analyzer (`esa`) for each platform and packs one archive per platform. The
+# release job in publish.yml calls this with the release's tag, and the archives are attached to
+# that GitHub release. Without a tag the archives are only kept as workflow artifacts.
+#
+# decision: this does not run for every pull request; it takes six runners. It runs when this file
+# or the packing script changes, so a change to the build is tried before a release depends on it,
+# and it can be started by hand.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag to attach the archives to.
+        required: true
+        type: string
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/native-binaries.yml
+      - crates/esa-cli/pack-binary.sh
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # decision: the Linux binaries are linked against glibc 2.17, through zig, so they run
+          # on old distributions too; one built on the runner would need the runner's glibc.
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-latest
+            glibc: "2.17"
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+            glibc: "2.17"
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+          - target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+    env:
+      # The oldest macOS the binaries run on.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Add the Rust target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add ${{ matrix.target }}
+
+      - name: Setup Python (for zig)
+        if: matrix.glibc
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build against an old glibc
+        if: matrix.glibc
+        run: |
+          pip install cargo-zigbuild==0.24.1 ziglang==0.17.1
+          cargo zigbuild --profile dist -p esa-cli --target ${{ matrix.target }}.${{ matrix.glibc }}
+
+      - name: Build
+        if: "!matrix.glibc"
+        run: cargo build --profile dist -p esa-cli --target ${{ matrix.target }}
+
+      # The binary is built for this runner's own platform, so it is run here: it must report the
+      # product's version and find nothing in the analyzer's own source.
+      - name: Pack and try the binary
+        run: ./crates/esa-cli/pack-binary.sh ${{ matrix.target }}
+
+      - name: Keep the archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: esa-${{ matrix.target }}
+          path: target/dist-archives/*
+          if-no-files-found: error
+
+      # --clobber lets a re-run replace an archive an earlier attempt attached.
+      - name: Attach the archive to the release
+        if: inputs.tag
+        run: gh release upload "${{ inputs.tag }}" target/dist-archives/* --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

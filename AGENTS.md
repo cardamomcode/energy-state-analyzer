@@ -164,6 +164,10 @@ exactly when its output equals the golden files.
 - **One folder per language.** A language's adapter lives in `crates/esa-core/src/languages/<language>/`,
   with `mod.rs` holding the adapter and its other files named by what they cover (`literals.rs`,
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
+- **Release binaries.** `.github/workflows/native-binaries.yml` builds `esa` with the `dist` profile
+  for Linux, macOS, and Windows on x86-64 and ARM64, and `crates/esa-cli/pack-binary.sh` tries and
+  packs each. It runs after a release, and on pull requests that change either file. The Linux
+  binaries link against glibc 2.17.
 - A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
   ported; the golden files are never edited to fit the port.
 
