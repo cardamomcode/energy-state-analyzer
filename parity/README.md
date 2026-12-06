@@ -63,7 +63,7 @@ This is how to measure progress one language at a time.
 ## The native analyzer
 
 `crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. Every rule is ported, for
-Python, TypeScript, and TSX. `just native-parity` checks it against the golden files, once for each
+Python, TypeScript, TSX, and Kotlin. `just native-parity` checks it against the golden files, once for each
 of those languages' fixtures:
 
 - `fixtures` runs every rule at default settings. The fixtures live under a `test` directory, so

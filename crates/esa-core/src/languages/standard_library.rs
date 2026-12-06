@@ -55,6 +55,21 @@ pub fn is_node(source: &str) -> bool {
             .any(|module| module == package)
 }
 
+/// Whether a namespace is one of `roots` or a dotted descendant of one.
+fn is_under(roots: &[&str], source: &str) -> bool {
+    roots.iter().any(|root| {
+        source
+            .strip_prefix(root)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+    })
+}
+
+/// Whether a Kotlin import draws from the Kotlin standard library or the Java platform packages
+/// it runs on.
+pub fn is_kotlin(source: &str) -> bool {
+    is_under(&["kotlin", "java", "javax"], source)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,6 +93,16 @@ mod tests {
         }
         for source in ["'react'", "\"./fs\"", "'@scope/fs'", "'fsx'", ""] {
             assert!(!is_node(source), "{source}");
+        }
+    }
+
+    #[test]
+    fn a_kotlin_or_java_platform_package_is_recognized_by_its_root() {
+        for source in ["kotlin", "kotlin.collections", "java.util", "javax.inject"] {
+            assert!(is_kotlin(source), "{source}");
+        }
+        for source in ["kotlinx.coroutines", "javafx.scene", "com.kotlin", ""] {
+            assert!(!is_kotlin(source), "{source}");
         }
     }
 }

@@ -22,7 +22,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     failure_calls: &[],
     empty_values: &["None"],
     is_non_executable: is_docstring,
-    boolean_literal_value: |node| match node.kind() {
+    boolean_literal_value: |node, _| match node.kind() {
         "true" => Some(BooleanLiteralPolarity::True),
         "false" => Some(BooleanLiteralPolarity::False),
         _ => None,
