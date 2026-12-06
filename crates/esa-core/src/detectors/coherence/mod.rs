@@ -167,8 +167,8 @@ fn import_findings(document: &Document, imports: &[ImportSite]) -> Vec<Violation
     let counted = imports
         .iter()
         .filter(|site| document.options.coherence.count_type_only_imports || !site.type_only);
-    let (in_tests, production): (Vec<&ImportSite>, Vec<&ImportSite>) =
-        counted.partition(|site| (document.language.is_inline_test_code)(site.node));
+    let (in_tests, production): (Vec<&ImportSite>, Vec<&ImportSite>) = counted
+        .partition(|site| (document.language.is_inline_test_code)(site.node, document.parsed));
     let opens_parent = |site: &&ImportSite| {
         site.info.kind == ImportKind::Wildcard && site.info.source == PARENT_MODULE
     };
@@ -190,7 +190,7 @@ fn import_findings(document: &Document, imports: &[ImportSite]) -> Vec<Violation
 /// decision: the large-function check sees free functions and methods; function sprawl sees free
 /// functions only.
 fn responsibility_findings(document: &Document, collected: &Collected) -> Vec<Violation> {
-    let in_tests = document.language.is_inline_test_code;
+    let in_tests = |node| (document.language.is_inline_test_code)(node, document.parsed);
     let functions: Vec<&CallableView> = collected
         .free_functions
         .iter()

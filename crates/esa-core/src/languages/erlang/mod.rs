@@ -58,7 +58,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         open: "<",
         close: ">",
     },
-    is_inline_test_code: |_| false,
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
     kinds: NodeKinds {
         integer_literal: Some(INTEGER),
         float_literal: Some("float"),
@@ -97,7 +98,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     membership_comparisons: |_, _| Vec::new(),
     case_patterns: CasePatternSyntax {
         wrappers: &["tuple", "list"],
-        is_pattern_slot: |parent, child| field_pattern_slot(CR_CLAUSE, "pat", parent, child),
+        is_pattern_slot: |parent, child, _| field_pattern_slot(CR_CLAUSE, "pat", parent, child),
     },
     key_lookups: None,
     else_if_branches: |_| Vec::new(),

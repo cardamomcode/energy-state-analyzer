@@ -73,7 +73,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         close: ">",
     },
     // Kotlin has no test code inside production files.
-    is_inline_test_code: |_| false,
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
     kinds: NodeKinds {
         integer_literal: Some(NUMBER_LITERAL),
         float_literal: Some(FLOAT_LITERAL),
@@ -135,7 +136,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // A `when` with a subject puts each comma-separated alternative in its own `condition` field.
     case_patterns: CasePatternSyntax {
         wrappers: &[],
-        is_pattern_slot: |parent, child| field_pattern_slot(WHEN_ENTRY, "condition", parent, child),
+        is_pattern_slot: |parent, child, _| {
+            field_pattern_slot(WHEN_ENTRY, "condition", parent, child)
+        },
     },
     // The grammar has no callee field: a method call's first named child is a navigation
     // expression whose last named child is the method name.

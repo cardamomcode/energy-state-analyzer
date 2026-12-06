@@ -17,7 +17,7 @@ pub struct Reported {
     pub column: usize,
     pub severity: Severity,
     pub message: String,
-    pub hotspots: Vec<(usize, usize)>,
+    pub hotspots: Vec<(usize, i64)>,
 }
 
 impl Reported {
@@ -98,6 +98,15 @@ pub fn erlang_findings(
     options: &Options,
 ) -> Vec<Reported> {
     findings_in(Grammar::Erlang, "module.erl", detector, source, options)
+}
+
+/// The findings of one detector for Rust source in a file with a name no test-file rule matches.
+pub fn rust_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    findings_in(Grammar::Rust, "module.rs", detector, source, options)
 }
 
 fn findings_in(

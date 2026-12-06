@@ -164,15 +164,15 @@ mod tests {
     #[test]
     fn a_language_without_an_adapter_is_an_error_not_a_clean_result() {
         let error = analyze(
-            "module.py",
-            "fn main() {}",
-            Grammar::Rust,
+            "module.fs",
+            "let main () = ()",
+            Grammar::FSharp,
             &Options::default(),
         )
         .unwrap_err();
         assert_eq!(
             error.to_string(),
-            "rust is not supported by the native analyzer yet"
+            "fsharp is not supported by the native analyzer yet"
         );
     }
 }

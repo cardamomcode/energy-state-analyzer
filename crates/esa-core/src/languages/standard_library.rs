@@ -104,6 +104,15 @@ pub fn is_erlang(source: &str) -> bool {
     matches!(source.split('/').next(), Some("kernel" | "stdlib"))
 }
 
+/// Whether a Rust path starts in one of the three crates every toolchain ships. Leading colons
+/// (`::std`) are ignored.
+pub fn is_rust(source: &str) -> bool {
+    matches!(
+        source.trim_start_matches(':').split(':').next(),
+        Some("std" | "core" | "alloc")
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,5 +180,15 @@ mod tests {
         assert!(is_erlang("stdlib/include/assert.hrl"));
         assert!(!is_erlang("eunit/include/eunit.hrl"));
         assert!(!is_erlang("records.hrl"));
+    }
+
+    #[test]
+    fn a_rust_path_into_std_core_or_alloc_is_recognized_by_its_first_segment() {
+        for source in ["std", "std::collections", "::core::fmt", "alloc::vec"] {
+            assert!(is_rust(source), "{source}");
+        }
+        for source in ["stdx::io", "crate::std", "serde", ""] {
+            assert!(!is_rust(source), "{source}");
+        }
     }
 }
