@@ -125,6 +125,9 @@ pub struct MagicNumberOptions {
     /// Values that are never reported, compared exactly.
     pub allowlist: Vec<f64>,
     pub include_test_files: bool,
+    /// Whether numbers are reported at all. The `magic` rule covers numbers and strings; an
+    /// editor switches the two separately.
+    pub enabled: bool,
 }
 
 impl Default for MagicNumberOptions {
@@ -132,6 +135,7 @@ impl Default for MagicNumberOptions {
         Self {
             allowlist: STRUCTURAL_NUMBERS.to_vec(),
             include_test_files: false,
+            enabled: true,
         }
     }
 }
@@ -164,6 +168,8 @@ pub struct MagicStringOptions {
     /// String contents that are never reported, compared exactly.
     pub allowlist: Vec<String>,
     pub include_test_files: bool,
+    /// Whether strings are reported at all; see `MagicNumberOptions::enabled`.
+    pub enabled: bool,
 }
 
 impl Default for MagicStringOptions {
@@ -172,6 +178,7 @@ impl Default for MagicStringOptions {
             min_duplicates: DEFAULT_MIN_DUPLICATES,
             allowlist: STRUCTURAL_STRINGS.map(str::to_owned).to_vec(),
             include_test_files: false,
+            enabled: true,
         }
     }
 }

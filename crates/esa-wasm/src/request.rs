@@ -5,24 +5,85 @@
 //! A request names a file and carries its source:
 //!
 //! ```json
-//! { "fileName": "src/a.py", "source": "…", "config": { }, "includeTestFiles": false }
+//! { "fileName": "src/a.py", "source": "…", "config": { }, "includeTestFiles": false,
+//!   "disabled": ["nesting", "magicString"] }
 //! ```
 //!
-//! `config` is a `.esaconfig.json` document and `includeTestFiles` the CLI flag of that name;
-//! both are optional. The response is `{ "report": … }` with the CLI's JSON scan report for
+//! `config` is a `.esaconfig.json` document, `includeTestFiles` the CLI flag of that name, and
+//! `disabled` the checks an editor has switched off, by the names of their settings
+//! (`SWITCHES`); all three are optional. The response is `{ "report": … }` with the CLI's JSON scan report for
 //! that one file, or `{ "error": "…" }`.
 
 use esa_core::Grammar;
 use esa_core::analyze::analyze;
 use esa_core::config::options_from;
-use esa_core::options::Options;
+use esa_core::options::{Options, RuleSelection};
 use esa_core::report::{FileResult, scan_report};
+use esa_core::violation::Rule;
 use serde_json::{Value, json};
 
 const FILE_NAME_KEY: &str = "fileName";
 const SOURCE_KEY: &str = "source";
 const CONFIG_KEY: &str = "config";
 const INCLUDE_TEST_FILES_KEY: &str = "includeTestFiles";
+const DISABLED_KEY: &str = "disabled";
+
+/// What switching a check off does to the options.
+#[derive(Clone, Copy)]
+enum Switch {
+    Rule(Rule),
+    MagicNumbers,
+    MagicStrings,
+}
+
+/// The checks a host can switch off, by the name of the editor setting and configuration
+/// section each has.
+///
+/// decision: the names are the settings' names and not the rules' names, because the two do not
+/// map one to one: the `magic` rule has a switch for numbers and one for strings.
+const SWITCHES: [(&str, Switch); 16] = [
+    ("nesting", Switch::Rule(Rule::Nesting)),
+    ("cyclomaticComplexity", Switch::Rule(Rule::Complexity)),
+    ("cognitiveComplexity", Switch::Rule(Rule::Cognitive)),
+    ("coherence", Switch::Rule(Rule::Coherence)),
+    ("parameterCount", Switch::Rule(Rule::Parameters)),
+    ("inversion", Switch::Rule(Rule::Inversion)),
+    ("primitiveObsession", Switch::Rule(Rule::PrimitiveObsession)),
+    ("matchOpportunity", Switch::Rule(Rule::MatchOpportunity)),
+    ("logicalControlFlow", Switch::Rule(Rule::LogicalControlFlow)),
+    ("opaqueBoolean", Switch::Rule(Rule::OpaqueBoolean)),
+    ("parseDontValidate", Switch::Rule(Rule::ParseDontValidate)),
+    ("errorShadowing", Switch::Rule(Rule::ErrorShadowing)),
+    ("recoveryDominance", Switch::Rule(Rule::RecoveryDominance)),
+    (
+        "oversizedRecoveryBlock",
+        Switch::Rule(Rule::OversizedRecoveryBlock),
+    ),
+    ("magicNumber", Switch::MagicNumbers),
+    ("magicString", Switch::MagicStrings),
+];
+
+/// The switches a request turns off.
+///
+/// invariant: an unknown name is an error, so a misspelled switch cannot leave a check running
+/// unnoticed.
+fn disabled_of(request: &Value) -> Result<Vec<Switch>, String> {
+    let names = match request.get(DISABLED_KEY) {
+        None | Some(Value::Null) => return Ok(Vec::new()),
+        Some(Value::Array(names)) => names,
+        Some(_) => return Err(format!("{DISABLED_KEY} must be a list of names")),
+    };
+    names
+        .iter()
+        .map(|name| {
+            SWITCHES
+                .iter()
+                .find(|(known, _)| name.as_str() == Some(known))
+                .map(|(_, switch)| *switch)
+                .ok_or_else(|| format!("{DISABLED_KEY} names an unknown check: {name}"))
+        })
+        .collect()
+}
 
 /// The grammar for a file name, when this build holds it.
 fn grammar_for(file_name: &str) -> Option<Grammar> {
@@ -35,7 +96,7 @@ pub fn handles(file_name: &str) -> bool {
 }
 
 /// The options a request asks for: the built-in defaults, then its configuration document, then
-/// its test-file switch.
+/// its test-file switch and the checks it turns off.
 fn options_of(request: &Value) -> Result<Options, String> {
     let mut options = match request.get(CONFIG_KEY) {
         None | Some(Value::Null) => Options::default(),
@@ -50,6 +111,16 @@ fn options_of(request: &Value) -> Result<Options, String> {
     options.magic_number.include_test_files = include_test_files;
     options.magic_string.include_test_files = include_test_files;
     options.opaque_boolean.include_test_files = include_test_files;
+
+    let mut rules_off = std::collections::BTreeSet::new();
+    for switch in disabled_of(request)? {
+        match switch {
+            Switch::Rule(rule) => drop(rules_off.insert(rule)),
+            Switch::MagicNumbers => options.magic_number.enabled = false,
+            Switch::MagicStrings => options.magic_string.enabled = false,
+        }
+    }
+    options.rules = RuleSelection::AllExcept(rules_off);
     Ok(options)
 }
 
@@ -136,6 +207,43 @@ mod tests {
         };
         assert_eq!(rules_reported(&in_tests(false)), [] as [&str; 0]);
         assert_eq!(rules_reported(&in_tests(true)), ["magic", "magic"]);
+    }
+
+    #[test]
+    fn checks_are_switched_off_by_the_names_of_their_settings() {
+        let source = "def f(c, a, b, d, e, g, h, i):\n    if c == \"abc\":\n        return 42\n    if a == \"abc\":\n        return 1\n    return 0\n";
+        // The first two words of each finding's message.
+        let with = |disabled: Value| -> Vec<String> {
+            let answer =
+                response(json!({ "fileName": "a.py", "source": source, "disabled": disabled }));
+            answer["report"]["files"][0]["violations"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|violation| violation["message"].as_str())
+                .map(|message| message.split(':').next().unwrap_or_default().to_owned())
+                .collect()
+        };
+        assert_eq!(
+            with(json!([])),
+            ["Parameter explosion", "Magic string", "Magic number"]
+        );
+        assert_eq!(
+            with(json!(["parameterCount"])),
+            ["Magic string", "Magic number"]
+        );
+        assert_eq!(
+            with(json!(["magicNumber"])),
+            ["Parameter explosion", "Magic string"]
+        );
+        assert_eq!(
+            with(json!(["magicString", "magicNumber", "parameterCount"])),
+            [] as [&str; 0]
+        );
+        assert_eq!(
+            response(json!({ "fileName": "a.py", "source": "", "disabled": ["magic"] }))["error"],
+            "disabled names an unknown check: \"magic\""
+        );
     }
 
     #[test]
