@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/esa-cli", "crates/esa-core", "crates/esa-grammars", "crates/esa-parity"]
+members = ["crates/esa-cli", "crates/esa-core", "crates/esa-grammars", "crates/esa-parity", "crates/esa-wasm"]
 
 [workspace.package]
 # The product's version, the same as in package.json. The release tooling updates both; see
@@ -9,3 +9,12 @@ version = "1.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
+
+# The WebAssembly modules are loaded on demand, so their size matters more than their speed.
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

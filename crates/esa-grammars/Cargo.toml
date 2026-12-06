@@ -11,14 +11,25 @@ publish.workspace = true
 # only together with the matching .wasm file, then run `just tree-parity`.
 [dependencies]
 tree-sitter = "=0.27.2"
-tree-sitter-cpp = "=0.23.4"
-tree-sitter-c-sharp = "=0.23.5"
-tree-sitter-erlang = "=0.21.0"
-tree-sitter-fsharp = "=0.3.11"
-tree-sitter-kotlin-ng = "=1.1.0"
-tree-sitter-python = "=0.23.6"
-tree-sitter-rust = "=0.24.2"
-tree-sitter-typescript = "=0.23.2"
+tree-sitter-cpp = { version = "=0.23.4", optional = true }
+tree-sitter-c-sharp = { version = "=0.23.5", optional = true }
+tree-sitter-erlang = { version = "=0.21.0", optional = true }
+tree-sitter-fsharp = { version = "=0.3.11", optional = true }
+tree-sitter-kotlin-ng = { version = "=1.1.0", optional = true }
+tree-sitter-python = { version = "=0.23.6", optional = true }
+tree-sitter-rust = { version = "=0.24.2", optional = true }
+tree-sitter-typescript = { version = "=0.23.2", optional = true }
+
+[features]
+default = ["cpp", "csharp", "erlang", "fsharp", "kotlin", "python", "rust", "typescript"]
+cpp = ["dep:tree-sitter-cpp"]
+csharp = ["dep:tree-sitter-c-sharp"]
+erlang = ["dep:tree-sitter-erlang"]
+fsharp = ["dep:tree-sitter-fsharp"]
+kotlin = ["dep:tree-sitter-kotlin-ng"]
+python = ["dep:tree-sitter-python"]
+rust = ["dep:tree-sitter-rust"]
+typescript = ["dep:tree-sitter-typescript"]
 
 # Not under src/bin/: the repository's .gitignore excludes every bin/ directory for .NET output.
 [[bin]]

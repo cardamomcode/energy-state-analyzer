@@ -120,21 +120,46 @@ impl Grammar {
         }
     }
 
-    /// The compiled grammar for the tree-sitter runtime.
-    pub fn language(self) -> Language {
+    /// The compiled grammar for the tree-sitter runtime, or `None` when this build leaves the
+    /// language out.
+    ///
+    /// decision: each language is a cargo feature, all on by default. A WebAssembly module is
+    /// built with one, so it carries one grammar; the file-suffix table stays whole either way.
+    pub fn compiled(self) -> Option<Language> {
         match self {
-            Grammar::Python => tree_sitter_python::LANGUAGE.into(),
+            #[cfg(feature = "python")]
+            Grammar::Python => Some(tree_sitter_python::LANGUAGE.into()),
             // decision: `.fsi` signature files use the implementation grammar, as the reference
             // does; the crate's separate signature grammar has no bundled counterpart.
-            Grammar::FSharp => tree_sitter_fsharp::LANGUAGE_FSHARP.into(),
-            Grammar::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
-            Grammar::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
-            Grammar::Kotlin => tree_sitter_kotlin_ng::LANGUAGE.into(),
-            Grammar::Cpp => tree_sitter_cpp::LANGUAGE.into(),
-            Grammar::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
-            Grammar::Erlang => tree_sitter_erlang::LANGUAGE.into(),
-            Grammar::Rust => tree_sitter_rust::LANGUAGE.into(),
+            #[cfg(feature = "fsharp")]
+            Grammar::FSharp => Some(tree_sitter_fsharp::LANGUAGE_FSHARP.into()),
+            #[cfg(feature = "typescript")]
+            Grammar::TypeScript => Some(tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()),
+            #[cfg(feature = "typescript")]
+            Grammar::Tsx => Some(tree_sitter_typescript::LANGUAGE_TSX.into()),
+            #[cfg(feature = "kotlin")]
+            Grammar::Kotlin => Some(tree_sitter_kotlin_ng::LANGUAGE.into()),
+            #[cfg(feature = "cpp")]
+            Grammar::Cpp => Some(tree_sitter_cpp::LANGUAGE.into()),
+            #[cfg(feature = "csharp")]
+            Grammar::CSharp => Some(tree_sitter_c_sharp::LANGUAGE.into()),
+            #[cfg(feature = "erlang")]
+            Grammar::Erlang => Some(tree_sitter_erlang::LANGUAGE.into()),
+            #[cfg(feature = "rust")]
+            Grammar::Rust => Some(tree_sitter_rust::LANGUAGE.into()),
+            // Reached only in a build that leaves a language out.
+            #[allow(unreachable_patterns)]
+            _ => None,
         }
+    }
+
+    /// The compiled grammar for the tree-sitter runtime.
+    ///
+    /// invariant: callers in a build that leaves languages out check `compiled` first; asking
+    /// for a grammar the build lacks is a programming error.
+    pub fn language(self) -> Language {
+        self.compiled()
+            .expect("the grammar is compiled into this build")
     }
 }
 

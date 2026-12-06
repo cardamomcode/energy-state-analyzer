@@ -30,6 +30,7 @@ just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intende
 just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
 just native-parity # Check the native analyzer against the golden files it should already match
 just reference-parity # Compare the native analyzer with the reference run for run, on this platform
+just wasm-parity  # Build the WebAssembly modules and check them against the native analyzer
 just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
 just pack          # Production bundles + .vsix
 just clean         # Generated outputs and packages
@@ -164,6 +165,21 @@ exactly when its output equals the golden files.
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
 - A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
   ported; the golden files are never edited to fit the port.
+
+### WebAssembly modules
+
+`crates/esa-wasm` builds the core as WebAssembly modules for a JavaScript host: one module per
+language, each holding the core and one grammar, so a host loads only the languages it meets.
+Nothing uses them yet; the extension still runs the F# build.
+
+- `just wasm` builds them into `target/wasm-modules/`; `just wasm-parity` checks them against the
+  native analyzer on every fixture. Built modules are never committed.
+- **Each language is a cargo feature** of `esa-grammars`, `esa-core`, and `esa-wasm`, all on by
+  default. A new language needs its feature in all three and in `build-modules.sh`.
+- The host interface is JSON over four exported functions: `crates/esa-wasm/src/request.rs`
+  defines the documents and `abi.rs` the memory rules.
+- CI builds the modules only when their inputs change (`.github/workflows/wasm.yml`), not for
+  every pull request.
 
 ## Build and packaging
 
