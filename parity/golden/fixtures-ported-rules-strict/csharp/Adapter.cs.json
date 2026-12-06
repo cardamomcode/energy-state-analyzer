@@ -1,17 +1,34 @@
 {
   "filePath": "csharp/Adapter.cs",
-  "score": 40,
+  "score": 53,
   "counts": {
     "low": 0,
-    "medium": 1,
-    "high": 4
+    "medium": 2,
+    "high": 5
   },
   "byType": {
     "cognitive": 1,
     "complexity": 1,
-    "nesting": 3
+    "nesting": 3,
+    "parameters": 2
   },
   "violations": [
+    {
+      "line": 9,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 9,
       "column": 4,

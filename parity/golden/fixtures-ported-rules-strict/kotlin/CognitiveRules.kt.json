@@ -1,17 +1,218 @@
 {
   "filePath": "kotlin/CognitiveRules.kt",
-  "score": 233,
+  "score": 458,
   "counts": {
     "low": 0,
     "medium": 47,
-    "high": 5
+    "high": 30
   },
   "byType": {
     "cognitive": 23,
     "complexity": 21,
-    "nesting": 8
+    "nesting": 8,
+    "parameters": 25
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 36,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 51,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 61,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 82,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 92,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 102,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 107,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 112,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 117,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 122,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 6,
       "column": 0,

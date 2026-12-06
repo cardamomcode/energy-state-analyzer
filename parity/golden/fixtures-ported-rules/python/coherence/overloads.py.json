@@ -1,0 +1,38 @@
+{
+  "filePath": "python/coherence/overloads.py",
+  "score": 12,
+  "counts": {
+    "low": 0,
+    "medium": 3,
+    "high": 0
+  },
+  "byType": {
+    "parameters": 3
+  },
+  "violations": [
+    {
+      "line": 17,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 7 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 8 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

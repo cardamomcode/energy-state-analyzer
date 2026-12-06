@@ -1,16 +1,25 @@
 {
   "filePath": "erlang/FlowForms.erl",
-  "score": 16,
+  "score": 20,
   "counts": {
     "low": 0,
-    "medium": 4,
+    "medium": 5,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 2
+    "complexity": 2,
+    "parameters": 1
   },
   "violations": [
+    {
+      "line": 2,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 0,

@@ -1,16 +1,129 @@
 {
   "filePath": "python/coherence/overloads.py",
-  "score": 12,
+  "score": 98,
   "counts": {
     "low": 0,
-    "medium": 3,
-    "high": 0
+    "medium": 11,
+    "high": 6
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 1
+    "complexity": 1,
+    "parameters": 14
   },
   "violations": [
+    {
+      "line": 7,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 7 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 8 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 22,
       "column": 0,

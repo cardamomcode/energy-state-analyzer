@@ -150,7 +150,7 @@ fn structure_steps<'tree>(
 /// reported number cannot disagree about which syntax counts.
 /// invariant: hotspots are in source order, where a control structure precedes its contents and
 /// a boolean operator sits between its operands.
-pub fn measure(document: &Document, callable: CallableView) -> Measure {
+pub fn measure(document: &Document, callable: &CallableView) -> Measure {
     let roots = if callable.anchor == callable.body {
         children(callable.body)
     } else {
@@ -207,7 +207,7 @@ pub fn cognitive(document: &Document) -> Vec<Violation> {
                 document,
                 &rule,
                 callable.anchor,
-                measure(document, callable),
+                measure(document, &callable),
             )
         })
         .collect()

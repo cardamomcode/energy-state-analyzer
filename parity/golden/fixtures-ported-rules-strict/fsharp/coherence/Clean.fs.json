@@ -1,0 +1,30 @@
+{
+  "filePath": "fsharp/coherence/Clean.fs",
+  "score": 8,
+  "counts": {
+    "low": 0,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "parameters": 2
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 8,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

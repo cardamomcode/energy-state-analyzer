@@ -1,15 +1,16 @@
 {
   "filePath": "python/syntax_error.py",
-  "score": 50,
+  "score": 63,
   "counts": {
     "low": 1,
-    "medium": 1,
-    "high": 5
+    "medium": 2,
+    "high": 6
   },
   "byType": {
     "cognitive": 1,
     "complexity": 1,
     "nesting": 4,
+    "parameters": 2,
     "syntax-error": 1
   },
   "violations": [
@@ -19,6 +20,22 @@
       "type": "syntax-error",
       "severity": "low",
       "message": "Syntax error: the parser could not read this file completely, starting here, so other findings may be missing. Fix the syntax and re-run. If this code compiles, the bundled grammar does not support the construct: add `esa-ignore: syntax-error` with a reason.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 5 parameters. Consider using objects or builder pattern.",
       "hotspots": []
     },
     {

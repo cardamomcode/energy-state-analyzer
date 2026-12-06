@@ -1,17 +1,42 @@
 {
   "filePath": "cpp/anonymous_callable_analysis.cpp",
-  "score": 55,
+  "score": 72,
   "counts": {
     "low": 0,
-    "medium": 7,
-    "high": 3
+    "medium": 9,
+    "high": 4
   },
   "byType": {
     "cognitive": 3,
     "complexity": 2,
-    "nesting": 5
+    "nesting": 5,
+    "parameters": 3
   },
   "violations": [
+    {
+      "line": 69,
+      "column": 34,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 40,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 38,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 17,
       "column": 40,

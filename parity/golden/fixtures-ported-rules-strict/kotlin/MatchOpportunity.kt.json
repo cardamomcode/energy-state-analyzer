@@ -1,17 +1,42 @@
 {
   "filePath": "kotlin/MatchOpportunity.kt",
-  "score": 78,
+  "score": 95,
   "counts": {
     "low": 0,
-    "medium": 6,
-    "high": 6
+    "medium": 8,
+    "high": 7
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
-    "nesting": 6
+    "nesting": 6,
+    "parameters": 3
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

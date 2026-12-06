@@ -1,17 +1,26 @@
 {
   "filePath": "fsharp/RecoveryRules.fs",
-  "score": 147,
+  "score": 151,
   "counts": {
     "low": 0,
-    "medium": 21,
+    "medium": 22,
     "high": 7
   },
   "byType": {
     "cognitive": 13,
     "complexity": 14,
-    "nesting": 1
+    "nesting": 1,
+    "parameters": 1
   },
   "violations": [
+    {
+      "line": 335,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 5,
       "column": 0,

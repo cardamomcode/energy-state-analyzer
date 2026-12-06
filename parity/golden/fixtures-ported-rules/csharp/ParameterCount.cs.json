@@ -1,0 +1,30 @@
+{
+  "filePath": "csharp/ParameterCount.cs",
+  "score": 13,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 1
+  },
+  "byType": {
+    "parameters": 2
+  },
+  "violations": [
+    {
+      "line": 9,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

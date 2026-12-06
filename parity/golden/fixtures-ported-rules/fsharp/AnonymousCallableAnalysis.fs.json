@@ -1,17 +1,34 @@
 {
   "filePath": "fsharp/AnonymousCallableAnalysis.fs",
-  "score": 51,
+  "score": 64,
   "counts": {
     "low": 0,
-    "medium": 6,
-    "high": 3
+    "medium": 7,
+    "high": 4
   },
   "byType": {
     "cognitive": 3,
     "complexity": 2,
-    "nesting": 4
+    "nesting": 4,
+    "parameters": 2
   },
   "violations": [
+    {
+      "line": 77,
+      "column": 33,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 80,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 20,
       "column": 4,

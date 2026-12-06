@@ -1,0 +1,38 @@
+{
+  "filePath": "fsharp/ParameterCount.fs",
+  "score": 17,
+  "counts": {
+    "low": 0,
+    "medium": 2,
+    "high": 1
+  },
+  "byType": {
+    "parameters": 3
+  },
+  "violations": [
+    {
+      "line": 6,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "filePath": "cpp/coherence/static_bound_callables.cpp",
+  "score": 12,
+  "counts": {
+    "low": 0,
+    "medium": 3,
+    "high": 0
+  },
+  "byType": {
+    "parameters": 3
+  },
+  "violations": [
+    {
+      "line": 5,
+      "column": 56,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 68,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 60,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    }
+  ]
+}

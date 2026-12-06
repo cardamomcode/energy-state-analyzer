@@ -1,17 +1,50 @@
 {
   "filePath": "fsharp/Nesting.fs",
-  "score": 182,
+  "score": 198,
   "counts": {
     "low": 0,
-    "medium": 5,
+    "medium": 9,
     "high": 18
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
-    "nesting": 15
+    "nesting": 15,
+    "parameters": 4
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 48,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

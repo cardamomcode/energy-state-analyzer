@@ -41,10 +41,13 @@ pub enum CognitiveStructure<'tree> {
 ///
 /// invariant: `anchor` is where a finding about the callable is reported, and `body` is the syntax
 /// measured. They are the same node when the grammar gives the callable no separate body.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// invariant: `parameters` holds the explicit parameters in source order, one node each. What the
+/// grammar treats as a receiver, a capture, or an implicit value is the adapter's decision.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CallableView<'tree> {
     pub anchor: Node<'tree>,
     pub body: Node<'tree>,
+    pub parameters: Vec<Node<'tree>>,
 }
 
 /// What the detectors need to know about one grammar.

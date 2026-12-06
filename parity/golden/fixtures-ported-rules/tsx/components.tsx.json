@@ -1,15 +1,24 @@
 {
   "filePath": "tsx/components.tsx",
-  "score": 4,
+  "score": 8,
   "counts": {
     "low": 0,
-    "medium": 1,
+    "medium": 2,
     "high": 0
   },
   "byType": {
-    "complexity": 1
+    "complexity": 1,
+    "parameters": 1
   },
   "violations": [
+    {
+      "line": 31,
+      "column": 7,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
     {
       "line": 8,
       "column": 7,
