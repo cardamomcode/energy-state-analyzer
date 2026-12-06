@@ -2,19 +2,24 @@
 //!
 //! Adapter for the `tree-sitter-python` grammar.
 
+mod literals;
+mod recovery;
+mod structure;
+mod validation;
+
 use esa_grammars::{Grammar, Node, ParsedSource};
 
-use super::cognitive_syntax::classify;
-use super::python_literals::{
+use self::literals::{
     ATTRIBUTE, CALL, STRING, equality_comparisons, is_aliased_literal_type,
     is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
 };
-use super::python_recovery::{body_items, error_handling_region};
-use super::python_structure::{
+use self::recovery::{body_items, error_handling_region};
+use self::structure::{
     IMPORT_FROM_STATEMENT, IMPORT_STATEMENT, anonymous_binding, base_class_names, class_name,
     import_info, is_class_definition, is_re_export, is_static_method,
 };
-use super::python_validation::{guarded_validation, return_type, typed_parameter};
+use self::validation::{guarded_validation, return_type, typed_parameter};
+use super::cognitive_syntax::classify;
 use super::standard_library::is_python;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{

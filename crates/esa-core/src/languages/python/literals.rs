@@ -6,7 +6,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::{ComparisonPolarity, EqualityComparison, MembershipComparison};
+use crate::languages::{ComparisonPolarity, EqualityComparison, MembershipComparison};
 use crate::text::without_delimiters;
 use crate::traversal::{children, named_children};
 

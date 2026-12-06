@@ -5,8 +5,8 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::validation_syntax::{GuardSyntax, extract};
-use super::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
+use crate::languages::validation_syntax::{GuardSyntax, extract};
+use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
 use crate::traversal::{children, named_children};
 
 /// The node kind of a type annotation.

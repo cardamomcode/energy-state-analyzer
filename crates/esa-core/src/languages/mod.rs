@@ -5,10 +5,6 @@
 
 pub mod cognitive_syntax;
 mod python;
-mod python_literals;
-mod python_recovery;
-mod python_structure;
-mod python_validation;
 pub mod standard_library;
 pub mod structure;
 pub mod validation_syntax;
