@@ -172,7 +172,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &["identifier", MEMBER_EXPRESSION],
-    is_match_case_literal: |node| matches!(node.kind(), STRING | NUMBER),
+    is_match_case_literal: |node, _| matches!(node.kind(), STRING | NUMBER),
     is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
     // An object-literal field (`{ retries: true }`) wraps the literal in a `pair`, so a labelled
     // boolean's parent is never the argument list itself.

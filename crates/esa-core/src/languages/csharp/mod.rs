@@ -179,7 +179,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &["identifier", "member_access_expression"],
-    is_match_case_literal: |node| matches!(node.kind(), INTEGER_LITERAL | "character_literal"),
+    is_match_case_literal: |node, _| matches!(node.kind(), INTEGER_LITERAL | "character_literal"),
     is_boolean_literal: |node, _| node.kind() == BOOLEAN_LITERAL,
     is_positional_call_argument,
     is_sole_call_argument: |node| {

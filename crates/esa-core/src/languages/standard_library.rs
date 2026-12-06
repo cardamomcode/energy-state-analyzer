@@ -79,6 +79,26 @@ pub fn is_dotnet(source: &str) -> bool {
     )
 }
 
+/// The C++ standard headers, including the C compatibility headers.
+const CPP_HEADERS: &str = "algorithm any array atomic barrier bit bitset charconv chrono codecvt compare complex concepts
+    condition_variable coroutine deque exception execution expected filesystem format forward_list
+    fstream functional future generator initializer_list iomanip ios iosfwd iostream istream iterator
+    latch limits list locale map mdspan memory memory_resource mutex new numbers numeric optional
+    ostream print queue random ranges ratio regex scoped_allocator semaphore set shared_mutex
+    source_location span spanstream sstream stack stacktrace stdexcept stdfloat stop_token streambuf
+    string string_view strstream syncstream system_error thread tuple type_traits typeindex typeinfo
+    unordered_map unordered_set utility valarray variant vector version cassert cctype cerrno cfenv
+    cfloat cinttypes climits clocale cmath csetjmp csignal cstdarg cstddef cstdint cstdio cstdlib
+    cstring ctime cuchar cwchar cwctype assert.h ctype.h errno.h float.h inttypes.h limits.h math.h
+    signal.h stdarg.h stddef.h stdint.h stdio.h stdlib.h string.h time.h";
+
+/// Whether an included header, named without its brackets or quotes, is a C++ standard header.
+pub fn is_cpp(source: &str) -> bool {
+    CPP_HEADERS
+        .split_ascii_whitespace()
+        .any(|header| header == source)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,6 +147,16 @@ mod tests {
         }
         for source in ["Systems", "Microsoft.Extensions", "Newtonsoft.Json", ""] {
             assert!(!is_dotnet(source), "{source}");
+        }
+    }
+
+    #[test]
+    fn a_cpp_standard_header_is_recognized_by_its_exact_name() {
+        for source in ["vector", "string_view", "cstdint", "stdio.h"] {
+            assert!(is_cpp(source), "{source}");
+        }
+        for source in ["vector.h", "boost/optional.hpp", "<vector>", "unistd.h", ""] {
+            assert!(!is_cpp(source), "{source}");
         }
     }
 }
