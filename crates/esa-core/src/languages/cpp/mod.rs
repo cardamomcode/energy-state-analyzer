@@ -63,7 +63,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         close: ">",
     },
     // C++ has no test code inside production files.
-    is_inline_test_code: |_| false,
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
     kinds: NodeKinds {
         // The grammar has one kind for every number.
         integer_literal: Some(NUMBER_LITERAL),
@@ -122,7 +123,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // A `switch` takes integral and enumeration values only; there are no string cases.
     case_patterns: CasePatternSyntax {
         wrappers: &[],
-        is_pattern_slot: |_, _| false,
+        is_pattern_slot: |_, _, _| false,
     },
     key_lookups: None,
     else_if_branches: |_| Vec::new(),

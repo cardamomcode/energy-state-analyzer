@@ -126,13 +126,15 @@ pub fn magic_number(document: &Document) -> Vec<Violation> {
     if !document.options.magic_number.include_test_files && is_test_file(document.file_name) {
         return Vec::new();
     }
+    let skips_test_modules = !document.options.magic_number.include_test_files;
     let kinds = &document.language.kinds;
     let mut findings = Vec::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
-        if let Step::Enter(node) = step
-            && (has_kind(node, kinds.integer_literal) || has_kind(node, kinds.float_literal))
-        {
+        let Step::Enter(node) = step else { continue };
+        if skips_test_modules && (document.language.is_test_module)(node, document.parsed) {
+            steps.skip_children();
+        } else if has_kind(node, kinds.integer_literal) || has_kind(node, kinds.float_literal) {
             steps.skip_children();
             findings.extend(finding(document, node));
         }

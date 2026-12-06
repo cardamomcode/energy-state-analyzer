@@ -10,6 +10,7 @@ mod csharp;
 mod erlang;
 mod kotlin;
 mod python;
+mod rust;
 pub mod standard_library;
 pub mod structure;
 mod typescript;
@@ -123,7 +124,7 @@ pub struct MembershipComparison<'tree> {
 /// a case pattern.
 pub struct CasePatternSyntax {
     pub wrappers: &'static [&'static str],
-    pub is_pattern_slot: fn(Node, Node) -> bool,
+    pub is_pattern_slot: fn(Node, Node, &ParsedSource) -> bool,
 }
 
 /// How a grammar spells a method call with arguments, for recognizing `map.get("key")`.
@@ -240,7 +241,10 @@ pub struct LanguageAdapter {
     pub generic_brackets: GenericBrackets,
     /// Whether a node is test code written inside a production file, such as a Rust inline test
     /// module. Such code is judged as a test file is.
-    pub is_inline_test_code: fn(Node) -> bool,
+    pub is_inline_test_code: fn(Node, &ParsedSource) -> bool,
+    /// Whether a node is a module that holds only tests. The literal rules skip its whole
+    /// subtree, as they skip a test file.
+    pub is_test_module: fn(Node, &ParsedSource) -> bool,
     pub kinds: NodeKinds,
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.
@@ -353,6 +357,7 @@ pub fn adapter_for(grammar: Grammar) -> Option<&'static LanguageAdapter> {
         Grammar::CSharp => Some(&csharp::ADAPTER),
         Grammar::Cpp => Some(&cpp::ADAPTER),
         Grammar::Erlang => Some(&erlang::ADAPTER),
-        Grammar::FSharp | Grammar::Rust => None,
+        Grammar::Rust => Some(&rust::ADAPTER),
+        Grammar::FSharp => None,
     }
 }

@@ -73,7 +73,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         close: ">",
     },
     // TypeScript has no test code inside production files.
-    is_inline_test_code: |_| false,
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
     kinds: NodeKinds {
         // The grammar has one kind for every number.
         integer_literal: Some(NUMBER),
@@ -131,7 +132,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     membership_comparisons: |_, _| Vec::new(),
     case_patterns: CasePatternSyntax {
         wrappers: &[],
-        is_pattern_slot: |parent, child| field_pattern_slot(SWITCH_CASE, "value", parent, child),
+        is_pattern_slot: |parent, child, _| field_pattern_slot(SWITCH_CASE, "value", parent, child),
     },
     key_lookups: Some(KeyLookupSyntax {
         call: CALL_EXPRESSION,

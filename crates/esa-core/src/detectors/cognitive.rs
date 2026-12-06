@@ -169,7 +169,7 @@ pub fn measure(document: &Document, callable: &CallableView) -> Measure {
             Work::Add(node, points) => {
                 hotspots.push(Hotspot {
                     line: document.parsed.start_of(node).line,
-                    weight: points,
+                    weight: points as i64,
                 });
             }
             Work::Visit(node, nesting) => {
@@ -184,7 +184,7 @@ pub fn measure(document: &Document, callable: &CallableView) -> Measure {
     }
 
     Measure {
-        value: hotspots.iter().map(|hotspot| hotspot.weight as i64).sum(),
+        value: hotspots.iter().map(|hotspot| hotspot.weight).sum(),
         hotspots,
     }
 }

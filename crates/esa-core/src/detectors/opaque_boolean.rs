@@ -24,17 +24,22 @@ pub fn opaque_boolean(document: &Document) -> Vec<Violation> {
         return Vec::new();
     }
     let language = document.language;
-    walk(document.parsed.tree().root_node())
-        .filter_map(|step| match step {
-            Step::Enter(node)
-                if (language.is_boolean_literal)(node, document.parsed)
-                    && (language.is_positional_call_argument)(node)
-                    && !(language.is_sole_call_argument)(node) =>
-            {
-                Some(node)
-            }
-            _ => None,
-        })
+    let skips_test_modules = !document.options.opaque_boolean.include_test_files;
+    let mut literals = Vec::new();
+    let mut steps = walk(document.parsed.tree().root_node());
+    while let Some(step) = steps.next() {
+        let Step::Enter(node) = step else { continue };
+        if skips_test_modules && (language.is_test_module)(node, document.parsed) {
+            steps.skip_children();
+        } else if (language.is_boolean_literal)(node, document.parsed)
+            && (language.is_positional_call_argument)(node)
+            && !(language.is_sole_call_argument)(node)
+        {
+            literals.push(node);
+        }
+    }
+    literals
+        .into_iter()
         .map(|literal| {
             let start = document.parsed.start_of(literal);
             Violation {

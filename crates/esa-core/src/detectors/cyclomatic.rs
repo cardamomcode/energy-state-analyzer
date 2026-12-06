@@ -17,6 +17,8 @@ use crate::violation::{Hotspot, Rule, Violation};
 const STRAIGHT_LINE_COMPLEXITY: i64 = 1;
 /// The outcomes of a decision the adapter gives no branch count for, and of a boolean operator.
 const BINARY_OUTCOMES: usize = 2;
+/// The straight path a decision stands on, which its outcomes replace.
+const REPLACED_PATHS: i64 = 1;
 
 /// Whether a node is a decision: an adapter decision kind, a boolean operator, or a `try`'s else.
 ///
@@ -31,15 +33,17 @@ fn is_decision(language: &LanguageAdapter, node: Node) -> bool {
 ///
 /// decision: a boolean operator always has two outcomes; any other decision has the adapter's
 /// branch count, or two when the adapter gives none.
+/// invariant: a decision with no outcome at all, such as a Rust `match` without arms, adds −1.
+/// The value can therefore fall below 1, and a hotspot's weight below 0, as in the reference.
 /// lean: `def AddDecisionContract (outcomes : Nat) (before after : Int) : Prop := after = before + outcomes - 1`
-fn contribution(document: &Document, node: Node) -> usize {
+fn contribution(document: &Document, node: Node) -> i64 {
     let language = document.language;
     let outcomes = if (language.boolean_operator)(node).is_some() {
         BINARY_OUTCOMES
     } else {
         (language.cyclomatic_branch_count)(node, document.parsed).unwrap_or(BINARY_OUTCOMES)
     };
-    outcomes.saturating_sub(1)
+    outcomes as i64 - REPLACED_PATHS
 }
 
 /// The cyclomatic complexity of the syntax under `body`, with one hotspot per decision.
@@ -58,7 +62,7 @@ pub fn measure(document: &Document, body: Node) -> Measure {
         |node: Node| node != body && !(language.callable_views)(node, document.parsed).is_empty();
     let mut value = STRAIGHT_LINE_COMPLEXITY;
     let mut hotspots = Vec::new();
-    let mut depth: usize = 0;
+    let mut depth: i64 = 0;
 
     let mut steps = walk(body);
     while let Some(step) = steps.next() {
@@ -67,7 +71,7 @@ pub fn measure(document: &Document, body: Node) -> Measure {
                 let decision = is_decision(language, node);
                 if decision {
                     let added = contribution(document, node);
-                    value += added as i64;
+                    value += added;
                     hotspots.push(Hotspot {
                         line: document.parsed.start_of(node).line,
                         weight: added * (1 + depth),

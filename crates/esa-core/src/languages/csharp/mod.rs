@@ -90,7 +90,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         close: ">",
     },
     // C# has no test code inside production files.
-    is_inline_test_code: |_| false,
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
     kinds: NodeKinds {
         integer_literal: Some(INTEGER_LITERAL),
         float_literal: Some("real_literal"),
@@ -148,7 +149,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // arm is a direct child of the arm, while a pattern literal is always wrapped.
     case_patterns: CasePatternSyntax {
         wrappers: &PATTERN_WRAPPERS,
-        is_pattern_slot: |parent, child| {
+        is_pattern_slot: |parent, child, _| {
             PATTERN_OWNERS.contains(&parent.kind()) && PATTERN_WRAPPERS.contains(&child.kind())
         },
     },

@@ -36,7 +36,7 @@ impl Severity {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Hotspot {
     pub line: usize,
-    pub weight: usize,
+    pub weight: i64,
 }
 
 /// A finding at a zero-based line and column, the column counted in UTF-16 code units.

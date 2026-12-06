@@ -61,7 +61,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         close: "]",
     },
     // Python has no test code inside production files.
-    is_inline_test_code: |_| false,
+    is_inline_test_code: |_, _| false,
+    is_test_module: |_, _| false,
     kinds: NodeKinds {
         integer_literal: Some("integer"),
         float_literal: Some("float"),
@@ -121,7 +122,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             "keyword_pattern",
             "as_pattern",
         ],
-        is_pattern_slot: |parent, child| {
+        is_pattern_slot: |parent, child, _| {
             parent.kind() == CASE_CLAUSE && child.kind() == "case_pattern"
         },
     },

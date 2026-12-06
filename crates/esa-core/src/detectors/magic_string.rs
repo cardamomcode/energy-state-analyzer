@@ -7,7 +7,7 @@
 
 use std::sync::LazyLock;
 
-use esa_grammars::Node;
+use esa_grammars::{Node, ParsedSource};
 use regex::Regex;
 
 use crate::analyze::Document;
@@ -68,11 +68,11 @@ fn is_subscript_key(document: &Document, literal: Node) -> bool {
 
 /// Whether the literal sits in the pattern of a match or switch arm, reached by climbing only
 /// through the grammar's pattern wrappers.
-fn is_case_pattern(syntax: &CasePatternSyntax, literal: Node) -> bool {
+fn is_case_pattern(syntax: &CasePatternSyntax, literal: Node, parsed: &ParsedSource) -> bool {
     let mut child = literal;
     while let Some(parent) = child.parent() {
         if !syntax.wrappers.contains(&parent.kind()) {
-            return (syntax.is_pattern_slot)(parent, child);
+            return (syntax.is_pattern_slot)(parent, child, parsed);
         }
         child = parent;
     }
@@ -122,7 +122,7 @@ fn is_decision_point(document: &Document, literal: Node, content: &str) -> bool 
     is_equality_operand(document, literal)
         || is_membership_value(document, literal, content)
         || is_subscript_key(document, literal)
-        || is_case_pattern(&language.case_patterns, literal)
+        || is_case_pattern(&language.case_patterns, literal, document.parsed)
         || language
             .key_lookups
             .as_ref()
@@ -165,8 +165,14 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
 
     // Each distinct content with its first node and its count, in order of first occurrence.
     let mut groups: Vec<(String, Node, i64)> = Vec::new();
-    for step in walk(document.parsed.tree().root_node()) {
+    let skips_test_modules = !options.include_test_files;
+    let mut steps = walk(document.parsed.tree().root_node());
+    while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
+        if skips_test_modules && (document.language.is_test_module)(node, document.parsed) {
+            steps.skip_children();
+            continue;
+        }
         let Some(content) = decision_string(document, node) else {
             continue;
         };
