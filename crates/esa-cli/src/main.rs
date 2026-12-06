@@ -5,9 +5,10 @@
 //! harness can check it against the golden files (`parity/README.md`).
 //!
 //! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
-//! the JSON report, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and every rule
-//! with its settings from flags and `.esaconfig.json`, for every language. Everything else of the
-//! reference command line is refused by name with exit code 2; nothing is ever skipped silently.
+//! the JSON, Markdown, human, and SARIF reports, `--only`, `--disable`, `--fail-on`,
+//! `--include-test-files`, and every rule with its settings from flags and `.esaconfig.json`, for
+//! every language. Everything else of the reference command line is refused by name with exit
+//! code 2; nothing is ever skipped silently.
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
 //! files) → this file (reading, analyzing, printing, and the exit code).
@@ -25,10 +26,13 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use args::{Invocation, Request};
+use args::{Invocation, Report, Request};
 use esa_core::Grammar;
 use esa_core::analyze::{analyze, rules_without_detector};
 use esa_core::options::Options;
+use esa_core::report::human::render_human;
+use esa_core::report::markdown::render_markdown;
+use esa_core::report::sarif::sarif_report;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
 use scan::ScanRoot;
 
@@ -75,7 +79,7 @@ fn main() -> ExitCode {
 
     match scan(&request) {
         Ok(results) => {
-            println!("{}", render_json(&scan_report(&results)));
+            println!("{}", render(request.report, &results));
             let blocking = SeverityCounts::total(&results).has_at_or_above(request.fail_on);
             if blocking {
                 ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
@@ -84,6 +88,16 @@ fn main() -> ExitCode {
             }
         }
         Err(failure) => fail(failure),
+    }
+}
+
+/// The scan in the requested format, without a trailing newline.
+fn render(report: Report, results: &[FileResult]) -> String {
+    match report {
+        Report::Json => render_json(&scan_report(results)),
+        Report::Markdown => render_markdown(results),
+        Report::Human => render_human(results),
+        Report::Sarif => render_json(&sarif_report(results, env!("CARGO_PKG_VERSION"))),
     }
 }
 

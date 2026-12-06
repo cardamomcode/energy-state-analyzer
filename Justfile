@@ -89,12 +89,11 @@ parity-bless:
     npm run compile
     cargo run --quiet --release -p esa-parity -- bless
 
-# Check the native analyzer (crates/esa-cli) against the golden files, for the part of the reference
-# it implements so far: every rule, suppressions, syntax errors, and the JSON report, for every
-# language.
+# Check the native analyzer (crates/esa-cli) against every golden file: every rule in every
+# language, suppressions, syntax errors, the scan, and the four report formats.
 native-parity:
     cargo build --quiet --release -p esa-cli
-    for case in fixtures fixtures-include-test-files fixtures-strict; do cargo run --quiet --release -p esa-parity -- check --case $case -- "{{justfile_directory()}}/target/release/esa" || exit 1; done
+    cargo run --quiet --release -p esa-parity -- check -- "{{justfile_directory()}}/target/release/esa"
 
 # Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
 # of every fixture, into the same trees as the bundled WebAssembly grammars.

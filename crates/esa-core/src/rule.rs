@@ -85,6 +85,170 @@ impl Rule {
     }
 }
 
+/// What reports publish about a rule besides its name.
+struct Published {
+    rule: Rule,
+    /// The opaque identifier tools group findings by.
+    id: &'static str,
+    /// The rule's name as one capitalized word.
+    type_name: &'static str,
+    /// The file name, without suffix, of the rule's documentation page.
+    page: &'static str,
+}
+
+const DOCUMENTATION_ROOT: &str =
+    "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors";
+
+/// decision: identifiers are sequential in the order rules were published, not derived from
+/// names, so renaming a rule never breaks a stored SARIF baseline, an editor link, or a
+/// documentation reference.
+/// invariant: every rule has exactly one row; a test checks it.
+const PUBLISHED: [Published; 18] = [
+    Published {
+        rule: Rule::Nesting,
+        id: "ESA001",
+        type_name: "Nesting",
+        page: "excessive-nesting",
+    },
+    Published {
+        rule: Rule::Complexity,
+        id: "ESA002",
+        type_name: "Complexity",
+        page: "cyclomatic-complexity",
+    },
+    Published {
+        rule: Rule::Cognitive,
+        id: "ESA003",
+        type_name: "Cognitive",
+        page: "cognitive-complexity",
+    },
+    Published {
+        rule: Rule::Naming,
+        id: "ESA004",
+        type_name: "Naming",
+        page: "file-coherence",
+    },
+    Published {
+        rule: Rule::Coherence,
+        id: "ESA005",
+        type_name: "Coherence",
+        page: "file-coherence",
+    },
+    Published {
+        rule: Rule::Magic,
+        id: "ESA006",
+        type_name: "Magic",
+        page: "magic-values",
+    },
+    Published {
+        rule: Rule::Parameters,
+        id: "ESA007",
+        type_name: "Parameters",
+        page: "parameter-explosion",
+    },
+    Published {
+        rule: Rule::Inversion,
+        id: "ESA008",
+        type_name: "Inversion",
+        page: "inversion-opportunities",
+    },
+    Published {
+        rule: Rule::PrimitiveObsession,
+        id: "ESA009",
+        type_name: "PrimitiveObsession",
+        page: "primitive-obsession",
+    },
+    Published {
+        rule: Rule::MatchOpportunity,
+        id: "ESA010",
+        type_name: "MatchOpportunity",
+        page: "match-opportunities",
+    },
+    Published {
+        rule: Rule::LogicalControlFlow,
+        id: "ESA011",
+        type_name: "LogicalControlFlow",
+        page: "logical-operator-control-flow",
+    },
+    Published {
+        rule: Rule::OpaqueBoolean,
+        id: "ESA012",
+        type_name: "OpaqueBoolean",
+        page: "opaque-boolean-literal",
+    },
+    Published {
+        rule: Rule::ErrorShadowing,
+        id: "ESA013",
+        type_name: "ErrorShadowing",
+        page: "error-shadowing",
+    },
+    Published {
+        rule: Rule::RecoveryDominance,
+        id: "ESA016",
+        type_name: "RecoveryDominance",
+        page: "recovery-dominance",
+    },
+    Published {
+        rule: Rule::OversizedRecoveryBlock,
+        id: "ESA017",
+        type_name: "OversizedRecoveryBlock",
+        page: "oversized-recovery-block",
+    },
+    Published {
+        rule: Rule::Suppression,
+        id: "ESA014",
+        type_name: "Suppression",
+        page: "suppression",
+    },
+    Published {
+        rule: Rule::ParseDontValidate,
+        id: "ESA015",
+        type_name: "ParseDontValidate",
+        page: "parse-dont-validate",
+    },
+    Published {
+        rule: Rule::SyntaxError,
+        id: "ESA018",
+        type_name: "SyntaxError",
+        page: "syntax-errors",
+    },
+];
+
+impl Rule {
+    fn published(self) -> &'static Published {
+        PUBLISHED
+            .iter()
+            .find(|entry| entry.rule == self)
+            .expect("every rule has a row in the table")
+    }
+
+    /// The rule's stable identifier, such as `ESA006`.
+    pub fn id(self) -> &'static str {
+        self.published().id
+    }
+
+    /// The rule's name as one capitalized word, such as `PrimitiveObsession`.
+    pub fn type_name(self) -> &'static str {
+        self.published().type_name
+    }
+
+    /// The rule's name as shown to a reader. The error-boundary rules have a title that differs
+    /// from their public name.
+    pub fn display_name(self) -> &'static str {
+        match self {
+            Self::ErrorShadowing => "Broad Protected Scope",
+            Self::RecoveryDominance => "Recovery Dominance",
+            Self::OversizedRecoveryBlock => "Oversized Recovery Block",
+            other => other.name(),
+        }
+    }
+
+    /// The address of the rule's documentation page.
+    pub fn help_uri(self) -> String {
+        format!("{DOCUMENTATION_ROOT}/{}.md", self.published().page)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,5 +259,24 @@ mod tests {
             assert_eq!(Rule::from_name(rule.name()), Some(rule));
         }
         assert_eq!(Rule::from_name("nseting"), None);
+    }
+
+    #[test]
+    fn every_rule_is_published_once_under_its_own_identifier() {
+        let mut ids: Vec<&str> = Rule::ALL.into_iter().map(Rule::id).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), Rule::ALL.len());
+        assert_eq!(PUBLISHED.len(), Rule::ALL.len());
+        assert_eq!(
+            (Rule::Magic.id(), Rule::Magic.type_name()),
+            ("ESA006", "Magic")
+        );
+        assert_eq!(
+            Rule::SyntaxError.help_uri(),
+            "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/syntax-errors.md"
+        );
+        assert_eq!(Rule::ErrorShadowing.display_name(), "Broad Protected Scope");
+        assert_eq!(Rule::Magic.display_name(), "magic");
     }
 }

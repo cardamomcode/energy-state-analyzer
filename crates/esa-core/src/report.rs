@@ -1,7 +1,14 @@
 //! # Report
 //!
-//! Per-file findings as the published JSON scan report, with its additive score and severity
-//! counts.
+//! Per-file findings as the published scan reports. This file holds the additive score, the
+//! severity counts, and the JSON report; `markdown` is the compact table, `human` the longer
+//! prioritized report, and `sarif` the code-scanning format.
+
+pub mod human;
+pub mod markdown;
+pub mod sarif;
+#[cfg(test)]
+mod test_support;
 
 use std::collections::BTreeMap;
 
