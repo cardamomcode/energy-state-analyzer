@@ -36,6 +36,25 @@ pub fn is_python(source: &str) -> bool {
         .any(|module| module == top_level)
 }
 
+/// The Node.js built-in modules that can be imported without the `node:` prefix.
+const NODE_MODULES: &str =
+    "assert async_hooks buffer child_process cluster console constants crypto dgram
+    diagnostics_channel dns domain events fs http http2 https inspector module net os path
+    perf_hooks process punycode querystring readline repl stream string_decoder sys timers tls
+    trace_events tty url util v8 vm wasi worker_threads zlib";
+const NODE_PREFIX: &str = "node:";
+
+/// Whether a TypeScript import source, quotes included or not, is a Node.js built-in: one with
+/// the `node:` prefix, or a listed module by its bare name or a subpath of it (`fs/promises`).
+pub fn is_node(source: &str) -> bool {
+    let specifier = source.trim_matches(['\'', '"', '`']);
+    let package = specifier.split('/').next().unwrap_or_default();
+    specifier.starts_with(NODE_PREFIX)
+        || NODE_MODULES
+            .split_ascii_whitespace()
+            .any(|module| module == package)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -44,5 +63,21 @@ mod tests {
     fn a_source_is_judged_by_its_top_level_package() {
         assert!(is_python("os") && is_python("os.path") && is_python("__future__"));
         assert!(!is_python("requests") && !is_python(".os") && !is_python("osx") && !is_python(""));
+    }
+
+    #[test]
+    fn a_node_builtin_is_recognized_by_prefix_bare_name_or_subpath_with_or_without_quotes() {
+        for source in [
+            "\"node:anything\"",
+            "'fs'",
+            "`path`",
+            "fs/promises",
+            "\"util\"",
+        ] {
+            assert!(is_node(source), "{source}");
+        }
+        for source in ["'react'", "\"./fs\"", "'@scope/fs'", "'fsx'", ""] {
+            assert!(!is_node(source), "{source}");
+        }
     }
 }

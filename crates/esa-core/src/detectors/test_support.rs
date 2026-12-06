@@ -1,6 +1,6 @@
 //! # Detector test support
 //!
-//! Runs one detector over Python source and reduces its findings to what tests compare.
+//! Runs one detector over source in one language and reduces its findings to what tests compare.
 
 use esa_grammars::{Grammar, ParsedSource};
 
@@ -49,8 +49,28 @@ pub fn python_findings_in(
     source: &str,
     options: &Options,
 ) -> Vec<Reported> {
-    let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
-    let language = adapter_for(Grammar::Python).unwrap();
+    findings_in(Grammar::Python, file_name, detector, source, options)
+}
+
+/// The findings of one detector for TypeScript source in a file with a name no test-file rule
+/// matches.
+pub fn typescript_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    findings_in(Grammar::TypeScript, "module.ts", detector, source, options)
+}
+
+fn findings_in(
+    grammar: Grammar,
+    file_name: &str,
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    let parsed = ParsedSource::parse(grammar, source).unwrap();
+    let language = adapter_for(grammar).unwrap();
     detector(&Document {
         file_name,
         source,

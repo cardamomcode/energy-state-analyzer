@@ -152,8 +152,8 @@ reference; the port is correct exactly when its output equals the golden files.
   the port lacks is refused by name (exit code `2`, or `1` for a file in an unported language), so a native
   run never reports a file as clean without having analyzed it.
 - **Widen the parity check when a language is ported.** Every rule has a detector; they are listed
-  in `DETECTORS` in `crates/esa-core/src/detectors/mod.rs` in the reference pipeline order. Widen
-  the directory that `just native-parity` and its CI step check to the new language's fixtures.
+  in `DETECTORS` in `crates/esa-core/src/detectors/mod.rs` in the reference pipeline order. Add
+  the new language's fixture directory to the languages that `just native-parity` and its CI step check.
 - **One folder per language.** A language's adapter lives in `crates/esa-core/src/languages/<language>/`,
   with `mod.rs` holding the adapter and its other files named by what they cover (`literals.rs`,
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
