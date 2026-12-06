@@ -13,7 +13,7 @@ open System.Collections.Generic
 open System.Threading.Tasks
 
 open Energy.CliNode
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Core.LanguageAdapter
@@ -67,7 +67,7 @@ let loadParser (adapter: LanguageAdapter) : Task<Result<Parser, AnalysisError>> 
 /// decision: `filePath` is a Core.Paths.Path destructured to its backing string, while
 /// `sourceText` stays a raw string (it feeds AnalysisInput.Source) — the distinct types remove
 /// the swap risk the string/string pair had.
-let analyzeFile (Path filePath) (sourceText: string) (thresholds: AnalyzeThresholds) =
+let analyzeFile (Path filePath) (sourceText: string) (thresholds: Energy.Core.Analyze.AnalyzeThresholds) =
     task {
         match resolveLanguageForFile filePath with
         | None -> return Error(UnsupportedLanguage filePath)
@@ -95,7 +95,7 @@ let private readSource (filePath: Path) : Result<string, AnalysisError> =
 
 /// Read a file as UTF-8 and analyze its contents with the supplied thresholds. Read failures become
 /// SourceReadFailed; no findings are returned on failure.
-let analyzePath (filePath: Path) (thresholds: AnalyzeThresholds) =
+let analyzePath (filePath: Path) (thresholds: Energy.Core.Analyze.AnalyzeThresholds) =
     task {
         match readSource filePath with
         | Error error -> return Error error
@@ -106,7 +106,7 @@ let analyzePath (filePath: Path) (thresholds: AnalyzeThresholds) =
 ///
 /// decision: analyzes files sequentially — grammar loads are cached and report rows retain source
 /// order without relying on Fable Task.WhenAll support.
-let rec analyzeFiles (files: Path list) (thresholds: AnalyzeThresholds) =
+let rec analyzeFiles (files: Path list) (thresholds: Energy.Core.Analyze.AnalyzeThresholds) =
     task {
         match files with
         | [] -> return Ok []

@@ -21,6 +21,7 @@ open Fable.Core.JsInterop
 
 open Energy.CliNode
 open Energy.CliRuntime
+open Energy.Core.AnalysisError
 open Energy.Core.Analyze
 open Energy.Core.NodeInterop
 open Energy.Core.Esaignore

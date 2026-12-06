@@ -75,8 +75,9 @@ one Problems entry, preserving severity ordering, tags, codes, and combined mess
 - `fable-out/extension/Extension/Extension.js` → `dist/extension.js`
 - `fable-out/cli/Main.js` → `dist/cli.js`
 
-Webpack keeps `vscode` external, bundles `web-tree-sitter`, copies `web-tree-sitter.wasm`, and
-adds the CLI shebang. Per-language grammar WASMs remain runtime files in `grammars/` for the CLI. The extension's analysis
+Webpack keeps `vscode` external, bundles `web-tree-sitter` into the CLI, copies
+`web-tree-sitter.wasm`, and adds the CLI shebang. The extension bundle contains neither the parser
+nor the F# analyzer. Per-language grammar WASMs remain runtime files in `grammars/` for the CLI. The extension's analysis
 modules are built by `npm run modules` into `modules/`, which is not committed; `npm run package`
 builds them, `npm run compile` does not. There is no
 TypeScript compiler or loader in the product build.

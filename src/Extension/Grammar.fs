@@ -12,7 +12,7 @@ module Energy.Extension.Grammar
 open System.Collections.Generic
 open System.Threading.Tasks
 
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Extension.LoadedLanguage

@@ -11,7 +11,7 @@ module Energy.Extension.ModuleReport
 open Fable.Core
 open Fable.Core.JsInterop
 
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.Violation
 
 [<Emit("JSON.parse($0)")>]

@@ -189,7 +189,10 @@ The extension analyzes through them; its host code (settings, decorations, diagn
 `npm run fable` writes generated JavaScript and `fable_modules` to ignored `fable-out/`. It first
 compiles the library project for the extension entry, then the CLI project for `Main.js`.
 `webpack.config.js` consumes only generated `.js`, treats `vscode` as an external, bundles
-`web-tree-sitter`, copies its WASM, and emits the fixed output names. Do not add `ts-loader`,
+`web-tree-sitter` into the CLI only, copies its WASM, and emits the fixed output names. The
+extension bundle holds no parser and no analyzer: of `Core/` it uses only paths, configuration,
+the finding and report types, the directory scan, and SARIF rendering. Keep it that way; an `open`
+of `Core/Analyze`, `Core/TreeSitter`, or `Languages/` in `src/Extension/` pulls the analyzer back in. Do not add `ts-loader`,
 `tsconfig.json`, or TypeScript product tooling back.
 
 The `.vsix` ships the extension bundle and the analysis modules; the npm package ships the CLI

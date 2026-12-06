@@ -11,6 +11,7 @@ module Energy.Core.ParsedAnalysis
 
 open Fable.Core
 
+open Energy.Core.AnalysisError
 open Energy.Core.Analyze
 open Energy.Core.Config
 open Energy.Core.LanguageAdapter

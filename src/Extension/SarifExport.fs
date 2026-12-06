@@ -12,7 +12,7 @@ module Energy.Extension.SarifExport
 open System.Threading.Tasks
 
 open Fable.Core
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Extension.ModuleAnalysis
@@ -31,24 +31,24 @@ let private readSource (Path fileName as filePath) =
 /// Resolve, read, and analyze one workspace file for the export report.
 let private analyzeFile rootDir grammar settings (Path fileName as file) =
     task {
-        match Energy.Languages.Registry.resolveLanguageForFile fileName with
+        match Energy.Core.SupportedFiles.languageIdForFile fileName with
         | None -> return Error(UnsupportedLanguage fileName)
-        | Some adapter ->
+        | Some languageId ->
             match readSource file with
             | Error error -> return Error error
             | Ok source ->
-                let! loaded = getOrLoadLanguage adapter.Id grammar
+                let! loaded = getOrLoadLanguage languageId grammar
 
                 return
                     loaded
                     |> Result.bind (function
                         | None -> Error(UnsupportedLanguage fileName)
                         | Some language -> analyzeSourceWith settings language fileName source)
-                    |> Result.map (fun result ->
+                    |> Result.map (fun violations ->
                         let fileResult: Energy.Core.Report.FileResult =
                             {
                                 FilePath = relativePath rootDir file
-                                Violations = result.Violations
+                                Violations = violations
                             }
 
                         fileResult)

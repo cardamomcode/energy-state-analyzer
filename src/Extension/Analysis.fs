@@ -11,7 +11,7 @@ module Energy.Extension.Analysis
 
 open Fable.Core.JS
 
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.Esaignore
 open Energy.Core.Paths
 open Energy.Extension.Configuration
@@ -36,12 +36,6 @@ let isDocumentIgnored (document: obj) =
         loadIgnorePatterns rootDir
         |> isIgnored (Path(documentFileName document)) (Path rootDir)
 
-/// Read default workspace settings and analyze supplied source with a loaded module. Configuration or
-/// analysis failures remain Result errors for the caller.
-let analyzeSource loaded fileName source =
-    readAnalysisSettings ()
-    |> Result.bind (fun settings -> analyzeSourceWith settings loaded fileName source)
-
 /// Analyze an editor document with the configuration of its own workspace folder.
 let private analyze loaded document =
     readAnalysisSettingsFor (documentUri document)
@@ -54,11 +48,11 @@ let private analyze loaded document =
 /// can clear stale decorations and also tell the user why nothing is shown.
 let analyzeDocument loaded document =
     analyze loaded document
-    |> Result.map (fun result ->
+    |> Result.map (fun violations ->
         // decision: the editor drops the syntax-error finding. A document is syntactically broken on most
         // keystrokes and the language's own tooling already marks the error; the finding exists for
         // reports, where nobody is looking at the source. SARIF export keeps it.
-        result.Violations
+        violations
         |> List.filter (fun violation -> violation.Type <> Energy.Core.Violation.SyntaxError))
     |> Result.mapError (fun analysisError ->
         logError "Error analyzing document:" analysisError

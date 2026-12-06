@@ -12,6 +12,7 @@ module Energy.Tests.ParsedAnalysisTests
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
+open Energy.Core.AnalysisError
 open Energy.Core.Analyze
 open Energy.Core.ParsedAnalysis
 open Energy.Core.Paths
