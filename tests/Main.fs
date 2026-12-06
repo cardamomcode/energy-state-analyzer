@@ -23,49 +23,69 @@ open type Scriptorium.Quill.Test
 /// test's 5-second timeout would also count every other suite's work ahead of it, and the whole suite
 /// takes about that long on CI. Cases inside one suite still start together, so a single suite must
 /// stay well under the timeout.
+/// The suites that cover the extension's own code and need nothing built beforehand.
+let private extensionSuites =
+    [
+        ConfigTests.tests
+        ExtensionPresentationTests.tests
+        GrammarTests.tests
+        ModuleReportTests.tests
+        DebounceTests.tests
+    ]
+
+/// The suite that needs the analysis modules built into `modules/`.
+let private moduleSuites = [ AnalysisModuleTests.tests ]
+
+/// The suites that cover the F# analyzer, which the CLI still ships.
+let private analyzerSuites =
+    [
+        SpikeTests.tests
+        CPlusPlusTests.tests
+        CSharpTests.tests
+        ErlangTests.tests
+        RustTests.tests
+        TsxTests.tests
+        AnonymousCallableTests.tests
+        NestingTests.tests
+        NestingTests.gatingTests
+        CyclomaticTests.tests
+        CognitiveTests.tests
+        CoherenceTests.tests
+        MagicNumberTests.tests
+        MagicStringTests.tests
+        InversionTests.tests
+        MatchOpportunityTests.tests
+        LogicalControlFlowTests.tests
+        OpaqueBooleanTests.tests
+        ParseDontValidateTests.tests
+        ParameterCountTests.tests
+        ParameterCountTests.configOverrideTests
+        PrimitiveObsessionTests.tests
+        ErrorShadowingTests.tests
+        RecoveryRuleTests.tests
+        SuppressionsTests.tests
+        EsaignoreTests.tests
+        ScanTests.tests
+        DetectorFixtureMatrixTests.tests
+        ReportTests.tests
+        ParsedAnalysisTests.tests
+        SyntaxErrorTests.tests
+        RuleSelectionTests.tests
+    ]
+
+/// Run the suites the first argument names: `extension`, `modules`, or `analyzer`. Without an argument
+/// every suite runs.
+///
+/// decision: an unknown name fails the run. Running nothing and reporting success would hide a misspelled
+/// suite in CI.
 [<EntryPoint>]
-let main _ =
-    runTests
-        [
-            testSequenced (
-                "Energy State Analyzer",
-                [
-                    SpikeTests.tests
-                    ConfigTests.tests
-                    CPlusPlusTests.tests
-                    CSharpTests.tests
-                    ErlangTests.tests
-                    RustTests.tests
-                    TsxTests.tests
-                    AnonymousCallableTests.tests
-                    NestingTests.tests
-                    NestingTests.gatingTests
-                    CyclomaticTests.tests
-                    CognitiveTests.tests
-                    CoherenceTests.tests
-                    MagicNumberTests.tests
-                    MagicStringTests.tests
-                    InversionTests.tests
-                    MatchOpportunityTests.tests
-                    LogicalControlFlowTests.tests
-                    OpaqueBooleanTests.tests
-                    ParseDontValidateTests.tests
-                    ParameterCountTests.tests
-                    ParameterCountTests.configOverrideTests
-                    PrimitiveObsessionTests.tests
-                    ErrorShadowingTests.tests
-                    RecoveryRuleTests.tests
-                    SuppressionsTests.tests
-                    EsaignoreTests.tests
-                    ScanTests.tests
-                    DetectorFixtureMatrixTests.tests
-                    ReportTests.tests
-                    ExtensionPresentationTests.tests
-                    GrammarTests.tests
-                    DebounceTests.tests
-                    ParsedAnalysisTests.tests
-                    SyntaxErrorTests.tests
-                    RuleSelectionTests.tests
-                ]
-            )
-        ]
+let main arguments =
+    let suites =
+        match List.ofArray arguments with
+        | [] -> analyzerSuites @ extensionSuites @ moduleSuites
+        | [ "extension" ] -> extensionSuites
+        | [ "modules" ] -> moduleSuites
+        | [ "analyzer" ] -> analyzerSuites
+        | other -> failwith ("Unknown test suite: " + String.concat " " other)
+
+    runTests [ testSequenced ("Energy State Analyzer", suites) ]

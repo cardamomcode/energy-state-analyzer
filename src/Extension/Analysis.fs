@@ -1,7 +1,7 @@
 // # Analysis
 //
 // Editor analysis reads document text and resource-scoped configuration, applies workspace ignore policy,
-// and delegates parsing to the shared Core boundary. Standalone documents have no workspace ignore file.
+// and delegates parsing and detection to the language's analysis module. Standalone documents have no workspace ignore file.
 // Typed failures are logged and become empty findings so the composition root clears stale presentation;
 // lower-level source APIs retain Result errors.
 //
@@ -13,10 +13,9 @@ open Fable.Core.JS
 
 open Energy.Core.Analyze
 open Energy.Core.Esaignore
-open Energy.Core.ParsedAnalysis
 open Energy.Core.Paths
 open Energy.Extension.Configuration
-open Energy.Extension.LoadedLanguage
+open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Vscode.Document
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Workspace
@@ -37,23 +36,17 @@ let isDocumentIgnored (document: obj) =
         loadIgnorePatterns rootDir
         |> isIgnored (Path(documentFileName document)) (Path rootDir)
 
-/// Analyze source while keeping native syntax-tree ownership within this synchronous call.
-let analyzeSourceWith thresholds loaded fileName source =
-    // decision: both hosts use the same parser boundary; presentation receives only detached
-    // findings, never live tree-sitter nodes whose tree has already been released.
-    analyzeParsedSource loaded.Parser loaded.Adapter (Path fileName) source thresholds
-
-/// Read default workspace thresholds and analyze supplied source with a loaded parser. Configuration or
+/// Read default workspace settings and analyze supplied source with a loaded module. Configuration or
 /// analysis failures remain Result errors for the caller.
 let analyzeSource loaded fileName source =
-    readAnalyzeThresholds ()
-    |> Result.bind (fun thresholds -> analyzeSourceWith thresholds loaded fileName source)
+    readAnalysisSettings ()
+    |> Result.bind (fun settings -> analyzeSourceWith settings loaded fileName source)
 
 /// Analyze an editor document with the configuration of its own workspace folder.
 let private analyze loaded document =
-    readAnalyzeThresholdsFor (documentUri document)
-    |> Result.bind (fun thresholds ->
-        analyzeSourceWith thresholds loaded (documentFileName document) (documentText document))
+    readAnalysisSettingsFor (documentUri document)
+    |> Result.bind (fun settings ->
+        analyzeSourceWith settings loaded (documentFileName document) (documentText document))
 
 /// Analyze the active document, logging a typed boundary failure and returning it to the caller.
 ///

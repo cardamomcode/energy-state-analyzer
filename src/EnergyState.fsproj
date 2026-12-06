@@ -95,6 +95,8 @@
     <Compile Include="Extension/ConfigurationValues.fs" />
     <Compile Include="Extension/Configuration.fs" />
     <Compile Include="Extension/LoadedLanguage.fs" />
+    <Compile Include="Extension/ModuleReport.fs" />
+    <Compile Include="Extension/ModuleAnalysis.fs" />
     <Compile Include="Extension/Analysis.fs" />
     <Compile Include="Extension/Grammar.fs" />
     <Compile Include="Extension/SarifExport.fs" />

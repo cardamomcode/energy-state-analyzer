@@ -7,9 +7,15 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Lets the fsharp-analyzers job upload SARIF to Code Scanning from pushes to main as well as from
+# pull requests.
+permissions:
+  security-events: write
+
 jobs:
-  # decision: the F# unit tests, the Fantomas check, and fsharp-analyzers do not run here, to keep
-  # CI short. Run them locally (`just test`, `just lint`, `just fsharp-analyze`) before changing F#.
+  # decision: of the F# checks, only the extension's run here: its test suites below and
+  # fsharp-analyzers over the project that holds it. The F# analyzer's tests and the Fantomas check
+  # do not, to keep CI short; run them locally (`just test`, `just lint`) before changing F#.
   # The F# CLI is still built and checked end to end against the golden files below.
   test:
     runs-on: ubuntu-latest
@@ -40,6 +46,11 @@ jobs:
 
       - name: Check markdown formatting
         run: npm run md-lint
+
+      # The extension's own suites; they need no analysis modules. The suite that does runs in
+      # wasm.yml, where the modules are built.
+      - name: Run the extension's F# tests
+        run: npm run test:extension
 
       - name: Build extension and CLI
         run: npm run compile
@@ -111,3 +122,41 @@ jobs:
         run: |
           cargo build --quiet --release -p esa-cli
           ./parity/reference-parity.sh
+
+  # fsharp-analyzers (G-Research rules) over the project that holds the extension. Soft-gated: the
+  # AnalyzeFSharpProject target ignores the CLI exit code, so findings never fail the build; a
+  # real restore, build, or analysis error fails the verify step. SARIF goes to Code Scanning.
+  fsharp-analyzers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.x"
+
+      - name: Install F# tools
+        run: dotnet tool restore
+
+      - name: Restore and run fsharp-analyzers
+        run: |
+          dotnet restore src/EnergyState.fsproj
+          dotnet msbuild /t:AnalyzeFSharpProject src/EnergyState.fsproj
+
+      - name: Verify analyzer report exists
+        run: |
+          if ls fsharp-analyzer-reports/*.sarif >/dev/null 2>&1; then
+            ls -la fsharp-analyzer-reports/
+          else
+            echo "ERROR: no SARIF produced for src/EnergyState.fsproj" >&2
+            exit 1
+          fi
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          # Pass the directory, not a glob: upload-sarif rejects a path containing '**'.
+          sarif_file: fsharp-analyzer-reports
+          category: src/EnergyState.fsproj

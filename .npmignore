@@ -47,3 +47,6 @@ parity/**
 target/**
 Cargo.toml
 Cargo.lock
+
+# The analysis modules are the extension's; the CLI does not load them.
+modules/**

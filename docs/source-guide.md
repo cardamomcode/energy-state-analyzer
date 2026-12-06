@@ -176,6 +176,8 @@ outcome, with helper contracts beside their definitions.
 - [Extension.fs](../src/Extension/Extension.fs)
 - [Grammar.fs](../src/Extension/Grammar.fs)
 - [LoadedLanguage.fs](../src/Extension/LoadedLanguage.fs)
+- [ModuleAnalysis.fs](../src/Extension/ModuleAnalysis.fs)
+- [ModuleReport.fs](../src/Extension/ModuleReport.fs)
 - [SarifExport.fs](../src/Extension/SarifExport.fs)
 
 ### src/Extension/Vscode

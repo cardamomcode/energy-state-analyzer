@@ -1,9 +1,9 @@
 // # Grammar
 //
-// Each activation owns completed language/parser pairs and in-flight grammar tasks. Concurrent requests
-// share pending work; success populates the completed cache and failure remains retryable once its pending
-// task is removed. Unknown language IDs return a successful absence. Runtime initialization is shared
-// through Core/TreeSitter.fs.
+// Each activation owns its loaded analysis modules and in-flight load tasks. A module holds the analysis
+// core and one language's grammar, and is loaded the first time a document of that language is analyzed.
+// Concurrent requests share pending work; success populates the completed cache and failure remains
+// retryable once its pending task is removed. Unknown language IDs return a successful absence.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
@@ -12,17 +12,36 @@ module Energy.Extension.Grammar
 open System.Collections.Generic
 open System.Threading.Tasks
 
-open Fable.Core.JS
-
 open Energy.Core.Analyze
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Core.TreeSitter
 open Energy.Extension.LoadedLanguage
-open Energy.Languages.Registry
 
-/// Activation-owned grammar state: package path, completed parsers, and shared pending load tasks keyed by
-/// language ID. Failed loads leave no completed entry and can be retried.
+/// The analysis module for each editor language ID.
+///
+/// invariant: every language in Languages/Registry.fs has an entry; a test fails when one is missing.
+/// decision: TypeScript and TSX share one module, because their grammars come from one source and the
+/// module picks between them by file name.
+let moduleNames =
+    Map
+        [
+            "python", "python"
+            "fsharp", "fsharp"
+            "typescript", "typescript"
+            "typescriptreact", "typescript"
+            "kotlin", "kotlin"
+            "cpp", "cpp"
+            "csharp", "csharp"
+            "erlang", "erlang"
+            "rust", "rust"
+        ]
+
+/// Where a module is packaged, relative to the extension's directory.
+let modulePath (moduleName: string) =
+    Path("modules/esa-" + moduleName + ".wasm")
+
+/// Activation-owned module state: package path, loaded modules, and shared pending load tasks, both keyed
+/// by module name. Failed loads leave no completed entry and can be retried.
 type GrammarContext =
     {
         ExtensionPath: string
@@ -30,58 +49,56 @@ type GrammarContext =
         InFlightLoads: Dictionary<string, Task<Result<LoadedLanguage, AnalysisError>>>
     }
 
-/// Log the packaged grammar path being loaded to aid diagnosis of missing WASM assets.
-let private logPath (message: string) (path: Path) : unit = console.log (message, path)
+/// Log the packaged module path being loaded to aid diagnosis of missing WASM assets.
+let private logPath (message: string) (path: Path) : unit =
+    Fable.Core.JS.console.log (message, path)
 
-/// Log successful grammar initialization after the completed parser has entered the cache.
-let private logSuccess (message: string) : unit = console.log (message)
+/// Log a successful load after the module has entered the cache.
+let private logSuccess (message: string) : unit = Fable.Core.JS.console.log (message)
 
-/// Await the shared parser runtime before activating editor analysis.
-let initializeParser () = init ()
+/// Start loading a module and record it in the cache when it arrives.
+let private load (moduleName: string) (context: GrammarContext) : Task<Result<LoadedLanguage, AnalysisError>> =
+    task {
+        try
+            let path = joinPath (Path context.ExtensionPath) (modulePath moduleName)
+            logPath ("📁 Loading " + moduleName + " analysis module:") path
+            let! loaded = loadModule moduleName path
+            context.LoadedLanguages.Add(moduleName, loaded)
+            logSuccess ("✅ " + moduleName + " analysis module loaded successfully")
+            return Ok loaded
+        with error ->
+            return Error(GrammarLoadFailed(moduleName, string<exn> error))
+    }
 
-/// Return the loaded grammar for a language, sharing an in-flight load instead of starting another.
+/// Return the cached module for a language, share an in-flight load, or begin a new one.
 ///
-/// decision: shares the pending task as well as completed parsers; an edit event that arrives
-/// while a grammar is loading cannot start another WASM load for the same language.
+/// Unknown language IDs produce Ok None. Completed loads enter the completed cache before the pending
+/// entry is removed; failures are returned without being cached so a later request can retry.
 let getOrLoadLanguage
     (languageId: string)
     (context: GrammarContext)
     : Task<Result<LoadedLanguage option, AnalysisError>> =
-    match context.LoadedLanguages.TryGetValue languageId with
-    | true, language -> Task.FromResult(Ok(Some language))
-    | false, _ ->
-        match tryFind languageId with
-        | None -> Task.FromResult(Ok None)
-        | Some adapter ->
+    match Map.tryFind languageId moduleNames with
+    | None -> Task.FromResult(Ok None)
+    | Some moduleName ->
+        match context.LoadedLanguages.TryGetValue moduleName with
+        | true, loaded -> Task.FromResult(Ok(Some loaded))
+        | false, _ ->
             let pending =
-                match context.InFlightLoads.TryGetValue languageId with
+                match context.InFlightLoads.TryGetValue moduleName with
                 | true, existing -> existing
-                | false, _ ->
-                    task {
-                        try
-                            let grammarPath = joinPath (Path context.ExtensionPath) (Path adapter.GrammarPath)
-                            logPath ("📁 Loading " + adapter.Id + " grammar:") grammarPath
-                            let! grammar = load languageCtor grammarPath
-                            let parser = makeParser parserCtor
-                            setLanguage parser grammar |> ignore
-                            let loaded = { Adapter = adapter; Parser = parser }
-                            context.LoadedLanguages.Add(adapter.Id, loaded)
-                            logSuccess ("✅ " + adapter.Id + " grammar loaded successfully")
-                            return Ok loaded
-                        with error ->
-                            return Error(GrammarLoadFailed(adapter.Id, string<exn> error))
-                    }
+                | false, _ -> load moduleName context
 
-            if not (context.InFlightLoads.ContainsKey languageId) then
-                context.InFlightLoads.Add(languageId, pending)
+            if not (context.InFlightLoads.ContainsKey moduleName) then
+                context.InFlightLoads.Add(moduleName, pending)
 
             task {
                 let! loaded = pending
 
                 // decision: only the waiter for the current task removes it; a failed load must be
                 // retryable on the next event without an older waiter removing a newer retry.
-                match context.InFlightLoads.TryGetValue languageId with
-                | true, current when current = pending -> context.InFlightLoads.Remove languageId |> ignore
+                match context.InFlightLoads.TryGetValue moduleName with
+                | true, current when current = pending -> context.InFlightLoads.Remove moduleName |> ignore
                 | _ -> ()
 
                 return loaded |> Result.map Some

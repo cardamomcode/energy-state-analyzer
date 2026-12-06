@@ -114,14 +114,14 @@ let private analyzeActiveEditor () : Task<unit> =
                     ->
                     ()
                 | Error analysisError ->
-                    console.error ("Error loading grammar:", analysisErrorMessage analysisError)
+                    console.error ("Error loading analysis module:", analysisErrorMessage analysisError)
                     applyDecorations editor current.Decorations []
                     updateProblemsPanel current.Diagnostics document []
                 | Ok None ->
                     console.log ("⚠️ Unsupported language: " + documentLanguageId document)
                     clearIgnored editor current
                 | Ok(Some loaded) ->
-                    console.log ("📄 Analyzing " + loaded.Adapter.Id + " file: " + documentFileName document)
+                    console.log ("📄 Analyzing " + loaded.ModuleName + " file: " + documentFileName document)
                     let violations = analyzeDocument loaded document |> violationsOrNotify current
                     console.log ("🔍 Found " + string<int> violations.Length + " energy violations")
                     applyDecorations editor current.Decorations violations
@@ -180,20 +180,16 @@ let private subscribeEvents context =
     |> addSubscription context
 
     onDidCloseTextDocument workspace (fun document ->
-        if Map.containsKey (documentLanguageId document) Energy.Languages.Registry.languages then
+        if Map.containsKey (documentLanguageId document) moduleNames then
             state
             |> Option.iter (fun current -> deleteDiagnostics current.Diagnostics (documentUri document)))
     |> addSubscription context
 
-/// Initialize tree-sitter, create activation-owned caches and presentation handles, register commands and
+/// Create activation-owned caches and presentation handles, register commands and
 /// event subscriptions, then request initial analysis. Failures propagate to the caller, and resources
 /// created before a failure are not rolled back.
 let private start (context: obj) : Task<unit> =
     task {
-        console.log ("🔧 Initializing Parser...")
-        do! initializeParser ()
-        console.log ("✅ Parser initialized")
-
         let grammar =
             {
                 ExtensionPath = extensionPath context
