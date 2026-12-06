@@ -6,7 +6,7 @@
 //!
 //! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
 //! the JSON report, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and the nesting,
-//! cyclomatic, cognitive, parameter-count, magic, opaque-boolean, and inversion rules with their settings from flags and
+//! cyclomatic, cognitive, parameter-count, magic, opaque-boolean, inversion, and match-opportunity rules with their settings from flags and
 //! `.esaconfig.json`, for Python. Everything else of the reference command line is refused by name
 //! with exit code 2, as is a run that selects a rule without a detector, and a file in a language
 //! without detectors yet fails the run with exit code 1; nothing is ever skipped silently.

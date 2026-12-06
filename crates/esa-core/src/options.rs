@@ -188,6 +188,9 @@ impl MagicStringOptions {
     }
 }
 
+/// A chain is worth a match statement from three branches on.
+const DEFAULT_MATCH_MIN_BRANCHES: i64 = 3;
+
 /// Whether the opaque-boolean rule looks at test files.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct OpaqueBooleanOptions {
@@ -205,6 +208,8 @@ pub struct Options {
     pub magic_number: MagicNumberOptions,
     pub magic_string: MagicStringOptions,
     pub opaque_boolean: OpaqueBooleanOptions,
+    /// The fewest branches of an if/else-if chain that the match-opportunity rule reports.
+    pub match_min_branches: i64,
 }
 
 impl Default for Options {
@@ -219,6 +224,7 @@ impl Default for Options {
             magic_number: MagicNumberOptions::default(),
             magic_string: MagicStringOptions::default(),
             opaque_boolean: OpaqueBooleanOptions::default(),
+            match_min_branches: DEFAULT_MATCH_MIN_BRANCHES,
         }
     }
 }

@@ -1,8 +1,8 @@
 {
   "filePath": "typescript/matchOpportunity.ts",
-  "score": 102,
+  "score": 103,
   "counts": {
-    "low": 7,
+    "low": 8,
     "medium": 8,
     "high": 7
   },
@@ -10,10 +10,19 @@
     "cognitive": 3,
     "complexity": 3,
     "magic": 7,
+    "match-opportunity": 1,
     "nesting": 6,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 14,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

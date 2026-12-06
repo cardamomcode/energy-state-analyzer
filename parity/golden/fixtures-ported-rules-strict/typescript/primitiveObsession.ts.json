@@ -1,8 +1,8 @@
 {
   "filePath": "typescript/primitiveObsession.ts",
-  "score": 85,
+  "score": 86,
   "counts": {
-    "low": 1,
+    "low": 2,
     "medium": 12,
     "high": 4
   },
@@ -10,10 +10,19 @@
     "cognitive": 4,
     "complexity": 4,
     "magic": 1,
+    "match-opportunity": 1,
     "nesting": 2,
     "parameters": 6
   },
   "violations": [
+    {
+      "line": 12,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

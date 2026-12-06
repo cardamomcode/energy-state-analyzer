@@ -1,16 +1,33 @@
 {
   "filePath": "fsharp/CyclomaticComplexity.fs",
-  "score": 17,
+  "score": 19,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 2,
     "high": 1
   },
   "byType": {
     "cognitive": 1,
-    "complexity": 2
+    "complexity": 2,
+    "match-opportunity": 2
   },
   "violations": [
+    {
+      "line": 7,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 11-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 16-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 21,
       "column": 0,

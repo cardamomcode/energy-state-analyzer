@@ -102,7 +102,7 @@ const ROOT: Entry = Entry::Section(&[
         ]),
     ),
     (
-        "matchOpportunity",
+        MATCH_OPPORTUNITY_KEY,
         Entry::Section(&[("minBranches", Entry::Value(Kind::Integer))]),
     ),
     (
@@ -136,7 +136,9 @@ const COGNITIVE_KEY: &str = "cognitiveComplexity";
 const PARAMETER_COUNT_KEY: &str = "parameterCount";
 const MAGIC_NUMBER_KEY: &str = "magicNumber";
 const MAGIC_STRING_KEY: &str = "magicString";
-const PORTED_KEYS: [&str; 7] = [
+const MATCH_OPPORTUNITY_KEY: &str = "matchOpportunity";
+const PORTED_KEYS: [&str; 8] = [
+    MATCH_OPPORTUNITY_KEY,
     MAGIC_NUMBER_KEY,
     MAGIC_STRING_KEY,
     SCHEMA_KEY,
@@ -273,6 +275,11 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         cognitive: thresholds(COGNITIVE_KEY, defaults.cognitive),
         parameter_count: thresholds(PARAMETER_COUNT_KEY, defaults.parameter_count),
         magic_number: defaults.magic_number.clone().allowing(allowed_numbers),
+        match_min_branches: sections
+            .get(MATCH_OPPORTUNITY_KEY)
+            .and_then(|section| section.get("minBranches"))
+            .and_then(integer)
+            .unwrap_or(defaults.match_min_branches),
         magic_string: MagicStringOptions {
             min_duplicates: magic_string("minDuplicates")
                 .and_then(integer)
@@ -367,12 +374,13 @@ mod tests {
 
     #[test]
     fn a_valid_section_for_an_unported_detector_is_refused_by_name() {
-        let problems =
-            options_from(&json!({ "matchOpportunity": { "minBranches": 7 }, "coherence": null }))
-                .unwrap_err();
+        let problems = options_from(
+            &json!({ "errorShadowing": { "recoveryBlock": { "maxLines": 7 } }, "coherence": null }),
+        )
+        .unwrap_err();
         assert_eq!(
             problems,
-            ["\"matchOpportunity\" is not supported by the native analyzer yet"]
+            ["\"errorShadowing\" is not supported by the native analyzer yet"]
         );
     }
 
