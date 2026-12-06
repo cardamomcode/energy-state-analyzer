@@ -34,18 +34,51 @@ Releases are driven entirely by CI — there's nothing to run locally:
 3. Merging that PR triggers the release job, which packages the extension once
    and publishes that VSIX to the VS Code Marketplace (`vsce publish`) and to
    [Open VSX](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer)
-   (`ovsx publish`), runs `npm publish` (so the headless CLI is installable via
-   `npx energy-state-analyzer` without cloning the repo), then tags the commit
-   and creates a GitHub release.
+   (`ovsx publish`), then tags the commit and creates a GitHub release.
 4. A second job then builds the native analyzer (`esa`) for six platforms
    (`.github/workflows/native-binaries.yml`) and attaches one archive per platform,
    each with a `.sha256` file, to that GitHub release: `esa-<rust target>.tar.gz`, or
    `.zip` for Windows. A platform that fails does not undo the release; re-run the
    failed job and it attaches what is missing.
+5. A third job publishes to npm (`npm/publish-packages.sh`): first one package per
+   platform holding the native analyzer (`energy-state-analyzer-<os>-<cpu>`), then
+   the main package with those six as optional dependencies, so the headless CLI is
+   installable via `npx energy-state-analyzer`. A version already published is
+   skipped, so the job can be re-run.
 
 To preview what the next release PR would contain without pushing anything,
 run `just shipit` locally (requires `dotnet tool restore` once, and a `GH_TOKEN`
 env var with repo access).
+
+## Native npm packages
+
+The main package's command (`npm/cli.js`) runs the native analyzer when the package
+for the machine's platform is installed, and the JavaScript analyzer in
+`dist/cli.js` otherwise. npm installs a platform package only where its `os`, `cpu`
+and `libc` fit, and carries on when one cannot be fetched.
+
+npm's trusted publishing works only for a package that already exists, so each of
+the six platform packages needs one manual publish. Until then the npm job
+publishes the main package, fails, and names the packages it could not publish;
+installs fall back to the JavaScript analyzer. To do the first publish, after a
+release whose native archives are attached:
+
+```sh
+VERSION="$(node -p "require('./package.json').version")"   # on that release's commit
+gh release download "v$VERSION" --pattern 'esa-*' --dir /tmp/esa-archives
+node npm/build-packages.mjs /tmp/esa-archives /tmp/esa-packages
+for package in /tmp/esa-packages/*/; do (cd "$package" && npm publish); done
+```
+
+Then, for each of the six packages, register the trusted publisher at npmjs.com →
+the package → Settings → Trusted publishing, with the same values as the main
+package (below). From the next release on, CI publishes all seven.
+
+The optional dependencies are added to `package.json` on the release runner
+(`node npm/build-packages.mjs --add-dependencies`) and are never committed:
+`npm ci` in this repository would otherwise need platform packages of a version
+not yet released. `npm/check-packages.sh` installs the packages as a user would
+and checks the command; CI runs it when `npm/` changes.
 
 ## Prerequisites
 

@@ -49,6 +49,7 @@ Cargo.lock
 
 # The command-line analyzer and its parser runtime ship in the npm package, not in the extension.
 dist/cli.js
+npm/**
 dist/*.wasm
 action.yml
 

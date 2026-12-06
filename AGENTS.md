@@ -168,6 +168,12 @@ exactly when its output equals the golden files.
   for Linux, macOS, and Windows on x86-64 and ARM64, and `crates/esa-cli/pack-binary.sh` tries and
   packs each. It runs after a release, and on pull requests that change either file. The Linux
   binaries are built in the manylinux_2_28 image and need glibc 2.28.
+- **npm packages.** The npm command is `npm/cli.js`: it runs the native analyzer from the
+  platform package (`energy-state-analyzer-<os>-<cpu>`) when one is installed, and `dist/cli.js`
+  otherwise. `npm/build-packages.mjs` builds the platform packages from the release archives,
+  `npm/publish-packages.sh` publishes them, and `npm/check-packages.sh` installs and tries them.
+  The platform packages are optional dependencies added at release, never committed
+  (`RELEASING.md`). Development and the parity harness keep calling `node dist/cli.js` directly.
 - A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
   ported; the golden files are never edited to fit the port.
 
