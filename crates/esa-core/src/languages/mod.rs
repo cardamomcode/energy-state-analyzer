@@ -176,6 +176,10 @@ pub struct LanguageAdapter {
     /// The `else if` branches a conditional holds as direct children, in a grammar that has such
     /// branch nodes.
     pub else_if_branches: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
+    /// Node kinds that refer to a variable, such as a name or a member access.
+    pub variable_reference_kinds: &'static [&'static str],
+    /// Whether this node is a literal the language accepts as a match or switch case.
+    pub is_match_case_literal: fn(Node) -> bool,
     pub is_boolean_literal: fn(Node) -> bool,
     /// Whether this node is passed to a call by position, without a name or label at the call site.
     pub is_positional_call_argument: fn(Node) -> bool,

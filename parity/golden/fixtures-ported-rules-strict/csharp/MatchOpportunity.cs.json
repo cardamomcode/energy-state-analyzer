@@ -1,8 +1,8 @@
 {
   "filePath": "csharp/MatchOpportunity.cs",
-  "score": 105,
+  "score": 106,
   "counts": {
-    "low": 10,
+    "low": 11,
     "medium": 8,
     "high": 7
   },
@@ -10,10 +10,19 @@
     "cognitive": 3,
     "complexity": 3,
     "magic": 10,
+    "match-opportunity": 1,
     "nesting": 6,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 18,
+      "column": 8,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

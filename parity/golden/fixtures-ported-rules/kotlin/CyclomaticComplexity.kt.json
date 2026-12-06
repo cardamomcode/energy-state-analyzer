@@ -1,17 +1,34 @@
 {
   "filePath": "kotlin/CyclomaticComplexity.kt",
-  "score": 168,
+  "score": 170,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 6,
     "high": 16
   },
   "byType": {
     "cognitive": 1,
     "complexity": 2,
+    "match-opportunity": 2,
     "nesting": 19
   },
   "violations": [
+    {
+      "line": 10,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 11-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 16-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 37,
       "column": 0,

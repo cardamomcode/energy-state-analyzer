@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/AnonymousCallableAnalysis.fs",
-  "score": 358,
+  "score": 360,
   "counts": {
-    "low": 48,
+    "low": 50,
     "medium": 37,
     "high": 18
   },
@@ -10,10 +10,27 @@
     "cognitive": 6,
     "complexity": 5,
     "magic": 48,
+    "match-opportunity": 2,
     "nesting": 35,
     "parameters": 9
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 8,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 11-way if/elif chain all branch on 'value'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 8,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 16-way if/elif chain all branch on 'value'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 29,

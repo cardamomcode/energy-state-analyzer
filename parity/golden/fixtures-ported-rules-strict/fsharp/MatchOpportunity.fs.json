@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/MatchOpportunity.fs",
-  "score": 87,
+  "score": 88,
   "counts": {
-    "low": 7,
+    "low": 8,
     "medium": 11,
     "high": 4
   },
@@ -10,10 +10,19 @@
     "cognitive": 3,
     "complexity": 3,
     "magic": 7,
+    "match-opportunity": 1,
     "nesting": 6,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 11,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

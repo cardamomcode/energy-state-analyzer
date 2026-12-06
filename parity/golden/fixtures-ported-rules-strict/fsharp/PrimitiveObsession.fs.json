@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/PrimitiveObsession.fs",
-  "score": 187,
+  "score": 189,
   "counts": {
-    "low": 9,
+    "low": 11,
     "medium": 31,
     "high": 6
   },
@@ -10,10 +10,27 @@
     "cognitive": 9,
     "complexity": 9,
     "magic": 9,
+    "match-opportunity": 2,
     "nesting": 4,
     "parameters": 15
   },
   "violations": [
+    {
+      "line": 17,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 's'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

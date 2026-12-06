@@ -1,8 +1,8 @@
 {
   "filePath": "cpp/match_opportunity.cpp",
-  "score": 164,
+  "score": 165,
   "counts": {
-    "low": 9,
+    "low": 10,
     "medium": 14,
     "high": 11
   },
@@ -10,10 +10,19 @@
     "cognitive": 5,
     "complexity": 5,
     "magic": 9,
+    "match-opportunity": 1,
     "nesting": 10,
     "parameters": 5
   },
   "violations": [
+    {
+      "line": 14,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

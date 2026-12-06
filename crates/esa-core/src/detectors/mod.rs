@@ -8,6 +8,7 @@ pub mod cyclomatic;
 pub mod inversion;
 pub mod magic_number;
 pub mod magic_string;
+pub mod match_opportunity;
 pub mod nesting;
 pub mod opaque_boolean;
 pub mod parameter_count;
@@ -29,10 +30,14 @@ pub struct Detector {
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
 /// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting, in that order; a ported detector takes its place in that sequence.
-pub const DETECTORS: [Detector; 8] = [
+pub const DETECTORS: [Detector; 9] = [
     Detector {
         rule: Rule::OpaqueBoolean,
         run: opaque_boolean::opaque_boolean,
+    },
+    Detector {
+        rule: Rule::MatchOpportunity,
+        run: match_opportunity::match_opportunity,
     },
     Detector {
         rule: Rule::Inversion,

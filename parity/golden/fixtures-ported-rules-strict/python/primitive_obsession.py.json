@@ -1,8 +1,8 @@
 {
   "filePath": "python/primitive_obsession.py",
-  "score": 104,
+  "score": 105,
   "counts": {
-    "low": 4,
+    "low": 5,
     "medium": 16,
     "high": 4
   },
@@ -10,9 +10,18 @@
     "cognitive": 5,
     "complexity": 5,
     "magic": 4,
+    "match-opportunity": 1,
     "parameters": 10
   },
   "violations": [
+    {
+      "line": 12,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,
