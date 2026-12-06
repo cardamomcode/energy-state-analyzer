@@ -90,6 +90,16 @@ pub fn cpp_findings(
     findings_in(Grammar::Cpp, "module.cpp", detector, source, options)
 }
 
+/// The findings of one detector for Erlang source in a file with a name no test-file rule
+/// matches.
+pub fn erlang_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    findings_in(Grammar::Erlang, "module.erl", detector, source, options)
+}
+
 fn findings_in(
     grammar: Grammar,
     file_name: &str,

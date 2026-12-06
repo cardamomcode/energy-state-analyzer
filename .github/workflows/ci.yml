@@ -78,7 +78,7 @@ jobs:
       - name: Check the native analyzer against the golden files
         run: |
           cargo build --quiet --release -p esa-cli
-          for language in python typescript tsx kotlin csharp cpp; do for case in fixtures fixtures-include-test-files fixtures-strict; do cargo run --quiet --release -p esa-parity -- check --case $case --only $language -- "$PWD/target/release/esa" || exit 1; done; done
+          for language in python typescript tsx kotlin csharp cpp erlang; do for case in fixtures fixtures-include-test-files fixtures-strict; do cargo run --quiet --release -p esa-parity -- check --case $case --only $language -- "$PWD/target/release/esa" || exit 1; done; done
 
   # F# analyzer check (fsharp-analyzers + G-Research rules), mirroring how Fable runs its own.
   # Soft-gated: the AnalyzeFSharpProject target ignores the CLI exit code, so the job succeeds

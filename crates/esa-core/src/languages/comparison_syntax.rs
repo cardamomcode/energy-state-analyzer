@@ -15,7 +15,8 @@ pub struct ComparisonOperators {
 }
 
 impl ComparisonOperators {
-    fn polarity(&self, operator: &str) -> Option<ComparisonPolarity> {
+    /// Which comparison an operator spelled `operator` makes, if any.
+    pub fn polarity(&self, operator: &str) -> Option<ComparisonPolarity> {
         if self.equal.contains(&operator) {
             Some(ComparisonPolarity::Equal)
         } else if self.not_equal.contains(&operator) {
