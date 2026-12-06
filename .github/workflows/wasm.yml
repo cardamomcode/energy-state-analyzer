@@ -1,0 +1,60 @@
+name: WebAssembly modules
+
+# decision: the modules are not rebuilt for every pull request. They are the same Rust source as
+# the native analyzer, which CI checks against the golden files each time; what can break only
+# here is the build for this target, a grammar pin, or the module interface. So this runs when
+# one of those changes, and on main so a break shows before a release. Keep the two path lists
+# the same.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - crates/esa-wasm/**
+      - crates/esa-grammars/**
+      - crates/esa-core/Cargo.toml
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/wasm.yml
+  push:
+    branches: [main]
+    paths:
+      - crates/esa-wasm/**
+      - crates/esa-grammars/**
+      - crates/esa-core/Cargo.toml
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/wasm.yml
+  workflow_dispatch:
+
+jobs:
+  modules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The grammars' C code is the slow part and changes only with a pin in Cargo.lock.
+      - name: Restore the cargo cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: wasm-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+
+      # The runner image ships clang, which compiles the grammars' C code for this target.
+      - name: Build the modules
+        run: |
+          rustup target add wasm32-unknown-unknown
+          ./crates/esa-wasm/build-modules.sh
+
+      - name: Check the modules against the native analyzer
+        run: |
+          cargo build --quiet --release -p esa-cli
+          node crates/esa-wasm/check-modules.mjs

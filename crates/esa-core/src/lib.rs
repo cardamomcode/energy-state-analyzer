@@ -14,6 +14,7 @@
 
 pub mod analyze;
 pub mod body_lines;
+pub mod config;
 pub mod detectors;
 pub mod languages;
 pub mod number;

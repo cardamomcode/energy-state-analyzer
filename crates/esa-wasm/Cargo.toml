@@ -1,0 +1,25 @@
+[package]
+name = "esa-wasm"
+version.workspace = true
+description = "The analysis core of Energy State Analyzer as a WebAssembly module, one language per build"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+esa-core = { path = "../esa-core", default-features = false }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[features]
+default = ["cpp", "csharp", "erlang", "fsharp", "kotlin", "python", "rust", "typescript"]
+cpp = ["esa-core/cpp"]
+csharp = ["esa-core/csharp"]
+erlang = ["esa-core/erlang"]
+fsharp = ["esa-core/fsharp"]
+kotlin = ["esa-core/kotlin"]
+python = ["esa-core/python"]
+rust = ["esa-core/rust"]
+typescript = ["esa-core/typescript"]

@@ -92,6 +92,16 @@ reference-parity:
     cargo build --quiet --release -p esa-cli
     ./parity/reference-parity.sh
 
+# Build the analysis core as WebAssembly modules, one per language, into target/wasm-modules/.
+# Needs `rustup target add wasm32-unknown-unknown` and a clang that can emit WebAssembly.
+wasm:
+    ./crates/esa-wasm/build-modules.sh
+
+# Check that the WebAssembly modules report what the native analyzer reports for every fixture.
+wasm-parity: wasm
+    cargo build --quiet --release -p esa-cli
+    node crates/esa-wasm/check-modules.mjs
+
 # Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
 # of every fixture, into the same trees as the bundled WebAssembly grammars.
 tree-parity:

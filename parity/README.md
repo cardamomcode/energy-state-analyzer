@@ -88,6 +88,13 @@ files cannot: error exits, messages on standard error, and Windows.
 On Windows both analyzers report paths with `\`, so neither matches the golden files, which were
 recorded on Linux. CI runs this comparison there (`native-windows` in `.github/workflows/ci.yml`).
 
+## The WebAssembly modules
+
+`just wasm-parity` builds the core as one WebAssembly module per language (`crates/esa-wasm`) and
+compares what the modules report for every fixture with what the native analyzer reports, for the
+options of the three whole-corpus `json` cases. The native analyzer is itself checked against the
+golden files, so agreement means the modules match them too.
+
 ## When a check fails
 
 If the change in output is intended, run `just parity-bless`, review the diff of `parity/golden/`

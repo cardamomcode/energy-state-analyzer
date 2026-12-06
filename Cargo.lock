@@ -69,6 +69,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "esa-wasm"
+version = "1.1.0"
+dependencies = [
+ "esa-core",
+ "serde_json",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
