@@ -7,3 +7,7 @@ fable-out/
 fable-tests/
 out/
 .probe/
+
+# Golden analyzer reports are pinned byte for byte, and Cargo build output is not ours.
+parity/golden/
+target/

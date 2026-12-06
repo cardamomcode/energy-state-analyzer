@@ -1,0 +1,569 @@
+{
+  "filePath": "cpp/cyclomatic_complexity.cpp",
+  "score": 193,
+  "counts": {
+    "low": 25,
+    "medium": 6,
+    "high": 16
+  },
+  "byType": {
+    "cognitive": 1,
+    "complexity": 2,
+    "magic": 23,
+    "nesting": 19,
+    "primitive-obsession": 2
+  },
+  "violations": [
+    {
+      "line": 10,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 11 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 16 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 7. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 8. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 9. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 11. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 7. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 8. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 9. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 36,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 11. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 12. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 13. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 14. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 15. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 16. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 16. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 26,
+          "weight": 1
+        },
+        {
+          "line": 27,
+          "weight": 1
+        },
+        {
+          "line": 28,
+          "weight": 1
+        },
+        {
+          "line": 29,
+          "weight": 1
+        },
+        {
+          "line": 30,
+          "weight": 1
+        },
+        {
+          "line": 31,
+          "weight": 1
+        },
+        {
+          "line": 32,
+          "weight": 1
+        },
+        {
+          "line": 33,
+          "weight": 1
+        },
+        {
+          "line": 34,
+          "weight": 1
+        },
+        {
+          "line": 35,
+          "weight": 1
+        },
+        {
+          "line": 36,
+          "weight": 1
+        },
+        {
+          "line": 37,
+          "weight": 1
+        },
+        {
+          "line": 38,
+          "weight": 1
+        },
+        {
+          "line": 39,
+          "weight": 1
+        },
+        {
+          "line": 40,
+          "weight": 1
+        },
+        {
+          "line": 41,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 10,
+          "weight": 1
+        },
+        {
+          "line": 11,
+          "weight": 2
+        },
+        {
+          "line": 12,
+          "weight": 3
+        },
+        {
+          "line": 13,
+          "weight": 4
+        },
+        {
+          "line": 14,
+          "weight": 5
+        },
+        {
+          "line": 15,
+          "weight": 6
+        },
+        {
+          "line": 16,
+          "weight": 7
+        },
+        {
+          "line": 17,
+          "weight": 8
+        },
+        {
+          "line": 18,
+          "weight": 9
+        },
+        {
+          "line": 19,
+          "weight": 10
+        },
+        {
+          "line": 20,
+          "weight": 11
+        }
+      ]
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 17. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 26,
+          "weight": 1
+        },
+        {
+          "line": 27,
+          "weight": 2
+        },
+        {
+          "line": 28,
+          "weight": 3
+        },
+        {
+          "line": 29,
+          "weight": 4
+        },
+        {
+          "line": 30,
+          "weight": 5
+        },
+        {
+          "line": 31,
+          "weight": 6
+        },
+        {
+          "line": 32,
+          "weight": 7
+        },
+        {
+          "line": 33,
+          "weight": 8
+        },
+        {
+          "line": 34,
+          "weight": 9
+        },
+        {
+          "line": 35,
+          "weight": 10
+        },
+        {
+          "line": 36,
+          "weight": 11
+        },
+        {
+          "line": 37,
+          "weight": 12
+        },
+        {
+          "line": 38,
+          "weight": 13
+        },
+        {
+          "line": 39,
+          "weight": 14
+        },
+        {
+          "line": 40,
+          "weight": 15
+        },
+        {
+          "line": 41,
+          "weight": 16
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "column": 9,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 9,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 7. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 8. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 9. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 10. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 9,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 9,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 7. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 8. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 9. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 36,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 10. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 11. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 12. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 13. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 14. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 9,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 15. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

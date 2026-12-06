@@ -1,0 +1,12 @@
+[package]
+name = "esa-parity"
+version = "0.0.0"
+description = "Golden-file parity harness for Energy State Analyzer implementations"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+similar = "2"

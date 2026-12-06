@@ -1,0 +1,38 @@
+{
+  "filePath": "python/opaque_boolean.py",
+  "score": 3,
+  "counts": {
+    "low": 3,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "opaque-boolean": 3
+  },
+  "violations": [
+    {
+      "line": 8,
+      "column": 15,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'False' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 31,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'True' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 32,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'False' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with a keyword argument — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    }
+  ]
+}

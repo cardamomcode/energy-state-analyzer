@@ -41,3 +41,10 @@ AGENTS.md
 Directory.Build.props
 Directory.Build.targets
 .markdownlint*
+
+# Rust workspace and the parity harness with its golden files are contributor tooling.
+crates/**
+parity/**
+target/**
+Cargo.toml
+Cargo.lock

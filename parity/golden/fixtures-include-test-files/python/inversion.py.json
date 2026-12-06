@@ -1,0 +1,55 @@
+{
+  "filePath": "python/inversion.py",
+  "score": 11,
+  "counts": {
+    "low": 3,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 2,
+    "magic": 3
+  },
+  "violations": [
+    {
+      "line": 11,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 24,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

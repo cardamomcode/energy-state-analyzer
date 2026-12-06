@@ -1,0 +1,22 @@
+{
+  "filePath": "python/coherence/wildcard_import.py",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1
+  },
+  "violations": [
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "Import scope pollution: a wildcard import makes an entire external scope available without qualification (example.services). Prefer explicit imports so symbol origins and collisions remain visible.",
+      "hotspots": []
+    }
+  ]
+}

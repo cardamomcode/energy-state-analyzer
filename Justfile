@@ -75,6 +75,26 @@ fsharp-scan-main *args:
 test:
     npm test
 
+# Compare the analyzer's output over every case in parity/cases.json with parity/golden/. With no
+# arguments it checks the Node CLI in dist/ (rebuilt only when missing). Arguments are forwarded to
+# the harness. Examples: `just parity --only python`,
+# `just parity -- /abs/path/to/other-analyzer`.
+parity *args:
+    @if [ ! -d dist ]; then echo "just parity: building the CLI first…"; npm run compile; fi
+    cargo run --quiet --release -p esa-parity -- check {{args}}
+
+# Rewrite parity/golden/ from the current Node CLI after an intended change in analyzer output.
+# Always rebuilds first so the golden files cannot come from a stale bundle. Review the diff.
+parity-bless:
+    npm run compile
+    cargo run --quiet --release -p esa-parity -- bless
+
+# Format, lint, and unit-test the Rust workspace
+rust-check:
+    cargo fmt --check
+    cargo clippy --all-targets -- -D warnings
+    cargo test
+
 # Production build + package into a .vsix via vsce
 pack:
     npm run package

@@ -1,0 +1,39 @@
+{
+  "filePath": "erlang/Primitive.erl",
+  "score": 3,
+  "counts": {
+    "low": 3,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 2,
+    "primitive-obsession": 1
+  },
+  "violations": [
+    {
+      "line": 6,
+      "column": 4,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'Mode' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 36,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    }
+  ]
+}

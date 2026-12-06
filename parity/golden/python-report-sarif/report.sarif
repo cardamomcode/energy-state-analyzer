@@ -1,0 +1,3631 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Energy State Analyzer",
+          "version": "<version>",
+          "informationUri": "https://github.com/cardamomcode/energy-state-analyzer",
+          "rules": [
+            {
+              "id": "ESA003",
+              "name": "Cognitive",
+              "shortDescription": {
+                "text": "Energy State Analyzer cognitive finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/cognitive-complexity.md"
+            },
+            {
+              "id": "ESA005",
+              "name": "Coherence",
+              "shortDescription": {
+                "text": "Energy State Analyzer coherence finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/file-coherence.md"
+            },
+            {
+              "id": "ESA002",
+              "name": "Complexity",
+              "shortDescription": {
+                "text": "Energy State Analyzer complexity finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/cyclomatic-complexity.md"
+            },
+            {
+              "id": "ESA013",
+              "name": "ErrorShadowing",
+              "shortDescription": {
+                "text": "Energy State Analyzer Broad Protected Scope finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/error-shadowing.md"
+            },
+            {
+              "id": "ESA008",
+              "name": "Inversion",
+              "shortDescription": {
+                "text": "Energy State Analyzer inversion finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/inversion-opportunities.md"
+            },
+            {
+              "id": "ESA011",
+              "name": "LogicalControlFlow",
+              "shortDescription": {
+                "text": "Energy State Analyzer logical-control-flow finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/logical-operator-control-flow.md"
+            },
+            {
+              "id": "ESA010",
+              "name": "MatchOpportunity",
+              "shortDescription": {
+                "text": "Energy State Analyzer match-opportunity finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/match-opportunities.md"
+            },
+            {
+              "id": "ESA001",
+              "name": "Nesting",
+              "shortDescription": {
+                "text": "Energy State Analyzer nesting finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/excessive-nesting.md"
+            },
+            {
+              "id": "ESA017",
+              "name": "OversizedRecoveryBlock",
+              "shortDescription": {
+                "text": "Energy State Analyzer Oversized Recovery Block finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-recovery-block.md"
+            },
+            {
+              "id": "ESA007",
+              "name": "Parameters",
+              "shortDescription": {
+                "text": "Energy State Analyzer parameters finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/parameter-explosion.md"
+            },
+            {
+              "id": "ESA015",
+              "name": "ParseDontValidate",
+              "shortDescription": {
+                "text": "Energy State Analyzer parse-dont-validate finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/parse-dont-validate.md"
+            },
+            {
+              "id": "ESA009",
+              "name": "PrimitiveObsession",
+              "shortDescription": {
+                "text": "Energy State Analyzer primitive-obsession finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/primitive-obsession.md"
+            },
+            {
+              "id": "ESA016",
+              "name": "RecoveryDominance",
+              "shortDescription": {
+                "text": "Energy State Analyzer Recovery Dominance finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/recovery-dominance.md"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "ESA007",
+          "level": "warning",
+          "message": {
+            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 60,
+                  "startColumn": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "error",
+          "message": {
+            "text": "Parameter explosion: 9 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 63,
+                  "startColumn": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "warning",
+          "message": {
+            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 66,
+                  "startColumn": 34
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "error",
+          "message": {
+            "text": "High cognitive complexity: 66. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 5,
+                "weight": 1
+              },
+              {
+                "line": 6,
+                "weight": 2
+              },
+              {
+                "line": 7,
+                "weight": 3
+              },
+              {
+                "line": 8,
+                "weight": 4
+              },
+              {
+                "line": 9,
+                "weight": 5
+              },
+              {
+                "line": 10,
+                "weight": 6
+              },
+              {
+                "line": 11,
+                "weight": 7
+              },
+              {
+                "line": 12,
+                "weight": 8
+              },
+              {
+                "line": 13,
+                "weight": 9
+              },
+              {
+                "line": 14,
+                "weight": 10
+              },
+              {
+                "line": 15,
+                "weight": 11
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "error",
+          "message": {
+            "text": "High cognitive complexity: 136. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 20,
+                "weight": 1
+              },
+              {
+                "line": 21,
+                "weight": 2
+              },
+              {
+                "line": 22,
+                "weight": 3
+              },
+              {
+                "line": 23,
+                "weight": 4
+              },
+              {
+                "line": 24,
+                "weight": 5
+              },
+              {
+                "line": 25,
+                "weight": 6
+              },
+              {
+                "line": 26,
+                "weight": 7
+              },
+              {
+                "line": 27,
+                "weight": 8
+              },
+              {
+                "line": 28,
+                "weight": 9
+              },
+              {
+                "line": 29,
+                "weight": 10
+              },
+              {
+                "line": 30,
+                "weight": 11
+              },
+              {
+                "line": 31,
+                "weight": 12
+              },
+              {
+                "line": 32,
+                "weight": 13
+              },
+              {
+                "line": 33,
+                "weight": 14
+              },
+              {
+                "line": 34,
+                "weight": 15
+              },
+              {
+                "line": 35,
+                "weight": 16
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "warning",
+          "message": {
+            "text": "High cognitive complexity: 21. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 39,
+                  "startColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": [
+              {
+                "line": 40,
+                "weight": 1
+              },
+              {
+                "line": 41,
+                "weight": 2
+              },
+              {
+                "line": 42,
+                "weight": 3
+              },
+              {
+                "line": 43,
+                "weight": 4
+              },
+              {
+                "line": 44,
+                "weight": 5
+              },
+              {
+                "line": 45,
+                "weight": 6
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "error",
+          "message": {
+            "text": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 49,
+                  "startColumn": 35
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 50,
+                "weight": 1
+              },
+              {
+                "line": 51,
+                "weight": 2
+              },
+              {
+                "line": 52,
+                "weight": 3
+              },
+              {
+                "line": 53,
+                "weight": 4
+              },
+              {
+                "line": 54,
+                "weight": 5
+              },
+              {
+                "line": 55,
+                "weight": 6
+              },
+              {
+                "line": 56,
+                "weight": 7
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA002",
+          "level": "warning",
+          "message": {
+            "text": "High cyclomatic complexity: 12. Consider breaking down this function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": [
+              {
+                "line": 5,
+                "weight": 1
+              },
+              {
+                "line": 6,
+                "weight": 2
+              },
+              {
+                "line": 7,
+                "weight": 3
+              },
+              {
+                "line": 8,
+                "weight": 4
+              },
+              {
+                "line": 9,
+                "weight": 5
+              },
+              {
+                "line": 10,
+                "weight": 6
+              },
+              {
+                "line": 11,
+                "weight": 7
+              },
+              {
+                "line": 12,
+                "weight": 8
+              },
+              {
+                "line": 13,
+                "weight": 9
+              },
+              {
+                "line": 14,
+                "weight": 10
+              },
+              {
+                "line": 15,
+                "weight": 11
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA002",
+          "level": "error",
+          "message": {
+            "text": "High cyclomatic complexity: 17. Consider breaking down this function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/anonymous_callable_analysis.py"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 20,
+                "weight": 1
+              },
+              {
+                "line": 21,
+                "weight": 2
+              },
+              {
+                "line": 22,
+                "weight": 3
+              },
+              {
+                "line": 23,
+                "weight": 4
+              },
+              {
+                "line": 24,
+                "weight": 5
+              },
+              {
+                "line": 25,
+                "weight": 6
+              },
+              {
+                "line": 26,
+                "weight": 7
+              },
+              {
+                "line": 27,
+                "weight": 8
+              },
+              {
+                "line": 28,
+                "weight": 9
+              },
+              {
+                "line": 29,
+                "weight": 10
+              },
+              {
+                "line": 30,
+                "weight": 11
+              },
+              {
+                "line": 31,
+                "weight": 12
+              },
+              {
+                "line": 32,
+                "weight": 13
+              },
+              {
+                "line": 33,
+                "weight": 14
+              },
+              {
+                "line": 34,
+                "weight": 15
+              },
+              {
+                "line": 35,
+                "weight": 16
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 6 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "warning",
+          "message": {
+            "text": "High cognitive complexity: 21. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": [
+              {
+                "line": 10,
+                "weight": 1
+              },
+              {
+                "line": 11,
+                "weight": 2
+              },
+              {
+                "line": 12,
+                "weight": 3
+              },
+              {
+                "line": 13,
+                "weight": 4
+              },
+              {
+                "line": 14,
+                "weight": 5
+              },
+              {
+                "line": 15,
+                "weight": 6
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "error",
+          "message": {
+            "text": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 22,
+                "weight": 1
+              },
+              {
+                "line": 23,
+                "weight": 2
+              },
+              {
+                "line": 24,
+                "weight": 3
+              },
+              {
+                "line": 25,
+                "weight": 4
+              },
+              {
+                "line": 26,
+                "weight": 5
+              },
+              {
+                "line": 27,
+                "weight": 6
+              },
+              {
+                "line": 28,
+                "weight": 7
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 5. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 5. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 27,
+                  "startColumn": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "error",
+          "message": {
+            "text": "Excessive nesting depth: 6. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_complexity.py"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cognitive_rules.py"
+                },
+                "region": {
+                  "startLine": 47,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import sprawl: 11 distinct modules beyond the standard library create a broad dependency surface. Most come from external (11). This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/absolute/__init__.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import sprawl: 11 distinct modules beyond the standard library create a broad dependency surface. This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/active/__init__.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/entropy_dump.py"
+                },
+                "region": {
+                  "startLine": 17,
+                  "startColumn": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'value: float' and 'low: float' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/entropy_dump.py"
+                },
+                "region": {
+                  "startLine": 58,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'low: float' and 'high: float' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/entropy_dump.py"
+                },
+                "region": {
+                  "startLine": 58,
+                  "startColumn": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/god_class.py"
+                },
+                "region": {
+                  "startLine": 36,
+                  "startColumn": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'number: str' and 'message: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/god_class.py"
+                },
+                "region": {
+                  "startLine": 63,
+                  "startColumn": 24
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import sprawl: 11 distinct modules beyond the standard library create a broad dependency surface. This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/implicit/__init__.py"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import member fan-out: 10 declarations from example.services enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/import_anchor.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import sprawl: 11 distinct modules beyond the standard library create a broad dependency surface. This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/many_imports.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import member fan-out: 10 declarations from example.services enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/member_fan_out.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import member fan-out: 11 declarations from pkg enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/narrow_imports.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "warning",
+          "message": {
+            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/overloads.py"
+                },
+                "region": {
+                  "startLine": 18,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "warning",
+          "message": {
+            "text": "Parameter explosion: 7 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/overloads.py"
+                },
+                "region": {
+                  "startLine": 20,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "warning",
+          "message": {
+            "text": "Parameter explosion: 8 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/overloads.py"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import member fan-out: 10 declarations from example.services enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/two_import_signals.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import sprawl: 12 distinct modules beyond the standard library create a broad dependency surface. Most come from app.core (6), vendor (5). This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/two_import_signals.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "error",
+          "message": {
+            "text": "Import member fan-out: 20 declarations from example.services enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/wide_fan_out.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "Import scope pollution: a wildcard import makes an entire external scope available without qualification (example.services). Prefer explicit imports so symbol origins and collisions remain visible."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/coherence/wildcard_import.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 11 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 16 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 37,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA010",
+          "level": "note",
+          "message": {
+            "text": "This 11-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA010",
+          "level": "note",
+          "message": {
+            "text": "This 16-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 37,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "warning",
+          "message": {
+            "text": "High cognitive complexity: 16. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 36,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": [
+              {
+                "line": 37,
+                "weight": 1
+              },
+              {
+                "line": 39,
+                "weight": 1
+              },
+              {
+                "line": 41,
+                "weight": 1
+              },
+              {
+                "line": 43,
+                "weight": 1
+              },
+              {
+                "line": 45,
+                "weight": 1
+              },
+              {
+                "line": 47,
+                "weight": 1
+              },
+              {
+                "line": 49,
+                "weight": 1
+              },
+              {
+                "line": 51,
+                "weight": 1
+              },
+              {
+                "line": 53,
+                "weight": 1
+              },
+              {
+                "line": 55,
+                "weight": 1
+              },
+              {
+                "line": 57,
+                "weight": 1
+              },
+              {
+                "line": 59,
+                "weight": 1
+              },
+              {
+                "line": 61,
+                "weight": 1
+              },
+              {
+                "line": 63,
+                "weight": 1
+              },
+              {
+                "line": 65,
+                "weight": 1
+              },
+              {
+                "line": 67,
+                "weight": 1
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA002",
+          "level": "warning",
+          "message": {
+            "text": "High cyclomatic complexity: 12. Consider breaking down this function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": [
+              {
+                "line": 10,
+                "weight": 1
+              },
+              {
+                "line": 12,
+                "weight": 2
+              },
+              {
+                "line": 14,
+                "weight": 2
+              },
+              {
+                "line": 16,
+                "weight": 2
+              },
+              {
+                "line": 18,
+                "weight": 2
+              },
+              {
+                "line": 20,
+                "weight": 2
+              },
+              {
+                "line": 22,
+                "weight": 2
+              },
+              {
+                "line": 24,
+                "weight": 2
+              },
+              {
+                "line": 26,
+                "weight": 2
+              },
+              {
+                "line": 28,
+                "weight": 2
+              },
+              {
+                "line": 30,
+                "weight": 2
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA002",
+          "level": "error",
+          "message": {
+            "text": "High cyclomatic complexity: 17. Consider breaking down this function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/cyclomatic_complexity.py"
+                },
+                "region": {
+                  "startLine": 36,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 37,
+                "weight": 1
+              },
+              {
+                "line": 39,
+                "weight": 2
+              },
+              {
+                "line": 41,
+                "weight": 2
+              },
+              {
+                "line": 43,
+                "weight": 2
+              },
+              {
+                "line": 45,
+                "weight": 2
+              },
+              {
+                "line": 47,
+                "weight": 2
+              },
+              {
+                "line": 49,
+                "weight": 2
+              },
+              {
+                "line": 51,
+                "weight": 2
+              },
+              {
+                "line": 53,
+                "weight": 2
+              },
+              {
+                "line": 55,
+                "weight": 2
+              },
+              {
+                "line": 57,
+                "weight": 2
+              },
+              {
+                "line": 59,
+                "weight": 2
+              },
+              {
+                "line": 61,
+                "weight": 2
+              },
+              {
+                "line": 63,
+                "weight": 2
+              },
+              {
+                "line": 65,
+                "weight": 2
+              },
+              {
+                "line": 67,
+                "weight": 2
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA013",
+          "level": "error",
+          "message": {
+            "text": "Broad protected scope: 10 logical items (91%) of 11 function logical items. Narrow the protected region to operations this boundary can recover from."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/error_shadowing_recovery_heavy.py"
+                },
+                "region": {
+                  "startLine": 56,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 9 logical items (50%) of 18 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/error_shadowing_recovery_heavy.py"
+                },
+                "region": {
+                  "startLine": 74,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Flag argument: boolean parameter 'verbose' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/flag_argument.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/flag_argument.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Flag argument: boolean parameter 'rounded' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/flag_argument.py"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 51
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion.py"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion.py"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 67,
+                  "startColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 78,
+                  "startColumn": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 85,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 102,
+                  "startColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 109,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 140,
+                  "startColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/inversion_feedback.py"
+                },
+                "region": {
+                  "startLine": 89,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA011",
+          "level": "note",
+          "message": {
+            "text": "If-statement disguised as '&&'. Consider an explicit if-statement instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/logical_control_flow.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA011",
+          "level": "note",
+          "message": {
+            "text": "If-statement disguised as '||'. Consider an explicit if-statement instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/logical_control_flow.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (completed, failed, queued). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string.py"
+                },
+                "region": {
+                  "startLine": 24,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/match_opportunity.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA010",
+          "level": "note",
+          "message": {
+            "text": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/match_opportunity.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 11,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA003",
+          "level": "error",
+          "message": {
+            "text": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": [
+              {
+                "line": 22,
+                "weight": 1
+              },
+              {
+                "line": 23,
+                "weight": 2
+              },
+              {
+                "line": 24,
+                "weight": 3
+              },
+              {
+                "line": 25,
+                "weight": 4
+              },
+              {
+                "line": 26,
+                "weight": 5
+              },
+              {
+                "line": 27,
+                "weight": 6
+              },
+              {
+                "line": 28,
+                "weight": 7
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 5. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 27,
+                  "startColumn": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "error",
+          "message": {
+            "text": "Excessive nesting depth: 6. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA001",
+          "level": "warning",
+          "message": {
+            "text": "Excessive nesting depth: 4. Consider extracting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/nesting.py"
+                },
+                "region": {
+                  "startLine": 39,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "warning",
+          "message": {
+            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parameter_count.py"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA007",
+          "level": "error",
+          "message": {
+            "text": "Parameter explosion: 9 parameters. Consider using objects or builder pattern."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parameter_count.py"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 22
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 29,
+                  "startColumn": 22
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 35,
+                  "startColumn": 22
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 41,
+                  "startColumn": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 45,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 51,
+                  "startColumn": 22
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 58,
+                  "startColumn": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 24,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 67,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 80,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 87,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 92,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 98,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 125,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 132,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 139,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA015",
+          "level": "note",
+          "message": {
+            "text": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 168,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 52,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/parse_dont_validate.py"
+                },
+                "region": {
+                  "startLine": 114,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 13,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 24,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 40,
+                  "startColumn": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 45,
+                  "startColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 50,
+                  "startColumn": 40
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA010",
+          "level": "note",
+          "message": {
+            "text": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 13,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA013",
+          "level": "error",
+          "message": {
+            "text": "Broad protected scope: 8 logical items (89%) of 9 function logical items. Narrow the protected region to operations this boundary can recover from."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "error",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (71%) of 7 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 17,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 41,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 53,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "error",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (83%) of 6 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 66,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 121,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 207,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 257,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 235,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 286,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 365,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 393,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 415,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 437,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA017",
+          "level": "warning",
+          "message": {
+            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 465,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (50%) of 10 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 503,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "error",
+          "message": {
+            "text": "Recovery/cleanup dominance: 7 logical items (70%) of 10 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 519,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "high",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA013",
+          "level": "warning",
+          "message": {
+            "text": "Broad protected scope: 8 logical items (50%) of 16 function logical items. Narrow the protected region to operations this boundary can recover from."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 547,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 8 logical items (50%) of 16 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_rules.py"
+                },
+                "region": {
+                  "startLine": 547,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        }
+      ]
+    }
+  ]
+}

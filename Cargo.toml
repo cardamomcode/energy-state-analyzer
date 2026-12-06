@@ -1,0 +1,8 @@
+[workspace]
+resolver = "3"
+members = ["crates/esa-parity"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+publish = false

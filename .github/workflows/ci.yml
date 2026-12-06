@@ -56,6 +56,18 @@ jobs:
       - name: Build extension and CLI
         run: npm run compile
 
+      # The runner image ships a stable Rust toolchain; the parity harness needs nothing newer.
+      - name: Check the Rust workspace
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+      # Fails when the CLI built above prints anything other than what parity/golden/ records. After
+      # an intended output change, run `just parity-bless` and commit the updated golden files.
+      - name: Check output parity with the golden files
+        run: cargo run --quiet --release -p esa-parity -- check
+
   # F# analyzer check (fsharp-analyzers + G-Research rules), mirroring how Fable runs its own.
   # Soft-gated: the AnalyzeFSharpProject target ignores the CLI exit code, so the job succeeds
   # whenever analysis runs and produces a SARIF -- findings never fail the build. It fails loudly

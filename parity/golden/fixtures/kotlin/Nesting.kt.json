@@ -1,0 +1,117 @@
+{
+  "filePath": "kotlin/Nesting.kt",
+  "score": 46,
+  "counts": {
+    "low": 0,
+    "medium": 7,
+    "high": 2
+  },
+  "byType": {
+    "cognitive": 1,
+    "inversion": 3,
+    "nesting": 5
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 28,
+          "weight": 1
+        },
+        {
+          "line": 29,
+          "weight": 2
+        },
+        {
+          "line": 30,
+          "weight": 3
+        },
+        {
+          "line": 31,
+          "weight": 4
+        },
+        {
+          "line": 32,
+          "weight": 5
+        },
+        {
+          "line": 33,
+          "weight": 6
+        },
+        {
+          "line": 34,
+          "weight": 7
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
+      "column": 24,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 28,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 52,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "filePath": "kotlin/coherence/EntropyDump.kt",
+  "score": 13,
+  "counts": {
+    "low": 1,
+    "medium": 3,
+    "high": 0
+  },
+  "byType": {
+    "magic": 1,
+    "primitive-obsession": 3
+  },
+  "violations": [
+    {
+      "line": 15,
+      "column": 14,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'to: String' and 'body: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 10,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'value: Double' and 'low: Double' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 25,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'low: Double' and 'high: Double' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 20,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0.2. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

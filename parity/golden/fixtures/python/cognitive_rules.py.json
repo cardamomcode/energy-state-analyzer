@@ -1,0 +1,22 @@
+{
+  "filePath": "python/cognitive_rules.py",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 1
+  },
+  "violations": [
+    {
+      "line": 46,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    }
+  ]
+}

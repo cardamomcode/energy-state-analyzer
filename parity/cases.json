@@ -1,0 +1,15 @@
+{
+  "cases": [
+    { "name": "fixtures", "corpus": "src/test/fixtures", "report": "json" },
+    {
+      "name": "fixtures-include-test-files",
+      "corpus": "src/test/fixtures",
+      "report": "json",
+      "args": ["--include-test-files"]
+    },
+    { "name": "fixtures-report-md", "corpus": "src/test/fixtures", "report": "md" },
+    { "name": "python-report-human", "corpus": "src/test/fixtures", "paths": ["python"], "report": "human" },
+    { "name": "python-report-sarif", "corpus": "src/test/fixtures", "paths": ["python"], "report": "sarif" },
+    { "name": "scan-walk", "corpus": "tests/scan-fixtures", "report": "json" }
+  ]
+}
