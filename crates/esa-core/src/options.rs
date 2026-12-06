@@ -113,14 +113,91 @@ const DEFAULT_COGNITIVE: Thresholds = Thresholds {
     high: 25,
 };
 
-/// Everything a run's detectors read besides the source.
+/// Values so common as structure that a literal of them needs no name.
+pub const STRUCTURAL_NUMBERS: [f64; 4] = [0.0, 1.0, -1.0, 2.0];
+
+/// What the magic-number rule exempts and whether it looks at test files.
+///
+/// invariant: `allowlist` always holds `STRUCTURAL_NUMBERS`; a project adds to them and cannot
+/// remove them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MagicNumberOptions {
+    /// Values that are never reported, compared exactly.
+    pub allowlist: Vec<f64>,
+    pub include_test_files: bool,
+}
+
+impl Default for MagicNumberOptions {
+    fn default() -> Self {
+        Self {
+            allowlist: STRUCTURAL_NUMBERS.to_vec(),
+            include_test_files: false,
+        }
+    }
+}
+
+impl MagicNumberOptions {
+    /// These options with a project's values added to the allowlist, each value once.
+    pub fn allowing(mut self, values: impl IntoIterator<Item = f64>) -> Self {
+        for value in values {
+            if !self.allowlist.contains(&value) {
+                self.allowlist.push(value);
+            }
+        }
+        self
+    }
+}
+
+/// String contents so common as structure that comparing against them needs no name.
+pub const STRUCTURAL_STRINGS: [&str; 3] = ["", "utf-8", "__main__"];
+/// A string is reported once it is compared or keyed against this many times in one file.
+const DEFAULT_MIN_DUPLICATES: i64 = 2;
+
+/// What the magic-string rule exempts, how often a string must recur, and whether it looks at
+/// test files.
+///
+/// invariant: `allowlist` always holds `STRUCTURAL_STRINGS`; a project adds to them and cannot
+/// remove them.
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MagicStringOptions {
+    pub min_duplicates: i64,
+    /// String contents that are never reported, compared exactly.
+    pub allowlist: Vec<String>,
+    pub include_test_files: bool,
+}
+
+impl Default for MagicStringOptions {
+    fn default() -> Self {
+        Self {
+            min_duplicates: DEFAULT_MIN_DUPLICATES,
+            allowlist: STRUCTURAL_STRINGS.map(str::to_owned).to_vec(),
+            include_test_files: false,
+        }
+    }
+}
+
+impl MagicStringOptions {
+    /// These options with a project's strings added to the allowlist, each string once.
+    pub fn allowing(mut self, values: impl IntoIterator<Item = String>) -> Self {
+        for value in values {
+            if !self.allowlist.contains(&value) {
+                self.allowlist.push(value);
+            }
+        }
+        self
+    }
+}
+
+/// Everything a run's detectors read besides the source.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Options {
     pub rules: RuleSelection,
     pub nesting: Thresholds,
     pub cyclomatic: Thresholds,
     pub cognitive: Thresholds,
     pub parameter_count: Thresholds,
+    pub magic_number: MagicNumberOptions,
+    pub magic_string: MagicStringOptions,
 }
 
 impl Default for Options {
@@ -132,6 +209,8 @@ impl Default for Options {
             cyclomatic: DEFAULT_CYCLOMATIC,
             cognitive: DEFAULT_COGNITIVE,
             parameter_count: DEFAULT_PARAMETER_COUNT,
+            magic_number: MagicNumberOptions::default(),
+            magic_string: MagicStringOptions::default(),
         }
     }
 }

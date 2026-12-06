@@ -1,14 +1,15 @@
 {
   "filePath": "python/magic_number.py",
-  "score": 44,
+  "score": 50,
   "counts": {
-    "low": 0,
+    "low": 6,
     "medium": 11,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
+    "magic": 6,
     "parameters": 7
   },
   "violations": [
@@ -66,6 +67,54 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 20,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1.08. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 50. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 15.75. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 39,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 18. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 768. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

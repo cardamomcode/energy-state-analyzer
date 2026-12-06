@@ -5,6 +5,7 @@
 
 pub mod cognitive_syntax;
 mod python;
+mod python_literals;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
@@ -50,6 +51,69 @@ pub struct CallableView<'tree> {
     pub parameters: Vec<Node<'tree>>,
 }
 
+/// The node kinds of constructs every grammar spells its own way. `None` where a grammar has no
+/// such construct.
+pub struct NodeKinds {
+    pub integer_literal: Option<&'static str>,
+    pub float_literal: Option<&'static str>,
+    pub assignment: Option<&'static str>,
+    pub expression_statement: Option<&'static str>,
+    /// The root of a file.
+    pub module: Option<&'static str>,
+    pub export_statement: Option<&'static str>,
+    pub string_literal: Option<&'static str>,
+    pub comment: Option<&'static str>,
+}
+
+/// One direct equality or inequality comparison, with both operands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EqualityComparison<'tree> {
+    pub left: Node<'tree>,
+    pub right: Node<'tree>,
+    pub polarity: ComparisonPolarity,
+}
+
+/// Whether a comparison tests for equality (`==`) or inequality (`!=`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ComparisonPolarity {
+    Equal,
+    NotEqual,
+}
+
+/// One membership test of a value against a literal collection of strings, such as Python's
+/// `x in ("a", "b")`, with the strings' contents.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MembershipComparison<'tree> {
+    pub left: Node<'tree>,
+    pub values: Vec<String>,
+}
+
+/// Where a grammar places literals inside the patterns of a match or switch.
+///
+/// A literal is a case pattern when its ancestors, climbing only through `wrappers`, reach a node
+/// for which `is_pattern_slot(parent, child)` accepts the last climbed child as an arm's pattern.
+///
+/// invariant: `is_pattern_slot` rejects guards and arm bodies, so a result string never counts as
+/// a case pattern.
+pub struct CasePatternSyntax {
+    pub wrappers: &'static [&'static str],
+    pub is_pattern_slot: fn(Node, Node) -> bool,
+}
+
+/// How a grammar spells a method call with arguments, for recognizing `map.get("key")`.
+pub struct KeyLookupSyntax {
+    pub call: &'static str,
+    pub argument_list: &'static str,
+    /// The kind that wraps each argument, in a grammar that wraps them.
+    pub argument_item: Option<&'static str>,
+    /// The name of the method a call invokes on a receiver; `None` for a free function call.
+    pub method_name: fn(Node, &ParsedSource) -> Option<String>,
+    /// The most arguments a key lookup may have.
+    pub max_arguments: usize,
+    /// Argument kinds that make a call something other than a plain key lookup.
+    pub disqualifying_arguments: &'static [&'static str],
+}
+
 /// What the detectors need to know about one grammar.
 ///
 /// decision: a struct of data and plain functions, one static value per grammar — detectors stay
@@ -57,6 +121,19 @@ pub struct CallableView<'tree> {
 /// invariant: a hook with nothing to report returns `None`, an empty list, or `false`; it never
 /// guesses. Hooks that read source text take the parsed source, because node offsets index it.
 pub struct LanguageAdapter {
+    pub kinds: NodeKinds,
+    /// Node kinds that index or key into a value; a literal directly inside one is a position, not
+    /// a quantity.
+    pub subscript_kinds: &'static [&'static str],
+    /// The text of a numeric literal as plain decimal digits where the grammar's spelling allows
+    /// it, for example without a type suffix.
+    pub numeric_literal_text: fn(Node, &ParsedSource) -> String,
+    /// Whether the grammar uses this numeric literal as structure and not as a value.
+    pub is_structural_number: fn(Node, &ParsedSource) -> bool,
+    /// Whether this node marks everything inside it as a named compile-time constant.
+    pub is_explicit_constant: fn(Node, &ParsedSource) -> bool,
+    /// Whether this node is the default value of a parameter.
+    pub is_default_parameter_value: fn(Node) -> bool,
     /// Node kinds that open one more level of control-flow nesting.
     pub nesting_control_kinds: &'static [&'static str],
     /// Node kinds that are a decision for cyclomatic complexity, boolean operators excluded.
@@ -80,6 +157,19 @@ pub struct LanguageAdapter {
     /// The node's cognitive role, when it has one.
     pub cognitive_structure:
         for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CognitiveStructure<'tree>>,
+    /// Whether a string literal is a template: it interpolates values or is the receiver of a
+    /// formatting operation.
+    pub is_formatted_or_interpolated_string: fn(Node, &ParsedSource) -> bool,
+    /// The equality and inequality comparisons this node makes directly. A list, because a chained
+    /// comparison such as Python's `a == b != c` is one node holding two.
+    pub equality_comparisons:
+        for<'tree> fn(Node<'tree>, &ParsedSource) -> Vec<EqualityComparison<'tree>>,
+    /// The membership tests against literal string collections this node makes directly.
+    pub membership_comparisons:
+        for<'tree> fn(Node<'tree>, &ParsedSource) -> Vec<MembershipComparison<'tree>>,
+    pub case_patterns: CasePatternSyntax,
+    /// `None` in a grammar where no call form is treated as a key lookup.
+    pub key_lookups: Option<KeyLookupSyntax>,
 }
 
 /// The adapter for a grammar, or `None` while the grammar has not been ported.

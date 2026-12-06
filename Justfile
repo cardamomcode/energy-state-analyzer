@@ -90,8 +90,9 @@ parity-bless:
     cargo run --quiet --release -p esa-parity -- bless
 
 # Check the native analyzer (crates/esa-cli) against the golden files, for the part of the reference
-# it implements so far: the cognitive, cyclomatic, nesting, and parameter-count rules, suppressions, and syntax errors,
-# for Python. Widen the cases and the directory here as detectors and languages are ported.
+# it implements so far: the cognitive, cyclomatic, magic, nesting, and parameter-count rules,
+# suppressions, and syntax errors, for Python. Widen the cases and the directory here as detectors
+# and languages are ported.
 native-parity:
     cargo build --quiet --release -p esa-cli
     cargo run --quiet --release -p esa-parity -- check --case fixtures-ported-rules --only python -- "{{justfile_directory()}}/target/release/esa"

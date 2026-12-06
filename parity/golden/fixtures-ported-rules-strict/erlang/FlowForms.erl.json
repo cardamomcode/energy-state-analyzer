@@ -1,14 +1,15 @@
 {
   "filePath": "erlang/FlowForms.erl",
-  "score": 20,
+  "score": 21,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 5,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
+    "magic": 1,
     "parameters": 1
   },
   "violations": [
@@ -18,6 +19,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 10,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1000. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

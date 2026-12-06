@@ -1,14 +1,15 @@
 {
   "filePath": "fsharp/ParseDontValidate.fs",
-  "score": 320,
+  "score": 321,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 80,
     "high": 0
   },
   "byType": {
     "cognitive": 25,
     "complexity": 25,
+    "magic": 1,
     "nesting": 2,
     "parameters": 28
   },
@@ -235,6 +236,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

@@ -1,14 +1,15 @@
 {
   "filePath": "cpp/parse_dont_validate.cpp",
-  "score": 276,
+  "score": 277,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 69,
     "high": 0
   },
   "byType": {
     "cognitive": 21,
     "complexity": 21,
+    "magic": 1,
     "nesting": 2,
     "parameters": 25
   },
@@ -211,6 +212,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

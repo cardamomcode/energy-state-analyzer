@@ -1,14 +1,15 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 80,
+  "score": 86,
   "counts": {
-    "low": 0,
+    "low": 6,
     "medium": 20,
     "high": 0
   },
   "byType": {
     "cognitive": 5,
     "complexity": 5,
+    "magic": 6,
     "parameters": 10
   },
   "violations": [
@@ -90,6 +91,54 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"queued\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"retries\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 21,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 61,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {

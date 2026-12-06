@@ -1,14 +1,15 @@
 {
   "filePath": "csharp/MatchOpportunity.cs",
-  "score": 95,
+  "score": 105,
   "counts": {
-    "low": 0,
+    "low": 10,
     "medium": 8,
     "high": 7
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "magic": 10,
     "nesting": 6,
     "parameters": 3
   },
@@ -35,6 +36,86 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 254. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 27,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 27,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 40,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 254. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 27,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 27,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 40,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

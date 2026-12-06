@@ -1,14 +1,15 @@
 {
   "filePath": "kotlin/parseDontValidate.kt",
-  "score": 308,
+  "score": 310,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 77,
     "high": 0
   },
   "byType": {
     "cognitive": 24,
     "complexity": 24,
+    "magic": 2,
     "nesting": 2,
     "parameters": 27
   },
@@ -227,6 +228,22 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 144,
+      "column": 26,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

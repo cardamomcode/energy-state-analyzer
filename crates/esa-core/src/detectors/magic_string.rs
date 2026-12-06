@@ -1,0 +1,312 @@
+//! # Magic string
+//!
+//! Reports string contents that a file compares or keys against repeatedly without naming them. A
+//! string counts where it decides something: as an operand of an equality, a member of a literal
+//! collection tested with `in`, a subscript key, a case pattern, or the key of a `get` lookup.
+//! Test files are left out unless the run includes them.
+
+use std::sync::LazyLock;
+
+use esa_grammars::Node;
+use regex::Regex;
+
+use crate::analyze::Document;
+use crate::languages::{CasePatternSyntax, KeyLookupSyntax};
+use crate::test_file::is_test_file;
+use crate::text::{utf16_length, without_delimiters};
+use crate::traversal::{Step, named_children, walk};
+use crate::violation::{Rule, Severity, Violation};
+
+/// The one receiver method whose string argument counts as a key lookup.
+///
+/// decision: only `get` — insert, remove, and contains-style names are less uniformly
+/// map-specific across libraries, and each extra name widens false positives.
+const KEY_LOOKUP_METHOD: &str = "get";
+/// How many ancestors up a comparison may sit from its literal operand.
+///
+/// decision: three, because adapters unwrap literal operands — some grammars wrap a literal in a
+/// constant node or nest it in a call's arguments. Operands are matched by node identity, so the
+/// wider search cannot match an unrelated comparison.
+const COMPARISON_ANCESTORS: usize = 3;
+/// Contents this short are never reported: a one-character string is punctuation, not a key.
+const LONGEST_EXEMPT_CONTENT: usize = 1;
+
+/// Spellings that read as a key, such as `type`, `content-type`, or `user.id`.
+///
+/// decision: a `get` call may also receive a URL, a path, or prose (`client.get("https://…")`), so
+/// only identifier-like spellings count as key lookups.
+static KEY_LIKE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[A-Za-z_][A-Za-z0-9_.-]*$").expect("the pattern is valid"));
+
+fn is_equality_operand(document: &Document, literal: Node) -> bool {
+    std::iter::successors(literal.parent(), Node::parent)
+        .take(COMPARISON_ANCESTORS)
+        .any(|candidate| {
+            (document.language.equality_comparisons)(candidate, document.parsed)
+                .iter()
+                .any(|comparison| comparison.left == literal || comparison.right == literal)
+        })
+}
+
+/// Whether the literal's grandparent tests membership in a collection holding this content.
+fn is_membership_value(document: &Document, literal: Node, content: &str) -> bool {
+    literal
+        .parent()
+        .and_then(|collection| collection.parent())
+        .is_some_and(|container| {
+            (document.language.membership_comparisons)(container, document.parsed)
+                .iter()
+                .any(|comparison| comparison.values.iter().any(|value| value == content))
+        })
+}
+
+fn is_subscript_key(document: &Document, literal: Node) -> bool {
+    literal
+        .parent()
+        .is_some_and(|parent| document.language.subscript_kinds.contains(&parent.kind()))
+}
+
+/// Whether the literal sits in the pattern of a match or switch arm, reached by climbing only
+/// through the grammar's pattern wrappers.
+fn is_case_pattern(syntax: &CasePatternSyntax, literal: Node) -> bool {
+    let mut child = literal;
+    while let Some(parent) = child.parent() {
+        if !syntax.wrappers.contains(&parent.kind()) {
+            return (syntax.is_pattern_slot)(parent, child);
+        }
+        child = parent;
+    }
+    false
+}
+
+/// Whether the literal is the first argument of a receiver `get` call with a key-like content, as
+/// in `map.get("key")`. Free function calls, later arguments, and calls with an argument kind the
+/// adapter disqualifies never count.
+fn is_key_lookup_argument(
+    document: &Document,
+    syntax: &KeyLookupSyntax,
+    literal: Node,
+    content: &str,
+) -> bool {
+    let item = match syntax.argument_item {
+        Some(wrapper_kind) => literal
+            .parent()
+            .filter(|wrapper| wrapper.kind() == wrapper_kind),
+        None => Some(literal),
+    };
+    let arguments = item
+        .and_then(|item| item.parent())
+        .filter(|list| list.kind() == syntax.argument_list);
+    let call = arguments
+        .and_then(|list| list.parent())
+        .filter(|call| call.kind() == syntax.call);
+    let (Some(item), Some(arguments), Some(call)) = (item, arguments, call) else {
+        return false;
+    };
+
+    let passed: Vec<Node> = named_children(arguments)
+        .into_iter()
+        .filter(|argument| Some(argument.kind()) != document.language.kinds.comment)
+        .collect();
+    KEY_LIKE.is_match(content)
+        && passed.len() <= syntax.max_arguments
+        && !passed
+            .iter()
+            .any(|argument| syntax.disqualifying_arguments.contains(&argument.kind()))
+        && passed.first() == Some(&item)
+        && (syntax.method_name)(call, document.parsed).as_deref() == Some(KEY_LOOKUP_METHOD)
+}
+
+fn is_decision_point(document: &Document, literal: Node, content: &str) -> bool {
+    let language = document.language;
+    is_equality_operand(document, literal)
+        || is_membership_value(document, literal, content)
+        || is_subscript_key(document, literal)
+        || is_case_pattern(&language.case_patterns, literal)
+        || language
+            .key_lookups
+            .as_ref()
+            .is_some_and(|syntax| is_key_lookup_argument(document, syntax, literal, content))
+}
+
+/// The content of a string literal that decides something and is not exempt.
+///
+/// A literal is exempt when it stands alone as a statement (a docstring), when it is a template,
+/// when its content is on the allowlist, or when its content is at most one character.
+fn decision_string(document: &Document, node: Node) -> Option<String> {
+    let language = document.language;
+    if Some(node.kind()) != language.kinds.string_literal {
+        return None;
+    }
+    let text = document.parsed.text_of(node);
+    let content = without_delimiters(&text).unwrap_or(text);
+
+    let standalone = node
+        .parent()
+        .is_some_and(|parent| Some(parent.kind()) == language.kinds.expression_statement);
+    let exempt = standalone
+        || (language.is_formatted_or_interpolated_string)(node, document.parsed)
+        || document.options.magic_string.allowlist.contains(&content)
+        || utf16_length(&content) <= LONGEST_EXEMPT_CONTENT;
+    (!exempt && is_decision_point(document, node, &content)).then_some(content)
+}
+
+/// Report each string content that decides something at least `min_duplicates` times in the file,
+/// once, at its first occurrence and with its count, at low severity.
+///
+/// invariant: findings are ordered by first occurrence, and occurrences are counted by exact
+/// content.
+/// invariant: a test file yields nothing unless the options include test files.
+pub fn magic_string(document: &Document) -> Vec<Violation> {
+    let options = &document.options.magic_string;
+    if !options.include_test_files && is_test_file(document.file_name) {
+        return Vec::new();
+    }
+
+    // Each distinct content with its first node and its count, in order of first occurrence.
+    let mut groups: Vec<(String, Node, i64)> = Vec::new();
+    for step in walk(document.parsed.tree().root_node()) {
+        let Step::Enter(node) = step else { continue };
+        let Some(content) = decision_string(document, node) else {
+            continue;
+        };
+        match groups.iter_mut().find(|(seen, _, _)| *seen == content) {
+            Some((_, _, count)) => *count += 1,
+            None => groups.push((content, node, 1)),
+        }
+    }
+
+    groups
+        .into_iter()
+        .filter(|(_, _, count)| *count >= options.min_duplicates)
+        .map(|(content, first, count)| {
+            let start = document.parsed.start_of(first);
+            Violation {
+                line: start.line,
+                column: start.column,
+                rule: Rule::Magic,
+                severity: Severity::Low,
+                message: format!(
+                    "Magic string: \"{content}\" is compared/keyed against directly {count} time(s). Consider extracting to a named constant or enum."
+                ),
+                hotspots: Vec::new(),
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::detectors::test_support::{python_findings, python_findings_in};
+    use crate::options::Options;
+
+    /// The reported contents with their counts and the line of the first occurrence.
+    fn reported(source: &str) -> Vec<(String, i64, usize)> {
+        python_findings(magic_string, source, &Options::default())
+            .into_iter()
+            .map(|finding| {
+                let content = finding.message.split('"').nth(1).unwrap().to_owned();
+                (content, finding.number(), finding.line)
+            })
+            .collect()
+    }
+
+    fn contents(source: &str) -> Vec<String> {
+        reported(source)
+            .into_iter()
+            .map(|(content, _, _)| content)
+            .collect()
+    }
+
+    #[test]
+    fn a_string_compared_twice_is_reported_once_at_its_first_occurrence() {
+        let source = "def f(s):\n    if s == \"open\":\n        pass\n    return \"open\" != s\n";
+        let found = python_findings(magic_string, source, &Options::default());
+
+        assert_eq!(
+            (found[0].line, found[0].column, found[0].severity),
+            (1, 12, Severity::Low)
+        );
+        assert_eq!(
+            found[0].message,
+            "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum."
+        );
+        assert_eq!(found.len(), 1);
+    }
+
+    #[test]
+    fn a_single_use_and_a_string_that_decides_nothing_are_not_reported() {
+        assert!(
+            contents("def f(s):\n    print(\"open\", \"open\")\n    return s == \"open\"\n")
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn membership_subscripts_case_patterns_and_get_keys_all_count() {
+        let source = "def f(s, d):\n    if s in (\"kind\", \"other\"):\n        pass\n    d[\"kind\"]\n    match s:\n        case \"kind\" | \"other\":\n            pass\n    return d.get(\"kind\", 0)\n";
+        assert_eq!(
+            reported(source),
+            [("kind".to_owned(), 4, 1), ("other".to_owned(), 2, 1)]
+        );
+    }
+
+    #[test]
+    fn a_membership_collection_with_a_non_string_or_a_not_in_test_does_not_count() {
+        assert!(
+            contents(
+                "def f(s):\n    return s in (\"aa\", 1) or s in (\"aa\", 2) or s not in (\"aa\",)\n"
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_get_call_counts_only_for_a_key_like_first_argument_of_a_method() {
+        let keyed = "def f(d):\n    return d.get(\"user.id\") or d.get(\"user.id\", None)\n";
+        let not_keys = "def f(c, get):\n    c.get(\"/api/x\")\n    c.get(\"/api/x\")\n    get(\"name\")\n    get(\"name\")\n    c.get(1, \"late\")\n    c.get(2, \"late\")\n    c.get(\"kw\", default=1)\n    c.get(\"kw\", default=1)\n";
+
+        assert_eq!(contents(keyed), ["user.id"]);
+        assert!(contents(not_keys).is_empty());
+    }
+
+    #[test]
+    fn templates_allowlisted_contents_and_single_characters_are_exempt() {
+        let source = "def f(s, n):\n    a = s == \"utf-8\" or s == \"utf-8\"\n    b = s == \",\" or s == \",\"\n    c = s == f\"{n}x\" or s == f\"{n}x\"\n    d = s == \"%s!\" % n or s == \"%s!\" % n\n    return s == \"{}!\".format(n) or s == \"{}!\".format(n)\n";
+        assert!(contents(source).is_empty());
+    }
+
+    #[test]
+    fn a_chained_comparison_counts_each_string_operand() {
+        assert_eq!(
+            contents("def f(a, b):\n    return a == \"mid\" != b or \"mid\" == a\n"),
+            ["mid"]
+        );
+    }
+
+    #[test]
+    fn the_threshold_and_allowlist_come_from_the_options() {
+        let source = "def f(s):\n    return s == \"once\" or s == \"twice\" or s == \"twice\"\n";
+        let mut options = Options::default();
+        options.magic_string.min_duplicates = 1;
+        options.magic_string.allowlist.push("twice".to_owned());
+
+        let found = python_findings(magic_string, source, &options);
+        assert_eq!(found.len(), 1);
+        assert!(found[0].message.contains("\"once\""));
+    }
+
+    #[test]
+    fn a_test_file_is_skipped_unless_test_files_are_included() {
+        let source = "def f(s):\n    return s == \"open\" or s == \"open\"\n";
+        let mut options = Options::default();
+        assert!(python_findings_in("test_state.py", magic_string, source, &options).is_empty());
+
+        options.magic_string.include_test_files = true;
+        assert_eq!(
+            python_findings_in("test_state.py", magic_string, source, &options).len(),
+            1
+        );
+    }
+}

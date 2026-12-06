@@ -1,14 +1,15 @@
 {
   "filePath": "rust/inline_tests.rs",
-  "score": 56,
+  "score": 66,
   "counts": {
-    "low": 0,
+    "low": 10,
     "medium": 14,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
+    "magic": 10,
     "parameters": 10
   },
   "violations": [
@@ -90,6 +91,86 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"ready\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"shared\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 43. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 44. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 48,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 45. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 55,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 46. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 60,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 47. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

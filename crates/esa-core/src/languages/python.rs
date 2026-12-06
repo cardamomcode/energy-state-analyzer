@@ -5,12 +5,20 @@
 use esa_grammars::{Node, ParsedSource};
 
 use super::cognitive_syntax::classify;
-use super::{BooleanOperator, CallableView, CognitiveStructure, LanguageAdapter};
+use super::python_literals::{
+    ATTRIBUTE, CALL, STRING, equality_comparisons, is_aliased_literal_type,
+    is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
+};
+use super::{
+    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, KeyLookupSyntax,
+    LanguageAdapter, NodeKinds,
+};
 use crate::traversal::{children, named_children};
 
 const FUNCTION_DEFINITION: &str = "function_definition";
 const LAMBDA: &str = "lambda";
 const MATCH_STATEMENT: &str = "match_statement";
+const CASE_CLAUSE: &str = "case_clause";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
 const FALLBACK_CASE: &str = "case _";
 const PARAMETER_KINDS: [&str; 4] = [
@@ -21,6 +29,21 @@ const PARAMETER_KINDS: [&str; 4] = [
 ];
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
+    kinds: NodeKinds {
+        integer_literal: Some("integer"),
+        float_literal: Some("float"),
+        assignment: Some("assignment"),
+        expression_statement: Some("expression_statement"),
+        module: Some("module"),
+        export_statement: None,
+        string_literal: Some(STRING),
+        comment: Some("comment"),
+    },
+    subscript_kinds: &["subscript"],
+    numeric_literal_text: |node, parsed| parsed.text_of(node),
+    is_structural_number: |_, _| false,
+    is_explicit_constant: is_aliased_literal_type,
+    is_default_parameter_value,
     nesting_control_kinds: &[
         "if_statement",
         "for_statement",
@@ -44,6 +67,39 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause,
     cyclomatic_branch_count,
     cognitive_structure,
+    is_formatted_or_interpolated_string,
+    equality_comparisons,
+    membership_comparisons,
+    case_patterns: CasePatternSyntax {
+        wrappers: &[
+            "case_pattern",
+            "union_pattern",
+            "tuple_pattern",
+            "list_pattern",
+            "dict_pattern",
+            "class_pattern",
+            "keyword_pattern",
+            "as_pattern",
+        ],
+        is_pattern_slot: |parent, child| {
+            parent.kind() == CASE_CLAUSE && child.kind() == "case_pattern"
+        },
+    },
+    // decision: a second argument is allowed because `d.get(key, default)` is Python's idiomatic
+    // defaulted lookup.
+    key_lookups: Some(KeyLookupSyntax {
+        call: CALL,
+        argument_list: "argument_list",
+        argument_item: None,
+        method_name: |call, parsed| {
+            call.child_by_field_name("function")
+                .filter(|callee| callee.kind() == ATTRIBUTE)
+                .and_then(|callee| callee.child_by_field_name("attribute"))
+                .map(|name| parsed.text_of(name))
+        },
+        max_arguments: 2,
+        disqualifying_arguments: &["keyword_argument", "list_splat", "dictionary_splat"],
+    }),
 };
 
 /// The explicit parameters in the first direct child of `node` with the kind `container`.
@@ -108,7 +164,7 @@ fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
     let cases: Vec<Node> = named_children(node)
         .into_iter()
         .flat_map(named_children)
-        .filter(|child| child.kind() == "case_clause")
+        .filter(|child| child.kind() == CASE_CLAUSE)
         .collect();
     let has_fallback = cases
         .iter()

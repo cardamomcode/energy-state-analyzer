@@ -1,14 +1,15 @@
 {
   "filePath": "python/inversion_feedback.py",
-  "score": 436,
+  "score": 439,
   "counts": {
-    "low": 0,
+    "low": 3,
     "medium": 28,
     "high": 36
   },
   "byType": {
     "cognitive": 15,
     "complexity": 15,
+    "magic": 3,
     "nesting": 20,
     "parameters": 14
   },
@@ -123,6 +124,30 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 102,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

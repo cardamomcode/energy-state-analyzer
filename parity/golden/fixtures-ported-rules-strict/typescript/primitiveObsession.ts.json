@@ -1,14 +1,15 @@
 {
   "filePath": "typescript/primitiveObsession.ts",
-  "score": 84,
+  "score": 85,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 12,
     "high": 4
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
+    "magic": 1,
     "nesting": 2,
     "parameters": 6
   },
@@ -59,6 +60,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

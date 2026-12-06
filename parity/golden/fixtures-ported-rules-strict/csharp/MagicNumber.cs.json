@@ -1,14 +1,15 @@
 {
   "filePath": "csharp/MagicNumber.cs",
-  "score": 28,
+  "score": 31,
   "counts": {
-    "low": 0,
+    "low": 3,
     "medium": 7,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
+    "magic": 3,
     "parameters": 3
   },
   "violations": [
@@ -34,6 +35,30 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 31,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1.08. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 50. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 36,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 15.75. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

@@ -63,17 +63,23 @@ This is how to measure progress one language at a time.
 ## The native analyzer
 
 `crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. `just native-parity` checks
-it against the golden files for the part it implements: currently the `fixtures-ported-rules` case
-(`--only cognitive,complexity,nesting,parameters`) and `fixtures-ported-rules-strict`, the same rules with
-thresholds low enough that almost every callable is reported, both narrowed to the Python fixtures.
-That covers the four rules with their hotspots, `esa-ignore` directives, syntax-error findings, the
-JSON report, and the scan itself.
+it against the golden files for the part it implements, narrowed to the Python fixtures:
+
+- `fixtures-ported-rules` runs the ported rules (`--only cognitive,complexity,magic,nesting,parameters`)
+  at default settings. The fixtures live under a `test` directory, so the literal rules skip them
+  here, which pins the test-file policy.
+- `fixtures-ported-rules-strict` runs the same rules with thresholds low enough that almost every
+  callable is reported, and with `--include-test-files`, so the literal rules report.
+
+Together they cover the rules with their hotspots, `esa-ignore` directives, syntax-error findings,
+the JSON report, and the scan itself.
 
 When a rule is ported, add it to the `--only` list of both cases (and its thresholds to the strict
 case), then run `just parity-bless`.
 
-A reference feature the port lacks is refused by name, and a file in a language without ported
-detectors fails the run, so every other case reports that it could not be run instead of passing
+A reference feature the port lacks is refused by name, including a rule without a detector unless
+`--only` or `--disable` leaves it out, and a file in a language without ported detectors fails the
+run, so every other case reports that it could not be run instead of passing
 with less analysis.
 
 ## When a check fails
