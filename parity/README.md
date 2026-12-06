@@ -63,7 +63,8 @@ This is how to measure progress one language at a time.
 ## The native analyzer
 
 `crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. Every rule is ported, for
-Python. `just native-parity` checks it against the golden files, narrowed to the Python fixtures:
+Python, TypeScript, and TSX. `just native-parity` checks it against the golden files, once for each
+of those languages' fixtures:
 
 - `fixtures` runs every rule at default settings. The fixtures live under a `test` directory, so
   the literal rules skip them here, and coherence reports on imports only, which pins the test-file
@@ -78,7 +79,7 @@ No case pins what coherence reports about a production file's functions and clas
 is under a `test` directory, where those checks do not run. The unit tests in
 `crates/esa-core/src/detectors/coherence/tests.rs` cover them.
 
-When a language is ported, widen the directory `just native-parity` and its CI step check.
+When a language is ported, add it to the languages `just native-parity` and its CI step check.
 
 A reference feature the port lacks is refused by name, and a file in a language without ported
 detectors fails the run, so every other case reports that it could not be run instead of passing

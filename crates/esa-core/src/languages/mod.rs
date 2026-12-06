@@ -4,9 +4,11 @@
 //! the facts the shared detectors ask for; it never infers meaning the syntax does not show.
 
 pub mod cognitive_syntax;
+pub mod comparison_syntax;
 mod python;
 pub mod standard_library;
 pub mod structure;
+mod typescript;
 pub mod validation_syntax;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
@@ -325,6 +327,15 @@ pub struct LanguageAdapter {
     pub boolean_label_advice: &'static str,
 }
 
+/// Whether `child` occupies the grammar field `field` of `parent`, a node of the kind
+/// `parent_kind`. A field may repeat; any of its occupants qualifies.
+pub fn field_pattern_slot(parent_kind: &str, field: &str, parent: Node, child: Node) -> bool {
+    parent.kind() == parent_kind
+        && parent
+            .children_by_field_name(field, &mut parent.walk())
+            .any(|slot| slot.id() == child.id())
+}
+
 /// The adapter for a grammar, or `None` while the grammar has not been ported.
 ///
 /// invariant: a host must treat `None` as a failure of the run. A file that was not analyzed is
@@ -332,9 +343,9 @@ pub struct LanguageAdapter {
 pub fn adapter_for(grammar: Grammar) -> Option<&'static LanguageAdapter> {
     match grammar {
         Grammar::Python => Some(&python::ADAPTER),
+        Grammar::TypeScript => Some(&typescript::ADAPTER),
+        Grammar::Tsx => Some(&typescript::TSX_ADAPTER),
         Grammar::FSharp
-        | Grammar::TypeScript
-        | Grammar::Tsx
         | Grammar::Kotlin
         | Grammar::Cpp
         | Grammar::CSharp
