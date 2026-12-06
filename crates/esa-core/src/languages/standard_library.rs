@@ -70,6 +70,15 @@ pub fn is_kotlin(source: &str) -> bool {
     is_under(&["kotlin", "java", "javax"], source)
 }
 
+/// Whether a namespace belongs to the .NET base class library or the F# core library. A
+/// `global.` qualifier is ignored wherever it stands.
+pub fn is_dotnet(source: &str) -> bool {
+    is_under(
+        &["System", "Microsoft.FSharp", "FSharp.Core"],
+        &source.replace("global.", ""),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -103,6 +112,21 @@ mod tests {
         }
         for source in ["kotlinx.coroutines", "javafx.scene", "com.kotlin", ""] {
             assert!(!is_kotlin(source), "{source}");
+        }
+    }
+
+    #[test]
+    fn a_dotnet_namespace_is_recognized_by_its_root_with_or_without_a_global_qualifier() {
+        for source in [
+            "System",
+            "System.Text.Json",
+            "global.System.IO",
+            "FSharp.Core",
+        ] {
+            assert!(is_dotnet(source), "{source}");
+        }
+        for source in ["Systems", "Microsoft.Extensions", "Newtonsoft.Json", ""] {
+            assert!(!is_dotnet(source), "{source}");
         }
     }
 }

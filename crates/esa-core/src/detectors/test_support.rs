@@ -72,6 +72,15 @@ pub fn kotlin_findings(
     findings_in(Grammar::Kotlin, "Module.kt", detector, source, options)
 }
 
+/// The findings of one detector for C# source in a file with a name no test-file rule matches.
+pub fn csharp_findings(
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    findings_in(Grammar::CSharp, "Module.cs", detector, source, options)
+}
+
 fn findings_in(
     grammar: Grammar,
     file_name: &str,
