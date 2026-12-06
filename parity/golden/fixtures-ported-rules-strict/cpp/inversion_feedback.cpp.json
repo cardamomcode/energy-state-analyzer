@@ -1,19 +1,68 @@
 {
   "filePath": "cpp/inversion_feedback.cpp",
-  "score": 491,
+  "score": 515,
   "counts": {
     "low": 3,
-    "medium": 32,
+    "medium": 38,
     "high": 40
   },
   "byType": {
     "cognitive": 16,
     "complexity": 16,
+    "inversion": 6,
     "magic": 3,
     "nesting": 25,
     "parameters": 15
   },
   "violations": [
+    {
+      "line": 82,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 16,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 132,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 143,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 182,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

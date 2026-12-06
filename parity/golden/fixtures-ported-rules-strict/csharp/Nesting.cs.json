@@ -1,19 +1,44 @@
 {
   "filePath": "csharp/Nesting.cs",
-  "score": 200,
+  "score": 212,
   "counts": {
     "low": 7,
-    "medium": 10,
+    "medium": 13,
     "high": 17
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
+    "inversion": 3,
     "magic": 7,
     "nesting": 15,
     "parameters": 4
   },
   "violations": [
+    {
+      "line": 5,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 52,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 74,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 7 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

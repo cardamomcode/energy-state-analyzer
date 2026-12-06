@@ -1,0 +1,30 @@
+{
+  "filePath": "csharp/ParseDontValidate.cs",
+  "score": 8,
+  "counts": {
+    "low": 0,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 2
+  },
+  "violations": [
+    {
+      "line": 44,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 110,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    }
+  ]
+}

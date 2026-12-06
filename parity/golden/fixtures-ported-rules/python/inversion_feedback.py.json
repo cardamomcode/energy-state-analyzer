@@ -1,15 +1,64 @@
 {
   "filePath": "python/inversion_feedback.py",
-  "score": 4,
+  "score": 28,
   "counts": {
     "low": 0,
-    "medium": 1,
+    "medium": 7,
     "high": 0
   },
   "byType": {
+    "inversion": 6,
     "nesting": 1
   },
   "violations": [
+    {
+      "line": 66,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 16,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 84,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 101,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 108,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 139,
+      "column": 12,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
     {
       "line": 88,
       "column": 20,

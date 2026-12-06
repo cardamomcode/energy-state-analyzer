@@ -3,6 +3,8 @@
 //! Decides from a path alone whether a file holds tests. The literal detectors use it to leave
 //! test code out unless a run asks for it.
 
+use crate::text::is_js_blank;
+
 /// The word that marks a test in a path segment or a file name.
 const TEST_WORD: &str = "test";
 /// The plural, which marks a test directory, and a test file only for Rust.
@@ -33,7 +35,7 @@ fn words(stem: &str) -> Vec<String> {
     }
     separated
         .split(WORD_SEPARATORS)
-        .filter(|word| !word.trim().is_empty())
+        .filter(|word| !is_js_blank(word))
         .map(str::to_lowercase)
         .collect()
 }
@@ -47,7 +49,7 @@ pub fn is_test_file(path: &str) -> bool {
     let normalized = path.replace('\\', "/");
     let segments: Vec<&str> = normalized
         .split('/')
-        .filter(|segment| !segment.trim().is_empty())
+        .filter(|segment| !is_js_blank(segment))
         .collect();
     let is_test_directory =
         |segment: &&str| matches!(segment.to_lowercase().as_str(), TEST_WORD | TESTS_WORD);

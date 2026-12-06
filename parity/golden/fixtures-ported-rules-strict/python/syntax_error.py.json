@@ -1,14 +1,15 @@
 {
   "filePath": "python/syntax_error.py",
-  "score": 63,
+  "score": 67,
   "counts": {
     "low": 1,
-    "medium": 2,
+    "medium": 3,
     "high": 6
   },
   "byType": {
     "cognitive": 1,
     "complexity": 1,
+    "inversion": 1,
     "nesting": 4,
     "parameters": 2,
     "syntax-error": 1
@@ -20,6 +21,14 @@
       "type": "syntax-error",
       "severity": "low",
       "message": "Syntax error: the parser could not read this file completely, starting here, so other findings may be missing. Fix the syntax and re-run. If this code compiles, the bundled grammar does not support the construct: add `esa-ignore: syntax-error` with a reason.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
       "hotspots": []
     },
     {

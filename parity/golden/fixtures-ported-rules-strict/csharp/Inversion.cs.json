@@ -1,19 +1,36 @@
 {
   "filePath": "csharp/Inversion.cs",
-  "score": 79,
+  "score": 87,
   "counts": {
     "low": 6,
-    "medium": 7,
+    "medium": 9,
     "high": 5
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
+    "inversion": 2,
     "magic": 6,
     "nesting": 3,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 16,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 4 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

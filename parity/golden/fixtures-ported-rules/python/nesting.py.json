@@ -1,16 +1,41 @@
 {
   "filePath": "python/nesting.py",
-  "score": 34,
+  "score": 46,
   "counts": {
     "low": 0,
-    "medium": 4,
+    "medium": 7,
     "high": 2
   },
   "byType": {
     "cognitive": 1,
+    "inversion": 3,
     "nesting": 5
   },
   "violations": [
+    {
+      "line": 2,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 20,
       "column": 0,

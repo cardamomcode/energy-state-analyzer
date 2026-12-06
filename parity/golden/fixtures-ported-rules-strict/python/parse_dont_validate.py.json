@@ -1,19 +1,36 @@
 {
   "filePath": "python/parse_dont_validate.py",
-  "score": 297,
+  "score": 305,
   "counts": {
     "low": 1,
-    "medium": 74,
+    "medium": 76,
     "high": 0
   },
   "byType": {
     "cognitive": 23,
     "complexity": 23,
+    "inversion": 2,
     "magic": 1,
     "nesting": 2,
     "parameters": 26
   },
   "violations": [
+    {
+      "line": 51,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 113,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 8,
       "column": 0,
