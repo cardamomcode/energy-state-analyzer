@@ -10,6 +10,7 @@ module Energy.Tests.ModuleReportTests
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
+open Energy.Core.AnalysisError
 open Energy.Core.Analyze
 open Energy.Core.Violation
 open Energy.Extension.ModuleReport

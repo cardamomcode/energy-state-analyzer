@@ -10,7 +10,7 @@ module Energy.Extension.ModuleAnalysis
 open Fable.Core.JS
 open Fable.Core.JsInterop
 
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.Paths
 open Energy.Extension.ConfigurationValues
 open Energy.Extension.LoadedLanguage
@@ -36,4 +36,3 @@ let analyzeSourceWith (settings: AnalysisSettings) (loaded: LoadedLanguage) file
     request loaded (requestText settings (Path fileName) source)
     |> Result.mapError (fun message -> AnalysisFailed(fileName, message))
     |> Result.bind (violationsFromResponse fileName)
-    |> Result.map (fun violations -> { Violations = violations })

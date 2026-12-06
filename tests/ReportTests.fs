@@ -15,6 +15,7 @@ open Scriptorium.Quill
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 open Energy.CliRuntime
+open Energy.Core.AnalysisError
 open Energy.Core.Analyze
 open Energy.Core.Report
 open Energy.Core.ReportDiff

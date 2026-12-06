@@ -1,8 +1,5 @@
 .vscode/**
 .devcontainer/**
-.vscode-test/**
-.vscode-test.mjs
-out/**
 src/**
 tests/**
 cli/**
@@ -12,14 +9,11 @@ fable-tests/**
 .config/**
 images/**
 webpack.config.js
-vsc-extension-quickstart.md
 Justfile
 RELEASING.md
 CLAUDE.md
-energy-state.md
 dist/extension.js
 dist/extension.js.map
-dist/tree-sitter.wasm
 **/*.fs
 **/*.fsproj
 **/bin/**
@@ -50,3 +44,15 @@ Cargo.lock
 
 # The analysis modules are the extension's; the CLI does not load them.
 modules/**
+
+# Local files and contributor tooling. out/ is where the TypeScript build once wrote; a checkout
+# may still hold one.
+out/**
+.claude/**
+.esaignore
+.gitattributes
+.prettierrc.json
+.vscodeignore
+lean-toolchain
+*.log
+.lean-out/**

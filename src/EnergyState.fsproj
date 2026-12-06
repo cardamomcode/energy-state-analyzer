@@ -12,6 +12,8 @@
          dependency-free leaf (all-primitive config defaults + the .esaconfig.json loader) that sits
          before Context, and TreeSitter precedes every module that reads it. -->
     <Compile Include="Core/Paths.fs" />
+    <Compile Include="Core/SupportedFiles.fs" />
+    <Compile Include="Core/AnalysisError.fs" />
     <Compile Include="Core/FsPath.fs" />
     <!-- NodeInterop sits after FsPath (it uses the shared filesystem bindings) and before Config/Cli
          callers that open it. It owns safe Node error conversion plus the child-process and JSON

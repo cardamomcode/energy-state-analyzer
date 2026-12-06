@@ -20,7 +20,7 @@ pub enum Grammar {
 
 /// File-name suffix to grammar.
 ///
-/// invariant: the same pairs as `suffixToLanguageId` in `src/Languages/Registry.fs`; a test
+/// invariant: the same pairs as `suffixToLanguageId` in `src/Core/SupportedFiles.fs`; a test
 /// compares the two while both exist.
 /// decision: C (`.c`, `.i`), CUDA, and Objective-C++ suffixes are absent on purpose — they are not
 /// routed to the C++ grammar.
@@ -199,11 +199,11 @@ mod tests {
     }
 
     /// Guards the two suffix tables against drifting apart while the F# registry exists. Delete
-    /// this test, not the table, when `src/Languages/Registry.fs` is retired.
+    /// this test, not the table, when `src/Core/SupportedFiles.fs` is retired.
     #[test]
     fn the_suffix_table_equals_the_reference_registry() {
         let registry =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/Languages/Registry.fs");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/Core/SupportedFiles.fs");
         let text = fs::read_to_string(registry).unwrap();
         let reference: BTreeSet<(String, String)> = text
             .lines()

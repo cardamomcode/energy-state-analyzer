@@ -9,7 +9,7 @@
 
 module Energy.Extension.Configuration
 
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Core.Config
 open Energy.Core.Paths
 open Energy.Extension.ConfigurationValues
@@ -79,9 +79,6 @@ let readAnalysisSettingsFor resource : Result<AnalysisSettings, AnalysisError> =
             Config = config
             Switches = ConfigurationValues.readSwitches (reader resource)
         })
-
-/// Read settings before a document is available, using the first workspace folder.
-let readAnalysisSettings () : Result<AnalysisSettings, AnalysisError> = readAnalysisSettingsFor null
 
 /// Read editor-only energy colors from the host settings.
 ///

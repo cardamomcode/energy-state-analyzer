@@ -13,6 +13,7 @@ open System.Collections.Generic
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
+open Energy.Core.AnalysisError
 open Energy.Core.Analyze
 open Energy.Core.FsPath
 open Energy.Core.Violation
@@ -52,7 +53,7 @@ let private loadOrFail languageId grammar =
 /// The types of the findings for source analyzed under the given settings.
 let private typesOf settings loaded fileName source =
     match analyzeSourceWith settings loaded fileName source with
-    | Ok result -> result.Violations |> List.map (fun violation -> violation.Type)
+    | Ok violations -> violations |> List.map (fun violation -> violation.Type)
     | Error error -> failwith (analysisErrorMessage error)
 
 let private pythonSource =

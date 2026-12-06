@@ -21,7 +21,7 @@ open System.Threading.Tasks
 
 open Fable.Core
 
-open Energy.Core.Analyze
+open Energy.Core.AnalysisError
 open Energy.Extension.Analysis
 open Energy.Extension.Configuration
 open Energy.Extension.Decorations

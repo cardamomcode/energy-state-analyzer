@@ -41,7 +41,8 @@ Lean contracts below have an explicit extraction and checking command.
 | Boundary | Responsibility and limits |
 | --- | --- |
 | [Config](../src/Core/Config.fs) | Defaults and project-file overlays; CLI flags and editor toggles are applied by their hosts. [ConfigSchema](../src/Core/ConfigSchema.fs) rejects unknown keys and wrongly typed values before the overlay. |
-| [Registry](../src/Languages/Registry.fs) | Editor language IDs and longest matching filename suffixes. |
+| [Registry](../src/Languages/Registry.fs) | Editor language IDs and their adapters. |
+| [SupportedFiles](../src/Core/SupportedFiles.fs) | Longest matching filename suffixes and the language each names. |
 | [LanguageAdapter](../src/Core/LanguageAdapter.fs) | Callable roles, branches, imports, recovery regions, and literal exemptions; views borrow a live tree. |
 | [TreeSitter](../src/Core/TreeSitter.fs) | Native runtime initialization, parsing, node access, and tree release. |
 | [Scan](../src/Core/Scan.fs) | Supported files, ignore patterns, limited wildcards, and deterministic path ordering. |
@@ -104,6 +105,7 @@ outcome, with helper contracts beside their definitions.
 
 ### src/Core
 
+- [AnalysisError.fs](../src/Core/AnalysisError.fs)
 - [Analyze.fs](../src/Core/Analyze.fs)
 - [BodyLines.fs](../src/Core/BodyLines.fs)
 - [CoherenceCollection.fs](../src/Core/CoherenceCollection.fs)
@@ -126,6 +128,7 @@ outcome, with helper contracts beside their definitions.
 - [ReportSarif.fs](../src/Core/ReportSarif.fs)
 - [RuleSelection.fs](../src/Core/RuleSelection.fs)
 - [Scan.fs](../src/Core/Scan.fs)
+- [SupportedFiles.fs](../src/Core/SupportedFiles.fs)
 - [Suppressions.fs](../src/Core/Suppressions.fs)
 - [SyntaxErrors.fs](../src/Core/SyntaxErrors.fs)
 - [TreeSitter.fs](../src/Core/TreeSitter.fs)

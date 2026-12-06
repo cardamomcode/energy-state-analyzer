@@ -1,17 +1,16 @@
 node_modules/
 dist/
+# Where the TypeScript build once wrote; a checkout may still hold one.
 out/
 bin/
 obj/
 fsharp-analyzer-reports/
 # Fable build output (JS target): the outDir holds our <name>.js + fable_modules/*.fs.js.
 fable_modules/
-spike-js/
 fable-out/
 fable-tests/
 .energy-state/
 *.vsix
-.vscode-test/
 *.log
 .DS_Store
 

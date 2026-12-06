@@ -13,7 +13,7 @@ open Fable.Core
 open Energy.Core.Esaignore
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Languages.Registry
+open Energy.Core.SupportedFiles
 
 /// Node bindings for reading a directory's typed entries, kept local to this module.
 ///
@@ -98,7 +98,7 @@ let rec private walkDirectory (directory: Path) ignore results =
                 files
             elif isDirectory entry then
                 walkDirectory fullPath ignore files
-            elif isFile entry && resolveLanguageForFile name |> Option.isSome then
+            elif isFile entry && languageIdForFile name |> Option.isSome then
                 fullPath :: files
             else
                 files)
@@ -169,7 +169,7 @@ let resolveSupportedFiles (inputs: string list) (rootDir: string) : Path list =
                     walkDirectory (Path path) ignore []
             elif
                 statIsFile stat
-                && resolveLanguageForFile path |> Option.isSome
+                && languageIdForFile path |> Option.isSome
                 && not (isPathIgnored (Path path) ignore)
             then
                 [ Path path ]
