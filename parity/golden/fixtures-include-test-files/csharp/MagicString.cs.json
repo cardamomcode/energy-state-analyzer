@@ -1,0 +1,47 @@
+{
+  "filePath": "csharp/MagicString.cs",
+  "score": 7,
+  "counts": {
+    "low": 3,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "magic": 3,
+    "primitive-obsession": 1
+  },
+  "violations": [
+    {
+      "line": 34,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'status: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 76,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    }
+  ]
+}

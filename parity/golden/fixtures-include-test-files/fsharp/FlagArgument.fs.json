@@ -1,0 +1,38 @@
+{
+  "filePath": "fsharp/FlagArgument.fs",
+  "score": 3,
+  "counts": {
+    "low": 3,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "primitive-obsession": 3
+  },
+  "violations": [
+    {
+      "line": 3,
+      "column": 42,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'verbose' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 40,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 54,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'rounded' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    }
+  ]
+}

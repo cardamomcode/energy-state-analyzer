@@ -1,0 +1,22 @@
+{
+  "filePath": "fsharp/coherence/SiblingImports.fs",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "Import scope sprawl: 12 modules are opened, including 7 siblings beneath Support. This is a name-resolution risk: opened values can shadow one another and their origin is unclear. Prefer explicit qualified access or a small named module alias; do not split a cohesive file merely to reduce the count.",
+      "hotspots": []
+    }
+  ]
+}

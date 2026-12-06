@@ -1,0 +1,62 @@
+{
+  "filePath": "python/magic_number.py",
+  "score": 6,
+  "counts": {
+    "low": 6,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 6
+  },
+  "violations": [
+    {
+      "line": 13,
+      "column": 20,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1.08. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 50. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 15.75. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 39,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 18. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 768. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

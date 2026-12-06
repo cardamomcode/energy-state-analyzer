@@ -1,0 +1,201 @@
+{
+  "filePath": "csharp/ParseDontValidate.cs",
+  "score": 53,
+  "counts": {
+    "low": 13,
+    "medium": 10,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 2,
+    "magic": 1,
+    "parse-dont-validate": 12,
+    "primitive-obsession": 8
+  },
+  "violations": [
+    {
+      "line": 8,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 26,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 18,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 20,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 49,
+      "column": 25,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 57,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 75,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 82,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 93,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 120,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 126,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 132,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 150,
+      "column": 4,
+      "type": "parse-dont-validate",
+      "severity": "low",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 110,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

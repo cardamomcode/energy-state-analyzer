@@ -1,0 +1,79 @@
+{
+  "filePath": "kotlin/MagicString.kt",
+  "score": 14,
+  "counts": {
+    "low": 6,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "magic": 6,
+    "primitive-obsession": 2
+  },
+  "violations": [
+    {
+      "line": 29,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'event: String' and 'other: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'status: String' and 'other: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"retries\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 74,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 51,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 55,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"tenant\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    }
+  ]
+}

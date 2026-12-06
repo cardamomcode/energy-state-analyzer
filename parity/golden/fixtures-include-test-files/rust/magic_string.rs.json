@@ -1,0 +1,70 @@
+{
+  "filePath": "rust/magic_string.rs",
+  "score": 7,
+  "counts": {
+    "low": 7,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 7
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"paused\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 35,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"analysis\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 24,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"draining\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 32,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"sealed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 65,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    }
+  ]
+}

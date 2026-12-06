@@ -1,0 +1,72 @@
+{
+  "filePath": "erlang/Adapter.erl",
+  "score": 10,
+  "counts": {
+    "low": 6,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "magic": 5,
+    "opaque-boolean": 1,
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 14,
+      "column": 34,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Erlang has no named arguments, so bind it to a named variable or macro — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 20. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 30. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 40. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

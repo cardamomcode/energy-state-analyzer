@@ -1,0 +1,38 @@
+{
+  "filePath": "cpp/opaque_boolean.cpp",
+  "score": 3,
+  "counts": {
+    "low": 3,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "opaque-boolean": 3
+  },
+  "violations": [
+    {
+      "line": 8,
+      "column": 15,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. C++ has no named arguments, so pass a named constant or a designated field of an aggregate — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 27,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. C++ has no named arguments, so pass a named constant or a designated field of an aggregate — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 28,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. C++ has no named arguments, so pass a named constant or a designated field of an aggregate — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    }
+  ]
+}

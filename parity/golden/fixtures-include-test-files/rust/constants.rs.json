@@ -1,0 +1,46 @@
+{
+  "filePath": "rust/constants.rs",
+  "score": 4,
+  "counts": {
+    "low": 4,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 4
+  },
+  "violations": [
+    {
+      "line": 11,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37u32. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37_i32. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3.14f64. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

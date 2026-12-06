@@ -1,0 +1,31 @@
+{
+  "filePath": "python/error_shadowing_recovery_heavy.py",
+  "score": 13,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 1
+  },
+  "byType": {
+    "error-shadowing": 1,
+    "recovery-dominance": 1
+  },
+  "violations": [
+    {
+      "line": 55,
+      "column": 4,
+      "type": "error-shadowing",
+      "severity": "high",
+      "message": "Broad protected scope: 10 logical items (91%) of 11 function logical items. Narrow the protected region to operations this boundary can recover from.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "medium",
+      "message": "Recovery/cleanup dominance: 9 logical items (50%) of 18 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    }
+  ]
+}

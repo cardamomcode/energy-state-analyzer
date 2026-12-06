@@ -25,6 +25,9 @@ just md-lint       # Check markdown formatting (CI check)
 just analyze       # Build, then run the F# CLI against src/ or supplied paths
 just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SARIF for CI
 just test          # Fable Scriptorium suite under Node
+just parity        # Compare CLI output over all fixtures with parity/golden/
+just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
+just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
 just pack          # Production bundles + .vsix
 just clean         # Generated outputs and packages
 ```
@@ -108,6 +111,16 @@ lead with the prose summary first, then the annotations — do not start the blo
 `decision:`/`invariant:`/`tradeoff:`/`assumption:`. Prose states **what** the definition does for
 its callers; directives constrain **how** it may be implemented and changed. Neither describes how
 the code works.
+
+### Output parity
+
+`parity/golden/` pins what the CLI prints for every fixture, in every report format; CI fails when
+the built CLI prints anything else. The harness is the Rust crate `crates/esa-parity`, and
+[`parity/README.md`](parity/README.md) describes the cases and golden layout. A change that alters
+findings, messages, scores, or report layout must run `just parity-bless` and commit the updated
+golden files; review that diff, because it is the complete list of what the change does to output.
+A new fixture needs the same step. The golden files are also the acceptance test for another
+implementation of the analyzer, so do not edit them by hand.
 
 ## Build and packaging
 
