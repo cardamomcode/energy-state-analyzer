@@ -79,6 +79,15 @@ the workspace version from `Cargo.toml`, which a test keeps equal to the version
 
 The port implements the whole reference command line; nothing is refused.
 
+## Comparing with the reference directly
+
+`just reference-parity` runs the native analyzer and the reference with the same command lines and
+compares standard output, standard error, and the exit code of each run. It covers what the golden
+files cannot: error exits, messages on standard error, and Windows.
+
+On Windows both analyzers report paths with `\`, so neither matches the golden files, which were
+recorded on Linux. CI runs this comparison there (`native-windows` in `.github/workflows/ci.yml`).
+
 ## When a check fails
 
 If the change in output is intended, run `just parity-bless`, review the diff of `parity/golden/`

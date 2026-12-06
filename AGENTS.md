@@ -29,6 +29,7 @@ just parity        # Compare CLI output over all fixtures with parity/golden/
 just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
 just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
 just native-parity # Check the native analyzer against the golden files it should already match
+just reference-parity # Compare the native analyzer with the reference run for run, on this platform
 just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
 just pack          # Production bundles + .vsix
 just clean         # Generated outputs and packages
@@ -152,6 +153,9 @@ exactly when its output equals the golden files.
 - **Nothing is skipped silently.** If the reference gains a flag, configuration key, report format,
   rule, or language before the port has it, the port refuses it by name (exit code `2`), so a
   native run never reports a file as clean without having analyzed it.
+- **Paths follow the platform.** A reported path uses the platform's separator, as the
+  reference's does; `.esaignore` patterns are matched against the slash-separated form. Go through
+  `crates/esa-cli/src/paths.rs`, and do not split a path on `/` elsewhere in `esa-cli`.
 - **One version.** The crates take the workspace version in `Cargo.toml`, which equals the version
   in `package.json`; a test in `crates/esa-cli` fails when they differ. Release tooling updates
   both (`RELEASING.md`).

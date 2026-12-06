@@ -7,12 +7,12 @@
 use std::cmp::Ordering;
 use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 
 use esa_core::Grammar;
 
 use crate::ignore::is_ignored;
-use crate::paths::{relative, resolve};
+use crate::paths::{relative, resolve, slash_separated};
 
 /// Directory names never walked into: dependencies, build output, caches, and environments.
 ///
@@ -46,7 +46,6 @@ const PRUNED_NAMES: [&str; 24] = [
 ];
 
 const WILDCARD: char = '*';
-const SEPARATOR: char = '/';
 const CURRENT_DIRECTORY: &str = ".";
 
 /// Whether an input is a wildcard pattern and not the name of a file or directory.
@@ -68,7 +67,8 @@ impl ScanRoot<'_> {
             .file_name()
             .map(|name| name.to_string_lossy())
             .unwrap_or_default();
-        is_ignored(&relative(self.directory, path), &name, self.ignore_patterns)
+        let relative = slash_separated(&relative(self.directory, path));
+        is_ignored(&relative, &name, self.ignore_patterns)
     }
 
     /// Every supported file beneath `directory`, in no particular order.
@@ -96,16 +96,18 @@ impl ScanRoot<'_> {
     /// its first `*`, kept when its path ends with the pattern's literal suffix.
     ///
     /// decision: only the form `dir/**/*.suffix` is meant. The directory is whatever precedes
-    /// the last `/` in front of the first `*` (the current directory without one), and the
+    /// the last separator in front of the first `*` (the current directory without one), and the
     /// suffix is whatever follows the last `*`. Nothing between the two is read, so no glob
     /// engine with semantics of its own is involved, and a compound suffix such as `.hpp.in`
     /// stays exact.
+    /// decision: the separator looked for is the platform's own, as in the reference. On Windows
+    /// a pattern spelled with `/` therefore names the current directory.
     /// invariant: the suffix filters only when it starts with a dot; it is compared without
     /// regard to letter case. A directory that does not exist yields nothing, and the directory
     /// itself is not tested against the ignore patterns.
     fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
         let first_star = pattern.find(WILDCARD).unwrap_or(pattern.len());
-        let directory = match pattern[..first_star].rfind(SEPARATOR) {
+        let directory = match pattern[..first_star].rfind(MAIN_SEPARATOR) {
             Some(end) => &pattern[..end],
             None => CURRENT_DIRECTORY,
         };
@@ -199,8 +201,13 @@ mod tests {
         supported_files(&inputs, &root)
             .unwrap()
             .iter()
-            .map(|file| relative(directory, file))
+            .map(|file| slash_separated(&relative(directory, file)))
             .collect()
+    }
+
+    /// A wildcard written with `/`, spelled with the platform's separator.
+    fn native(pattern: &str) -> String {
+        pattern.replace('/', std::path::MAIN_SEPARATOR_STR)
     }
 
     #[test]
@@ -270,7 +277,7 @@ mod tests {
                 "top.py",
             ],
         );
-        let found = |pattern: &str| scan(&directory, &[pattern], &["gen"]);
+        let found = |pattern: &str| scan(&directory, &[&native(pattern)], &["gen"]);
         assert_eq!(found("src/**/*.py"), ["src/a.py", "src/deep/b.PY"]);
         assert_eq!(found("*.py"), ["src/a.py", "src/deep/b.PY", "top.py"]);
         assert_eq!(found("src/*"), ["src/a.py", "src/c.ts", "src/deep/b.PY"]);
@@ -283,13 +290,23 @@ mod tests {
             "scan-wildcard-shape",
             &["src/a/x.py", "src/b/y.py", "src/b/z.ts"],
         );
-        let found = |pattern: &str| scan(&directory, &[pattern], &[]);
+        let found = |pattern: &str| scan(&directory, &[&native(pattern)], &[]);
         // The part between the stars is not a filter.
         assert_eq!(found("src/a*/*.py"), ["src/a/x.py", "src/b/y.py"]);
         // A suffix that does not start with a dot is not a filter either.
         assert_eq!(
             found("src/**/*y.py"),
             ["src/a/x.py", "src/b/y.py", "src/b/z.ts"]
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_wildcard_spelled_with_slashes_on_windows_names_the_current_directory() {
+        let directory = tree("scan-wildcard-slashes", &["src/a.py", "top.py"]);
+        assert_eq!(
+            scan(&directory, &["src/**/*.py"], &[]),
+            ["src/a.py", "top.py"]
         );
     }
 }
