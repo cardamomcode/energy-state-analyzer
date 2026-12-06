@@ -89,12 +89,6 @@ jobs:
       - name: Publish to Open VSX
         run: npx ovsx publish --packagePath "$RUNNER_TEMP/extension.vsix" --skip-duplicate --trusted-publishing
 
-      - name: Update npm (trusted publishing needs >=11.5.1)
-        run: npm install -g npm@latest
-
-      - name: Publish to npm
-        run: npm publish
-
       - name: Read the release tag
         id: version
         run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
@@ -126,3 +120,55 @@ jobs:
     uses: ./.github/workflows/native-binaries.yml
     with:
       tag: ${{ needs.release.outputs.tag }}
+
+  # The npm packages: one per platform holding the native analyzer, then the main package, whose
+  # command runs the native analyzer when its platform package is installed.
+  #
+  # decision: this runs when the release succeeded even if a platform failed to build; the script
+  # publishes what was built and the main package, then fails naming what is missing.
+  npm:
+    name: Publish to npm
+    needs: [release, native-binaries]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.x"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install F# tools
+        run: dotnet tool restore
+
+      - name: Fetch the native archives
+        uses: actions/download-artifact@v8
+        with:
+          path: archives
+          merge-multiple: true
+
+      - name: Build the platform packages
+        run: node npm/build-packages.mjs archives "$RUNNER_TEMP/packages"
+
+      - name: Update npm (trusted publishing needs >=11.5.1)
+        run: npm install -g npm@latest
+
+      # No token: npm exchanges this job's OIDC ID token for the trusted publisher registered
+      # for each package on this repository and workflow file.
+      - name: Publish to npm
+        run: ./npm/publish-packages.sh "$RUNNER_TEMP/packages"

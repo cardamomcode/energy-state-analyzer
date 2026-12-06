@@ -4,9 +4,9 @@ name: Native binaries
 # release job in publish.yml calls this with the release's tag, and the archives are attached to
 # that GitHub release. Without a tag the archives are only kept as workflow artifacts.
 #
-# decision: this does not run for every pull request; it takes six runners. It runs when this file
-# or the packing script changes, so a change to the build is tried before a release depends on it,
-# and it can be started by hand.
+# decision: this does not run for every pull request; it takes six runners. It runs when this
+# file, the packing script, or the npm packaging changes, so a change to the build is tried before
+# a release depends on it, and it can be started by hand.
 on:
   workflow_call:
     inputs:
@@ -20,6 +20,7 @@ on:
     paths:
       - .github/workflows/native-binaries.yml
       - crates/esa-cli/pack-binary.sh
+      - npm/**
 
 permissions:
   contents: read
@@ -88,6 +89,37 @@ jobs:
           name: esa-${{ matrix.target }}
           path: target/dist-archives/*
           if-no-files-found: error
+
+  # The npm packages built from an archive, installed as a user would install them. Not part of a
+  # release: there the packages are built from the archives above (publish.yml).
+  npm-packages:
+    name: npm packages
+    if: ${{ !inputs.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.x"
+
+      - name: Build the JavaScript analyzer
+        run: |
+          npm ci
+          dotnet tool restore
+          npm run compile
+
+      - name: Check the installed commands
+        run: ./npm/check-packages.sh
 
   # decision: attaching is one job after the builds, so only it may write to the repository, and it
   # attaches what was built even when a platform failed.

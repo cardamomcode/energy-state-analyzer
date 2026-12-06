@@ -56,3 +56,7 @@ out/**
 lean-toolchain
 *.log
 .lean-out/**
+
+# Of npm/, the package ships only the command; the rest builds the platform packages.
+npm/*
+!npm/cli.js
