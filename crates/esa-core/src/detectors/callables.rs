@@ -18,7 +18,7 @@ use crate::violation::{Hotspot, Rule, Severity, Violation};
 pub fn callables<'tree>(document: &Document<'tree>) -> Vec<CallableView<'tree>> {
     walk(document.parsed.tree().root_node())
         .filter_map(|step| match step {
-            Step::Enter(node) => Some((document.language.callable_views)(node)),
+            Step::Enter(node) => Some((document.language.callable_views)(node, document.parsed)),
             Step::Leave(_) => None,
         })
         .flatten()

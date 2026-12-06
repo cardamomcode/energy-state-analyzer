@@ -7,7 +7,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use esa_core::options::{
-    ErrorShadowingOptions, MagicStringOptions, Options, ShareThresholds, Thresholds,
+    CoherenceOptions, ErrorShadowingOptions, MagicStringOptions, Options, ShareThresholds,
+    Thresholds,
 };
 use serde_json::Value;
 
@@ -80,7 +81,7 @@ const ROOT: Entry = Entry::Section(&[
     (COGNITIVE_KEY, THRESHOLD_PAIR),
     (PARAMETER_COUNT_KEY, THRESHOLD_PAIR),
     (
-        "coherence",
+        COHERENCE_KEY,
         Entry::Section(&[
             ("largeFunctionLines", Entry::Value(Kind::Integer)),
             ("maxLargeFunctions", Entry::Value(Kind::Integer)),
@@ -134,23 +135,12 @@ const ROOT: Entry = Entry::Section(&[
 const NESTING_KEY: &str = "nesting";
 const CYCLOMATIC_KEY: &str = "cyclomaticComplexity";
 const COGNITIVE_KEY: &str = "cognitiveComplexity";
-/// The top-level keys whose settings the native analyzer reads.
 const PARAMETER_COUNT_KEY: &str = "parameterCount";
 const MAGIC_NUMBER_KEY: &str = "magicNumber";
 const MAGIC_STRING_KEY: &str = "magicString";
 const MATCH_OPPORTUNITY_KEY: &str = "matchOpportunity";
 const ERROR_SHADOWING_KEY: &str = "errorShadowing";
-const PORTED_KEYS: [&str; 9] = [
-    ERROR_SHADOWING_KEY,
-    MATCH_OPPORTUNITY_KEY,
-    MAGIC_NUMBER_KEY,
-    MAGIC_STRING_KEY,
-    SCHEMA_KEY,
-    NESTING_KEY,
-    CYCLOMATIC_KEY,
-    COGNITIVE_KEY,
-    PARAMETER_COUNT_KEY,
-];
+const COHERENCE_KEY: &str = "coherence";
 
 impl Kind {
     fn description(self) -> &'static str {
@@ -223,9 +213,8 @@ fn problems_at(path: &str, entry: &Entry, value: &Value) -> Vec<String> {
 
 /// The options a parsed configuration document describes, or every problem found in it.
 ///
-/// decision: the document is checked against the reference's whole schema, so an invalid file gets
-/// the reference's messages. A valid section for a detector that is not ported yet is then refused
-/// by name instead of being accepted and ignored.
+/// decision: the document is checked against the reference's whole schema before any value is
+/// read, so an invalid file gets the reference's messages.
 fn options_from(document: &Value) -> Result<Options, Vec<String>> {
     let Some(sections) = document.as_object() else {
         return Err(vec!["Expected a JSON object".to_owned()]);
@@ -233,14 +222,6 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
     let problems = problems_at("", &ROOT, document);
     if !problems.is_empty() {
         return Err(problems);
-    }
-    let not_ported: Vec<String> = sections
-        .iter()
-        .filter(|(key, value)| !PORTED_KEYS.contains(&key.as_str()) && !value.is_null())
-        .map(|(key, _)| format!("\"{key}\" is not supported by the native analyzer yet"))
-        .collect();
-    if !not_ported.is_empty() {
-        return Err(not_ported);
     }
 
     let thresholds = |section: &str, defaults: Thresholds| {
@@ -274,6 +255,7 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         .filter_map(|value| value.as_str().map(str::to_owned));
     let defaults = Options::default();
     Ok(Options {
+        coherence: coherence(sections.get(COHERENCE_KEY), defaults.coherence),
         error_shadowing: error_shadowing(
             sections.get(ERROR_SHADOWING_KEY),
             defaults.error_shadowing,
@@ -296,6 +278,61 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         },
         ..defaults
     })
+}
+
+/// The coherence thresholds of the `coherence` section laid over the defaults.
+fn coherence(section: Option<&Value>, defaults: CoherenceOptions) -> CoherenceOptions {
+    let setting = |key: &str| section.and_then(|section| section.get(key));
+    let whole = |key: &str, default: i64| setting(key).and_then(integer).unwrap_or(default);
+    let fraction =
+        |key: &str, default: f64| setting(key).and_then(Value::as_f64).unwrap_or(default);
+    CoherenceOptions {
+        large_function_lines: whole("largeFunctionLines", defaults.large_function_lines),
+        max_large_functions: whole("maxLargeFunctions", defaults.max_large_functions),
+        single_domain_name_share: fraction(
+            "singleDomainNameShare",
+            defaults.single_domain_name_share,
+        ),
+        max_type_diversity_ratio: fraction(
+            "maxTypeDiversityRatio",
+            defaults.max_type_diversity_ratio,
+        ),
+        min_typed_coverage: fraction("minTypedCoverage", defaults.min_typed_coverage),
+        sibling_open_threshold: whole("siblingOpenThreshold", defaults.sibling_open_threshold),
+        import_breadth_threshold: whole(
+            "importBreadthThreshold",
+            defaults.import_breadth_threshold,
+        ),
+        high_import_breadth_threshold: whole(
+            "highImportBreadthThreshold",
+            defaults.high_import_breadth_threshold,
+        ),
+        count_type_only_imports: setting("countTypeOnlyImports")
+            .and_then(Value::as_bool)
+            .unwrap_or(defaults.count_type_only_imports),
+        member_import_fan_out_threshold: whole(
+            "memberImportFanOutThreshold",
+            defaults.member_import_fan_out_threshold,
+        ),
+        utils_file_function_count: whole(
+            "utilsFileFunctionCount",
+            defaults.utils_file_function_count,
+        ),
+        generic_function_count: whole("genericFunctionCount", defaults.generic_function_count),
+        high_function_count: whole("highFunctionCount", defaults.high_function_count),
+        god_class_method_count_medium: whole(
+            "godClassMethodCountMedium",
+            defaults.god_class_method_count_medium,
+        ),
+        god_class_method_count_high: whole(
+            "godClassMethodCountHigh",
+            defaults.god_class_method_count_high,
+        ),
+        large_function_severity_multiplier: fraction(
+            "largeFunctionSeverityMultiplier",
+            defaults.large_function_severity_multiplier,
+        ),
+    }
 }
 
 /// The error-boundary thresholds of the `errorShadowing` section laid over the defaults.
@@ -411,15 +448,20 @@ mod tests {
     }
 
     #[test]
-    fn a_valid_section_for_an_unported_detector_is_refused_by_name() {
-        let problems = options_from(
-            &json!({ "coherence": { "largeFunctionLines": 7 }, "errorShadowing": null }),
-        )
-        .unwrap_err();
-        assert_eq!(
-            problems,
-            ["\"coherence\" is not supported by the native analyzer yet"]
-        );
+    fn coherence_settings_replace_only_the_values_given() {
+        let options = options_from(&json!({ "coherence": {
+            "largeFunctionLines": 7, "minTypedCoverage": 1, "countTypeOnlyImports": false, "godClassMethodCountHigh": 30.0
+        } }))
+        .unwrap();
+        let expected = CoherenceOptions {
+            large_function_lines: 7,
+            min_typed_coverage: 1.0,
+            count_type_only_imports: false,
+            god_class_method_count_high: 30,
+            ..CoherenceOptions::default()
+        };
+
+        assert_eq!(options.coherence, expected);
     }
 
     #[test]

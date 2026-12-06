@@ -1,0 +1,31 @@
+{
+  "filePath": "typescript/coherence/typeOnlyRequire/index.ts",
+  "score": 8,
+  "counts": {
+    "low": 0,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1,
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 12,
+      "column": 7,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "Import sprawl: 11 distinct modules beyond the standard library create a broad dependency surface. This can mean the file has multiple responsibilities, or that one cohesive capability is exposed through too many sibling modules. Review repeated sibling imports first; introduce a focused facade only when those imports serve one capability, and don't split the file merely to reduce the count.",
+      "hotspots": []
+    }
+  ]
+}

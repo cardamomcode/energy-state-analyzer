@@ -243,6 +243,70 @@ impl Default for ErrorShadowingOptions {
     }
 }
 
+/// The thresholds of the coherence checks.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CoherenceOptions {
+    /// A function is large above this many lines of code.
+    pub large_function_lines: i64,
+    /// A file may hold this many large functions.
+    pub max_large_functions: i64,
+    /// The share of names, of referencing functions, or of functions naming one domain type that
+    /// makes a set one domain.
+    pub single_domain_name_share: f64,
+    /// The most distinct types per typed callable that is still cohesive.
+    pub max_type_diversity_ratio: f64,
+    /// The least share of callables with a usable annotation for a type verdict.
+    pub min_typed_coverage: f64,
+    /// F# only: this many opened siblings of one namespace are scope sprawl.
+    pub sibling_open_threshold: i64,
+    /// A file may import this many modules outside the standard library.
+    pub import_breadth_threshold: i64,
+    /// Above this many, import breadth is high severity.
+    pub high_import_breadth_threshold: i64,
+    /// Whether type-only imports count.
+    pub count_type_only_imports: bool,
+    /// This many names from one module are member fan-out.
+    pub member_import_fan_out_threshold: i64,
+    /// A file named as a helper file may hold this many free functions.
+    pub utils_file_function_count: i64,
+    /// Any other file may hold this many free functions.
+    pub generic_function_count: i64,
+    /// Above this many, function sprawl with positive evidence is high severity.
+    pub high_function_count: i64,
+    /// A class is measured for type diversity above this many methods.
+    pub god_class_method_count_medium: i64,
+    /// Above this many methods, a god class is high severity.
+    pub god_class_method_count_high: i64,
+    /// Too many large functions are high severity above the allowed number times this.
+    pub large_function_severity_multiplier: f64,
+}
+
+/// The values the reference documents in `docs/configuration.md`.
+const DEFAULT_COHERENCE: CoherenceOptions = CoherenceOptions {
+    large_function_lines: 20,
+    max_large_functions: 5,
+    single_domain_name_share: 0.7,
+    max_type_diversity_ratio: 0.4,
+    min_typed_coverage: 0.5,
+    sibling_open_threshold: 7,
+    import_breadth_threshold: 10,
+    high_import_breadth_threshold: 15,
+    count_type_only_imports: true,
+    member_import_fan_out_threshold: 10,
+    utils_file_function_count: 8,
+    generic_function_count: 12,
+    high_function_count: 15,
+    god_class_method_count_medium: 15,
+    god_class_method_count_high: 25,
+    large_function_severity_multiplier: 1.5,
+};
+
+impl Default for CoherenceOptions {
+    fn default() -> Self {
+        DEFAULT_COHERENCE
+    }
+}
+
 /// Everything a run's detectors read besides the source.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Options {
@@ -257,6 +321,7 @@ pub struct Options {
     /// The fewest branches of an if/else-if chain that the match-opportunity rule reports.
     pub match_min_branches: i64,
     pub error_shadowing: ErrorShadowingOptions,
+    pub coherence: CoherenceOptions,
 }
 
 impl Default for Options {
@@ -273,6 +338,7 @@ impl Default for Options {
             opaque_boolean: OpaqueBooleanOptions::default(),
             match_min_branches: DEFAULT_MATCH_MIN_BRANCHES,
             error_shadowing: ErrorShadowingOptions::default(),
+            coherence: CoherenceOptions::default(),
         }
     }
 }

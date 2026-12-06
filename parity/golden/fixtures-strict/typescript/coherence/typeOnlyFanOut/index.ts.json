@@ -1,0 +1,31 @@
+{
+  "filePath": "typescript/coherence/typeOnlyFanOut/index.ts",
+  "score": 8,
+  "counts": {
+    "low": 0,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1,
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 14,
+      "column": 7,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "Import member fan-out: 11 declarations from \"./features\" enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import.",
+      "hotspots": []
+    }
+  ]
+}

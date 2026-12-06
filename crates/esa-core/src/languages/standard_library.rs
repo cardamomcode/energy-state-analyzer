@@ -1,0 +1,48 @@
+//! # Standard library
+//!
+//! Which import sources belong to a language's standard library. Dependency breadth leaves them
+//! out: importing platform modules chooses no coupling a reader has to learn.
+
+/// The public top-level modules of the CPython standard library, plus `__future__`.
+///
+/// decision: a fixed list and not a heuristic, because nothing in an import's spelling tells
+/// `json` from an installed package. Modules removed in recent releases stay listed, so older
+/// code reads the same way.
+const PYTHON_MODULES: &str = "abc aifc antigravity argparse array ast asyncio atexit audioop base64 bdb binascii bisect
+    builtins bz2 cProfile calendar cgi cgitb chunk cmath cmd code codecs codeop collections colorsys
+    compileall concurrent configparser contextlib contextvars copy copyreg crypt csv ctypes curses
+    dataclasses datetime dbm decimal difflib dis doctest email encodings ensurepip enum errno
+    faulthandler fcntl filecmp fileinput fnmatch fractions ftplib functools gc genericpath getopt
+    getpass gettext glob graphlib grp gzip hashlib heapq hmac html http idlelib imaplib imghdr
+    importlib inspect io ipaddress itertools json keyword lib2to3 linecache locale logging lzma
+    mailbox mailcap marshal math mimetypes mmap modulefinder msilib msvcrt multiprocessing netrc nis
+    nntplib nt ntpath nturl2path numbers opcode operator optparse os ossaudiodev pathlib pdb pickle
+    pickletools pipes pkgutil platform plistlib poplib posix posixpath pprint profile pstats pty pwd
+    py_compile pyclbr pydoc pydoc_data pyexpat queue quopri random re readline reprlib resource
+    rlcompleter runpy sched secrets select selectors shelve shlex shutil signal site smtplib sndhdr
+    socket socketserver spwd sqlite3 sre_compile sre_constants sre_parse ssl stat statistics string
+    stringprep struct subprocess sunau symtable sys sysconfig syslog tabnanny tarfile telnetlib
+    tempfile termios textwrap this threading time timeit tkinter token tokenize tomllib trace
+    traceback tracemalloc tty turtle turtledemo types typing unicodedata unittest urllib uu uuid venv
+    warnings wave weakref webbrowser winreg winsound wsgiref xdrlib xml xmlrpc zipapp zipfile
+    zipimport zlib zoneinfo __future__";
+
+/// Whether an absolute Python import draws from the standard library, judged by its top-level
+/// package. A relative import (`.sibling`) has an empty top-level package and never does.
+pub fn is_python(source: &str) -> bool {
+    let top_level = source.split('.').next().unwrap_or_default();
+    PYTHON_MODULES
+        .split_ascii_whitespace()
+        .any(|module| module == top_level)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_source_is_judged_by_its_top_level_package() {
+        assert!(is_python("os") && is_python("os.path") && is_python("__future__"));
+        assert!(!is_python("requests") && !is_python(".os") && !is_python("osx") && !is_python(""));
+    }
+}

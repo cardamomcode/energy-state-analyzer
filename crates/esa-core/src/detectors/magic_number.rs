@@ -8,7 +8,6 @@
 use esa_grammars::Node;
 
 use crate::analyze::Document;
-use crate::languages::LanguageAdapter;
 use crate::number::parse_decimal;
 use crate::test_file::is_test_file;
 use crate::traversal::{Step, children, walk};
@@ -16,8 +15,8 @@ use crate::violation::{Rule, Severity, Violation};
 
 const MINUS: &str = "-";
 
-fn is_callable(language: &LanguageAdapter, node: Node) -> bool {
-    !(language.callable_views)(node).is_empty()
+fn is_callable(document: &Document, node: Node) -> bool {
+    !(document.language.callable_views)(node, document.parsed).is_empty()
 }
 
 fn has_kind(node: Node, kind: Option<&str>) -> bool {
@@ -37,7 +36,7 @@ fn binds_at_module_level(document: &Document, assignment: Node) -> Option<bool> 
     }?;
     if has_kind(owner, kinds.module) {
         let inside_callable = std::iter::successors(assignment.parent(), Node::parent)
-            .any(|above| is_callable(document.language, above));
+            .any(|above| is_callable(document, above));
         Some(!inside_callable)
     } else if has_kind(owner, kinds.export_statement) {
         Some(
@@ -58,7 +57,7 @@ fn binds_at_module_level(document: &Document, assignment: Node) -> Option<bool> 
 fn is_in_constant_context(document: &Document, literal: Node) -> bool {
     let language = document.language;
     for above in std::iter::successors(literal.parent(), Node::parent) {
-        if is_callable(language, above) {
+        if is_callable(document, above) {
             return false;
         }
         if (language.is_explicit_constant)(above, document.parsed) {

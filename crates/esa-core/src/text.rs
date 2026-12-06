@@ -30,6 +30,12 @@ pub fn is_dotnet_whitespace(unit: u16) -> bool {
     char::from_u32(u32::from(unit)).is_some_and(char::is_whitespace)
 }
 
+/// The reference's string order: by UTF-16 unit, which differs from Rust's order only for
+/// characters outside the basic plane.
+pub fn utf16_order(first: &str, second: &str) -> std::cmp::Ordering {
+    first.encode_utf16().cmp(second.encode_utf16())
+}
+
 /// `text` without leading and trailing JavaScript whitespace.
 pub fn js_trim(text: &str) -> &str {
     text.trim_matches(is_js_whitespace)
