@@ -1,18 +1,93 @@
 {
   "filePath": "fsharp/RecoveryRules.fs",
-  "score": 151,
+  "score": 212,
   "counts": {
     "low": 0,
-    "medium": 22,
-    "high": 7
+    "medium": 26,
+    "high": 12
   },
   "byType": {
     "cognitive": 13,
     "complexity": 14,
+    "error-shadowing": 2,
     "nesting": 1,
-    "parameters": 1
+    "oversized-recovery-block": 2,
+    "parameters": 1,
+    "recovery-dominance": 5
   },
   "violations": [
+    {
+      "line": 6,
+      "column": 4,
+      "type": "error-shadowing",
+      "severity": "high",
+      "message": "Broad protected scope: 8 logical items (89%) of 9 function logical items. Narrow the protected region to operations this boundary can recover from.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "high",
+      "message": "Recovery/cleanup dominance: 5 logical items (71%) of 7 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 65,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "medium",
+      "message": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "medium",
+      "message": "Recovery/cleanup dominance: 5 logical items (56%) of 9 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 111,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "high",
+      "message": "Recovery/cleanup dominance: 5 logical items (83%) of 6 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 209,
+      "column": 9,
+      "type": "oversized-recovery-block",
+      "severity": "medium",
+      "message": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body.",
+      "hotspots": []
+    },
+    {
+      "line": 299,
+      "column": 4,
+      "type": "oversized-recovery-block",
+      "severity": "medium",
+      "message": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body.",
+      "hotspots": []
+    },
+    {
+      "line": 324,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "high",
+      "message": "Recovery/cleanup dominance: 5 logical items (71%) of 7 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 339,
+      "column": 8,
+      "type": "error-shadowing",
+      "severity": "high",
+      "message": "Broad protected scope: 8 logical items (80%) of 10 function logical items. Narrow the protected region to operations this boundary can recover from.",
+      "hotspots": []
+    },
     {
       "line": 335,
       "column": 0,

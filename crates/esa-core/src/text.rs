@@ -22,6 +22,14 @@ pub fn is_js_whitespace(character: char) -> bool {
     )
 }
 
+/// Whether a UTF-16 unit is whitespace to the reference's `Char.IsWhiteSpace`: the Unicode
+/// `White_Space` characters of the basic plane. Half of a surrogate pair never is.
+///
+/// invariant: unlike `is_js_whitespace`, U+0085 is included and U+FEFF is not.
+pub fn is_dotnet_whitespace(unit: u16) -> bool {
+    char::from_u32(u32::from(unit)).is_some_and(char::is_whitespace)
+}
+
 /// `text` without leading and trailing JavaScript whitespace.
 pub fn js_trim(text: &str) -> &str {
     text.trim_matches(is_js_whitespace)

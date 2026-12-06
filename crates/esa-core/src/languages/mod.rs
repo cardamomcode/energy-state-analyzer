@@ -6,6 +6,7 @@
 pub mod cognitive_syntax;
 mod python;
 mod python_literals;
+mod python_recovery;
 mod python_validation;
 pub mod validation_syntax;
 
@@ -172,6 +173,28 @@ pub struct GuardedValidation<'tree> {
     pub identity_return_policy: IdentityReturnPolicy,
 }
 
+/// One handler or cleanup clause: the clause, and the statements of its body without the header.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecoveryBody<'tree> {
+    pub anchor: Node<'tree>,
+    pub items: Vec<Node<'tree>>,
+}
+
+/// One error boundary, such as a `try` statement.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ErrorHandlingRegion<'tree> {
+    /// Where findings about the boundary as a whole are reported.
+    pub anchor: Node<'tree>,
+    /// The syntax of the protected body, for counting its lines.
+    pub protected_body: Vec<Node<'tree>>,
+    /// The direct statements of the protected body, for its share of the function.
+    pub protected_items: Vec<Node<'tree>>,
+    /// The direct statements of every handler and cleanup body together.
+    pub recovery_items: Vec<Node<'tree>>,
+    /// Each handler and cleanup body on its own, for the per-body line limit.
+    pub recovery_bodies: Vec<RecoveryBody<'tree>>,
+}
+
 /// What the detectors need to know about one grammar.
 ///
 /// decision: a struct of data and plain functions, one static value per grammar — detectors stay
@@ -231,6 +254,10 @@ pub struct LanguageAdapter {
     /// The `else if` branches a conditional holds as direct children, in a grammar that has such
     /// branch nodes.
     pub else_if_branches: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
+    /// The error boundary a node forms, when it is one.
+    pub error_handling_region: for<'tree> fn(Node<'tree>) -> Option<ErrorHandlingRegion<'tree>>,
+    /// The direct statements of a function's body, each one logical item of work.
+    pub function_logical_items: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
     /// The logical functions of a node for which `is_function_definition` holds.
     pub function_heads: for<'tree> fn(Node<'tree>) -> Vec<FunctionHead<'tree>>,
     /// The rejecting guard a function head consists of, when it is a check-only validator.

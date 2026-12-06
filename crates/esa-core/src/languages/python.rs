@@ -9,6 +9,7 @@ use super::python_literals::{
     ATTRIBUTE, CALL, STRING, equality_comparisons, is_aliased_literal_type,
     is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
 };
+use super::python_recovery::{body_items, error_handling_region};
 use super::python_validation::{GUARD_SYNTAX, return_type, typed_parameter};
 use super::validation_syntax::extract;
 use super::{
@@ -115,6 +116,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .collect()
     },
     // Python has no merged definitions: one definition node is one function.
+    error_handling_region,
+    function_logical_items: body_items,
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
