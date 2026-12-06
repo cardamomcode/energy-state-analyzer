@@ -1,17 +1,26 @@
 {
   "filePath": "fsharp/LogicalControlFlow.fs",
-  "score": 24,
+  "score": 25,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 6,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
-    "parameters": 2
+    "parameters": 2,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 3,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'isLoggedIn' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

@@ -1,8 +1,8 @@
 {
   "filePath": "csharp/CyclomaticComplexity.cs",
-  "score": 294,
+  "score": 296,
   "counts": {
-    "low": 23,
+    "low": 25,
     "medium": 7,
     "high": 27
   },
@@ -11,9 +11,26 @@
     "complexity": 3,
     "magic": 23,
     "nesting": 25,
-    "parameters": 3
+    "parameters": 3,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 11,
+      "column": 12,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 11 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 12,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 16 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

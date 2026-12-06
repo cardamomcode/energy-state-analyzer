@@ -6,6 +6,7 @@
 
 use esa_grammars::Node;
 
+use super::callables::parameters_node;
 use crate::analyze::Document;
 use crate::languages::{
     FunctionHead, GuardedValidation, IdentityReturnPolicy, LanguageAdapter, ValidationSuccess,
@@ -24,20 +25,6 @@ const NULL_EQUALITY_OPERATORS: [&str; 4] = ["==", "===", "is", "="];
 struct Parameter {
     name: String,
     annotation: Option<String>,
-}
-
-/// The first node of `kind` that is a direct child of `root` or, failing that, of a descendant,
-/// trying descendants in source order.
-///
-/// decision: direct children are tried before descending, because a grammar may place the
-/// parameters one level below the definition while most have them directly under it.
-fn parameters_node<'tree>(root: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    walk(root).find_map(|step| match step {
-        Step::Enter(node) => children(node)
-            .into_iter()
-            .find(|child| child.kind() == kind),
-        Step::Leave(_) => None,
-    })
 }
 
 /// The parameters of a function head. A parameter the adapter cannot split into name and type is

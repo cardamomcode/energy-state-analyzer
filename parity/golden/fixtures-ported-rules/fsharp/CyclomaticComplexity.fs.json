@@ -1,17 +1,34 @@
 {
   "filePath": "fsharp/CyclomaticComplexity.fs",
-  "score": 19,
+  "score": 21,
   "counts": {
-    "low": 2,
+    "low": 4,
     "medium": 2,
     "high": 1
   },
   "byType": {
     "cognitive": 1,
     "complexity": 2,
-    "match-opportunity": 2
+    "match-opportunity": 2,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 7,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 11 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 16 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 7,
       "column": 4,

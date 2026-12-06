@@ -1,8 +1,8 @@
 {
   "filePath": "kotlin/MagicNumber.kt",
-  "score": 35,
+  "score": 36,
   "counts": {
-    "low": 3,
+    "low": 4,
     "medium": 8,
     "high": 0
   },
@@ -10,9 +10,18 @@
     "cognitive": 2,
     "complexity": 2,
     "magic": 3,
-    "parameters": 4
+    "parameters": 4,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 26,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'flag' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
     {
       "line": 5,
       "column": 0,

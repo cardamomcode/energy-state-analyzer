@@ -1,8 +1,8 @@
 {
   "filePath": "python/match_opportunity.py",
-  "score": 64,
+  "score": 65,
   "counts": {
-    "low": 8,
+    "low": 9,
     "medium": 5,
     "high": 4
   },
@@ -11,9 +11,18 @@
     "complexity": 3,
     "magic": 7,
     "match-opportunity": 1,
-    "parameters": 3
+    "parameters": 3,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 13,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 13,
       "column": 4,

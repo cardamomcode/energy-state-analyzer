@@ -1,18 +1,35 @@
 {
   "filePath": "typescript/magicString.ts",
-  "score": 74,
+  "score": 82,
   "counts": {
     "low": 6,
-    "medium": 17,
+    "medium": 19,
     "high": 0
   },
   "byType": {
     "cognitive": 4,
     "complexity": 4,
     "magic": 6,
-    "parameters": 9
+    "parameters": 9,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 24,
+      "column": 28,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'event: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'status: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

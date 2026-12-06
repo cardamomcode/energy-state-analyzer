@@ -1,17 +1,34 @@
 {
   "filePath": "rust/flag_argument.rs",
-  "score": 32,
+  "score": 34,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 8,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
-    "parameters": 4
+    "parameters": 4,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 41,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'verbose' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 39,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

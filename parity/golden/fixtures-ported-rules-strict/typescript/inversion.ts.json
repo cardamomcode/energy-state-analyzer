@@ -1,9 +1,9 @@
 {
   "filePath": "typescript/inversion.ts",
-  "score": 96,
+  "score": 104,
   "counts": {
     "low": 3,
-    "medium": 12,
+    "medium": 14,
     "high": 5
   },
   "byType": {
@@ -12,9 +12,26 @@
     "inversion": 2,
     "magic": 3,
     "nesting": 3,
-    "parameters": 4
+    "parameters": 4,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 26,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 32,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
     {
       "line": 13,
       "column": 4,

@@ -1,18 +1,27 @@
 {
   "filePath": "csharp/MagicString.cs",
-  "score": 51,
+  "score": 55,
   "counts": {
     "low": 3,
-    "medium": 12,
+    "medium": 13,
     "high": 0
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
     "magic": 3,
-    "parameters": 6
+    "parameters": 6,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 34,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'status: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 4,

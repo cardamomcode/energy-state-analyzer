@@ -1,9 +1,9 @@
 {
   "filePath": "kotlin/Inversion.kt",
-  "score": 140,
+  "score": 152,
   "counts": {
     "low": 3,
-    "medium": 14,
+    "medium": 17,
     "high": 9
   },
   "byType": {
@@ -12,9 +12,34 @@
     "inversion": 3,
     "magic": 3,
     "nesting": 5,
-    "parameters": 5
+    "parameters": 5,
+    "primitive-obsession": 3
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
     {
       "line": 13,
       "column": 4,

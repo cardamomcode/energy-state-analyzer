@@ -1,18 +1,27 @@
 {
   "filePath": "cpp/magic_string.cpp",
-  "score": 50,
+  "score": 54,
   "counts": {
     "low": 2,
-    "medium": 12,
+    "medium": 13,
     "high": 0
   },
   "byType": {
     "cognitive": 3,
     "complexity": 3,
     "magic": 2,
-    "parameters": 6
+    "parameters": 6,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 34,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'status: std::string' and 'other: std::string' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 1,
       "column": 0,

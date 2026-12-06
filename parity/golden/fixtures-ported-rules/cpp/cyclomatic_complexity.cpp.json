@@ -1,17 +1,34 @@
 {
   "filePath": "cpp/cyclomatic_complexity.cpp",
-  "score": 168,
+  "score": 170,
   "counts": {
-    "low": 0,
+    "low": 2,
     "medium": 6,
     "high": 16
   },
   "byType": {
     "cognitive": 1,
     "complexity": 2,
-    "nesting": 19
+    "nesting": 19,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 10,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 11 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 16 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 25,
       "column": 0,

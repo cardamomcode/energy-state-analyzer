@@ -254,6 +254,18 @@ pub struct LanguageAdapter {
     /// The `else if` branches a conditional holds as direct children, in a grammar that has such
     /// branch nodes.
     pub else_if_branches: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
+    /// Type names that are primitives: values with no domain meaning of their own.
+    pub primitive_type_names: &'static [&'static str],
+    /// How the language gives a value a distinct type, as the swap-risk message advises.
+    pub distinct_type_advice: &'static str,
+    /// Kinds in a parameter list after which parameters can only be passed by name.
+    pub keyword_only_boundary_kinds: &'static [&'static str],
+    /// The tested expression of a two-way branch: an `if`, an `elif`, or a conditional
+    /// expression. Loops and multi-way dispatch are not branches here.
+    pub branch_condition: for<'tree> fn(Node<'tree>) -> Option<Node<'tree>>,
+    /// The scrutinee variable and string-literal case nodes of a match that dispatches on a
+    /// simple variable. Always `None` where equality comparisons already cover the dispatch.
+    pub match_string_cases: for<'tree> fn(Node<'tree>) -> Option<(Node<'tree>, Vec<Node<'tree>>)>,
     /// The error boundary a node forms, when it is one.
     pub error_handling_region: for<'tree> fn(Node<'tree>) -> Option<ErrorHandlingRegion<'tree>>,
     /// The direct statements of a function's body, each one logical item of work.

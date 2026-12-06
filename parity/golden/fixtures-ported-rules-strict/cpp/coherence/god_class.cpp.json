@@ -1,15 +1,24 @@
 {
   "filePath": "cpp/coherence/god_class.cpp",
-  "score": 64,
+  "score": 68,
   "counts": {
     "low": 0,
-    "medium": 16,
+    "medium": 17,
     "high": 0
   },
   "byType": {
-    "parameters": 16
+    "parameters": 16,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 20,
+      "column": 19,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'to: std::string' and 'body: std::string' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 16,
       "column": 4,

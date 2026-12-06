@@ -1,8 +1,8 @@
 {
   "filePath": "kotlin/MatchOpportunity.kt",
-  "score": 103,
+  "score": 104,
   "counts": {
-    "low": 8,
+    "low": 9,
     "medium": 8,
     "high": 7
   },
@@ -12,9 +12,18 @@
     "magic": 7,
     "match-opportunity": 1,
     "nesting": 6,
-    "parameters": 3
+    "parameters": 3,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 14,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 14,
       "column": 4,

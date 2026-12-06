@@ -1,8 +1,8 @@
 {
   "filePath": "python/cyclomatic_complexity.py",
-  "score": 81,
+  "score": 83,
   "counts": {
-    "low": 25,
+    "low": 27,
     "medium": 5,
     "high": 4
   },
@@ -11,9 +11,26 @@
     "complexity": 3,
     "magic": 23,
     "match-opportunity": 2,
-    "parameters": 3
+    "parameters": 3,
+    "primitive-obsession": 2
   },
   "violations": [
+    {
+      "line": 9,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 11 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 36,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 16 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 9,
       "column": 4,

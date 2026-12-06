@@ -1,8 +1,8 @@
 {
   "filePath": "cpp/match_opportunity.cpp",
-  "score": 165,
+  "score": 166,
   "counts": {
-    "low": 10,
+    "low": 11,
     "medium": 14,
     "high": 11
   },
@@ -12,9 +12,18 @@
     "magic": 9,
     "match-opportunity": 1,
     "nesting": 10,
-    "parameters": 5
+    "parameters": 5,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 26,
+      "column": 8,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 14,
       "column": 4,

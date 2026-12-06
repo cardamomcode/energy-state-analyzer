@@ -1,8 +1,8 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 88,
+  "score": 89,
   "counts": {
-    "low": 8,
+    "low": 9,
     "medium": 20,
     "high": 0
   },
@@ -11,9 +11,18 @@
     "complexity": 5,
     "magic": 6,
     "opaque-boolean": 2,
-    "parameters": 10
+    "parameters": 10,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 23,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (completed, failed, queued). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
     {
       "line": 72,
       "column": 34,

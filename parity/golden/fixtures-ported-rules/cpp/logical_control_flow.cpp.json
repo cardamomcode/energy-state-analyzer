@@ -1,15 +1,24 @@
 {
   "filePath": "cpp/logical_control_flow.cpp",
-  "score": 2,
+  "score": 3,
   "counts": {
-    "low": 2,
+    "low": 3,
     "medium": 0,
     "high": 0
   },
   "byType": {
-    "logical-control-flow": 2
+    "logical-control-flow": 2,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'isLoggedIn' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
     {
       "line": 9,
       "column": 4,

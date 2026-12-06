@@ -1,0 +1,30 @@
+{
+  "filePath": "csharp/PrimitiveObsession.cs",
+  "score": 5,
+  "counts": {
+    "low": 1,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "primitive-obsession": 2
+  },
+  "violations": [
+    {
+      "line": 9,
+      "column": 31,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 12,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    }
+  ]
+}

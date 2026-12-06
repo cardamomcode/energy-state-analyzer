@@ -22,6 +22,8 @@ const FUNCTION_DEFINITION: &str = "function_definition";
 const LAMBDA: &str = "lambda";
 const MATCH_STATEMENT: &str = "match_statement";
 const CASE_CLAUSE: &str = "case_clause";
+const IF_STATEMENT: &str = "if_statement";
+const ELIF_CLAUSE: &str = "elif_clause";
 const PARAMETERS: &str = "parameters";
 const ARGUMENT_LIST: &str = "argument_list";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
@@ -44,7 +46,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         string_literal: Some(STRING),
         comment: Some("comment"),
         block: Some("block"),
-        if_statement: Some("if_statement"),
+        if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),
         parameters: Some(PARAMETERS),
     },
@@ -54,7 +56,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_explicit_constant: is_aliased_literal_type,
     is_default_parameter_value,
     nesting_control_kinds: &[
-        "if_statement",
+        IF_STATEMENT,
         "for_statement",
         "while_statement",
         "with_statement",
@@ -62,8 +64,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         MATCH_STATEMENT,
     ],
     decision_kinds: &[
-        "if_statement",
-        "elif_clause",
+        IF_STATEMENT,
+        ELIF_CLAUSE,
         "while_statement",
         "for_statement",
         "except_clause",
@@ -112,10 +114,16 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     else_if_branches: |node| {
         children(node)
             .into_iter()
-            .filter(|child| child.kind() == "elif_clause")
+            .filter(|child| child.kind() == ELIF_CLAUSE)
             .collect()
     },
     // Python has no merged definitions: one definition node is one function.
+    primitive_type_names: &["str", "int", "float", "bool", "bytes"],
+    distinct_type_advice: "NewType or a dataclass",
+    keyword_only_boundary_kinds: &["keyword_separator", "list_splat_pattern"],
+    branch_condition,
+    // Python's `match` on strings is read through its case patterns as equality comparisons.
+    match_string_cases: |_| None,
     error_handling_region,
     function_logical_items: body_items,
     function_heads: |node| {
@@ -220,12 +228,22 @@ fn cognitive_structure<'tree>(
     parsed: &ParsedSource,
 ) -> Option<CognitiveStructure<'tree>> {
     const DECISIONS: [&str; 6] = [
-        "if_statement",
-        "elif_clause",
+        IF_STATEMENT,
+        ELIF_CLAUSE,
         "for_statement",
         "while_statement",
         "except_clause",
         MATCH_STATEMENT,
     ];
     classify(&DECISIONS, node, parsed)
+}
+
+/// The tested expression of an `if` statement, an `elif` clause, or a conditional expression.
+fn branch_condition(node: Node) -> Option<Node> {
+    match node.kind() {
+        IF_STATEMENT | ELIF_CLAUSE => node.child_by_field_name("condition"),
+        // `a if test else b` has no field names; the test is its second named child.
+        "conditional_expression" => named_children(node).get(1).copied(),
+        _ => None,
+    }
 }
