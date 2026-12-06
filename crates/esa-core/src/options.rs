@@ -188,6 +188,12 @@ impl MagicStringOptions {
     }
 }
 
+/// Whether the opaque-boolean rule looks at test files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct OpaqueBooleanOptions {
+    pub include_test_files: bool,
+}
+
 /// Everything a run's detectors read besides the source.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Options {
@@ -198,6 +204,7 @@ pub struct Options {
     pub parameter_count: Thresholds,
     pub magic_number: MagicNumberOptions,
     pub magic_string: MagicStringOptions,
+    pub opaque_boolean: OpaqueBooleanOptions,
 }
 
 impl Default for Options {
@@ -211,6 +218,7 @@ impl Default for Options {
             parameter_count: DEFAULT_PARAMETER_COUNT,
             magic_number: MagicNumberOptions::default(),
             magic_string: MagicStringOptions::default(),
+            opaque_boolean: OpaqueBooleanOptions::default(),
         }
     }
 }

@@ -1,8 +1,8 @@
 {
   "filePath": "tsx/components.tsx",
-  "score": 75,
+  "score": 76,
   "counts": {
-    "low": 8,
+    "low": 9,
     "medium": 10,
     "high": 3
   },
@@ -10,9 +10,18 @@
     "cognitive": 3,
     "complexity": 3,
     "magic": 8,
+    "opaque-boolean": 1,
     "parameters": 7
   },
   "violations": [
+    {
+      "line": 27,
+      "column": 35,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with an object-literal field — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
     {
       "line": 4,
       "column": 7,

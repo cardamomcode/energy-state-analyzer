@@ -1,8 +1,8 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 300,
+  "score": 301,
   "counts": {
-    "low": 26,
+    "low": 27,
     "medium": 28,
     "high": 18
   },
@@ -11,9 +11,18 @@
     "complexity": 10,
     "magic": 26,
     "nesting": 9,
+    "opaque-boolean": 1,
     "parameters": 16
   },
   "violations": [
+    {
+      "line": 28,
+      "column": 14,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Rust has no named arguments, so bind it to a named local or constant — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

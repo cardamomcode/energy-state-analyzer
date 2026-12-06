@@ -1,8 +1,8 @@
 {
   "filePath": "rust/inline_tests.rs",
-  "score": 66,
+  "score": 68,
   "counts": {
-    "low": 10,
+    "low": 12,
     "medium": 14,
     "high": 0
   },
@@ -10,9 +10,26 @@
     "cognitive": 2,
     "complexity": 2,
     "magic": 10,
+    "opaque-boolean": 2,
     "parameters": 10
   },
   "violations": [
+    {
+      "line": 13,
+      "column": 14,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Rust has no named arguments, so bind it to a named local or constant — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 18,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Rust has no named arguments, so bind it to a named local or constant — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
     {
       "line": 0,
       "column": 0,

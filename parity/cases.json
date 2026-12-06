@@ -11,14 +11,14 @@
       "name": "fixtures-ported-rules",
       "corpus": "src/test/fixtures",
       "report": "json",
-      "args": ["--only", "cognitive,complexity,magic,nesting,parameters"]
+      "args": ["--only", "cognitive,complexity,magic,nesting,opaque-boolean,parameters"]
     },
     {
       "name": "fixtures-ported-rules-strict",
       "corpus": "src/test/fixtures",
       "report": "json",
       "args": [
-        "--only", "cognitive,complexity,magic,nesting,parameters",
+        "--only", "cognitive,complexity,magic,nesting,opaque-boolean,parameters",
         "--medium-cognitive", "0", "--high-cognitive", "4",
         "--medium-cyclomatic", "1", "--high-cyclomatic", "3",
         "--medium-nesting", "0", "--high-nesting", "1",
