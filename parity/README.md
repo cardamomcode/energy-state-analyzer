@@ -62,19 +62,22 @@ This is how to measure progress one language at a time.
 
 ## The native analyzer
 
-`crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. Every rule is ported, for
-every language, with the four report formats. `just native-parity` checks it against every case,
+`crates/esa-cli` builds `esa`, a Rust port of the analyzer: every rule, for every language, with
+the four report formats and diff mode. `just native-parity` checks it against every case,
 the same golden files the reference is checked against.
 
 No case pins what coherence reports about a production file's functions and classes: every fixture
 is under a `test` directory, where those checks do not run. The unit tests in
 `crates/esa-core/src/detectors/coherence/tests.rs` cover them.
 
+The case `diff-against-head` runs diff mode (`--base-ref HEAD`) on three fixtures, so it needs a
+git checkout. It compares each file with its committed version: an uncommitted edit to one of those
+fixtures shows up as a changed score there.
+
 The SARIF report carries the tool's version, which the harness masks. The native analyzer reports
 its own crate version there until it is released under the product's version.
 
-A reference feature the port lacks (`--base-ref`) is refused by name with exit code 2, never run
-with less analysis.
+The port implements the whole reference command line; nothing is refused.
 
 ## When a check fails
 

@@ -1,8 +1,7 @@
 //! # Args
 //!
 //! Command-line parsing. Pure: tokens in, a request or a message out. The accepted command line is
-//! the reference CLI's (`docs/cli.md`); the parts the native analyzer does not implement yet are
-//! recognized and refused by name, so a run never silently does less than it was asked to.
+//! the reference CLI's (`docs/cli.md`).
 
 use std::collections::BTreeMap;
 
@@ -11,7 +10,8 @@ use esa_core::violation::Severity;
 
 use crate::threshold_flags::ThresholdFlags;
 
-/// A parsed scan request. Absent thresholds keep their absence so configuration can supply them.
+/// A parsed request to scan or to compare. Absent thresholds keep their absence so configuration
+/// can supply them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Request {
     pub paths: Vec<String>,
@@ -23,8 +23,28 @@ pub struct Request {
     pub parameter_count: ThresholdFlags,
     /// Whether the literal rules also look at test files.
     pub include_test_files: bool,
-    pub fail_on: Severity,
-    pub report: Report,
+    pub mode: Mode,
+}
+
+/// What a run does with the files it analyzes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Mode {
+    /// Report the findings of the named paths, and fail on a finding at or above `fail_on`.
+    Scan { fail_on: Severity, report: Report },
+    /// Compare the scores of changed files with their scores at `base_ref`, and fail on a file
+    /// that got worse.
+    Diff {
+        base_ref: String,
+        format: DiffFormat,
+    },
+}
+
+/// The format a comparison is printed in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiffFormat {
+    /// The table for a pull-request comment; the default.
+    Markdown,
+    Json,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,7 +52,7 @@ pub enum Invocation {
     Help,
     Version,
     /// Boxed, because a request is far larger than the other invocations.
-    Scan(Box<Request>),
+    Run(Box<Request>),
 }
 
 /// Flags that take the following token as their value.
@@ -64,9 +84,6 @@ const INTEGER_FLAGS: [&str; 8] = [
     "medium-nesting",
     "medium-parameter-count",
 ];
-
-/// Reference flags the native analyzer recognizes but does not implement yet.
-const NOT_PORTED_FLAGS: [&str; 1] = ["base-ref"];
 
 const BOOLEAN_FLAG: &str = "include-test-files";
 const FLAG_PREFIX: &str = "--";
@@ -104,19 +121,28 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     let fail_on = fail_on(&flags)?;
     let rules = rules(&flags)?;
 
-    if let Some(name) = NOT_PORTED_FLAGS
-        .iter()
-        .find(|name| flags.contains_key(**name))
-    {
-        return Err(not_ported(&format!("--{name}")));
-    }
+    // decision: a comparison is printed as Markdown unless another format is named, and every
+    // other format name gives JSON. A scan is printed as JSON unless a format is named.
+    let mode = match flags.get("base-ref") {
+        Some(base_ref) => Mode::Diff {
+            base_ref: base_ref.clone(),
+            format: match report {
+                None | Some(Report::Markdown) => DiffFormat::Markdown,
+                Some(_) => DiffFormat::Json,
+            },
+        },
+        None => Mode::Scan {
+            fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
+            report: report.unwrap_or(Report::Json),
+        },
+    };
 
     let flag = |name: String| flags.get(&name).and_then(|value| integer(value));
     let thresholds = |measure: &str| ThresholdFlags {
         medium: flag(format!("medium-{measure}")),
         high: flag(format!("high-{measure}")),
     };
-    Ok(Invocation::Scan(Box::new(Request {
+    Ok(Invocation::Run(Box::new(Request {
         paths,
         config_file: flags.get("config").cloned(),
         rules,
@@ -125,8 +151,7 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         cognitive: thresholds("cognitive"),
         parameter_count: thresholds("parameter-count"),
         include_test_files: flags.contains_key(BOOLEAN_FLAG),
-        fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
-        report: report.unwrap_or(Report::Json),
+        mode,
     })))
 }
 
@@ -153,10 +178,6 @@ impl Report {
             other => Err(format!("Unsupported report format: {other}")),
         }
     }
-}
-
-fn not_ported(feature: &str) -> String {
-    format!("{feature} is not supported by the native analyzer yet")
 }
 
 /// Separate positional paths from flags; a repeated flag keeps its last value.
@@ -228,8 +249,8 @@ mod tests {
 
     fn request(line: &str) -> Request {
         match parse_words(line) {
-            Ok(Invocation::Scan(request)) => *request,
-            other => panic!("expected a scan request, got {other:?}"),
+            Ok(Invocation::Run(request)) => *request,
+            other => panic!("expected a request, got {other:?}"),
         }
     }
 
@@ -259,9 +280,13 @@ mod tests {
             }
         );
         assert_eq!(parsed.config_file.as_deref(), Some("c.json"));
+        assert_eq!(parsed.rules, RuleSelection::All);
         assert_eq!(
-            (parsed.rules, parsed.fail_on),
-            (RuleSelection::All, Severity::Medium)
+            parsed.mode,
+            Mode::Scan {
+                fail_on: Severity::Medium,
+                report: Report::Json
+            }
         );
     }
 
@@ -272,7 +297,13 @@ mod tests {
             parsed.rules,
             RuleSelection::Only(BTreeSet::from([Rule::Nesting, Rule::Magic]))
         );
-        assert_eq!(parsed.fail_on, Severity::High);
+        assert_eq!(
+            parsed.mode,
+            Mode::Scan {
+                fail_on: Severity::High,
+                report: Report::Json
+            }
+        );
         assert_eq!(
             request("src --disable magic").rules,
             RuleSelection::AllExcept(BTreeSet::from([Rule::Magic]))
@@ -281,7 +312,10 @@ mod tests {
 
     #[test]
     fn the_report_format_is_read_by_name_or_alias_and_defaults_to_json() {
-        let report = |line: &str| request(line).report;
+        let report = |line: &str| match request(line).mode {
+            Mode::Scan { report, .. } => report,
+            Mode::Diff { .. } => panic!("expected a scan"),
+        };
         assert_eq!(report("src"), Report::Json);
         assert_eq!(report("src --report md"), Report::Markdown);
         assert_eq!(report("src --report markdown"), Report::Markdown);
@@ -327,13 +361,35 @@ mod tests {
     }
 
     #[test]
-    fn features_not_ported_yet_are_refused_by_name() {
-        let expected = [(
-            "--base-ref main",
-            "--base-ref is not supported by the native analyzer yet",
-        )];
-        for (line, message) in expected {
-            assert_eq!(parse_words(line), Err(message.to_owned()), "{line}");
-        }
+    fn a_base_ref_asks_for_a_comparison_printed_as_markdown_unless_another_format_is_named() {
+        let mode = |line: &str| request(line).mode;
+        let diff = |format| Mode::Diff {
+            base_ref: "origin/main".to_owned(),
+            format,
+        };
+        assert_eq!(mode("--base-ref origin/main"), diff(DiffFormat::Markdown));
+        assert_eq!(
+            mode("--base-ref origin/main --report md src/a.py"),
+            diff(DiffFormat::Markdown)
+        );
+        assert_eq!(
+            mode("--base-ref origin/main --report json"),
+            diff(DiffFormat::Json)
+        );
+        assert_eq!(
+            mode("--base-ref origin/main --report sarif"),
+            diff(DiffFormat::Json)
+        );
+        assert_eq!(
+            parse_words("--base-ref main --fail-on low"),
+            Err(
+                "--fail-on applies to scan mode; with --base-ref the run fails on a worsened file"
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            parse_words("src --base-ref"),
+            Err("Missing value for --base-ref".to_owned())
+        );
     }
 }

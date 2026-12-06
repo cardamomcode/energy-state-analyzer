@@ -62,7 +62,8 @@ pub struct ScanRoot<'a> {
 }
 
 impl ScanRoot<'_> {
-    fn ignores(&self, path: &Path) -> bool {
+    /// Whether the ignore patterns exclude an absolute path.
+    pub fn ignores(&self, path: &Path) -> bool {
         let name = path
             .file_name()
             .map(|name| name.to_string_lossy())

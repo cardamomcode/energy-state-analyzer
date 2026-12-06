@@ -28,6 +28,13 @@
       "corpus": "tests/scan-fixtures",
       "paths": ["ignored-directories/**/*.py", "*.hpp.in"],
       "report": "json"
+    },
+    {
+      "name": "diff-against-head",
+      "corpus": "src/test/fixtures",
+      "paths": ["./python/cognitive_rules.py", "./rust/adapter.rs", "./fsharp/CognitiveRules.fs"],
+      "report": "md",
+      "args": ["--base-ref", "HEAD"]
     }
   ]
 }

@@ -4,20 +4,22 @@
 //! line (`docs/cli.md`) and prints the same reports with the same exit codes, so the output parity
 //! harness can check it against the golden files (`parity/README.md`).
 //!
-//! The port is incremental. What is implemented: scanning files, directories, and `dir/**/*.ext`
-//! wildcards, `.esaignore`, the JSON, Markdown, human, and SARIF reports, `--only`, `--disable`,
-//! `--fail-on`, `--include-test-files`, and every rule with its settings from flags and
-//! `.esaconfig.json`, for every language. Everything else of the reference command line is
-//! refused by name with exit code 2; nothing is ever skipped silently.
+//! Every part of the reference command line is implemented: scanning files, directories, and
+//! `dir/**/*.ext` wildcards, comparing with a base revision (`--base-ref`), `.esaignore`, the
+//! report formats, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and every rule
+//! with its settings from flags and `.esaconfig.json`, for every language.
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
-//! files) → this file (reading, analyzing, printing, and the exit code).
+//! files) → `source` (reading and analyzing one file) → `diff` (comparing with a base
+//! revision) → this file (the two modes, printing, and the exit code).
 
 mod args;
 mod config;
+mod diff;
 mod ignore;
 mod paths;
 mod scan;
+mod source;
 #[cfg(test)]
 mod test_support;
 mod threshold_flags;
@@ -26,10 +28,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use args::{Invocation, Report, Request};
-use esa_core::Grammar;
-use esa_core::analyze::{analyze, rules_without_detector};
+use args::{DiffFormat, Invocation, Mode, Report, Request};
+use esa_core::analyze::rules_without_detector;
 use esa_core::options::Options;
+use esa_core::report::diff::{DiffEntry, diff_report, render_diff_markdown};
 use esa_core::report::human::render_human;
 use esa_core::report::markdown::render_markdown;
 use esa_core::report::sarif::sarif_report;
@@ -51,11 +53,18 @@ const EXIT_FINDINGS_OR_FAILURE: u8 = 1;
 const EXIT_USAGE: u8 = 2;
 
 /// Why a run produced no report.
+#[derive(Debug)]
 enum Failure {
     /// The request cannot be run as given: exit code 2.
     Usage(String),
     /// The request was valid but a file could not be read or analyzed: exit code 1.
     Analysis(String),
+}
+
+/// A run's report and whether it fails the run.
+struct Outcome {
+    report: String,
+    blocking: bool,
 }
 
 fn main() -> ExitCode {
@@ -69,23 +78,22 @@ fn main() -> ExitCode {
             println!("{}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
-        Ok(Invocation::Scan(request)) if request.paths.is_empty() => {
-            eprintln!("{USAGE}");
-            return ExitCode::from(EXIT_USAGE);
-        }
-        Ok(Invocation::Scan(request)) => request,
+        Ok(Invocation::Run(request)) => request,
         Err(problem) => return fail(Failure::Usage(problem)),
     };
 
-    match scan(&request) {
-        Ok(results) => {
-            println!("{}", render(request.report, &results));
-            let blocking = SeverityCounts::total(&results).has_at_or_above(request.fail_on);
-            if blocking {
+    match run(&request) {
+        Ok(Some(outcome)) => {
+            println!("{}", outcome.report);
+            if outcome.blocking {
                 ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
             } else {
                 ExitCode::SUCCESS
             }
+        }
+        Ok(None) => {
+            eprintln!("{USAGE}");
+            ExitCode::from(EXIT_USAGE)
         }
         Err(failure) => fail(failure),
     }
@@ -98,6 +106,13 @@ fn render(report: Report, results: &[FileResult]) -> String {
         Report::Markdown => render_markdown(results),
         Report::Human => render_human(results),
         Report::Sarif => render_json(&sarif_report(results, env!("CARGO_PKG_VERSION"))),
+    }
+}
+
+fn render_diff(format: DiffFormat, entries: &[DiffEntry], base_ref: &str) -> String {
+    match format {
+        DiffFormat::Markdown => render_diff_markdown(entries, base_ref),
+        DiffFormat::Json => render_json(&diff_report(entries)),
     }
 }
 
@@ -114,10 +129,13 @@ fn fail(failure: Failure) -> ExitCode {
     }
 }
 
-/// Run a scan request: validate its paths, resolve options, find the files, and analyze each.
+/// Run a request: validate its paths, resolve its options, then scan or compare. `None` means
+/// a scan that names no path, which is answered with the usage text.
 ///
 /// invariant: a failure yields no report at all — the files analyzed before it are not printed.
-fn scan(request: &Request) -> Result<Vec<FileResult>, Failure> {
+/// invariant: paths and configuration are checked in both modes, and before a scan without
+/// paths is turned away.
+fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     let directory = env::current_dir()
         .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
     validate_paths(&request.paths, &directory).map_err(Failure::Usage)?;
@@ -130,6 +148,9 @@ fn scan(request: &Request) -> Result<Vec<FileResult>, Failure> {
             names.join(", ")
         )));
     }
+    if request.paths.is_empty() && matches!(request.mode, Mode::Scan { .. }) {
+        return Ok(None);
+    }
 
     let io_failure = |error| Failure::Analysis(format!("{error}"));
     let ignore_patterns = ignore::load_patterns(&directory).map_err(io_failure)?;
@@ -137,11 +158,51 @@ fn scan(request: &Request) -> Result<Vec<FileResult>, Failure> {
         directory: &directory,
         ignore_patterns: &ignore_patterns,
     };
-    let files = scan::supported_files(&request.paths, &root).map_err(io_failure)?;
+    let outcome = match &request.mode {
+        Mode::Scan { fail_on, report } => {
+            let results = scan_files(&request.paths, &root, &options)?;
+            Outcome {
+                report: render(*report, &results),
+                blocking: SeverityCounts::total(&results).has_at_or_above(*fail_on),
+            }
+        }
+        // invariant: only a file that got worse fails a comparison. Existing debt and new
+        // files are reported and do not fail it.
+        Mode::Diff { base_ref, format } => {
+            let entries = diff::compare(&diff::Comparison {
+                base_ref,
+                paths: &request.paths,
+                root: &root,
+                options: &options,
+            })?;
+            Outcome {
+                report: render_diff(*format, &entries, base_ref),
+                blocking: entries.iter().any(DiffEntry::is_worsened),
+            }
+        }
+    };
+    Ok(Some(outcome))
+}
 
+/// Every supported file the inputs name, analyzed, in report order and under its path relative
+/// to the scan's directory.
+fn scan_files(
+    inputs: &[String],
+    root: &ScanRoot,
+    options: &Options,
+) -> Result<Vec<FileResult>, Failure> {
+    let files = scan::supported_files(inputs, root)
+        .map_err(|error| Failure::Analysis(format!("{error}")))?;
     files
         .iter()
-        .map(|file| analyze_file(file, &directory, &options).map_err(Failure::Analysis))
+        .map(|file| {
+            source::read_and_analyze(&file.to_string_lossy(), file, options)
+                .map(|violations| FileResult {
+                    file_path: paths::relative(root.directory, file),
+                    violations,
+                })
+                .map_err(Failure::Analysis)
+        })
         .collect()
 }
 
@@ -155,7 +216,7 @@ fn validate_paths(inputs: &[String], directory: &Path) -> Result<(), String> {
         let path = paths::resolve(directory, input);
         match fs::metadata(&path) {
             Err(_) => return Err(format!("Input path not found: {input}")),
-            Ok(metadata) if metadata.is_file() && Grammar::for_file_name(input).is_none() => {
+            Ok(metadata) if metadata.is_file() && !source::is_supported(input) => {
                 return Err(format!("Unsupported input file: {input}"));
             }
             Ok(_) => {}
@@ -184,19 +245,4 @@ fn resolve_options(request: &Request, directory: &Path) -> Result<Options, Strin
     options.magic_string.include_test_files = request.include_test_files;
     options.opaque_boolean.include_test_files = request.include_test_files;
     Ok(options)
-}
-
-fn analyze_file(file: &Path, directory: &Path, options: &Options) -> Result<FileResult, String> {
-    let shown = file.display();
-    let grammar = Grammar::for_file_name(&file.to_string_lossy())
-        .ok_or_else(|| format!("Unsupported file type: {shown}"))?;
-    let bytes = fs::read(file).map_err(|error| format!("Could not read {shown}: {error}"))?;
-    // decision: invalid UTF-8 is replaced, not rejected, as the reference's reader does.
-    let source = String::from_utf8_lossy(&bytes);
-    let violations = analyze(&file.to_string_lossy(), &source, grammar, options)
-        .map_err(|error| format!("Could not analyze {shown}: {error}"))?;
-    Ok(FileResult {
-        file_path: paths::relative(directory, file),
-        violations,
-    })
 }
