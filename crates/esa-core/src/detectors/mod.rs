@@ -5,6 +5,7 @@
 pub mod callables;
 pub mod cognitive;
 pub mod cyclomatic;
+pub mod error_shadowing;
 pub mod inversion;
 pub mod logical_control_flow;
 pub mod magic_number;
@@ -20,9 +21,12 @@ pub mod test_support;
 use crate::analyze::Document;
 use crate::violation::{Rule, Violation};
 
-/// One detector: the rule that switches it and the function that runs it.
+/// One detector: the rules it reports and the function that runs it.
+///
+/// invariant: a detector runs when any of its rules is switched on, and one with several rules
+/// leaves out the findings of those that are off.
 pub struct Detector {
-    pub rule: Rule,
+    pub rules: &'static [Rule],
     pub run: fn(&Document) -> Vec<Violation>,
 }
 
@@ -32,49 +36,57 @@ pub struct Detector {
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
 /// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting, in that order; a ported detector takes its place in that sequence.
-pub const DETECTORS: [Detector; 11] = [
+pub const DETECTORS: [Detector; 12] = [
     Detector {
-        rule: Rule::ParseDontValidate,
+        rules: &[Rule::ParseDontValidate],
         run: parse_dont_validate::parse_dont_validate,
     },
     Detector {
-        rule: Rule::OpaqueBoolean,
+        rules: &[Rule::OpaqueBoolean],
         run: opaque_boolean::opaque_boolean,
     },
     Detector {
-        rule: Rule::LogicalControlFlow,
+        rules: &[Rule::LogicalControlFlow],
         run: logical_control_flow::logical_control_flow,
     },
     Detector {
-        rule: Rule::MatchOpportunity,
+        rules: &[Rule::MatchOpportunity],
         run: match_opportunity::match_opportunity,
     },
     Detector {
-        rule: Rule::Inversion,
+        rules: &[Rule::Inversion],
         run: inversion::inversion,
     },
     Detector {
-        rule: Rule::Parameters,
+        rules: &[
+            Rule::ErrorShadowing,
+            Rule::RecoveryDominance,
+            Rule::OversizedRecoveryBlock,
+        ],
+        run: error_shadowing::error_shadowing,
+    },
+    Detector {
+        rules: &[Rule::Parameters],
         run: parameter_count::parameter_count,
     },
     Detector {
-        rule: Rule::Magic,
+        rules: &[Rule::Magic],
         run: magic_string::magic_string,
     },
     Detector {
-        rule: Rule::Magic,
+        rules: &[Rule::Magic],
         run: magic_number::magic_number,
     },
     Detector {
-        rule: Rule::Cognitive,
+        rules: &[Rule::Cognitive],
         run: cognitive::cognitive,
     },
     Detector {
-        rule: Rule::Complexity,
+        rules: &[Rule::Complexity],
         run: cyclomatic::cyclomatic,
     },
     Detector {
-        rule: Rule::Nesting,
+        rules: &[Rule::Nesting],
         run: nesting::nesting,
     },
 ];

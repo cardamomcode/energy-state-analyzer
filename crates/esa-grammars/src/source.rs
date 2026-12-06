@@ -3,6 +3,7 @@
 //! Parsing text into a tree, and reading text and positions back out of it.
 
 use std::fmt;
+use std::ops::Range;
 
 use tree_sitter::{LanguageError, Node, Parser, Point, Tree};
 
@@ -90,8 +91,17 @@ impl ParsedSource {
 
     /// The source text a node spans.
     pub fn text_of(&self, node: Node) -> String {
-        let range = node.start_byte() / BYTES_PER_UNIT..node.end_byte() / BYTES_PER_UNIT;
-        String::from_utf16_lossy(&self.units[range])
+        String::from_utf16_lossy(self.units_of(node))
+    }
+
+    /// The UTF-16 units a node spans.
+    pub fn units_of(&self, node: Node) -> &[u16] {
+        &self.units[self.span_of(node)]
+    }
+
+    /// The offsets, in UTF-16 units from the start of the text, that a node spans.
+    pub fn span_of(&self, node: Node) -> Range<usize> {
+        node.start_byte() / BYTES_PER_UNIT..node.end_byte() / BYTES_PER_UNIT
     }
 
     /// Where a node starts.

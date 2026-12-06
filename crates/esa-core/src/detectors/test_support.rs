@@ -7,11 +7,12 @@ use esa_grammars::{Grammar, ParsedSource};
 use crate::analyze::Document;
 use crate::languages::adapter_for;
 use crate::options::Options;
-use crate::violation::{Severity, Violation};
+use crate::violation::{Rule, Severity, Violation};
 
 /// One finding, with hotspots as `(line, weight)` pairs.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Reported {
+    pub rule: Rule,
     pub line: usize,
     pub column: usize,
     pub severity: Severity,
@@ -59,6 +60,7 @@ pub fn python_findings_in(
     })
     .into_iter()
     .map(|finding| Reported {
+        rule: finding.rule,
         line: finding.line,
         column: finding.column,
         severity: finding.severity,

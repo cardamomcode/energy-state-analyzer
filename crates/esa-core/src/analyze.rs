@@ -30,7 +30,11 @@ pub struct Document<'a> {
 /// invariant: a host must refuse a run for which this is not empty. A rule that was not checked
 /// is never reported as a rule without findings.
 pub fn rules_without_detector(selection: &RuleSelection) -> Vec<Rule> {
-    let has_detector = |rule: &Rule| DETECTORS.iter().any(|detector| detector.rule == *rule);
+    let has_detector = |rule: &Rule| {
+        DETECTORS
+            .iter()
+            .any(|detector| detector.rules.contains(rule))
+    };
     SELECTABLE_RULES
         .into_iter()
         .filter(|rule| selection.is_enabled(*rule) && !has_detector(rule))
@@ -87,7 +91,12 @@ pub fn analyze(
 
     let detected = DETECTORS
         .iter()
-        .filter(|detector| options.rules.is_enabled(detector.rule))
+        .filter(|detector| {
+            detector
+                .rules
+                .iter()
+                .any(|rule| options.rules.is_enabled(*rule))
+        })
         .flat_map(|detector| (detector.run)(&document));
     let findings: Vec<Violation> = syntax_error_findings(&parsed)
         .into_iter()

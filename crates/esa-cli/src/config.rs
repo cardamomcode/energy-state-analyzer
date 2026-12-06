@@ -6,7 +6,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use esa_core::options::{MagicStringOptions, Options, Thresholds};
+use esa_core::options::{
+    ErrorShadowingOptions, MagicStringOptions, Options, ShareThresholds, Thresholds,
+};
 use serde_json::Value;
 
 /// The name of the project configuration file.
@@ -106,7 +108,7 @@ const ROOT: Entry = Entry::Section(&[
         Entry::Section(&[("minBranches", Entry::Value(Kind::Integer))]),
     ),
     (
-        "errorShadowing",
+        ERROR_SHADOWING_KEY,
         Entry::Section(&[
             ("protectedScope", ERROR_SHADOWING_MODE),
             ("recovery", ERROR_SHADOWING_MODE),
@@ -137,7 +139,9 @@ const PARAMETER_COUNT_KEY: &str = "parameterCount";
 const MAGIC_NUMBER_KEY: &str = "magicNumber";
 const MAGIC_STRING_KEY: &str = "magicString";
 const MATCH_OPPORTUNITY_KEY: &str = "matchOpportunity";
-const PORTED_KEYS: [&str; 8] = [
+const ERROR_SHADOWING_KEY: &str = "errorShadowing";
+const PORTED_KEYS: [&str; 9] = [
+    ERROR_SHADOWING_KEY,
     MATCH_OPPORTUNITY_KEY,
     MAGIC_NUMBER_KEY,
     MAGIC_STRING_KEY,
@@ -270,6 +274,10 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         .filter_map(|value| value.as_str().map(str::to_owned));
     let defaults = Options::default();
     Ok(Options {
+        error_shadowing: error_shadowing(
+            sections.get(ERROR_SHADOWING_KEY),
+            defaults.error_shadowing,
+        ),
         nesting: thresholds(NESTING_KEY, defaults.nesting),
         cyclomatic: thresholds(CYCLOMATIC_KEY, defaults.cyclomatic),
         cognitive: thresholds(COGNITIVE_KEY, defaults.cognitive),
@@ -288,6 +296,36 @@ fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         },
         ..defaults
     })
+}
+
+/// The error-boundary thresholds of the `errorShadowing` section laid over the defaults.
+fn error_shadowing(
+    section: Option<&Value>,
+    defaults: ErrorShadowingOptions,
+) -> ErrorShadowingOptions {
+    let setting = |part: &str, key: &str| {
+        section
+            .and_then(|section| section.get(part))
+            .and_then(|part| part.get(key))
+    };
+    let share = |part: &str, defaults: ShareThresholds| ShareThresholds {
+        threshold: setting(part, "threshold")
+            .and_then(Value::as_f64)
+            .unwrap_or(defaults.threshold),
+        high_threshold: setting(part, "highThreshold")
+            .and_then(Value::as_f64)
+            .unwrap_or(defaults.high_threshold),
+        min_items: setting(part, "minItems")
+            .and_then(integer)
+            .unwrap_or(defaults.min_items),
+    };
+    ErrorShadowingOptions {
+        protected_scope: share("protectedScope", defaults.protected_scope),
+        recovery: share("recovery", defaults.recovery),
+        recovery_block_max_lines: setting("recoveryBlock", "maxLines")
+            .and_then(integer)
+            .unwrap_or(defaults.recovery_block_max_lines),
+    }
 }
 
 #[cfg(test)]
@@ -375,12 +413,12 @@ mod tests {
     #[test]
     fn a_valid_section_for_an_unported_detector_is_refused_by_name() {
         let problems = options_from(
-            &json!({ "errorShadowing": { "recoveryBlock": { "maxLines": 7 } }, "coherence": null }),
+            &json!({ "coherence": { "largeFunctionLines": 7 }, "errorShadowing": null }),
         )
         .unwrap_err();
         assert_eq!(
             problems,
-            ["\"errorShadowing\" is not supported by the native analyzer yet"]
+            ["\"coherence\" is not supported by the native analyzer yet"]
         );
     }
 
@@ -435,5 +473,34 @@ mod tests {
         fs::write(directory.join("a").join(FILE_NAME), "{}").unwrap();
 
         assert_eq!(find(&nested), Some(directory.join("a").join(FILE_NAME)));
+    }
+
+    #[test]
+    fn error_shadowing_settings_replace_only_the_values_given() {
+        let options = options_from(&json!({ "errorShadowing": {
+            "protectedScope": { "threshold": 0.25, "minItems": 3 },
+            "recovery": { "highThreshold": 1 },
+            "recoveryBlock": { "maxLines": 7 }
+        } }))
+        .unwrap();
+        let boundary = options.error_shadowing;
+
+        assert_eq!(
+            boundary.protected_scope,
+            ShareThresholds {
+                threshold: 0.25,
+                high_threshold: 0.7,
+                min_items: 3
+            }
+        );
+        assert_eq!(
+            boundary.recovery,
+            ShareThresholds {
+                threshold: 0.5,
+                high_threshold: 1.0,
+                min_items: 5
+            }
+        );
+        assert_eq!(boundary.recovery_block_max_lines, 7);
     }
 }

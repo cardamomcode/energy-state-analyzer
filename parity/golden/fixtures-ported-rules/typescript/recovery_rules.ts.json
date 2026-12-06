@@ -1,0 +1,72 @@
+{
+  "filePath": "typescript/recovery_rules.ts",
+  "score": 43,
+  "counts": {
+    "low": 0,
+    "medium": 4,
+    "high": 3
+  },
+  "byType": {
+    "error-shadowing": 1,
+    "oversized-recovery-block": 2,
+    "recovery-dominance": 4
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 4,
+      "type": "error-shadowing",
+      "severity": "high",
+      "message": "Broad protected scope: 8 logical items (89%) of 9 function logical items. Narrow the protected region to operations this boundary can recover from.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "high",
+      "message": "Recovery/cleanup dominance: 5 logical items (71%) of 7 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "medium",
+      "message": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 60,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "medium",
+      "message": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 75,
+      "column": 4,
+      "type": "recovery-dominance",
+      "severity": "high",
+      "message": "Recovery/cleanup dominance: 5 logical items (83%) of 6 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "hotspots": []
+    },
+    {
+      "line": 140,
+      "column": 6,
+      "type": "oversized-recovery-block",
+      "severity": "medium",
+      "message": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body.",
+      "hotspots": []
+    },
+    {
+      "line": 235,
+      "column": 6,
+      "type": "oversized-recovery-block",
+      "severity": "medium",
+      "message": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body.",
+      "hotspots": []
+    }
+  ]
+}
