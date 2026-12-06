@@ -107,4 +107,50 @@ let tests =
                     ))
             ))
 
-    testList ("Integration: cyclomatic complexity (real code examples)", regressionTests @ branchTests)
+    let edgeTests =
+        [
+            testAsync (
+                "Rust: a match without arms is one path and lowers nothing",
+                (fun _ ->
+                    toAsync (
+                        task {
+                            let language = Rust.rustLanguageAdapter
+                            let! (_, tree) = parseFixture language "rust/cyclomatic_branches.rs"
+
+                            let complexities = functionNodes language tree |> List.map (complexityOf language)
+                            assertThat complexities (isEqualTo [ 1; 2 ])
+                        }
+                    ))
+            )
+            testAsync (
+                "Python: the lambda keyword is not a second callable",
+                (fun _ ->
+                    toAsync (
+                        task {
+                            let language = Python.pythonLanguageAdapter
+                            let! (_, tree) = parseFixture language "python/anonymous_callables.py"
+
+                            let rec allNodes (node: Node) : Node list =
+                                node :: (nodeChildren node |> List.collect allNodes)
+
+                            let lambdaNodes =
+                                allNodes tree |> List.filter (fun node -> nodeType node = NodeType "lambda")
+
+                            let anchors =
+                                lambdaNodes
+                                |> List.collect language.GetCallableViews
+                                |> List.map (fun view -> view.Anchor)
+
+                            // Every lambda expression has a keyword token of the same node type.
+                            assertThat
+                                (lambdaNodes |> List.filter nodeIsNamed |> List.length)
+                                (isEqualTo anchors.Length)
+
+                            assertThat (lambdaNodes.Length > anchors.Length) isTrue
+                            assertThat (anchors |> List.forall nodeIsNamed) isTrue
+                        }
+                    ))
+            )
+        ]
+
+    testList ("Integration: cyclomatic complexity (real code examples)", regressionTests @ branchTests @ edgeTests)

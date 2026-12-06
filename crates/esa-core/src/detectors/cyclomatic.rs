@@ -18,6 +18,8 @@ const STRAIGHT_LINE_COMPLEXITY: i64 = 1;
 const BINARY_OUTCOMES: usize = 2;
 /// The straight path a decision stands on, which its outcomes replace.
 const REPLACED_PATHS: i64 = 1;
+/// Every decision has at least this many outcomes.
+const MINIMUM_OUTCOMES: usize = 1;
 
 /// Whether a node is a decision: an adapter decision kind, a boolean operator, or a `try`'s else.
 ///
@@ -33,15 +35,18 @@ fn is_decision(document: &Document, node: Node) -> bool {
 ///
 /// decision: a boolean operator always has two outcomes; any other decision has the adapter's
 /// branch count, or two when the adapter gives none.
-/// invariant: a decision with no outcome at all, such as a Rust `match` without arms, adds −1.
-/// The value can therefore fall below 1, and a hotspot's weight below 0, as in the reference.
+/// decision: a decision has at least one outcome. A dispatch without arms, such as Rust's
+/// `match never {}`, would otherwise count none and lower the callable's complexity.
+/// invariant: the result is never negative.
 /// lean: `def AddDecisionContract (outcomes : Nat) (before after : Int) : Prop := after = before + outcomes - 1`
 fn contribution(document: &Document, node: Node) -> i64 {
     let language = document.language;
     let outcomes = if (language.boolean_operator)(node, document.parsed).is_some() {
         BINARY_OUTCOMES
     } else {
-        (language.cyclomatic_branch_count)(node, document.parsed).unwrap_or(BINARY_OUTCOMES)
+        (language.cyclomatic_branch_count)(node, document.parsed)
+            .unwrap_or(BINARY_OUTCOMES)
+            .max(MINIMUM_OUTCOMES)
     };
     outcomes as i64 - REPLACED_PATHS
 }
@@ -179,9 +184,8 @@ mod tests {
     }
 
     #[test]
-    fn a_lambda_is_a_callable_and_so_is_its_keyword_token() {
-        // The grammar gives the `lambda` keyword the same kind as the lambda expression, so the
-        // adapter yields a second, empty callable at the same position, as the reference does.
+    fn the_lambda_keyword_token_is_not_a_second_callable() {
+        // The grammar gives the `lambda` keyword the same kind as the lambda expression.
         let found = reported("g = lambda c: c if c else 0\n");
 
         assert_eq!(
@@ -189,7 +193,7 @@ mod tests {
                 .iter()
                 .map(|f| (f.line, f.column, f.number()))
                 .collect::<Vec<_>>(),
-            [(0, 4, 2), (0, 4, 1)]
+            [(0, 4, 2)]
         );
     }
 

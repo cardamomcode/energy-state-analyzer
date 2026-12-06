@@ -301,10 +301,10 @@ mod tests {
     }
 
     #[test]
-    fn a_match_without_arms_removes_the_path_it_stands_on() {
+    fn a_match_without_arms_is_one_path_and_lowers_nothing() {
         assert_eq!(
             complexities("fn h(e: Never) -> u8 {\n    match e {}\n}\n"),
-            [(0, vec![(1, -1)])]
+            [(1, vec![(1, 0)])]
         );
     }
 }

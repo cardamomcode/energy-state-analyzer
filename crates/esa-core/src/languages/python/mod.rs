@@ -210,7 +210,9 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
                 .map(|name| parsed.text_of(name));
             (PARAMETERS, CallableRole::NamedDefinition, name)
         }
-        LAMBDA => {
+        // decision: only the named node is a lambda. The grammar gives the `lambda` keyword token
+        // the same kind as the expression, and the token is not a callable.
+        LAMBDA if node.is_named() => {
             let (role, name) = anonymous_binding(node, parsed);
             ("lambda_parameters", role, name)
         }

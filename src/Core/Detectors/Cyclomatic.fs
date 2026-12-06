@@ -105,11 +105,14 @@ let private isDecisionPoint (language: LanguageAdapter) (node: Node) : bool =
     || language.IsTryElseClause node
 
 /// Use two outcomes for boolean decisions, otherwise the adapter's branch count or a binary fallback.
+///
+/// decision: a decision has at least one outcome. A dispatch without arms, such as Rust's
+/// `match never {}`, would otherwise count none and lower the callable's complexity.
 let private decisionOutcomes (language: LanguageAdapter) (node: Node) : int =
     if language.GetBooleanOperator node |> Option.isSome then
         2
     else
-        language.CyclomaticBranchCount node |> Option.defaultValue 2
+        language.CyclomaticBranchCount node |> Option.defaultValue 2 |> max 1
 
 /// Identify syntax that starts one or more independently reportable callables.
 let private isCallableBoundary (language: LanguageAdapter) (node: Node) =
