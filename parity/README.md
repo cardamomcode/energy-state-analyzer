@@ -63,23 +63,18 @@ This is how to measure progress one language at a time.
 ## The native analyzer
 
 `crates/esa-cli` builds `esa`, an incremental Rust port of the analyzer. Every rule is ported, for
-every language. `just native-parity` checks it against the golden files in three cases:
-
-- `fixtures` runs every rule at default settings. The fixtures live under a `test` directory, so
-  the literal rules skip them here, and coherence reports on imports only, which pins the test-file
-  policy.
-- `fixtures-include-test-files` adds `--include-test-files`, so the literal rules report.
-- `fixtures-strict` also lowers the thresholds until almost every callable is reported.
-
-Together they cover the rules with their hotspots, `esa-ignore` directives, syntax-error findings,
-the JSON report, and the scan itself.
+every language, with the four report formats. `just native-parity` checks it against every case,
+the same golden files the reference is checked against.
 
 No case pins what coherence reports about a production file's functions and classes: every fixture
 is under a `test` directory, where those checks do not run. The unit tests in
 `crates/esa-core/src/detectors/coherence/tests.rs` cover them.
 
-A reference feature the port lacks is refused by name, so every other case reports that it could
-not be run instead of passing with less analysis.
+The SARIF report carries the tool's version, which the harness masks. The native analyzer reports
+its own crate version there until it is released under the product's version.
+
+A reference feature the port lacks (`--base-ref`, a wildcard path) is refused by name with exit
+code 2, never run with less analysis.
 
 ## When a check fails
 

@@ -24,6 +24,7 @@ pub struct Request {
     /// Whether the literal rules also look at test files.
     pub include_test_files: bool,
     pub fail_on: Severity,
+    pub report: Report,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,9 +110,6 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     {
         return Err(not_ported(&format!("--{name}")));
     }
-    if let Some(Report::NotPorted(name)) = report {
-        return Err(not_ported(&format!("--report {name}")));
-    }
     if let Some(pattern) = paths.iter().find(|path| path.contains('*')) {
         return Err(not_ported(&format!("the wildcard path {pattern}")));
     }
@@ -131,20 +129,30 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         parameter_count: thresholds("parameter-count"),
         include_test_files: flags.contains_key(BOOLEAN_FLAG),
         fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
+        report: report.unwrap_or(Report::Json),
     })))
 }
 
-/// A `--report` value: the format implemented so far, or a reference format still to be ported.
-enum Report<'a> {
+/// The format a scan is printed in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Report {
+    /// The structured report for scripts and agents; the default.
     Json,
-    NotPorted(&'a str),
+    /// The compact table of scores per file.
+    Markdown,
+    /// The longer prioritized report for a reader.
+    Human,
+    /// The code-scanning interchange format.
+    Sarif,
 }
 
-impl<'a> Report<'a> {
-    fn from_name(name: &'a str) -> Result<Self, String> {
+impl Report {
+    fn from_name(name: &str) -> Result<Self, String> {
         match name {
             "json" => Ok(Self::Json),
-            "human" | "md" | "markdown" | "sarif" => Ok(Self::NotPorted(name)),
+            "md" | "markdown" => Ok(Self::Markdown),
+            "human" => Ok(Self::Human),
+            "sarif" => Ok(Self::Sarif),
             other => Err(format!("Unsupported report format: {other}")),
         }
     }
@@ -275,6 +283,16 @@ mod tests {
     }
 
     #[test]
+    fn the_report_format_is_read_by_name_or_alias_and_defaults_to_json() {
+        let report = |line: &str| request(line).report;
+        assert_eq!(report("src"), Report::Json);
+        assert_eq!(report("src --report md"), Report::Markdown);
+        assert_eq!(report("src --report markdown"), Report::Markdown);
+        assert_eq!(report("src --report human"), Report::Human);
+        assert_eq!(report("src --report sarif"), Report::Sarif);
+    }
+
+    #[test]
     fn help_and_version_win_over_invalid_arguments() {
         assert_eq!(parse_words("--bogus -h"), Ok(Invocation::Help));
         assert_eq!(parse_words("--bogus --version"), Ok(Invocation::Version));
@@ -314,10 +332,6 @@ mod tests {
     #[test]
     fn features_not_ported_yet_are_refused_by_name() {
         let expected = [
-            (
-                "src --report md",
-                "--report md is not supported by the native analyzer yet",
-            ),
             (
                 "--base-ref main",
                 "--base-ref is not supported by the native analyzer yet",
