@@ -1,0 +1,63 @@
+//! # Violation
+//!
+//! Findings are the durable output of analysis: a source location, a rule, a severity, and
+//! remediation text. They hold no syntax nodes, so they outlive the tree they were found in. This
+//! module owns the severity names; `rule` owns the rule names.
+
+pub use crate::rule::Rule;
+
+/// How serious a finding is. The order is the order of seriousness.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Severity {
+    Low,
+    Medium,
+    High,
+}
+
+impl Severity {
+    /// The lowercase name used in JSON reports and by `--fail-on`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+        }
+    }
+
+    /// The severity a report name denotes; `None` for any other text.
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Self::Low, Self::Medium, Self::High]
+            .into_iter()
+            .find(|severity| severity.name() == name)
+    }
+}
+
+/// One source line's weight in a function's complexity, for painting a heatmap over its body.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Hotspot {
+    pub line: usize,
+    pub weight: usize,
+}
+
+/// A finding at a zero-based line and column, the column counted in UTF-16 code units.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Violation {
+    pub line: usize,
+    pub column: usize,
+    pub rule: Rule,
+    pub severity: Severity,
+    pub message: String,
+    pub hotspots: Vec<Hotspot>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn severities_order_by_seriousness_and_read_back_from_their_names() {
+        assert!(Severity::Low < Severity::Medium && Severity::Medium < Severity::High);
+        assert_eq!(Severity::from_name("medium"), Some(Severity::Medium));
+        assert_eq!(Severity::from_name("Medium"), None);
+    }
+}

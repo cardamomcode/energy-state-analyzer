@@ -1,0 +1,22 @@
+{
+  "filePath": "kotlin/InversionFeedback.kt",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "nesting": 1
+  },
+  "violations": [
+    {
+      "line": 113,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

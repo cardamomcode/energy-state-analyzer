@@ -1,0 +1,322 @@
+//! # Args
+//!
+//! Command-line parsing. Pure: tokens in, a request or a message out. The accepted command line is
+//! the reference CLI's (`docs/cli.md`); the parts the native analyzer does not implement yet are
+//! recognized and refused by name, so a run never silently does less than it was asked to.
+
+use std::collections::BTreeMap;
+
+use esa_core::options::{RuleSelection, parse_rule_names};
+use esa_core::violation::Severity;
+
+/// A parsed scan request. Absent thresholds keep their absence so configuration can supply them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Request {
+    pub paths: Vec<String>,
+    pub config_file: Option<String>,
+    pub rules: RuleSelection,
+    pub medium_nesting: Option<i64>,
+    pub high_nesting: Option<i64>,
+    pub fail_on: Severity,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Invocation {
+    Help,
+    Version,
+    Scan(Request),
+}
+
+/// Flags that take the following token as their value.
+const VALUE_FLAGS: [&str; 14] = [
+    "base-ref",
+    "report",
+    "config",
+    "fail-on",
+    "only",
+    "disable",
+    "medium-nesting",
+    "high-nesting",
+    "medium-cyclomatic",
+    "high-cyclomatic",
+    "medium-cognitive",
+    "high-cognitive",
+    "medium-parameter-count",
+    "high-parameter-count",
+];
+
+/// Value flags whose value must be an integer, in the order an invalid one is reported.
+const INTEGER_FLAGS: [&str; 8] = [
+    "high-cognitive",
+    "high-cyclomatic",
+    "high-nesting",
+    "high-parameter-count",
+    "medium-cognitive",
+    "medium-cyclomatic",
+    "medium-nesting",
+    "medium-parameter-count",
+];
+
+/// Reference flags the native analyzer recognizes but does not implement yet.
+const NOT_PORTED_FLAGS: [&str; 8] = [
+    "base-ref",
+    "include-test-files",
+    "medium-cyclomatic",
+    "high-cyclomatic",
+    "medium-cognitive",
+    "high-cognitive",
+    "medium-parameter-count",
+    "high-parameter-count",
+];
+
+const BOOLEAN_FLAG: &str = "include-test-files";
+const FLAG_PREFIX: &str = "--";
+const DEFAULT_FAIL_ON: Severity = Severity::Medium;
+
+type Flags = BTreeMap<String, String>;
+
+/// Parse the arguments that follow the program name.
+///
+/// invariant: `--help`, `-h`, and `--version` are answered before any validation, so they work
+/// beside arguments that would otherwise be rejected.
+pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
+    if arguments
+        .iter()
+        .any(|argument| matches!(argument.as_str(), "--help" | "-h"))
+    {
+        return Ok(Invocation::Help);
+    }
+    if arguments.iter().any(|argument| argument == "--version") {
+        return Ok(Invocation::Version);
+    }
+
+    let (paths, flags) = split(arguments)?;
+    if let Some(name) = INTEGER_FLAGS.iter().find(|name| {
+        flags
+            .get(**name)
+            .is_some_and(|value| integer(value).is_none())
+    }) {
+        return Err(format!("Invalid integer for --{name}"));
+    }
+    let report = flags
+        .get("report")
+        .map(|name| Report::from_name(name))
+        .transpose()?;
+    let fail_on = fail_on(&flags)?;
+    let rules = rules(&flags)?;
+
+    if let Some(name) = NOT_PORTED_FLAGS
+        .iter()
+        .find(|name| flags.contains_key(**name))
+    {
+        return Err(not_ported(&format!("--{name}")));
+    }
+    if let Some(Report::NotPorted(name)) = report {
+        return Err(not_ported(&format!("--report {name}")));
+    }
+    if let Some(pattern) = paths.iter().find(|path| path.contains('*')) {
+        return Err(not_ported(&format!("the wildcard path {pattern}")));
+    }
+
+    Ok(Invocation::Scan(Request {
+        paths,
+        config_file: flags.get("config").cloned(),
+        rules,
+        medium_nesting: flags.get("medium-nesting").and_then(|value| integer(value)),
+        high_nesting: flags.get("high-nesting").and_then(|value| integer(value)),
+        fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
+    }))
+}
+
+/// A `--report` value: the format implemented so far, or a reference format still to be ported.
+enum Report<'a> {
+    Json,
+    NotPorted(&'a str),
+}
+
+impl<'a> Report<'a> {
+    fn from_name(name: &'a str) -> Result<Self, String> {
+        match name {
+            "json" => Ok(Self::Json),
+            "human" | "md" | "markdown" | "sarif" => Ok(Self::NotPorted(name)),
+            other => Err(format!("Unsupported report format: {other}")),
+        }
+    }
+}
+
+fn not_ported(feature: &str) -> String {
+    format!("{feature} is not supported by the native analyzer yet")
+}
+
+/// Separate positional paths from flags; a repeated flag keeps its last value.
+fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
+    let (mut paths, mut flags) = (Vec::new(), Flags::new());
+    let mut remaining = arguments.iter();
+    while let Some(argument) = remaining.next() {
+        match argument.strip_prefix(FLAG_PREFIX) {
+            None => paths.push(argument.clone()),
+            Some(BOOLEAN_FLAG) => drop(flags.insert(BOOLEAN_FLAG.to_owned(), "true".to_owned())),
+            Some(name) if VALUE_FLAGS.contains(&name) => {
+                let value = remaining
+                    .clone()
+                    .next()
+                    .filter(|value| !value.starts_with(FLAG_PREFIX));
+                let value = value.ok_or_else(|| format!("Missing value for --{name}"))?;
+                remaining.next();
+                flags.insert(name.to_owned(), value.clone());
+            }
+            Some(_) => return Err(format!("Unknown option: {argument}")),
+        }
+    }
+    Ok((paths, flags))
+}
+
+/// A 32-bit integer, the range the reference accepts for a threshold.
+fn integer(value: &str) -> Option<i64> {
+    value.trim().parse::<i32>().ok().map(i64::from)
+}
+
+fn fail_on(flags: &Flags) -> Result<Option<Severity>, String> {
+    match (flags.get("fail-on"), flags.contains_key("base-ref")) {
+        (Some(_), true) => Err(
+            "--fail-on applies to scan mode; with --base-ref the run fails on a worsened file"
+                .to_owned(),
+        ),
+        (Some(value), false) => Severity::from_name(value).map(Some).ok_or_else(|| {
+            format!("Unsupported --fail-on level: {value} (expected low, medium, or high)")
+        }),
+        (None, _) => Ok(None),
+    }
+}
+
+fn rules(flags: &Flags) -> Result<RuleSelection, String> {
+    match (flags.get("only"), flags.get("disable")) {
+        (Some(_), Some(_)) => Err("--only and --disable cannot be combined".to_owned()),
+        (Some(names), None) => parse_rule_names(names)
+            .map(RuleSelection::Only)
+            .map_err(|problem| format!("--only: {problem}")),
+        (None, Some(names)) => parse_rule_names(names)
+            .map(RuleSelection::AllExcept)
+            .map_err(|problem| format!("--disable: {problem}")),
+        (None, None) => Ok(RuleSelection::All),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use esa_core::violation::Rule;
+
+    use super::*;
+
+    fn parse_words(line: &str) -> Result<Invocation, String> {
+        let words: Vec<String> = line.split_whitespace().map(str::to_owned).collect();
+        parse(&words)
+    }
+
+    fn request(line: &str) -> Request {
+        match parse_words(line) {
+            Ok(Invocation::Scan(request)) => request,
+            other => panic!("expected a scan request, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn paths_and_flags_may_be_mixed_and_a_repeated_flag_keeps_its_last_value() {
+        let parsed = request(
+            "a.py --medium-nesting 1 src --medium-nesting 2 --high-nesting -4 --config c.json",
+        );
+
+        assert_eq!(parsed.paths, ["a.py", "src"]);
+        assert_eq!(
+            (parsed.medium_nesting, parsed.high_nesting),
+            (Some(2), Some(-4))
+        );
+        assert_eq!(parsed.config_file.as_deref(), Some("c.json"));
+        assert_eq!(
+            (parsed.rules, parsed.fail_on),
+            (RuleSelection::All, Severity::Medium)
+        );
+    }
+
+    #[test]
+    fn rule_selection_and_failure_level_are_read() {
+        let parsed = request("src --only nesting,magic --fail-on high --report json");
+        assert_eq!(
+            parsed.rules,
+            RuleSelection::Only(BTreeSet::from([Rule::Nesting, Rule::Magic]))
+        );
+        assert_eq!(parsed.fail_on, Severity::High);
+        assert_eq!(
+            request("src --disable magic").rules,
+            RuleSelection::AllExcept(BTreeSet::from([Rule::Magic]))
+        );
+    }
+
+    #[test]
+    fn help_and_version_win_over_invalid_arguments() {
+        assert_eq!(parse_words("--bogus -h"), Ok(Invocation::Help));
+        assert_eq!(parse_words("--bogus --version"), Ok(Invocation::Version));
+    }
+
+    #[test]
+    fn invalid_command_lines_carry_the_reference_messages() {
+        let expected = [
+            ("src --bogus", "Unknown option: --bogus"),
+            ("src --config", "Missing value for --config"),
+            ("src --config --only nesting", "Missing value for --config"),
+            ("src --high-nesting x", "Invalid integer for --high-nesting"),
+            (
+                "src --medium-nesting 1.5 --high-cognitive x",
+                "Invalid integer for --high-cognitive",
+            ),
+            ("src --report xml", "Unsupported report format: xml"),
+            (
+                "src --fail-on urgent",
+                "Unsupported --fail-on level: urgent (expected low, medium, or high)",
+            ),
+            (
+                "src --only nesting --disable magic",
+                "--only and --disable cannot be combined",
+            ),
+        ];
+        for (line, message) in expected {
+            assert_eq!(parse_words(line), Err(message.to_owned()), "{line}");
+        }
+        assert!(
+            parse_words("src --only nseting")
+                .unwrap_err()
+                .starts_with("--only: unknown rule nseting")
+        );
+    }
+
+    #[test]
+    fn features_not_ported_yet_are_refused_by_name() {
+        let expected = [
+            (
+                "src --report md",
+                "--report md is not supported by the native analyzer yet",
+            ),
+            (
+                "--base-ref main",
+                "--base-ref is not supported by the native analyzer yet",
+            ),
+            (
+                "src --include-test-files",
+                "--include-test-files is not supported by the native analyzer yet",
+            ),
+            (
+                "src --high-cyclomatic 3",
+                "--high-cyclomatic is not supported by the native analyzer yet",
+            ),
+            (
+                "src/**/*.py",
+                "the wildcard path src/**/*.py is not supported by the native analyzer yet",
+            ),
+        ];
+        for (line, message) in expected {
+            assert_eq!(parse_words(line), Err(message.to_owned()), "{line}");
+        }
+    }
+}

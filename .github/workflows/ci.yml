@@ -73,6 +73,13 @@ jobs:
       - name: Check native grammars against the bundled WebAssembly grammars
         run: ./crates/esa-grammars/tree-parity.sh
 
+      # The native analyzer must reproduce the golden files for the part of the reference it
+      # implements so far. Keep the case and directory in step with `just native-parity`.
+      - name: Check the native analyzer against the golden files
+        run: |
+          cargo build --quiet --release -p esa-cli
+          cargo run --quiet --release -p esa-parity -- check --case fixtures-only-nesting --only python -- "$PWD/target/release/esa"
+
   # F# analyzer check (fsharp-analyzers + G-Research rules), mirroring how Fable runs its own.
   # Soft-gated: the AnalyzeFSharpProject target ignores the CLI exit code, so the job succeeds
   # whenever analysis runs and produces a SARIF -- findings never fail the build. It fails loudly

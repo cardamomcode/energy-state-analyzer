@@ -1,0 +1,172 @@
+//! # esa
+//!
+//! The command line of the native Energy State Analyzer. It accepts the reference CLI's command
+//! line (`docs/cli.md`) and prints the same reports with the same exit codes, so the output parity
+//! harness can check it against the golden files (`parity/README.md`).
+//!
+//! The port is incremental. What is implemented: scanning files and directories, `.esaignore`,
+//! `.esaconfig.json` nesting thresholds, the JSON report, `--only`, `--disable`, `--fail-on`, and
+//! the nesting thresholds, for Python. Everything else of the reference command line is refused by
+//! name with exit code 2, and a file in a language without detectors yet fails the run with exit
+//! code 1; neither is ever skipped silently.
+//!
+//! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
+//! files) → this file (reading, analyzing, printing, and the exit code).
+
+mod args;
+mod config;
+mod ignore;
+mod paths;
+mod scan;
+#[cfg(test)]
+mod test_support;
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::{env, fs};
+
+use args::{Invocation, Request};
+use esa_core::Grammar;
+use esa_core::analyze::analyze;
+use esa_core::options::Options;
+use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
+use scan::ScanRoot;
+
+const USAGE: &str = "\
+Usage: energy-state-cli <path...> [--report json|md|human|sarif] [options]        (scan files, directories, or dir/**/*.ext)
+       energy-state-cli --base-ref <ref> [<path...>] [--report json|md] [options]  (diff HEAD against a base ref)
+Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N
+Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)
+         --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)
+         --only <rules> | --disable <rules> (comma-separated report types, e.g. magic,coherence)
+         --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)
+         --help, --version
+Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened file, 2 usage or configuration error";
+
+const EXIT_FINDINGS_OR_FAILURE: u8 = 1;
+const EXIT_USAGE: u8 = 2;
+
+/// Why a run produced no report.
+enum Failure {
+    /// The request cannot be run as given: exit code 2.
+    Usage(String),
+    /// The request was valid but a file could not be read or analyzed: exit code 1.
+    Analysis(String),
+}
+
+fn main() -> ExitCode {
+    let arguments: Vec<String> = env::args().skip(1).collect();
+    let request = match args::parse(&arguments) {
+        Ok(Invocation::Help) => {
+            println!("{USAGE}");
+            return ExitCode::SUCCESS;
+        }
+        Ok(Invocation::Version) => {
+            println!("{}", env!("CARGO_PKG_VERSION"));
+            return ExitCode::SUCCESS;
+        }
+        Ok(Invocation::Scan(request)) if request.paths.is_empty() => {
+            eprintln!("{USAGE}");
+            return ExitCode::from(EXIT_USAGE);
+        }
+        Ok(Invocation::Scan(request)) => request,
+        Err(problem) => return fail(Failure::Usage(problem)),
+    };
+
+    match scan(&request) {
+        Ok(results) => {
+            println!("{}", render_json(&scan_report(&results)));
+            let blocking = SeverityCounts::total(&results).has_at_or_above(request.fail_on);
+            if blocking {
+                ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
+            } else {
+                ExitCode::SUCCESS
+            }
+        }
+        Err(failure) => fail(failure),
+    }
+}
+
+fn fail(failure: Failure) -> ExitCode {
+    match failure {
+        Failure::Usage(problem) => {
+            eprintln!("energy-state-cli: {problem}");
+            ExitCode::from(EXIT_USAGE)
+        }
+        Failure::Analysis(problem) => {
+            eprintln!("energy-state-cli failed: {problem}");
+            ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
+        }
+    }
+}
+
+/// Run a scan request: validate its paths, resolve options, find the files, and analyze each.
+///
+/// invariant: a failure yields no report at all — the files analyzed before it are not printed.
+fn scan(request: &Request) -> Result<Vec<FileResult>, Failure> {
+    let directory = env::current_dir()
+        .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
+    validate_paths(&request.paths, &directory).map_err(Failure::Usage)?;
+    let options = resolve_options(request, &directory).map_err(Failure::Usage)?;
+
+    let io_failure = |error| Failure::Analysis(format!("{error}"));
+    let ignore_patterns = ignore::load_patterns(&directory).map_err(io_failure)?;
+    let root = ScanRoot {
+        directory: &directory,
+        ignore_patterns: &ignore_patterns,
+    };
+    let files = scan::supported_files(&request.paths, &root).map_err(io_failure)?;
+
+    files
+        .iter()
+        .map(|file| analyze_file(file, &directory, &options).map_err(Failure::Analysis))
+        .collect()
+}
+
+/// Reject a named path that cannot contribute a file: one that does not exist, or a file whose
+/// suffix no grammar handles.
+fn validate_paths(inputs: &[String], directory: &Path) -> Result<(), String> {
+    for input in inputs {
+        let path = paths::resolve(directory, input);
+        match fs::metadata(&path) {
+            Err(_) => return Err(format!("Input path not found: {input}")),
+            Ok(metadata) if metadata.is_file() && Grammar::for_file_name(input).is_none() => {
+                return Err(format!("Unsupported input file: {input}"));
+            }
+            Ok(_) => {}
+        }
+    }
+    Ok(())
+}
+
+/// The options of a run: built-in defaults, then the configuration file, then command-line flags.
+fn resolve_options(request: &Request, directory: &Path) -> Result<Options, String> {
+    let config_file: Option<PathBuf> = match &request.config_file {
+        // Kept as given, so an error names the path the user typed.
+        Some(path) => Some(PathBuf::from(path)),
+        None => config::find(directory),
+    };
+    let mut options = match config_file {
+        Some(path) => config::load(&path)?,
+        None => Options::default(),
+    };
+    options.rules = request.rules.clone();
+    options.nesting.medium = request.medium_nesting.unwrap_or(options.nesting.medium);
+    options.nesting.high = request.high_nesting.unwrap_or(options.nesting.high);
+    Ok(options)
+}
+
+fn analyze_file(file: &Path, directory: &Path, options: &Options) -> Result<FileResult, String> {
+    let shown = file.display();
+    let grammar = Grammar::for_file_name(&file.to_string_lossy())
+        .ok_or_else(|| format!("Unsupported file type: {shown}"))?;
+    let bytes = fs::read(file).map_err(|error| format!("Could not read {shown}: {error}"))?;
+    // decision: invalid UTF-8 is replaced, not rejected, as the reference's reader does.
+    let source = String::from_utf8_lossy(&bytes);
+    let violations = analyze(&source, grammar, options)
+        .map_err(|error| format!("Could not analyze {shown}: {error}"))?;
+    Ok(FileResult {
+        file_path: paths::relative(directory, file),
+        violations,
+    })
+}

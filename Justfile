@@ -89,6 +89,13 @@ parity-bless:
     npm run compile
     cargo run --quiet --release -p esa-parity -- bless
 
+# Check the native analyzer (crates/esa-cli) against the golden files, for the part of the reference
+# it implements so far: the nesting rule, suppressions, and syntax errors, for Python. Widen the case
+# and directory here as detectors and languages are ported.
+native-parity:
+    cargo build --quiet --release -p esa-cli
+    cargo run --quiet --release -p esa-parity -- check --case fixtures-only-nesting --only python -- "{{justfile_directory()}}/target/release/esa"
+
 # Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
 # of every fixture, into the same trees as the bundled WebAssembly grammars.
 tree-parity:

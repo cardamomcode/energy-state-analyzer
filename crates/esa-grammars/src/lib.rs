@@ -18,3 +18,5 @@ mod source;
 pub use grammar::Grammar;
 pub use outline::outline;
 pub use source::{ParseError, ParsedSource, Position};
+/// The runtime's tree types, re-exported so dependants use the pinned runtime version.
+pub use tree_sitter::{Node, Tree, TreeCursor};
