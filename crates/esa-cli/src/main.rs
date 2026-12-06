@@ -49,6 +49,9 @@ Options: --config <path> (read this .esaconfig.json instead of searching upward 
          --help, --version
 Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened file, 2 usage or configuration error";
 
+/// The product's version: the workspace version, which equals the one in `package.json`.
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 const EXIT_FINDINGS_OR_FAILURE: u8 = 1;
 const EXIT_USAGE: u8 = 2;
 
@@ -75,7 +78,7 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Ok(Invocation::Version) => {
-            println!("{}", env!("CARGO_PKG_VERSION"));
+            println!("{VERSION}");
             return ExitCode::SUCCESS;
         }
         Ok(Invocation::Run(request)) => request,
@@ -105,7 +108,7 @@ fn render(report: Report, results: &[FileResult]) -> String {
         Report::Json => render_json(&scan_report(results)),
         Report::Markdown => render_markdown(results),
         Report::Human => render_human(results),
-        Report::Sarif => render_json(&sarif_report(results, env!("CARGO_PKG_VERSION"))),
+        Report::Sarif => render_json(&sarif_report(results, VERSION)),
     }
 }
 
@@ -245,4 +248,18 @@ fn resolve_options(request: &Request, directory: &Path) -> Result<Options, Strin
     options.magic_string.include_test_files = request.include_test_files;
     options.opaque_boolean.include_test_files = request.include_test_files;
     Ok(options)
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::*;
+
+    #[test]
+    fn the_version_is_the_one_in_package_json() {
+        let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../package.json");
+        let package: Value = serde_json::from_str(&fs::read_to_string(manifest).unwrap()).unwrap();
+        assert_eq!(package["version"], VERSION);
+    }
 }

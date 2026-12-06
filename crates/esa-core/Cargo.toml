@@ -1,6 +1,6 @@
 [package]
 name = "esa-core"
-version = "0.0.0"
+version.workspace = true
 description = "Host-independent analysis for Energy State Analyzer: source text in, findings out"
 edition.workspace = true
 license.workspace = true

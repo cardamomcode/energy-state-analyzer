@@ -6,6 +6,10 @@ updaters:
   - regex:
       file: src/Core/ReportSarif.fs
       pattern: (?<=let private toolVersion = ").*(?=")
+  - regex:
+      file: Cargo.toml
+      pattern: (?<=version = ").*(?=")
+  - command: cargo update --workspace
 ---
 
 # Change Log
