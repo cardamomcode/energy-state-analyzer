@@ -70,6 +70,29 @@ let tests =
                     )
             )
             testAsync (
+                "Python: comments are not logical items, and an except* handler is recovery",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! source, tree =
+                                parseFixture pythonLanguageAdapter "python/recovery_boundaries.py"
+
+                            assertThat (nodeHasError tree) isFalse
+
+                            let findings =
+                                analyzeFixture source tree pythonLanguageAdapter "recovery_boundaries.py"
+
+                            let commented = hits source findings "commentedRecovery" RecoveryDominance
+                            assertThat commented.Length (isEqualTo 1)
+                            assertThat (commented.Head.Message.Contains("5 logical items (62%) of 8")) isTrue
+                            assertThat (hits source findings "commentedHandler" RecoveryDominance).Length (isEqualTo 0)
+                            let group = hits source findings "groupHandler" RecoveryDominance
+                            assertThat group.Length (isEqualTo 1)
+                            assertThat (group.Head.Message.Contains("5 logical items (62%) of 8")) isTrue
+                        }
+                    )
+            )
+            testAsync (
                 "independent diagnostics and host switches",
                 fun _ ->
                     withFixture (fun source run ->
