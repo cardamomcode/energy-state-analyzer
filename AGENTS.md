@@ -27,6 +27,7 @@ just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SAR
 just test          # Fable Scriptorium suite under Node
 just parity        # Compare CLI output over all fixtures with parity/golden/
 just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
+just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
 just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
 just pack          # Production bundles + .vsix
 just clean         # Generated outputs and packages
@@ -121,6 +122,22 @@ findings, messages, scores, or report layout must run `just parity-bless` and co
 golden files; review that diff, because it is the complete list of what the change does to output.
 A new fixture needs the same step. The golden files are also the acceptance test for another
 implementation of the analyzer, so do not edit them by hand.
+
+### Native grammars
+
+`crates/esa-grammars` holds the same grammars as `grammars/*.wasm`, as native Rust crates, for a
+native implementation of the analyzer. Its contract is that a parse yields the tree and positions
+`web-tree-sitter` yields for the same text; `just tree-parity` and CI check this over every source
+file and over broken variants of every fixture. Two rules follow:
+
+- **A grammar or runtime version changes on both sides at once.** Update the `.wasm` file and its
+  `NOTICE.md`, the matching `=` pin in `crates/esa-grammars/Cargo.toml`, and `web-tree-sitter`
+  together with the `tree-sitter` pin, then run `just tree-parity` and `just parity-bless`.
+- **A new file suffix goes in both tables:** `suffixToLanguageId` in `src/Languages/Registry.fs` and
+  `SUFFIXES` in `crates/esa-grammars/src/grammar.rs`. A Rust test fails when they differ.
+
+Native code must parse through `ParsedSource::parse`, which hands the text to the parser as UTF-16.
+With UTF-8 input the native parser recovers from syntax errors differently from the reference.
 
 ## Build and packaging
 
