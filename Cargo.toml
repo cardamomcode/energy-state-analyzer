@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/esa-parity"]
+members = ["crates/esa-parity", "crates/esa-grammars"]
 
 [workspace.package]
 edition = "2024"

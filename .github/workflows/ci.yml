@@ -68,6 +68,11 @@ jobs:
       - name: Check output parity with the golden files
         run: cargo run --quiet --release -p esa-parity -- check
 
+      # Fails when a native grammar in crates/esa-grammars and its bundled .wasm counterpart parse
+      # any source file, or any broken fixture variant, into different trees.
+      - name: Check native grammars against the bundled WebAssembly grammars
+        run: ./crates/esa-grammars/tree-parity.sh
+
   # F# analyzer check (fsharp-analyzers + G-Research rules), mirroring how Fable runs its own.
   # Soft-gated: the AnalyzeFSharpProject target ignores the CLI exit code, so the job succeeds
   # whenever analysis runs and produces a SARIF -- findings never fail the build. It fails loudly

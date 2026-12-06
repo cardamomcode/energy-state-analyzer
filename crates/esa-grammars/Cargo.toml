@@ -1,0 +1,21 @@
+[package]
+name = "esa-grammars"
+version = "0.0.0"
+description = "Tree-sitter grammars for Energy State Analyzer, parsed the way web-tree-sitter parses them"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Each grammar is pinned to the release its bundled counterpart in grammars/ was built from (see
+# grammars/*.NOTICE.md), and the runtime to the installed web-tree-sitter version. Change a pin
+# only together with the matching .wasm file, then run `just tree-parity`.
+[dependencies]
+tree-sitter = "=0.27.2"
+tree-sitter-cpp = "=0.23.4"
+tree-sitter-c-sharp = "=0.23.5"
+tree-sitter-erlang = "=0.21.0"
+tree-sitter-fsharp = "=0.3.11"
+tree-sitter-kotlin-ng = "=1.1.0"
+tree-sitter-python = "=0.23.6"
+tree-sitter-rust = "=0.24.2"
+tree-sitter-typescript = "=0.23.2"

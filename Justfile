@@ -89,6 +89,11 @@ parity-bless:
     npm run compile
     cargo run --quiet --release -p esa-parity -- bless
 
+# Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
+# of every fixture, into the same trees as the bundled WebAssembly grammars.
+tree-parity:
+    ./crates/esa-grammars/tree-parity.sh
+
 # Format, lint, and unit-test the Rust workspace
 rust-check:
     cargo fmt --check
