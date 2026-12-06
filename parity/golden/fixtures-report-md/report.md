@@ -1,6 +1,6 @@
 # Energy State Report
 
-**262 files scanned** — 109 with no findings, 153 with findings
+**263 files scanned** — 109 with no findings, 154 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -198,6 +198,7 @@
 | python/parameter_count.py | 13 | 1 | 1 | 0 |
 | python/parse_dont_validate.py | 56 | 0 | 11 | 12 |
 | python/primitive_obsession.py | 19 | 0 | 4 | 3 |
+| python/recovery_boundaries.py | 8 | 0 | 2 | 0 |
 | python/recovery_rules.py | 96 | 4 | 15 | 0 |
 | python/suppressions.py | 32 | 0 | 7 | 4 |
 | python/suppressions_file.py | 8 | 0 | 2 | 0 |
@@ -267,4 +268,4 @@
 | typescript/primitiveObsession.ts | 14 | 0 | 3 | 2 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 4278** (147 high, 692 medium, 187 low)
+**Total score: 4286** (147 high, 694 medium, 187 low)

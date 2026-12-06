@@ -3186,6 +3186,54 @@
           }
         },
         {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_boundaries.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA016",
+          "level": "warning",
+          "message": {
+            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/recovery_boundaries.py"
+                },
+                "region": {
+                  "startLine": 43,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA013",
           "level": "error",
           "message": {

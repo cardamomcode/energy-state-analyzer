@@ -54,6 +54,12 @@ let private exceptClauseNodeType = NodeType "except_clause"
 /// text.
 let private finallyClauseNodeType = NodeType "finally_clause"
 
+/// Name an `except*` handler, which the grammar keeps apart from `except`.
+let private exceptGroupClauseNodeType = NodeType "except_group_clause"
+
+/// Name a comment, which the grammar makes a named child of the block it stands in.
+let private commentNodeType = NodeType "comment"
+
 /// Name Python's named-function node type for callable classification.
 let private functionDefinitionNodeType = NodeType "function_definition"
 
@@ -153,14 +159,32 @@ let private isDocstring (node: Node) : bool =
         | [ s ] -> nodeType s = NodeType "string"
         | _ -> false)
 
-/// Read the named statements inside the recognized body block, falling back to direct named children when
+/// Read the statements among a node's named children.
+///
+/// decision: a comment is not a statement. Counting it made the error-boundary shares, and so the
+/// findings, depend on how much a body is commented.
+let private statements (node: Node) : Node list =
+    nodeNamedChildren node
+    |> List.filter (fun child -> nodeType child <> commentNodeType)
+
+/// Read the statements inside the recognized body block, falling back to the node's own statements when
 /// no block is present.
 let private bodyItems (node: Node) : Node list =
-    let children = nodeNamedChildren node
+    match
+        nodeNamedChildren node
+        |> List.tryFind (fun child -> nodeType child = NodeType "block")
+    with
+    | Some block -> statements block
+    | None -> statements node
 
-    match children |> List.tryFind (fun child -> nodeType child = NodeType "block") with
-    | Some block -> nodeNamedChildren block
-    | None -> children
+/// Recognize the clauses whose bodies are recovery or cleanup work: `except`, `except*`, and `finally`.
+/// A `try` statement's `else` clause is neither: it runs only when nothing failed.
+let private isRecoveryClause (node: Node) : bool =
+    let clause = nodeType node
+
+    clause = exceptClauseNodeType
+    || clause = exceptGroupClauseNodeType
+    || clause = finallyClauseNodeType
 
 /// Preserve protected work, combined recovery work, and individual handler or cleanup bodies.
 let private errorHandlingRegion (node: Node) : ErrorHandlingRegion option =
@@ -172,7 +196,7 @@ let private errorHandlingRegion (node: Node) : ErrorHandlingRegion option =
         let protectedItems =
             children
             |> List.tryFind (fun child -> nodeType child = NodeType "block")
-            |> Option.map nodeNamedChildren
+            |> Option.map statements
 
         protectedItems
         |> Option.map (fun protectedItems ->
@@ -180,15 +204,10 @@ let private errorHandlingRegion (node: Node) : ErrorHandlingRegion option =
                 Anchor = node
                 ProtectedBody = protectedItems
                 ProtectedItems = protectedItems
-                RecoveryItems =
-                    children
-                    |> List.filter (fun child ->
-                        nodeType child = exceptClauseNodeType || nodeType child = finallyClauseNodeType)
-                    |> List.collect bodyItems
+                RecoveryItems = children |> List.filter isRecoveryClause |> List.collect bodyItems
                 RecoveryBodies =
                     children
-                    |> List.filter (fun child ->
-                        nodeType child = exceptClauseNodeType || nodeType child = finallyClauseNodeType)
+                    |> List.filter isRecoveryClause
                     |> List.map (fun clause ->
                         {
                             Anchor = clause

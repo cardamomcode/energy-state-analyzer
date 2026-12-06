@@ -293,6 +293,52 @@ mod tests {
     }
 
     #[test]
+    fn comments_are_not_logical_items() {
+        let plain = function(Shape {
+            before: 1,
+            protected: 2,
+            handled: 5,
+        });
+        let commented = plain
+            .replace(
+                "    try:\n",
+                &format!("{}    try:\n", "    # note\n".repeat(8)),
+            )
+            .replace("        step0()\n", "        # note\n        step0()\n");
+        let defaults = Options::default();
+
+        assert_eq!(
+            reported(&plain, &defaults),
+            [(Rule::RecoveryDominance, Severity::Medium, 2)]
+        );
+        assert_eq!(
+            python_findings(error_shadowing, &commented, &defaults)
+                .into_iter()
+                .map(|finding| (finding.rule, finding.message))
+                .collect::<Vec<_>>(),
+            python_findings(error_shadowing, &plain, &defaults)
+                .into_iter()
+                .map(|finding| (finding.rule, finding.message))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn an_except_star_handler_is_recovery() {
+        let grouped = function(Shape {
+            before: 1,
+            protected: 2,
+            handled: 5,
+        })
+        .replace("except Exception:", "except* Exception:");
+
+        assert_eq!(
+            reported(&grouped, &Options::default()),
+            [(Rule::RecoveryDominance, Severity::Medium, 2)]
+        );
+    }
+
+    #[test]
     fn the_share_decides_the_severity_and_too_few_items_are_never_reported() {
         let defaults = Options::default();
         // 8 of 15 is 53%: medium. 8 of 17 is 47%: below the threshold.
