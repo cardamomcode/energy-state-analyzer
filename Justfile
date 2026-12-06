@@ -95,6 +95,12 @@ native-parity:
     cargo build --quiet --release -p esa-cli
     cargo run --quiet --release -p esa-parity -- check -- "{{justfile_directory()}}/target/release/esa"
 
+# Check that the native analyzer and the reference in dist/ print the same bytes on this platform,
+# for runs the golden files cannot cover: standard error, error exits, and Windows paths.
+reference-parity:
+    cargo build --quiet --release -p esa-cli
+    ./parity/reference-parity.sh
+
 # Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
 # of every fixture, into the same trees as the bundled WebAssembly grammars.
 tree-parity:
