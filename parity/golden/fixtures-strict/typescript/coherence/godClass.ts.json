@@ -1,12 +1,13 @@
 {
   "filePath": "typescript/coherence/godClass.ts",
-  "score": 72,
+  "score": 76,
   "counts": {
     "low": 0,
-    "medium": 18,
+    "medium": 19,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "parameters": 16,
     "primitive-obsession": 2
   },
@@ -153,6 +154,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 10,
+      "column": 7,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: this class has 16 methods spanning 11 unrelated types. Its methods touch too many distinct concerns to be one responsibility — consider splitting it, or confirm these are one cohesive API (e.g. a tagged union of combinators over a single domain type).",
       "hotspots": []
     }
   ]

@@ -1,12 +1,13 @@
 {
   "filePath": "python/coherence/god_class.py",
-  "score": 86,
+  "score": 90,
   "counts": {
     "low": 0,
-    "medium": 17,
+    "medium": 18,
     "high": 2
   },
   "byType": {
+    "coherence": 1,
     "parameters": 17,
     "primitive-obsession": 2
   },
@@ -161,6 +162,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: this class has 17 methods spanning 10 unrelated types. Its methods touch too many distinct concerns to be one responsibility — consider splitting it, or confirm these are one cohesive API (e.g. a tagged union of combinators over a single domain type).",
       "hotspots": []
     }
   ]

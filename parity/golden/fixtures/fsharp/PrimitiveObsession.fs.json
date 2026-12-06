@@ -1,12 +1,13 @@
 {
   "filePath": "fsharp/PrimitiveObsession.fs",
-  "score": 21,
+  "score": 30,
   "counts": {
-    "low": 5,
+    "low": 14,
     "medium": 4,
     "high": 0
   },
   "byType": {
+    "magic": 9,
     "match-opportunity": 2,
     "primitive-obsession": 7
   },
@@ -81,6 +82,78 @@
       "type": "match-opportunity",
       "severity": "low",
       "message": "This 3-way if/elif chain all branch on 's'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"active\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 49,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"aa\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 61,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"bb\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 45,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"cc\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 32,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 71,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

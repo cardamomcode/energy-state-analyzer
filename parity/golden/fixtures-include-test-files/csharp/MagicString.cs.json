@@ -1,12 +1,13 @@
 {
   "filePath": "csharp/MagicString.cs",
-  "score": 7,
+  "score": 16,
   "counts": {
     "low": 3,
     "medium": 1,
-    "high": 0
+    "high": 1
   },
   "byType": {
+    "coherence": 1,
     "magic": 3,
     "primitive-obsession": 1
   },
@@ -41,6 +42,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 3 classes in one file split into 3 unrelated groups: {CleanStrings} vs {FlaggedStrings} vs {KeyLookupLimitation}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]

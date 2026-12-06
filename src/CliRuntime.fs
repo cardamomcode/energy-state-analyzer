@@ -67,18 +67,34 @@ let loadParser (adapter: LanguageAdapter) : Task<Result<Parser, AnalysisError>> 
 /// decision: `filePath` is a Core.Paths.Path destructured to its backing string, while
 /// `sourceText` stays a raw string (it feeds AnalysisInput.Source) — the distinct types remove
 /// the swap risk the string/string pair had.
+///
+/// decision: the analysis knows the file by its path from the working directory, the path the
+/// report shows, and not by its absolute path. Rules that read the path, such as the test-file
+/// check, then give the same answer wherever the project is checked out: a checkout under
+/// `~/tests/` is not a tree of test files.
+/// invariant: a failure still names the file as the caller gave it.
 let analyzeFile (Path filePath) (sourceText: string) (thresholds: Energy.Core.Analyze.AnalyzeThresholds) =
     task {
         match resolveLanguageForFile filePath with
         | None -> return Error(UnsupportedLanguage filePath)
         | Some adapter ->
             let! parserResult = loadParser adapter
+            let reportedPath = relativePath (Path(cwd ())) (Path filePath)
 
             return
                 parserResult
                 |> Result.bind (fun parser ->
-                    Energy.Core.ParsedAnalysis.analyzeParsedSource parser adapter (Path filePath) sourceText thresholds
-                    |> Result.map _.Violations)
+                    Energy.Core.ParsedAnalysis.analyzeParsedSource
+                        parser
+                        adapter
+                        (Path reportedPath)
+                        sourceText
+                        thresholds
+                    |> Result.map _.Violations
+                    |> Result.mapError (function
+                        | ParseFailed(_, message) -> ParseFailed(filePath, message)
+                        | AnalysisFailed(_, message) -> AnalysisFailed(filePath, message)
+                        | other -> other))
     }
 
 /// Read source safely so missing or unreadable files produce a typed boundary error.

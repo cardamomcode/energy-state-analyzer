@@ -1,13 +1,14 @@
 {
   "filePath": "kotlin/parseDontValidate.kt",
-  "score": 53,
+  "score": 55,
   "counts": {
-    "low": 13,
+    "low": 15,
     "medium": 10,
     "high": 0
   },
   "byType": {
     "inversion": 2,
+    "magic": 2,
     "parse-dont-validate": 13,
     "primitive-obsession": 8
   },
@@ -194,6 +195,22 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 144,
+      "column": 26,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

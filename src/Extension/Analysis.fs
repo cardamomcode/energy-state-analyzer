@@ -36,11 +36,21 @@ let isDocumentIgnored (document: obj) =
         loadIgnorePatterns rootDir
         |> isIgnored (Path(documentFileName document)) (Path rootDir)
 
+/// The name the analysis knows a document by: its path from its workspace folder.
+///
+/// decision: not the absolute path. Rules that read the path, such as the test-file check, then give
+/// the same answer wherever the project is checked out, and the same as a scan from the project root.
+/// A document outside every workspace folder has no such path and keeps its absolute one.
+let private analysisName (document: obj) : string =
+    match workspaceFolderFor workspace (documentUri document) with
+    | null -> documentFileName document
+    | folder ->
+        Energy.Core.FsPath.relativePath (Path(workspaceFolderUri folder |> uriFsPath)) (Path(documentFileName document))
+
 /// Analyze an editor document with the configuration of its own workspace folder.
 let private analyze loaded document =
     readAnalysisSettingsFor (documentUri document)
-    |> Result.bind (fun settings ->
-        analyzeSourceWith settings loaded (documentFileName document) (documentText document))
+    |> Result.bind (fun settings -> analyzeSourceWith settings loaded (analysisName document) (documentText document))
 
 /// Analyze the active document, logging a typed boundary failure and returning it to the caller.
 ///

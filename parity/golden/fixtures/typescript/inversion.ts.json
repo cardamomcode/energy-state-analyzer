@@ -1,13 +1,14 @@
 {
   "filePath": "typescript/inversion.ts",
-  "score": 16,
+  "score": 19,
   "counts": {
-    "low": 0,
+    "low": 3,
     "medium": 4,
     "high": 0
   },
   "byType": {
     "inversion": 2,
+    "magic": 3,
     "primitive-obsession": 2
   },
   "violations": [
@@ -41,6 +42,30 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

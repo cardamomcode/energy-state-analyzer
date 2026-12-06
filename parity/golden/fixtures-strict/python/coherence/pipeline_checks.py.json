@@ -1,12 +1,13 @@
 {
   "filePath": "python/coherence/pipeline_checks.py",
-  "score": 155,
+  "score": 163,
   "counts": {
     "low": 119,
-    "medium": 9,
+    "medium": 11,
     "high": 0
   },
   "byType": {
+    "coherence": 2,
     "magic": 119,
     "parameters": 9
   },
@@ -1033,6 +1034,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 19. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "7 functions exceed 20 lines of code; the longest are long_case (22), test_take_case (22), test_skip_case (22). Large functions carry more complexity than function count alone suggests.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 2 classes in one file split into 2 unrelated groups: {PipelineError} vs {Recorder}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]

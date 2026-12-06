@@ -1,13 +1,14 @@
 {
   "filePath": "python/cognitive_rules.py",
-  "score": 347,
+  "score": 351,
   "counts": {
     "low": 0,
-    "medium": 35,
+    "medium": 36,
     "high": 23
   },
   "byType": {
     "cognitive": 17,
+    "coherence": 1,
     "complexity": 15,
     "inversion": 1,
     "nesting": 6,
@@ -172,6 +173,14 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 19 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     },
     {

@@ -1,13 +1,14 @@
 {
   "filePath": "erlang/ParseDontValidate.erl",
-  "score": 258,
+  "score": 262,
   "counts": {
     "low": 10,
-    "medium": 62,
+    "medium": 63,
     "high": 0
   },
   "byType": {
     "cognitive": 20,
+    "coherence": 1,
     "complexity": 20,
     "parameters": 22,
     "parse-dont-validate": 10
@@ -267,6 +268,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 21 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     },
     {

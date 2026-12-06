@@ -1,12 +1,13 @@
 {
   "filePath": "python/coherence/typed_grab_bag.py",
-  "score": 64,
+  "score": 73,
   "counts": {
     "low": 0,
     "medium": 16,
-    "high": 0
+    "high": 1
   },
   "byType": {
+    "coherence": 1,
     "parameters": 16
   },
   "violations": [
@@ -136,6 +137,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 16 functions in one file spanning 16 unrelated types (most used: Badge ×1, Cursor ×1, Draft ×1). None of them reference one another. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

@@ -1,13 +1,14 @@
 {
   "filePath": "csharp/FlagArgument.cs",
-  "score": 47,
+  "score": 56,
   "counts": {
     "low": 3,
     "medium": 11,
-    "high": 0
+    "high": 1
   },
   "byType": {
     "cognitive": 3,
+    "coherence": 1,
     "complexity": 3,
     "parameters": 5,
     "primitive-obsession": 3
@@ -75,6 +76,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 5 classes in one file split into 5 unrelated groups: {FlagArguments} vs {NegatedFlags} vs {ConditionalFlags} vs {StoredBooleans} vs {ForwardedBooleans}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     },
     {

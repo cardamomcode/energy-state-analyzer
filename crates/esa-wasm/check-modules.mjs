@@ -116,9 +116,10 @@ function moduleReport(run, modules, files) {
     const module = modules.find((candidate) => candidate.handles(path));
     if (!module) continue;
     filesScanned += 1;
-    // The native analyzer analyzes a file under its absolute path and reports it under its relative one.
+    // Like the native analyzer, a module knows a file by its path from the working directory.
+    const filePath = relative(CORPUS, path);
     const response = module.analyze({
-      fileName: path,
+      fileName: filePath,
       source: readFileSync(path, "utf8"),
       config: run.config,
       includeTestFiles: run.includeTestFiles,
@@ -126,7 +127,6 @@ function moduleReport(run, modules, files) {
     });
     if (response.error) throw new Error(`${path}: ${response.error}`);
     const [file] = response.report.files;
-    const filePath = relative(CORPUS, path);
     if (file) byPath.set(filePath, { ...file, filePath });
   }
   return { byPath, filesScanned };

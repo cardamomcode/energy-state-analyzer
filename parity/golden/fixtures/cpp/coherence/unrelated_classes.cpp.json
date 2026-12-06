@@ -1,0 +1,22 @@
+{
+  "filePath": "cpp/coherence/unrelated_classes.cpp",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1
+  },
+  "violations": [
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 2 classes in one file split into 2 unrelated groups: {Logger} vs {HttpClient}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
+      "hotspots": []
+    }
+  ]
+}

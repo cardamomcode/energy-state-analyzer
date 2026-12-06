@@ -14,7 +14,7 @@ use esa_core::text::js_trim;
 use esa_core::violation::Violation;
 
 use crate::scan::ScanRoot;
-use crate::source::{analyze_named, is_supported, read_and_analyze};
+use crate::source::{FileNames, analyze_named, is_supported, read_and_analyze};
 use crate::{Failure, paths};
 
 const GIT: &str = "git";
@@ -101,8 +101,8 @@ fn participant(file_path: &str, root: &ScanRoot) -> Option<PathBuf> {
 /// Compare each changed file's score with its score at the base revision, in the order the
 /// files are named.
 ///
-/// invariant: a file is reported under the path it was named by, and analyzed under that name
-/// at both revisions.
+/// invariant: a file is reported under the path it was named by, and analyzed at both revisions
+/// under its path from the working directory.
 /// invariant: the first file that cannot be analyzed fails the run; no partial comparison is
 /// returned.
 pub fn compare(comparison: &Comparison) -> Result<Vec<DiffEntry>, Failure> {
@@ -117,12 +117,16 @@ pub fn compare(comparison: &Comparison) -> Result<Vec<DiffEntry>, Failure> {
         let Some(path) = participant(file_path, comparison.root) else {
             continue;
         };
-        let head =
-            read_and_analyze(file_path, &path, comparison.options).map_err(Failure::Analysis)?;
+        let reported = paths::relative(directory, &path);
+        let names = FileNames {
+            given: file_path,
+            reported: &reported,
+        };
+        let head = read_and_analyze(names, &path, comparison.options).map_err(Failure::Analysis)?;
         heads.push(score_of(file_path, &head));
         if let Some(source) = read_at(comparison.base_ref, file_path, directory) {
             let base =
-                analyze_named(file_path, &source, comparison.options).map_err(Failure::Analysis)?;
+                analyze_named(names, &source, comparison.options).map_err(Failure::Analysis)?;
             bases.push(score_of(file_path, &base));
         }
     }

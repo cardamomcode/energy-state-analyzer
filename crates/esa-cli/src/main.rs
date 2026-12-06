@@ -37,6 +37,7 @@ use esa_core::report::markdown::render_markdown;
 use esa_core::report::sarif::sarif_report;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
 use scan::ScanRoot;
+use source::FileNames;
 
 const USAGE: &str = "\
 Usage: energy-state-cli <path...> [--report json|md|human|sarif] [options]        (scan files, directories, or dir/**/*.ext)
@@ -199,9 +200,14 @@ fn scan_files(
     files
         .iter()
         .map(|file| {
-            source::read_and_analyze(&file.to_string_lossy(), file, options)
+            let file_path = paths::relative(root.directory, file);
+            let names = FileNames {
+                given: &file.to_string_lossy(),
+                reported: &file_path,
+            };
+            source::read_and_analyze(names, file, options)
                 .map(|violations| FileResult {
-                    file_path: paths::relative(root.directory, file),
+                    file_path: file_path.clone(),
                     violations,
                 })
                 .map_err(Failure::Analysis)

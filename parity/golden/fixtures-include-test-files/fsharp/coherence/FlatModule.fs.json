@@ -1,12 +1,13 @@
 {
   "filePath": "fsharp/coherence/FlatModule.fs",
-  "score": 20,
+  "score": 24,
   "counts": {
     "low": 20,
-    "medium": 0,
+    "medium": 1,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "magic": 20
   },
   "violations": [
@@ -168,6 +169,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 119. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 20 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

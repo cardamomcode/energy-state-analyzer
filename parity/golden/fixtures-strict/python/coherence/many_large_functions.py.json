@@ -1,12 +1,13 @@
 {
   "filePath": "python/coherence/many_large_functions.py",
-  "score": 114,
+  "score": 118,
   "counts": {
     "low": 114,
-    "medium": 0,
+    "medium": 1,
     "high": 0
   },
   "byType": {
+    "coherence": 1,
     "magic": 114
   },
   "violations": [
@@ -920,6 +921,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 21. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "6 functions exceed 20 lines of code; the longest are largeFunction0 (24), largeFunction1 (24), largeFunction2 (24). Large functions carry more complexity than function count alone suggests.",
       "hotspots": []
     }
   ]
