@@ -68,7 +68,7 @@
       "column": 4,
       "type": "match-opportunity",
       "severity": "low",
-      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match statement for clearer, exhaustiveness-checked dispatch.",
       "hotspots": []
     },
     {

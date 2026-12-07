@@ -48,6 +48,10 @@ exceptions; verify that each change improves the code rather than merely lowerin
 [Energy and Entropy](docs/energy-and-entropy.md) for the model, the maintainer's role in
 interpreting code, and what the metrics reveal.
 
+The analyzer grew out of the NDC Oslo 2026 talk
+[Does This PR Lower the Energy State?](https://www.youtube.com/watch?v=E2w9qOGNJtA) by Dag Brattli,
+which introduces the model and the reasoning behind it.
+
 ## Command-Line Usage
 
 The same detectors also run headlessly, without VS Code, useful for CI or for an AI coding agent fixing findings in code it just generated and verifying the result:

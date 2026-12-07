@@ -211,6 +211,9 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "Name it at the call site with an object-literal field",
+    closed_set_advice: "a union of string literals or an enum",
+    branch_chain_name: "if/else if",
+    dispatch_advice: "a switch statement",
 };
 
 pub static ADAPTER: LanguageAdapter = TYPESCRIPT;

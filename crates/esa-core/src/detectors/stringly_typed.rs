@@ -119,10 +119,11 @@ pub fn stringly_typed_control_flow(document: &Document, root: Node) -> Vec<Viola
             let sample: Vec<String> = values.iter().take(SAMPLE_SIZE).map(shown).collect();
             let suffix = if values.len() > sample.len() { ", …" } else { "" };
             let message = format!(
-                "Stringly-typed control flow: '{}' is compared against {} distinct string literals ({}{suffix}). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+                "Stringly-typed control flow: '{}' is compared against {} distinct string literals ({}{suffix}). Consider {} to catch typos and get exhaustiveness checking.",
                 shown(name),
                 values.len(),
-                sample.join(", ")
+                sample.join(", "),
+                document.language.closed_set_advice
             );
             finding(document, *first_occurrence, Severity::Low, message)
         })

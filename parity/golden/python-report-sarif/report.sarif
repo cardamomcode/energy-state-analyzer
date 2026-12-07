@@ -11209,7 +11209,7 @@
           "ruleId": "ESA010",
           "level": "note",
           "message": {
-            "text": "This 11-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+            "text": "This 11-way if/elif chain all branch on 'status'. Consider a match statement for clearer, exhaustiveness-checked dispatch."
           },
           "locations": [
             {
@@ -11233,7 +11233,7 @@
           "ruleId": "ESA010",
           "level": "note",
           "message": {
-            "text": "This 16-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+            "text": "This 16-way if/elif chain all branch on 'status'. Consider a match statement for clearer, exhaustiveness-checked dispatch."
           },
           "locations": [
             {
@@ -13328,7 +13328,7 @@
           "ruleId": "ESA010",
           "level": "note",
           "message": {
-            "text": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+            "text": "This 3-way if/elif chain all branch on 'status'. Consider a match statement for clearer, exhaustiveness-checked dispatch."
           },
           "locations": [
             {
@@ -14773,7 +14773,7 @@
           "ruleId": "ESA010",
           "level": "note",
           "message": {
-            "text": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+            "text": "This 3-way if/elif chain all branch on 'status'. Consider a match statement for clearer, exhaustiveness-checked dispatch."
           },
           "locations": [
             {
@@ -14989,7 +14989,7 @@
           "ruleId": "ESA010",
           "level": "note",
           "message": {
-            "text": "This 3-way if/elif chain all branch on 'kind'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+            "text": "This 3-way if/elif chain all branch on 'kind'. Consider a match statement for clearer, exhaustiveness-checked dispatch."
           },
           "locations": [
             {

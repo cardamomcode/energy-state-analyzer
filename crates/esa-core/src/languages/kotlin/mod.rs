@@ -205,6 +205,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "Name it at the call site with a named argument",
+    closed_set_advice: "an enum class or a sealed class",
+    branch_chain_name: "if/else if",
+    dispatch_advice: "a when expression",
 };
 
 /// The first direct child of `node` with the kind `kind`.

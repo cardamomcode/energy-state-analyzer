@@ -142,6 +142,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "Erlang has no named arguments, so bind it to a named variable or macro",
+    closed_set_advice: "atoms named in a type specification",
+    branch_chain_name: "if",
+    dispatch_advice: "a case expression",
 };
 
 /// The comparison a binary expression makes, between its `lhs` and `rhs` fields.

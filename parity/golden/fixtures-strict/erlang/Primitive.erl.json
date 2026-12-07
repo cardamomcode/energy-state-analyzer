@@ -19,7 +19,7 @@
       "column": 4,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Stringly-typed control flow: 'Mode' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "message": "Stringly-typed control flow: 'Mode' is compared against 3 distinct string literals (closed, open, pending). Consider atoms named in a type specification to catch typos and get exhaustiveness checking.",
       "hotspots": []
     },
     {

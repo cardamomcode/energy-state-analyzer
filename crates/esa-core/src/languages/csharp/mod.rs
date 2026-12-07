@@ -194,6 +194,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "Name it at the call site with a named argument (name: true)",
+    closed_set_advice: "an enum",
+    branch_chain_name: "if/else if",
+    dispatch_advice: "a switch statement or expression",
 };
 
 /// Methods, constructors, local functions, lambdas, and anonymous methods. Each is measured over

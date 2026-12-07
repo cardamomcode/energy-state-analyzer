@@ -104,7 +104,7 @@
       "column": 4,
       "type": "match-opportunity",
       "severity": "low",
-      "message": "This 3-way if/elif chain all branch on 'value'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "message": "This 3-way if/else if chain all branch on 'value'. Consider a match expression for clearer, exhaustiveness-checked dispatch.",
       "hotspots": []
     },
     {
