@@ -185,7 +185,7 @@ mod tests {
             .map(|finding| {
                 (
                     finding.line,
-                    finding.number(),
+                    finding.stated_count(),
                     finding.message.split('\'').nth(1).unwrap().to_owned(),
                 )
             })

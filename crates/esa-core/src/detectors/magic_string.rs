@@ -219,7 +219,7 @@ mod tests {
             .into_iter()
             .map(|finding| {
                 let content = finding.message.split('"').nth(1).unwrap().to_owned();
-                (content, finding.number(), finding.line)
+                (content, finding.stated_count(), finding.line)
             })
             .collect()
     }
@@ -273,7 +273,7 @@ mod tests {
         ];
         for (findings, source) in sources {
             let found = findings(magic_string, source, &Options::default());
-            let counts: Vec<i64> = found.iter().map(Reported::number).collect();
+            let counts: Vec<i64> = found.iter().map(Reported::stated_count).collect();
             assert_eq!(counts, [2], "{source}");
         }
 
