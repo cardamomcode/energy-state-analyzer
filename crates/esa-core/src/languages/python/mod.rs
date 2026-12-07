@@ -19,7 +19,7 @@ use self::structure::{
     import_info, is_class_definition, is_re_export, is_static_method,
 };
 use self::validation::{guarded_validation, return_type, typed_parameter};
-use super::cognitive_syntax::classify;
+use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::standard_library::is_python;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
@@ -229,17 +229,14 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
     }]
 }
 
+const BOOLEANS: BooleanSyntax = BooleanSyntax {
+    expression: "boolean_operator",
+    and: &["and"],
+    or: &["or"],
+};
+
 fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != "boolean_operator" {
-        return None;
-    }
-    children(node)
-        .into_iter()
-        .find_map(|child| match child.kind() {
-            "and" => Some(BooleanOperator::And),
-            "or" => Some(BooleanOperator::Or),
-            _ => None,
-        })
+    BOOLEANS.operator_of(node)
 }
 
 /// decision: `else_clause` is shared by `if`, `for`, `while`, and `try`, but only a `try`'s else

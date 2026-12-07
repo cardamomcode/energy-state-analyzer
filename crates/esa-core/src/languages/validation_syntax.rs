@@ -10,9 +10,8 @@ use super::{
     BooleanLiteralPolarity, FunctionHead, GuardedValidation, IdentityReturnPolicy,
     ValidationSuccess,
 };
-use crate::traversal::named_children;
+use crate::traversal::{is_comment, named_children};
 
-const COMMENT_KINDS: [&str; 3] = ["comment", "line_comment", "block_comment"];
 /// The kind of a function application in a grammar where failing is a call such as `failwith`.
 const APPLICATION: &str = "application_expression";
 
@@ -44,9 +43,7 @@ pub struct GuardSyntax {
 fn executable_children<'tree>(syntax: &GuardSyntax, node: Node<'tree>) -> Vec<Node<'tree>> {
     named_children(node)
         .into_iter()
-        .filter(|child| {
-            !COMMENT_KINDS.contains(&child.kind()) && !(syntax.is_non_executable)(*child)
-        })
+        .filter(|child| !is_comment(*child) && !(syntax.is_non_executable)(*child))
         .collect()
 }
 

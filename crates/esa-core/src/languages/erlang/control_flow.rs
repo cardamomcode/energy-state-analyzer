@@ -6,8 +6,9 @@
 use esa_grammars::{Node, ParsedSource};
 
 use super::clauses::ANONYMOUS_FUN;
+use crate::languages::cognitive_syntax::BooleanSyntax;
 use crate::languages::{BooleanOperator, CognitiveIncrement, CognitiveStructure};
-use crate::traversal::{children, named_children};
+use crate::traversal::named_children;
 
 pub const CASE_EXPR: &str = "case_expr";
 pub const IF_EXPR: &str = "if_expr";
@@ -78,18 +79,15 @@ pub fn cognitive_structure<'tree>(
     }
 }
 
-/// The short-circuit operator of a binary expression: `andalso` or `orelse`.
+/// The short-circuit operators of a binary expression: `andalso` and `orelse`.
+const BOOLEANS: BooleanSyntax = BooleanSyntax {
+    expression: "binary_op_expr",
+    and: &["andalso"],
+    or: &["orelse"],
+};
+
 pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != "binary_op_expr" {
-        return None;
-    }
-    children(node)
-        .into_iter()
-        .find_map(|child| match child.kind() {
-            "andalso" => Some(BooleanOperator::And),
-            "orelse" => Some(BooleanOperator::Or),
-            _ => None,
-        })
+    BOOLEANS.operator_of(node)
 }
 
 #[cfg(test)]

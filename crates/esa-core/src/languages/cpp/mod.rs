@@ -17,7 +17,7 @@ use self::structure::{
 use self::validation::{
     boolean_literal_polarity, guarded_validation, return_type, typed_parameter,
 };
-use super::cognitive_syntax::classify;
+use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_cpp;
 use super::structure::GenericBrackets;
@@ -191,17 +191,15 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     boolean_label_advice: "C++ has no named arguments, so pass a named constant or a designated field of an aggregate",
 };
 
+/// C++ also spells the two operators as the words `and` and `or`.
+const BOOLEANS: BooleanSyntax = BooleanSyntax {
+    expression: BINARY_EXPRESSION,
+    and: &["&&", "and"],
+    or: &["||", "or"],
+};
+
 fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != BINARY_EXPRESSION {
-        return None;
-    }
-    children(node)
-        .into_iter()
-        .find_map(|child| match child.kind() {
-            "&&" | "and" => Some(BooleanOperator::And),
-            "||" | "or" => Some(BooleanOperator::Or),
-            _ => None,
-        })
+    BOOLEANS.operator_of(node)
 }
 
 /// A `switch` has one outcome per case, plus the unmatched path unless one case is the default.

@@ -15,7 +15,7 @@ use self::structure::{
     is_re_export, is_static_method, is_type_only_import,
 };
 use self::validation::{PARAMETER_KINDS, guarded_validation, return_type, typed_parameter};
-use super::cognitive_syntax::classify;
+use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_node;
 use super::structure::{CallableRole, GenericBrackets};
@@ -250,17 +250,14 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
     }]
 }
 
+const BOOLEANS: BooleanSyntax = BooleanSyntax {
+    expression: BINARY_EXPRESSION,
+    and: &["&&"],
+    or: &["||"],
+};
+
 fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != BINARY_EXPRESSION {
-        return None;
-    }
-    children(node)
-        .into_iter()
-        .find_map(|child| match child.kind() {
-            "&&" => Some(BooleanOperator::And),
-            "||" => Some(BooleanOperator::Or),
-            _ => None,
-        })
+    BOOLEANS.operator_of(node)
 }
 
 /// A `switch` has one outcome per `case`, plus either its `default` or the unmatched path.

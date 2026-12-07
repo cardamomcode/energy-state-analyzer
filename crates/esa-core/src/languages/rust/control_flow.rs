@@ -5,7 +5,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use crate::languages::cognitive_syntax::classify;
+use crate::languages::cognitive_syntax::{BooleanSyntax, classify};
 use crate::languages::{BooleanOperator, CognitiveIncrement, CognitiveStructure};
 use crate::traversal::named_children;
 
@@ -54,13 +54,12 @@ pub fn cognitive_structure<'tree>(
     classify(&DECISIONS, node, parsed)
 }
 
+const BOOLEANS: BooleanSyntax = BooleanSyntax {
+    expression: "binary_expression",
+    and: &["&&"],
+    or: &["||"],
+};
+
 pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != "binary_expression" {
-        return None;
-    }
-    match node.child_by_field_name("operator")?.kind() {
-        "&&" => Some(BooleanOperator::And),
-        "||" => Some(BooleanOperator::Or),
-        _ => None,
-    }
+    BOOLEANS.operator_of(node)
 }
