@@ -68,3 +68,21 @@ fun flaggedTryNesting(x: Int): Int {
         return 0
     }
 }
+
+// flagged — nesting (medium): a do-while loop is a level like a while loop
+fun flaggedDoWhileNesting(start: Int): Int {
+    var x = start
+    if (x > 0) {
+        do {
+            if (x > 2) {
+                if (x > 3) {
+                    if (x > 4) {
+                        return x
+                    }
+                }
+            }
+            x--
+        } while (x > 1)
+    }
+    return 0
+}

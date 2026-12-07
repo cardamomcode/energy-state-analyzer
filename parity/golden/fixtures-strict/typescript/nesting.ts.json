@@ -1,18 +1,18 @@
 {
   "filePath": "typescript/nesting.ts",
-  "score": 212,
+  "score": 271,
   "counts": {
-    "low": 7,
-    "medium": 13,
-    "high": 17
+    "low": 9,
+    "medium": 16,
+    "high": 22
   },
   "byType": {
-    "cognitive": 4,
-    "complexity": 4,
-    "inversion": 3,
-    "magic": 7,
-    "nesting": 15,
-    "parameters": 4
+    "cognitive": 5,
+    "complexity": 5,
+    "inversion": 4,
+    "magic": 9,
+    "nesting": 19,
+    "parameters": 5
   },
   "violations": [
     {
@@ -37,6 +37,14 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
       "hotspots": []
     },
     {
@@ -65,6 +73,14 @@
     },
     {
       "line": 47,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
       "column": 0,
       "type": "parameters",
       "severity": "medium",
@@ -125,6 +141,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 6. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 24,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
       "hotspots": []
     },
     {
@@ -240,6 +272,35 @@
       ]
     },
     {
+      "line": 72,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 15. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 73,
+          "weight": 1
+        },
+        {
+          "line": 74,
+          "weight": 2
+        },
+        {
+          "line": 75,
+          "weight": 3
+        },
+        {
+          "line": 76,
+          "weight": 4
+        },
+        {
+          "line": 77,
+          "weight": 5
+        }
+      ]
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "complexity",
@@ -348,6 +409,35 @@
         {
           "line": 66,
           "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 72,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 73,
+          "weight": 1
+        },
+        {
+          "line": 74,
+          "weight": 2
+        },
+        {
+          "line": 75,
+          "weight": 3
+        },
+        {
+          "line": 76,
+          "weight": 4
+        },
+        {
+          "line": 77,
+          "weight": 5
         }
       ]
     },
@@ -465,6 +555,38 @@
     },
     {
       "line": 52,
+      "column": 20,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 75,
+      "column": 12,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 16,
+      "type": "nesting",
+      "severity": "high",
+      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
       "column": 20,
       "type": "nesting",
       "severity": "high",

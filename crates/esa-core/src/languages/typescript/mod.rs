@@ -35,6 +35,8 @@ const IF_STATEMENT: &str = "if_statement";
 const FOR_STATEMENT: &str = "for_statement";
 const FOR_IN_STATEMENT: &str = "for_in_statement";
 const WHILE_STATEMENT: &str = "while_statement";
+/// A loop that tests its condition after its body. It decides and nests as `while` does.
+const DO_STATEMENT: &str = "do_statement";
 const CATCH_CLAUSE: &str = "catch_clause";
 const TERNARY_EXPRESSION: &str = "ternary_expression";
 const SWITCH_STATEMENT: &str = "switch_statement";
@@ -106,6 +108,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         FOR_STATEMENT,
         FOR_IN_STATEMENT,
         WHILE_STATEMENT,
+        DO_STATEMENT,
         "try_statement",
     ],
     decision_kinds: &[
@@ -113,6 +116,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         FOR_STATEMENT,
         FOR_IN_STATEMENT,
         WHILE_STATEMENT,
+        DO_STATEMENT,
         CATCH_CLAUSE,
         TERNARY_EXPRESSION,
         SWITCH_STATEMENT,
@@ -291,7 +295,7 @@ fn cognitive_structure<'tree>(
         WHILE_STATEMENT,
         CATCH_CLAUSE,
         SWITCH_STATEMENT,
-        "do_statement",
+        DO_STATEMENT,
     ];
     classify(&DECISIONS, node, parsed)
 }
@@ -331,6 +335,29 @@ mod tests {
             .iter()
             .map(|finding| finding.number())
             .collect()
+    }
+
+    #[test]
+    fn a_do_while_loop_is_a_decision_and_a_nesting_level_like_a_while_loop() {
+        use crate::detectors::nesting::nesting;
+
+        assert_eq!(
+            complexities("function f(n: number) { do { n--; } while (n > 0); }"),
+            complexities("function f(n: number) { while (n > 0) { n--; } }")
+        );
+        assert_eq!(
+            complexities("function f(n: number) { do { n--; } while (n > 0); }"),
+            [2]
+        );
+
+        let mut options = Options::default();
+        options.nesting.medium = 0;
+        let source = "function f(n: number) { do { if (n > 1) { n--; } } while (n > 0); }";
+        let depths: Vec<i64> = typescript_findings(nesting, source, &options)
+            .iter()
+            .map(|finding| finding.number())
+            .collect();
+        assert_eq!(depths, [1]);
     }
 
     #[test]

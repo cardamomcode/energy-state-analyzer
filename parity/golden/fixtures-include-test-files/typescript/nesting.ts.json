@@ -1,16 +1,16 @@
 {
   "filePath": "typescript/nesting.ts",
-  "score": 53,
+  "score": 63,
   "counts": {
-    "low": 7,
-    "medium": 7,
+    "low": 9,
+    "medium": 9,
     "high": 2
   },
   "byType": {
     "cognitive": 1,
-    "inversion": 3,
-    "magic": 7,
-    "nesting": 5
+    "inversion": 4,
+    "magic": 9,
+    "nesting": 6
   },
   "violations": [
     {
@@ -35,6 +35,14 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These 7 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
       "hotspots": []
     },
     {
@@ -91,6 +99,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 6. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 24,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
       "hotspots": []
     },
     {
@@ -164,6 +188,14 @@
     },
     {
       "line": 52,
+      "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
       "column": 20,
       "type": "nesting",
       "severity": "medium",

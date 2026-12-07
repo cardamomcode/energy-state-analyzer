@@ -36,6 +36,8 @@ const FUNCTION_VALUE_PARAMETERS: &str = "function_value_parameters";
 const IF_EXPRESSION: &str = "if_expression";
 const FOR_STATEMENT: &str = "for_statement";
 const WHILE_STATEMENT: &str = "while_statement";
+/// A loop that tests its condition after its body. It decides and nests as `while` does.
+const DO_WHILE_STATEMENT: &str = "do_while_statement";
 const WHEN_EXPRESSION: &str = "when_expression";
 const WHEN_ENTRY: &str = "when_entry";
 const CATCH_BLOCK: &str = "catch_block";
@@ -101,12 +103,14 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         IF_EXPRESSION,
         FOR_STATEMENT,
         WHILE_STATEMENT,
+        DO_WHILE_STATEMENT,
         "try_expression",
     ],
     decision_kinds: &[
         IF_EXPRESSION,
         FOR_STATEMENT,
         WHILE_STATEMENT,
+        DO_WHILE_STATEMENT,
         WHEN_EXPRESSION,
         CATCH_BLOCK,
     ],
@@ -284,7 +288,7 @@ fn cognitive_structure<'tree>(
         WHILE_STATEMENT,
         WHEN_EXPRESSION,
         CATCH_BLOCK,
-        "do_while_statement",
+        DO_WHILE_STATEMENT,
     ];
     classify(&DECISIONS, node, parsed)
 }
@@ -345,6 +349,30 @@ mod tests {
             .iter()
             .map(|finding| finding.number())
             .collect()
+    }
+
+    #[test]
+    fn a_do_while_loop_is_a_decision_and_a_nesting_level_like_a_while_loop() {
+        use crate::detectors::nesting::nesting;
+
+        assert_eq!(
+            complexities("fun f(n: Int) {\n    var m = n\n    do { m-- } while (m > 0)\n}\n"),
+            [2]
+        );
+        assert_eq!(
+            complexities("fun f(n: Int) {\n    var m = n\n    while (m > 0) { m-- }\n}\n"),
+            [2]
+        );
+
+        let mut options = Options::default();
+        options.nesting.medium = 0;
+        let source =
+            "fun f(n: Int) {\n    var m = n\n    do { if (m > 1) { m-- } } while (m > 0)\n}\n";
+        let depths: Vec<i64> = kotlin_findings(nesting, source, &options)
+            .iter()
+            .map(|finding| finding.number())
+            .collect();
+        assert_eq!(depths, [1]);
     }
 
     #[test]

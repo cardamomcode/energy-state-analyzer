@@ -1,16 +1,16 @@
 {
   "filePath": "kotlin/CognitiveRules.kt",
-  "score": 562,
+  "score": 566,
   "counts": {
     "low": 0,
-    "medium": 73,
+    "medium": 74,
     "high": 30
   },
   "byType": {
     "cognitive": 23,
     "complexity": 21,
     "inversion": 1,
-    "nesting": 8,
+    "nesting": 9,
     "parameters": 25,
     "primitive-obsession": 25
   },
@@ -1020,11 +1020,15 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 78,
           "weight": 1
+        },
+        {
+          "line": 78,
+          "weight": 2
         }
       ]
     },
@@ -1174,6 +1178,14 @@
     {
       "line": 73,
       "column": 17,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 78,
+      "column": 9,
       "type": "nesting",
       "severity": "medium",
       "message": "Excessive nesting depth: 1. Consider extracting.",
