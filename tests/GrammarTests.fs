@@ -1,9 +1,7 @@
 // # GrammarTests
 //
 // This suite exercises analysis-module caching scenarios; each case describes the positive
-// result, exemption, boundary, or failure contract it protects. Tests are registered by Main.fs. Shared
-// parsing and fixture assertions live in TestUtils.fs, while named case descriptions below state the
-// protected outcomes.
+// result, exemption, boundary, or failure contract it protects. Tests are registered by Main.fs.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 
@@ -51,17 +49,6 @@ let tests =
                             assertThat context.InFlightLoads.Count (isEqualTo 0)
                         }
                     )
-            )
-            test (
-                "every registered language has an analysis module",
-                fun _ ->
-                    let missing =
-                        Energy.Languages.Registry.languages
-                        |> Map.toList
-                        |> List.map fst
-                        |> List.filter (fun languageId -> not (Map.containsKey languageId moduleNames))
-
-                    assertThat missing (isEqualTo [])
             )
             testAsync (
                 "an unknown language is a successful absence",

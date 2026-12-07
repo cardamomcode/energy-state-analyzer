@@ -4,9 +4,10 @@
 //! out. Nothing here reads a file, a process argument, or the clock, so the same code can sit
 //! behind a command line, a language server, or a WebAssembly build.
 //!
-//! It is a port of `src/Core` and `src/Languages`, checked against the reference implementation by
-//! the output parity harness (`parity/README.md`). Every rule (`detectors::DETECTORS`) and every
-//! language (`languages::adapter_for`) of the reference is ported.
+//! Its output is pinned by the output parity harness (`parity/README.md`): every rule
+//! (`detectors::DETECTORS`) in every language (`languages::adapter_for`). It began as a port of an
+//! F# analyzer, which comments here call "the reference"; that analyzer is gone, and such a comment
+//! now records behavior the golden files pin.
 //!
 //! Reading path: `rule` and `violation` (what a finding is) → `options` (what a run is asked to do) →
 //! `analyze` (the pipeline) → `detectors`, `syntax_errors`, `suppressions` (its stages) → `report`

@@ -278,7 +278,7 @@ resolve analysis failures before re-staging and committing.
 
 ## Notes on coverage
 
-- Analysis is **syntax-only** via bundled `web-tree-sitter` grammars; no compiler, type checker,
+- Analysis is **syntax-only** via bundled tree-sitter grammars; no compiler, type checker,
   or preprocessor is invoked. C++ does not preprocess macros or instantiate templates. Anonymous
   callables are independent cyclomatic, cognitive, and parameter-count boundaries, but file
   coherence still counts only named definitions and methods. See the "Known limitations" section

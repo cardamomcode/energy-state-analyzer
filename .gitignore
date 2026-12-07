@@ -14,8 +14,6 @@ fable-tests/
 *.log
 .DS_Store
 
-# Extracted views of source-embedded Lean contracts.
-.lean-out/
 
 # Rust build output for the crates/ workspace.
 target/

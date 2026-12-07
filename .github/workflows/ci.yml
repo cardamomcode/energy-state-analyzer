@@ -13,10 +13,8 @@ permissions:
   security-events: write
 
 jobs:
-  # decision: of the F# checks, only the extension's run here: its test suites below and
-  # fsharp-analyzers over the project that holds it. The F# analyzer's tests and the Fantomas check
-  # do not, to keep CI short; run them locally (`just test`, `just lint`) before changing F#.
-  # The F# CLI is still built and checked end to end against the golden files below.
+  # decision: of the F# checks, the extension's test suites and fsharp-analyzers run here. The
+  # Fantomas check does not, to keep CI short; run `just lint` locally before changing F#.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,7 +50,7 @@ jobs:
       - name: Run the extension's F# tests
         run: npm run test:extension
 
-      - name: Build extension and CLI
+      - name: Build the extension
         run: npm run compile
 
       # The runner image ships a stable Rust toolchain; the parity harness needs nothing newer.
@@ -70,17 +68,13 @@ jobs:
           cargo build --quiet --release -p esa-cli
           cargo run --quiet --release -p esa-parity -- check
 
-      # The F# analyzer built above must print the same, for as long as it exists.
-      - name: Check the F# analyzer against the golden files
-        run: cargo run --quiet --release -p esa-parity -- check -- node "$PWD/dist/cli.js"
-
-      # Fails when a native grammar in crates/esa-grammars and its bundled .wasm counterpart parse
-      # any source file, or any broken fixture variant, into different trees.
-      - name: Check native grammars against the bundled WebAssembly grammars
-        run: ./crates/esa-grammars/tree-parity.sh
+      # Standard error, error exits, and path arguments, which the golden cases cannot hold.
+      - name: Check the command line against its recorded output
+        run: ./parity/command-line.sh
 
   # The native analyzer on Windows. The golden files record Linux output, and reported paths use
-  # the platform's separator, so here the native analyzer is compared with the reference directly.
+  # the platform's separator, so the recorded output is not compared here: the unit tests run, and
+  # one scan must report findings as JSON.
   native-windows:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -91,37 +85,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: "10.x"
-
-      # The package scripts use rm and chmod, which npm's default shell on Windows lacks.
-      - name: Install dependencies
-        run: |
-          npm config set script-shell "$(command -v bash)"
-          npm ci
-
-      - name: Install F# tools
-        run: dotnet tool restore
-
-      - name: Build the reference CLI
-        run: npm run compile
-
       # The parity harness is a development tool for Linux and macOS and is not tested here.
       - name: Test the native analyzer
         run: cargo test -p esa-grammars -p esa-core -p esa-cli
 
-      - name: Check the native analyzer against the reference
+      - name: Scan the fixtures
         run: |
           cargo build --quiet --release -p esa-cli
-          ./parity/reference-parity.sh
+          cd src/test/fixtures
+          status=0
+          ../../../target/release/esa.exe . > "$RUNNER_TEMP/report.json" || status=$?
+          [ "$status" -eq 1 ] || { echo "exit code $status, expected 1 for findings" >&2; exit 1; }
+          node -e '
+            const report = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            if (!(report.filesScanned > 100 && report.files.length > 50)) process.exit(1);
+            if (!report.files.some((file) => file.filePath.includes("\\"))) process.exit(1);
+          ' "$RUNNER_TEMP/report.json"
 
   # fsharp-analyzers (G-Research rules) over the project that holds the extension. Soft-gated: the
   # AnalyzeFSharpProject target ignores the CLI exit code, so findings never fail the build; a

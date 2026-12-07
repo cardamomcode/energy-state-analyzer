@@ -1,0 +1,12 @@
+$ esa --base-ref no-such-ref
+exit code 1
+--- standard error ---
+fatal: ambiguous argument 'no-such-ref...HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+energy-state-cli failed: Error: Command failed: git diff --name-only --diff-filter=d no-such-ref...HEAD
+fatal: ambiguous argument 'no-such-ref...HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+--- standard output ---

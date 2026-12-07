@@ -2,10 +2,9 @@
 //!
 //! Golden-file parity harness for Energy State Analyzer implementations.
 //!
-//! The published command line and report formats are the contract a second implementation must
-//! keep. This tool pins that contract: `bless` records what the reference implementation prints for
-//! every case in `parity/cases.json`, and `check` runs any analyzer command over the same cases and
-//! reports where its output departs from the record.
+//! The published command line and report formats are a contract. This tool pins it: `bless`
+//! records what the native analyzer prints for every case in `parity/cases.json`, and `check` runs
+//! an analyzer command over the same cases and reports where its output departs from the record.
 //!
 //! Reading path: `manifest` (what a case is) → `snapshot` (how a run becomes documents) → `compare`
 //! (how two snapshots are judged) → this file (the effects that connect them).

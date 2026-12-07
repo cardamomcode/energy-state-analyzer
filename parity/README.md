@@ -14,7 +14,7 @@ just parity                  # build the native analyzer and check it against th
 just parity --only python    # check only files under one corpus directory
 just parity --case fixtures  # run one case
 just parity-bless            # rebuild the native analyzer and rewrite the golden files from it
-just fsharp-parity           # check the F# analyzer in dist/ against the same files
+just command-line-parity     # check standard error, exit codes, and path arguments
 just rust-check              # format check, clippy, and unit tests for the harness
 ```
 
@@ -61,13 +61,10 @@ change the golden files.
 documents. Run totals are left out, because a narrowed run has different totals by construction.
 This is how to measure progress one language at a time.
 
-## The two analyzers
+## The analyzer
 
 `crates/esa-cli` builds `esa`, the native analyzer: every rule, for every language, with the four
-report formats and diff mode. The golden files are recorded from it. The F# analyzer in `dist/` is
-checked against the same files for as long as it exists (`just fsharp-parity`), and
-`just reference-parity` compares what the two print where the golden files cannot: standard error,
-error exits, and Windows paths.
+report formats and diff mode. The golden files are recorded from it.
 
 The case `diff-against-head` runs diff mode (`--base-ref HEAD`) on three fixtures, so it needs a
 git checkout. It compares each file with its committed version: an uncommitted edit to one of those
@@ -76,16 +73,20 @@ fixtures shows up as a changed score there.
 The SARIF report carries the tool's version, which the harness masks. The native analyzer reports
 the workspace version from `Cargo.toml`, which a test keeps equal to the version in `package.json`.
 
-The port implements the whole reference command line; nothing is refused.
+## Command lines
 
-## Comparing with the reference directly
+A golden case holds a report, so it cannot hold a run that fails or what a run prints on standard
+error. `parity/command-line/` records those: for each of a fixed set of command lines, the exit
+code, standard error, and standard output, in one text file. `just command-line-parity` compares
+the native analyzer with them, and `just command-line-parity --bless` rewrites them after an
+intended change. The runs cover a missing path, an unsupported file, an unknown git ref, mixed
+file and directory arguments, wildcards, and diff mode.
 
-`just reference-parity` runs the native analyzer and the reference with the same command lines and
-compares standard output, standard error, and the exit code of each run. It covers what the golden
-files cannot: error exits, messages on standard error, and Windows.
+The files are recorded on Linux. On Windows the analyzer reports paths with `\`, so neither they
+nor the golden files describe it; CI there runs the unit tests and one scan (`native-windows` in
+`.github/workflows/ci.yml`).
 
-On Windows both analyzers report paths with `\`, so neither matches the golden files, which were
-recorded on Linux. CI runs this comparison there (`native-windows` in `.github/workflows/ci.yml`).
+`just wasi-parity` runs both checks against the command line built as WebAssembly.
 
 ## The WebAssembly modules
 
@@ -104,5 +105,6 @@ file and the finding that moved.
 
 - Diff mode (`--base-ref`) beyond unchanged files: a changed, new, or deleted file needs a git
   history made for the purpose. Unit tests in `crates/esa-cli/src/diff.rs` build one.
-- Usage and configuration errors (exit code `2`) and messages on stderr.
+- Most usage and configuration errors (exit code `2`); unit tests in `crates/esa-cli` cover them.
+- Output on Windows.
 - The VS Code extension.

@@ -1,14 +1,14 @@
 [package]
 name = "esa-grammars"
 version.workspace = true
-description = "Tree-sitter grammars for Energy State Analyzer, parsed the way web-tree-sitter parses them"
+description = "Tree-sitter grammars for Energy State Analyzer"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# Each grammar is pinned to the release its bundled counterpart in grammars/ was built from (see
-# grammars/*.NOTICE.md), and the runtime to the installed web-tree-sitter version. Change a pin
-# only together with the matching .wasm file, then run `just tree-parity`.
+# Each grammar and the runtime are pinned exactly: a different release can parse the same text
+# into a different tree and so change findings. Change a pin on purpose, then run `just parity`
+# and review what moved. grammars/*.NOTICE.md names each grammar's release and license.
 [dependencies]
 tree-sitter = "=0.27.2"
 tree-sitter-cpp = { version = "=0.23.4", optional = true }
@@ -30,8 +30,3 @@ kotlin = ["dep:tree-sitter-kotlin-ng"]
 python = ["dep:tree-sitter-python"]
 rust = ["dep:tree-sitter-rust"]
 typescript = ["dep:tree-sitter-typescript"]
-
-# Not under src/bin/: the repository's .gitignore excludes every bin/ directory for .NET output.
-[[bin]]
-name = "esa-trees"
-path = "tools/esa-trees.rs"

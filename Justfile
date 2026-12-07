@@ -7,15 +7,15 @@ default:
 install:
     npm install
 
-# Transpile the F# extension and CLI entries with Fable's JavaScript target
+# Transpile the F# extension with Fable's JavaScript target
 fable:
     npm run fable
 
-# Build the extension and CLI bundles (dev mode)
+# Build the extension bundle (dev mode)
 build:
     npm run compile
 
-# Rebuild the webpack bundles after an F# transpilation
+# Rebuild the webpack bundle after an F# transpilation
 watch:
     npm run watch
 
@@ -35,13 +35,6 @@ format-check:
 md-lint:
     npm run md-lint
 
-# Extract and check the two source-embedded contracts with the ADC tool and pinned Lean version.
-# Pass the path to another checkout's tools/leanify.py when ADC is not a sibling repository.
-lean-check leanify="../adc/tools/leanify.py":
-    mkdir -p .lean-out
-    python3 "{{leanify}}" src/Core/Context.fs .lean-out/Context.lean --check
-    python3 "{{leanify}}" src/Core/Detectors/Cyclomatic.fs .lean-out/Cyclomatic.lean --check
-
 # Run the analyzer against src/ (or supplied paths). Builds the native analyzer first; cargo does
 # nothing when it is up to date. With no arguments it scans src; otherwise the remaining args are
 # forwarded unchanged to the CLI.
@@ -51,9 +44,7 @@ analyze *args:
     @paths="{{args}}"; [ -z "$paths" ] && paths=src; target/release/esa $paths
 
 # Run the F# analyzers (fsharp-analyzers + G-Research rules) over one or more .fsproj. Emits a
-# SARIF report per project under fsharp-analyzer-reports/. With no args, it
-# checks src/. Examples: `just fsharp-analyze`, `just fsharp-analyze src/EnergyState.fsproj cli/
-# EnergyState.Cli.fsproj`.
+# SARIF report per project under fsharp-analyzer-reports/. With no args, it checks src/.
 fsharp-analyze *args:
     @paths="{{args}}"; [ -z "$paths" ] && paths=src/EnergyState.fsproj; \
     for p in $paths; do \
@@ -80,25 +71,19 @@ parity-bless:
     cargo build --quiet --release -p esa-cli
     cargo run --quiet --release -p esa-parity -- bless
 
-# Check the F# analyzer in dist/ against the same golden files, for as long as it exists. Always
-# rebuilds it first.
-fsharp-parity:
-    npm run compile
-    cargo run --quiet --release -p esa-parity -- check -- node "{{justfile_directory()}}/dist/cli.js"
-
-# Check that the native analyzer and the F# analyzer in dist/ print the same bytes on this
-# platform, for runs the golden files cannot cover: standard error, error exits, and Windows paths.
-reference-parity:
+# Check what the native analyzer prints for command lines the golden cases cannot hold: standard
+# error, error exits, mixed path arguments, and wildcards. `just command-line-parity --bless`
+# rewrites the recorded output after an intended change.
+command-line-parity *args:
     cargo build --quiet --release -p esa-cli
-    ./parity/reference-parity.sh
+    ./parity/command-line.sh {{args}}
 
 # Check the command line built as WebAssembly (npm/esa.wasm, run by npm/cli.js) against every
-# golden file and against the F# analyzer. Needs `rustup target add wasm32-wasip1`.
+# golden file and the recorded command lines. Needs `rustup target add wasm32-wasip1`.
 wasi-parity:
     ./npm/build-wasm.sh
-    @if [ ! -d dist ]; then npm run compile; fi
     ENERGY_STATE_ANALYZER_ENGINE=wasm cargo run --quiet --release -p esa-parity -- check -- "{{justfile_directory()}}/npm/cli.js"
-    ENERGY_STATE_ANALYZER_ENGINE=wasm ./parity/reference-parity.sh "{{justfile_directory()}}/npm/cli.js"
+    ENERGY_STATE_ANALYZER_ENGINE=wasm ./parity/command-line.sh "{{justfile_directory()}}/npm/cli.js"
 
 # Build the analysis core as WebAssembly modules, one per language, into target/wasm-modules/.
 # Needs `rustup target add wasm32-unknown-unknown` and a clang that can emit WebAssembly.
@@ -109,11 +94,6 @@ wasm:
 wasm-parity: wasm
     cargo build --quiet --release -p esa-cli
     node crates/esa-wasm/check-modules.mjs
-
-# Check that the native grammars in crates/esa-grammars parse every source file, and broken variants
-# of every fixture, into the same trees as the bundled WebAssembly grammars.
-tree-parity:
-    ./crates/esa-grammars/tree-parity.sh
 
 # Format, lint, and unit-test the Rust workspace
 rust-check:

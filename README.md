@@ -74,7 +74,7 @@ for the current project, or run the command without agent flags to choose target
 
 ## Requirements
 
-The extension activates automatically when you open a Python, F#, TypeScript, Kotlin, C++, C#, Erlang, or Rust file; it bundles its own grammars for parsing (via `web-tree-sitter`), so no compiler or external parser is required. F# files only get a `fsharp` language ID (and so trigger analysis) if you have an F# language extension installed (e.g. [Ionide](https://ionide.io/)), VS Code otherwise treats `.fs` files as plain text. Erlang `.erl` and `.hrl` files and Rust `.rs` files are registered by this extension. The CLI recognizes the full VS Code C++ suffix set, including compound template suffixes such as `.hpp.in`; see [Command-Line Usage](docs/cli.md#supported-file-suffixes).
+The extension activates automatically when you open a Python, F#, TypeScript, Kotlin, C++, C#, Erlang, or Rust file; it bundles its own tree-sitter grammars for parsing, so no compiler or external parser is required. F# files only get a `fsharp` language ID (and so trigger analysis) if you have an F# language extension installed (e.g. [Ionide](https://ionide.io/)), VS Code otherwise treats `.fs` files as plain text. Erlang `.erl` and `.hrl` files and Rust `.rs` files are registered by this extension. The CLI recognizes the full VS Code C++ suffix set, including compound template suffixes such as `.hpp.in`; see [Command-Line Usage](docs/cli.md#supported-file-suffixes).
 
 TSX (`.tsx`) uses a dedicated JSX-aware grammar and the same detectors as TypeScript.
 The extension analyzes VS Code’s `typescriptreact` documents, including expressions and callbacks
@@ -82,8 +82,9 @@ inside JSX. JSX markup itself does not count as control-flow nesting.
 
 ## Development
 
-Product and test sources are F#. Install the pinned .NET tools (Fable and Fantomas) and npm
-dependencies, then use the wrapped commands:
+The analyzer is a Rust workspace in `crates/`; the extension's host code and its tests are F#.
+Install Rust, the pinned .NET tools (Fable and Fantomas) and npm dependencies, then use the
+wrapped commands:
 
 ```bash
 just setup
@@ -93,8 +94,9 @@ just test
 ```
 
 Fable emits JavaScript with `--lang javascript --noCache` into ignored `fable-out/`; webpack then
-creates `dist/extension.js` and `dist/cli.js`. `just lint` checks F# formatting, `just format`
-formats it, and `just analyze` runs the native analyzer (built with cargo) against the production F# source. Press `F5`
+creates `dist/extension.js`. `just lint` checks F# formatting, `just format` formats it,
+`just rust-check` formats, lints, and tests the Rust workspace, and `just analyze` builds the
+analyzer with cargo and runs it against `src/`. Press `F5`
 for the Extension Development Host, after `npm run modules` has built the analysis modules once
 (this needs Rust with the `wasm32-unknown-unknown` target and clang).
 

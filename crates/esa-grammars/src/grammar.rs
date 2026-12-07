@@ -105,21 +105,6 @@ impl Grammar {
         }
     }
 
-    /// The name of the bundled WebAssembly build of this grammar in `grammars/`.
-    pub fn wasm_file_name(self) -> &'static str {
-        match self {
-            Grammar::Python => "tree-sitter-python.wasm",
-            Grammar::FSharp => "tree-sitter-fsharp.wasm",
-            Grammar::TypeScript => "tree-sitter-typescript.wasm",
-            Grammar::Tsx => "tree-sitter-tsx.wasm",
-            Grammar::Kotlin => "tree-sitter-kotlin.wasm",
-            Grammar::Cpp => "tree-sitter-cpp.wasm",
-            Grammar::CSharp => "tree-sitter-c-sharp.wasm",
-            Grammar::Erlang => "tree-sitter-erlang.wasm",
-            Grammar::Rust => "tree-sitter-rust.wasm",
-        }
-    }
-
     /// The compiled grammar for the tree-sitter runtime, or `None` when this build leaves the
     /// language out.
     ///
@@ -198,8 +183,8 @@ mod tests {
         }
     }
 
-    /// Guards the two suffix tables against drifting apart while the F# registry exists. Delete
-    /// this test, not the table, when `src/Core/SupportedFiles.fs` is retired.
+    /// Guards the two suffix tables against drifting apart: the extension's scan decides which
+    /// files to send to an analysis module from `src/Core/SupportedFiles.fs`.
     #[test]
     fn the_suffix_table_equals_the_reference_registry() {
         let registry =
@@ -232,16 +217,5 @@ mod tests {
 
         assert_eq!(ours.len(), SUFFIXES.len(), "a suffix is listed twice");
         assert_eq!(ours, reference);
-    }
-
-    #[test]
-    fn every_grammar_has_a_bundled_wasm_counterpart() {
-        let grammars = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../grammars");
-        for grammar in Grammar::ALL {
-            assert!(
-                grammars.join(grammar.wasm_file_name()).is_file(),
-                "{grammar:?}"
-            );
-        }
     }
 }

@@ -1,0 +1,13 @@
+$ esa --base-ref HEAD ./python/cognitive_rules.py --report json
+exit code 0
+--- standard error ---
+--- standard output ---
+[
+  {
+    "filePath": "./python/cognitive_rules.py",
+    "baseScore": 8,
+    "headScore": 8,
+    "delta": 0,
+    "status": "unchanged"
+  }
+]

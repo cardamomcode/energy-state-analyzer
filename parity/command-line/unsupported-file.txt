@@ -1,0 +1,5 @@
+$ esa python/notes.txt python/nesting.py
+exit code 2
+--- standard error ---
+energy-state-cli: Input path not found: python/notes.txt
+--- standard output ---
