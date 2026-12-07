@@ -121,10 +121,20 @@ impl ScanRoot<'_> {
     ///
     /// invariant: symbolic links are neither followed nor collected, so a link cycle cannot make
     /// the walk endless.
-    fn walk(&self, directory: &Path, files: &mut Vec<PathBuf>) -> io::Result<()> {
-        for entry in fs::read_dir(directory)? {
-            let entry = entry?;
-            let (path, kind) = (entry.path(), entry.file_type()?);
+    /// invariant: a directory that cannot be read fails the walk, and the failure names it by
+    /// its path from the scan's directory. A scan that left it out would report fewer files
+    /// without saying so.
+    fn walk(&self, directory: &Path, files: &mut Vec<PathBuf>) -> Result<(), String> {
+        let unreadable = |error: io::Error| {
+            let shown = match relative(self.directory, directory) {
+                shown if shown.is_empty() => CURRENT_DIRECTORY.to_owned(),
+                shown => shown,
+            };
+            format!("Could not read directory {shown}: {error}")
+        };
+        for entry in fs::read_dir(directory).map_err(unreadable)? {
+            let entry = entry.map_err(unreadable)?;
+            let (path, kind) = (entry.path(), entry.file_type().map_err(unreadable)?);
             let name = entry.file_name().to_string_lossy().into_owned();
             if PRUNED_NAMES.contains(&name.as_str()) || self.ignores(&path) {
                 continue;
@@ -148,7 +158,7 @@ impl ScanRoot<'_> {
     /// may be spelled either way: `src/**/*.py` and `src\**\*.py` name the same files.
     /// invariant: a directory that does not exist, or that the ignore patterns exclude, yields
     /// nothing. What the walk prunes (`node_modules`, `target`) is not matched either.
-    fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
+    fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> Result<(), String> {
         let components: Vec<&str> = pattern.split([MAIN_SEPARATOR, SLASH]).collect();
         let literal = components
             .iter()
@@ -177,7 +187,12 @@ impl ScanRoot<'_> {
     /// The supported files an input names: the file itself, everything beneath a directory, or
     /// what a wildcard matches. An input that does not exist, is unsupported, or is ignored
     /// contributes nothing.
-    fn expand(&self, input: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
+    ///
+    /// decision: a file or directory that is named and that the ignore patterns exclude is left
+    /// out with a note on standard error. The run goes on, because a caller that passes every
+    /// changed file relies on the patterns to drop some; the note is there because a run that
+    /// names one file and reports `filesScanned: 0` otherwise looks like a clean file.
+    fn expand(&self, input: &str, files: &mut Vec<PathBuf>) -> Result<(), String> {
         if is_wildcard(input) {
             return self.expand_wildcard(input, files);
         }
@@ -186,6 +201,10 @@ impl ScanRoot<'_> {
             return Ok(());
         };
         if self.ignores(&path) {
+            eprintln!(
+                "energy-state-cli: {input} is excluded by {} and is not analyzed",
+                crate::ignore::FILE_NAME
+            );
             Ok(())
         } else if metadata.is_dir() {
             self.walk(&path, files)
@@ -202,7 +221,7 @@ impl ScanRoot<'_> {
 ///
 /// invariant: the order is by path text compared as UTF-16 code units, the order the reference
 /// sorts in; a report lists files in this order.
-pub fn supported_files(inputs: &[String], root: &ScanRoot) -> io::Result<Vec<PathBuf>> {
+pub fn supported_files(inputs: &[String], root: &ScanRoot) -> Result<Vec<PathBuf>, String> {
     let mut files = Vec::new();
     for input in inputs {
         root.expand(input, &mut files)?;
@@ -250,6 +269,22 @@ mod tests {
     /// A wildcard written with `/`, spelled with the platform's separator.
     fn native(pattern: &str) -> String {
         pattern.replace('/', std::path::MAIN_SEPARATOR_STR)
+    }
+
+    #[test]
+    fn a_directory_that_cannot_be_read_fails_the_walk_and_is_named_from_the_scan_directory() {
+        let directory = tree("scan-unreadable", &["src/a.py"]);
+        let root = ScanRoot {
+            directory: &directory,
+            ignore_patterns: &[],
+        };
+        let failure = root
+            .walk(&directory.join("src").join("gone"), &mut Vec::new())
+            .unwrap_err();
+        assert!(
+            slash_separated(&failure).starts_with("Could not read directory src/gone: "),
+            "{failure}"
+        );
     }
 
     #[test]

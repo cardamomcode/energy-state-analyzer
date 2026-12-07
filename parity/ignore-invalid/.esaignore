@@ -1,0 +1,6 @@
+# Every pattern below but the first is one this matcher does not read.
+generated/
+!keep.py
+/build
+src/*.generated.py
+**/locked

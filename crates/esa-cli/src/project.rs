@@ -116,8 +116,8 @@ impl<'a> Projects<'a> {
         }
         let shown = paths::relative(self.directory, &root.join(config::FILE_NAME));
         let options = config::load(Path::new(&shown), self.directory)?;
-        let ignore_patterns = ignore::load_patterns(root)
-            .map_err(|error| format!("Could not read {}: {error}", ignore::FILE_NAME))?;
+        let ignore_file = paths::relative(self.directory, &root.join(ignore::FILE_NAME));
+        let ignore_patterns = ignore::load_patterns(root, &ignore_file)?;
         let project = Rc::new(Project {
             root: root.to_owned(),
             options: with_flags(flags, options),

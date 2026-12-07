@@ -157,8 +157,7 @@ fn candidates(comparison: &Comparison) -> Result<Vec<Candidate>, Failure> {
             .filter(|file| file.path.exists() && !root.ignores(&file.path))
             .collect());
     }
-    let files = scan::supported_files(comparison.paths, root)
-        .map_err(|error| Failure::Analysis(format!("{error}")))?;
+    let files = scan::supported_files(comparison.paths, root).map_err(Failure::Analysis)?;
     Ok(files
         .into_iter()
         .map(|path| Candidate {

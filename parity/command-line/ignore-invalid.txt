@@ -1,0 +1,5 @@
+$ esa .
+exit code 2
+--- standard error ---
+energy-state-cli: Invalid .esaignore: line 3: a pattern cannot be negated with !: !keep.py; line 4: a pattern is a path from this file's directory and starts with neither / nor ./: /build; line 5: a pattern with * names one file or directory and holds no /: src/*.generated.py; line 6: a pattern with * names one file or directory and holds no /: **/locked
+--- standard output ---

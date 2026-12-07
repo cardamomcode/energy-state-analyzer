@@ -193,7 +193,7 @@ fn fail(failure: Failure) -> ExitCode {
 fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     let directory = host::working_directory()
         .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
-    validate_paths(&request.paths, &directory).map_err(Failure::Usage)?;
+    validate_paths(&request.paths, &directory)?;
     let mut projects = project::for_run(request, &directory).map_err(Failure::Usage)?;
     let missing = rules_without_detector(&request.rules);
     if !missing.is_empty() {
@@ -207,8 +207,8 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
         return Ok(None);
     }
 
-    let io_failure = |error| Failure::Analysis(format!("{error}"));
-    let ignore_patterns = ignore::load_patterns(&directory).map_err(io_failure)?;
+    let ignore_patterns =
+        ignore::load_patterns(&directory, ignore::FILE_NAME).map_err(Failure::Usage)?;
     let root = ScanRoot {
         directory: &directory,
         ignore_patterns: &ignore_patterns,
@@ -252,22 +252,22 @@ fn scan_files(
     root: &ScanRoot,
     projects: &mut Projects,
 ) -> Result<Vec<FileResult>, Failure> {
-    let files = scan::supported_files(inputs, root)
-        .map_err(|error| Failure::Analysis(format!("{error}")))?;
+    let files = scan::supported_files(inputs, root).map_err(Failure::Analysis)?;
     let mut results = Vec::new();
     for file in &files {
         let project = projects.of(file).map_err(Failure::Usage)?;
         if project.ignores(file) {
             continue;
         }
+        let file_path = paths::relative(root.directory, file);
         let names = FileNames {
-            given: &file.to_string_lossy(),
+            given: &file_path,
             reported: &project.name_of(file),
         };
         let violations =
             source::read_and_analyze(names, file, &project.options).map_err(Failure::Analysis)?;
         results.push(FileResult {
-            file_path: paths::relative(root.directory, file),
+            file_path,
             violations,
         });
     }
@@ -276,16 +276,26 @@ fn scan_files(
 
 /// Reject a named path that cannot contribute a file: one that does not exist, or a file whose
 /// suffix no grammar handles. A wildcard is never rejected; it may match nothing.
-fn validate_paths(inputs: &[String], directory: &Path) -> Result<(), String> {
+///
+/// invariant: only a path the file system reports as absent is "not found". Any other failure
+/// to look at it, such as a directory above it that may not be searched, is reported as itself.
+fn validate_paths(inputs: &[String], directory: &Path) -> Result<(), Failure> {
     for input in inputs {
         if scan::is_wildcard(input) {
             continue;
         }
         let path = paths::resolve(directory, input);
         match fs::metadata(&path) {
-            Err(_) => return Err(format!("Input path not found: {input}")),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Err(Failure::Usage(format!("Input path not found: {input}")));
+            }
+            Err(error) => {
+                return Err(Failure::Analysis(format!(
+                    "Could not read {input}: {error}"
+                )));
+            }
             Ok(metadata) if metadata.is_file() && !source::is_supported(input) => {
-                return Err(format!("Unsupported input file: {input}"));
+                return Err(Failure::Usage(format!("Unsupported input file: {input}")));
             }
             Ok(_) => {}
         }

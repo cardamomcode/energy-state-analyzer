@@ -1,0 +1,47 @@
+$ esa generated/api.py main.py --fail-on low
+exit code 1
+--- standard error ---
+energy-state-cli: generated/api.py is excluded by .esaignore and is not analyzed
+--- standard output ---
+{
+  "files": [
+    {
+      "filePath": "main.py",
+      "score": 13,
+      "counts": {
+        "low": 0,
+        "medium": 1,
+        "high": 1
+      },
+      "byType": {
+        "inversion": 1,
+        "nesting": 1
+      },
+      "violations": [
+        {
+          "line": 1,
+          "column": 4,
+          "type": "inversion",
+          "severity": "medium",
+          "message": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+          "hotspots": []
+        },
+        {
+          "line": 3,
+          "column": 12,
+          "type": "nesting",
+          "severity": "high",
+          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "hotspots": []
+        }
+      ]
+    }
+  ],
+  "filesScanned": 1,
+  "totalScore": 13,
+  "totalCounts": {
+    "low": 0,
+    "medium": 1,
+    "high": 1
+  }
+}
