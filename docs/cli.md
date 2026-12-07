@@ -95,7 +95,7 @@ suffixes are deliberately not routed to the C++ adapter.
 
 ## Scanning a repo or subtree
 
-Pass a file, more than one path, a directory, or a `dir/**/*.ext`-style pattern to scan every supported file underneath it (skipping dependency, generated, and test-output directories such as `node_modules`, `.git`, `bin`, `obj`, `dist`, `out`, `build`, Fable outputs, Python environments and caches, Gradle caches, and Rust/Maven `target`) and get an aggregated report:
+Pass a file, more than one path, a directory, or a pattern such as `dir/**/*.ext` to scan every supported file underneath it (skipping dependency, generated, and test-output directories such as `node_modules`, `.git`, `bin`, `obj`, `dist`, `out`, `build`, Fable outputs, Python environments and caches, Gradle caches, and Rust/Maven `target`) and get an aggregated report:
 
 ```bash
 npx energy-state-analyzer src --report md
@@ -129,7 +129,7 @@ Each SARIF result has a stable `ESA###` rule ID (for example, `ESA006` for magic
 
 In VS Code, run **Energy State Analyzer: Export SARIF Report** to scan the open workspace and write `.energy-state/latest.sarif`. Optionally install the [SARIF Viewer](https://marketplace.visualstudio.com/items?itemName=MS-SarifVSCode.sarif-viewer) and open that file for its report panel, grouping, and filtering.
 
-Only one glob shape is supported: a trailing `**/*.ext` pattern on an otherwise literal directory prefix (e.g. `src/**/*.py`). There's no brace expansion, negation, or mid-path wildcards, pass explicit directories/files for anything more complex.
+A pattern has two wildcards: `*` stands for any run of characters inside one file or directory name, and `**` as a whole path component stands for any number of directories, including none. So `src/**/*.py` names every Python file beneath `src`, `src/*.py` only those directly in it, and `packages/*/src/**/*.ts` the TypeScript sources of every package. Letter case is ignored. There is no `?`, character class, brace expansion, or negation; pass explicit directories or files for anything more complex. A pattern never reaches into a directory the scan skips or `.esaignore` excludes. Quote a pattern so the shell does not expand it first.
 
 ### Excluding files and folders: `.esaignore`
 

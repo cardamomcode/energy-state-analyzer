@@ -71,8 +71,9 @@ impl PathPattern<'_> {
     }
 }
 
-/// A pattern with `*`, which is matched against a file or directory name.
-struct NamePattern<'a>(&'a str);
+/// A pattern for one file or directory name, in which `*` stands for any run of characters. A
+/// pattern without `*` matches only itself.
+pub struct NamePattern<'a>(pub &'a str);
 
 impl NamePattern<'_> {
     /// Match the literal pieces between `*`s in order: the first is a prefix of the name, the
@@ -82,8 +83,11 @@ impl NamePattern<'_> {
     /// (`*.stories.tsx`) a running position would stay at zero and re-anchor the next piece as a
     /// prefix, and searching for the first occurrence of the last piece would reject `a.ts.ts`
     /// against `*.ts`.
-    fn matches(&self, name: &str) -> bool {
+    pub fn matches(&self, name: &str) -> bool {
         let Self(pattern) = *self;
+        if !pattern.contains(WILDCARD) {
+            return pattern == name;
+        }
         let pieces: Vec<&str> = pattern.split(WILDCARD).collect();
         let (Some(prefix), Some(suffix)) = (pieces.first(), pieces.last()) else {
             return false;
