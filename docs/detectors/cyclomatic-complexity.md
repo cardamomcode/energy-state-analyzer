@@ -113,10 +113,11 @@ It can guide structural testing, but does not supply a complete test count or es
 that all paths are feasible. A loop can produce many execution traces without increasing
 the metric for each iteration. Input values, contracts, and interactions still need review.
 
-When at least half of a flagged function's paths are arms of a dispatch that do their own work,
+When at least half of a flagged function's paths are in arms of a dispatch that do their own
+work (the arms themselves, and the decisions inside them),
 the finding says so:
 
-> High cyclomatic complexity: 25. 17 of its paths are branches of a match expression that do
+> High cyclomatic complexity: 25. 17 of its paths are in branches of a match expression that do
 > their own work. Keep the dispatch: move the work of each such branch into a named function, so
 > that the branch only names its case and hands over.
 

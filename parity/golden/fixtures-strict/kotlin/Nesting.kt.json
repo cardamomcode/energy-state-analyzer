@@ -556,7 +556,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 6. 5 of its paths are in branches of a when expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
       "hotspots": [
         {
           "line": 91,
@@ -585,7 +585,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 5. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 5. 4 of its paths are in branches of a when expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
       "hotspots": [
         {
           "line": 109,
