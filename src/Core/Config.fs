@@ -635,7 +635,7 @@ let readConfigDocument (path: Path) : Result<obj, ConfigError> =
         if List.contains resolved chain then
             Error(ConfigInvalid(filePath, "\"extends\" leads back to this file"))
         elif List.length chain = longestExtendsChain then
-            Error(ConfigInvalid(filePath, $"more than {longestExtendsChain} files extend one another"))
+            Error(ConfigInvalid(filePath, $"more than %i{longestExtendsChain} files extend one another"))
         else
             readConfigJson path
             |> Result.bind (fun own ->

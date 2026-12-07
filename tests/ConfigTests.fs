@@ -416,14 +416,16 @@ let projectRootTests =
         )
     ]
 
-/// A temporary tree whose root file is `baseJson` and whose `packages/app` file is `appJson`; returns the
-/// two file paths.
-let private extendingTree (baseJson: string) (appJson: string) =
+/// The JSON text of a root configuration and of the `packages/app` one below it.
+type private ExtendingFiles = { Base: string; App: string }
+
+/// A temporary tree holding the two files; returns their paths, the root's first.
+let private extendingTree (files: ExtendingFiles) =
     let root = tempProjectTree ()
     let baseFile = joinPath root (Path configFileName)
     let appFile = joinPath root (Path("packages/app/" + configFileName))
-    writeTextFile baseFile baseJson
-    writeTextFile appFile appJson
+    writeTextFile baseFile files.Base
+    writeTextFile appFile files.App
     baseFile, appFile
 
 /// Pin how a configuration builds on the file it names with `extends`.
@@ -434,8 +436,12 @@ let extendsTests =
             fun _ ->
                 let _, appFile =
                     extendingTree
-                        """{"nesting":{"mediumThreshold":2,"highThreshold":6},"magicNumber":{"allowlist":[1024,3600]}}"""
-                        """{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4},"magicNumber":{"allowlist":[3600,42]}}"""
+                        {
+                            Base =
+                                """{"nesting":{"mediumThreshold":2,"highThreshold":6},"magicNumber":{"allowlist":[1024,3600]}}"""
+                            App =
+                                """{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4},"magicNumber":{"allowlist":[3600,42]}}"""
+                        }
 
                 match loadAnalyzeOptionsFromConfigPath appFile with
                 | Error error -> failwith (configErrorMessage error)
@@ -451,8 +457,10 @@ let extendsTests =
             fun _ ->
                 let _, appFile =
                     extendingTree
-                        """{"nesting":{"mediumThreshold":2,"highThreshold":6}}"""
-                        """{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4}}"""
+                        {
+                            Base = """{"nesting":{"mediumThreshold":2,"highThreshold":6}}"""
+                            App = """{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4}}"""
+                        }
 
                 match readConfigDocument appFile with
                 | Error error -> failwith (configErrorMessage error)
@@ -466,7 +474,11 @@ let extendsTests =
             "a problem in an extended file names it and the file that extends it",
             fun _ ->
                 let (Path baseName), (Path appName as appFile) =
-                    extendingTree """{"nestng":{}}""" """{"extends":"../../.esaconfig.json"}"""
+                    extendingTree
+                        {
+                            Base = """{"nestng":{}}"""
+                            App = """{"extends":"../../.esaconfig.json"}"""
+                        }
 
                 match loadAnalyzeOptionsFromConfigPath appFile with
                 | Ok _ -> failwith "expected an error"
@@ -487,8 +499,10 @@ let extendsTests =
             fun _ ->
                 let baseFile, appFile =
                     extendingTree
-                        """{"extends":"packages/app/.esaconfig.json"}"""
-                        """{"extends":"../../.esaconfig.json"}"""
+                        {
+                            Base = """{"extends":"packages/app/.esaconfig.json"}"""
+                            App = """{"extends":"../../.esaconfig.json"}"""
+                        }
 
                 match readConfigDocument baseFile with
                 | Ok _ -> failwith "expected an error"
