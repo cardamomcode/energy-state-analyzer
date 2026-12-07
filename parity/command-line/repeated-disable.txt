@@ -1,0 +1,14 @@
+$ esa python/primitive_obsession_nested.py --disable primitive-obsession --disable magic,match-opportunity
+exit code 0
+--- standard error ---
+--- standard output ---
+{
+  "files": [],
+  "filesScanned": 1,
+  "totalScore": 0,
+  "totalCounts": {
+    "low": 0,
+    "medium": 0,
+    "high": 0
+  }
+}

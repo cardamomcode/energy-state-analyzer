@@ -85,6 +85,7 @@ scans=tests/scan-fixtures
 check report-human $fixtures . --report human
 check mixed-paths $fixtures python rust/adapter.rs ./fsharp/CognitiveRules.fs --report human
 check wildcard-one-rule $fixtures 'python/**/*.py' --only magic --report md
+check repeated-disable $fixtures python/primitive_obsession_nested.py --disable primitive-obsession --disable magic,match-opportunity
 check wildcard-mid-path $fixtures '*/magic_number_spellings.*' --only magic --report md
 check missing-file $fixtures missing.py
 check unsupported-file $fixtures python/notes.txt python/nesting.py

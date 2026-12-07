@@ -25,6 +25,7 @@ mod source;
 mod test_support;
 mod threshold_flags;
 
+use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs};
@@ -72,29 +73,64 @@ struct Outcome {
     blocking: bool,
 }
 
+/// The arguments after the program name, or the first one that is not Unicode.
+///
+/// decision: an argument that is not Unicode is refused. Every path this program reports is
+/// text, so such a path could not be named in a report, and reading the arguments as text
+/// regardless ends the program with a panic.
+fn arguments() -> Result<Vec<String>, Failure> {
+    env::args_os()
+        .skip(1)
+        .map(|argument| {
+            argument.into_string().map_err(|argument| {
+                Failure::Usage(format!(
+                    "an argument is not valid Unicode: {}",
+                    argument.to_string_lossy()
+                ))
+            })
+        })
+        .collect()
+}
+
+/// Write one line to standard output.
+///
+/// decision: a reader that closes the pipe early, as `head` does, has what it wanted. That is
+/// not a failure of the run, so nothing more is written and the exit code is the one the run
+/// earned. Any other failure to write is reported.
+fn print(text: &str) -> Result<(), Failure> {
+    match writeln!(io::stdout().lock(), "{text}") {
+        Err(error) if error.kind() != io::ErrorKind::BrokenPipe => Err(Failure::Analysis(format!(
+            "could not write to standard output: {error}"
+        ))),
+        _ => Ok(()),
+    }
+}
+
+/// Print `text` and exit with `code`, or with the failure to print it.
+fn finish(text: &str, code: ExitCode) -> ExitCode {
+    match print(text) {
+        Ok(()) => code,
+        Err(failure) => fail(failure),
+    }
+}
+
 fn main() -> ExitCode {
-    let arguments: Vec<String> = env::args().skip(1).collect();
-    let request = match args::parse(&arguments) {
-        Ok(Invocation::Help) => {
-            println!("{USAGE}");
-            return ExitCode::SUCCESS;
-        }
-        Ok(Invocation::Version) => {
-            println!("{VERSION}");
-            return ExitCode::SUCCESS;
-        }
-        Ok(Invocation::Run(request)) => request,
-        Err(problem) => return fail(Failure::Usage(problem)),
-    };
+    let request =
+        match arguments().and_then(|arguments| args::parse(&arguments).map_err(Failure::Usage)) {
+            Ok(Invocation::Help) => return finish(USAGE, ExitCode::SUCCESS),
+            Ok(Invocation::Version) => return finish(VERSION, ExitCode::SUCCESS),
+            Ok(Invocation::Run(request)) => request,
+            Err(failure) => return fail(failure),
+        };
 
     match run(&request) {
         Ok(Some(outcome)) => {
-            println!("{}", outcome.report);
-            if outcome.blocking {
+            let code = if outcome.blocking {
                 ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
             } else {
                 ExitCode::SUCCESS
-            }
+            };
+            finish(&outcome.report, code)
         }
         Ok(None) => {
             eprintln!("{USAGE}");
