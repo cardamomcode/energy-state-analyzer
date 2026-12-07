@@ -155,11 +155,28 @@ pub const CASE_PATTERNS: CasePatternSyntax = CasePatternSyntax {
     is_pattern_slot,
 };
 
+/// What opens a hexadecimal literal. `f` is one of its digits.
+const HEXADECIMAL_PREFIX: &str = "0x";
+/// The letter that opens a float suffix, `f32` or `f64`.
+const FLOAT_SUFFIX_LETTER: char = 'f';
+
 /// A numeric literal as plain digits: without its type suffix and its digit separators.
+///
+/// invariant: a hexadecimal literal has no float suffix. The `f32` of `0x1f32` is three of its
+/// digits, so the literal is 7,986 and not 1.
 pub fn numeric_literal_text(node: Node, parsed: &ParsedSource) -> String {
-    TYPE_SUFFIX
-        .replace(&parsed.text_of(node), "")
-        .replace(DIGIT_SEPARATOR, "")
+    let text = parsed.text_of(node);
+    let suffix_start = TYPE_SUFFIX
+        .find(&text)
+        .filter(|suffix| {
+            let is_float_suffix = suffix
+                .as_str()
+                .trim_start_matches(DIGIT_SEPARATOR)
+                .starts_with(FLOAT_SUFFIX_LETTER);
+            !(is_float_suffix && text.starts_with(HEXADECIMAL_PREFIX))
+        })
+        .map_or(text.len(), |suffix| suffix.start());
+    text[..suffix_start].replace(DIGIT_SEPARATOR, "")
 }
 
 /// Whether a callee names a constructor: an identifier, or the last name of a path, that starts
@@ -217,5 +234,42 @@ pub fn equality_comparisons<'tree>(
             polarity,
         }],
         _ => Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use esa_grammars::Grammar;
+
+    use super::*;
+    use crate::traversal::{Step, walk};
+
+    /// The plain digits of every numeric literal of a source, in source order.
+    fn plain_digits(source: &str) -> Vec<String> {
+        let parsed = ParsedSource::parse(Grammar::Rust, source).unwrap();
+        walk(parsed.tree().root_node())
+            .filter_map(|step| match step {
+                Step::Enter(node) if [INTEGER_LITERAL, FLOAT_LITERAL].contains(&node.kind()) => {
+                    Some(numeric_literal_text(node, &parsed))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_type_suffix_and_digit_separators_are_left_out() {
+        assert_eq!(
+            plain_digits("const A: [f64; 5] = [1_000u32, 7usize, 2.5f32, 1e3_f64, 0xFF_u8];"),
+            ["5", "1000", "7", "2.5", "1e3", "0xFF"]
+        );
+    }
+
+    #[test]
+    fn the_letters_of_a_float_suffix_are_digits_of_a_hexadecimal_literal() {
+        assert_eq!(
+            plain_digits("const A: [u32; 4] = [0x1f32, 0x2f64, 0x1_f32, 0x1f32u32];"),
+            ["4", "0x1f32", "0x2f64", "0x1f32", "0x1f32"]
+        );
     }
 }

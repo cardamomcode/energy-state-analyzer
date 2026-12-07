@@ -1,0 +1,64 @@
+{
+  "filePath": "python/primitive_obsession_nested.py",
+  "score": 6,
+  "counts": {
+    "low": 6,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 1,
+    "match-opportunity": 1,
+    "primitive-obsession": 4
+  },
+  "violations": [
+    {
+      "line": 7,
+      "column": 11,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'kind' is compared against 3 distinct string literals (create, delete, update). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 16,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, held, open). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 11,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (amber, green, red). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 8,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'kind'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

@@ -5,9 +5,9 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::declarators::{declarator_name, is_type_node, parameters_of};
-use crate::languages::CallableView;
+use super::declarators::{declarator_name, is_type_node, parameter_list_of, parameters_of};
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
+use crate::languages::{CallableView, FunctionHead};
 use crate::traversal::{children, named_children};
 
 const FIELD_DECLARATION: &str = "field_declaration";
@@ -144,6 +144,15 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
         .filter(|base| is_type_node(*base))
         .map(|base| parsed.text_of(base))
         .collect()
+}
+
+/// One definition node is one function. Its parameters are those of its own declarator.
+pub fn function_heads(node: Node) -> Vec<FunctionHead> {
+    vec![FunctionHead {
+        parameters_root: node,
+        parameters: parameter_list_of(node),
+        body: node,
+    }]
 }
 
 /// Function definitions and lambdas, each measured over its `body` field.

@@ -13,6 +13,8 @@ pub const FUNCTION_ITEM: &str = "function_item";
 pub const SOURCE_FILE: &str = "source_file";
 const IDENTIFIER: &str = "identifier";
 const BODY: &str = "body";
+/// The field of a function item that holds its parameters.
+const PARAMETERS: &str = "parameters";
 
 /// The body of a function, or the function itself when it has none.
 fn body_of(node: Node) -> Node {
@@ -28,6 +30,7 @@ pub fn body_items(node: Node) -> Vec<Node> {
 pub fn function_heads(node: Node) -> Vec<FunctionHead> {
     vec![FunctionHead {
         parameters_root: node,
+        parameters: node.child_by_field_name(PARAMETERS),
         body: body_of(node),
     }]
 }

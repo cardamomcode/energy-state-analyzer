@@ -21,8 +21,8 @@ use self::control_flow::{
     else_if_branches,
 };
 use self::declarations::{
-    ARGUMENT_PATTERNS, FUNCTION_DEFINITION, callable_views, function_heads, import_info,
-    is_function_definition, return_type, typed_parameter,
+    FUNCTION_DEFINITION, callable_views, function_heads, import_info, is_function_definition,
+    return_type, typed_parameter,
 };
 use self::expressions::{
     CONST, STRING, VARIABLE_REFERENCE, equality_comparisons, match_string_cases,
@@ -101,7 +101,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_statement: Some("import_decl"),
         import_from_statement: None,
         additional_import_kinds: &[],
-        parameters: Some(ARGUMENT_PATTERNS),
     },
     // Indexing is written `.[i]` and has no node of its own.
     subscript_kinds: &[],

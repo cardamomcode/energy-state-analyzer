@@ -23,8 +23,10 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, named_children, nearest_child_of_kind};
 
+/// The node that holds a function's parameters.
+const PARAMETER_LIST_KIND: &str = "formal_parameters";
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const METHOD_DEFINITION: &str = "method_definition";
 const ARROW_FUNCTION: &str = "arrow_function";
@@ -91,7 +93,6 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         // `import_statement` covers every import form.
         import_from_statement: None,
         additional_import_kinds: &[],
-        parameters: Some("formal_parameters"),
     },
     subscript_kinds: &["subscript_expression"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -172,6 +173,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
+            parameters: nearest_child_of_kind(node, PARAMETER_LIST_KIND),
             body: node,
         }]
     },

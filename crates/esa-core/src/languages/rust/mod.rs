@@ -73,7 +73,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_statement: Some("use_declaration"),
         import_from_statement: None,
         additional_import_kinds: &[],
-        parameters: Some("parameters"),
     },
     subscript_kinds: &["index_expression"],
     numeric_literal_text,

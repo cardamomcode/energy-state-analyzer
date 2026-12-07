@@ -1,0 +1,63 @@
+{
+  "filePath": "rust/inline_tests_commented.rs",
+  "score": 12,
+  "counts": {
+    "low": 4,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "magic": 4,
+    "parameters": 2
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4040. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4141. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4242. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4343. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

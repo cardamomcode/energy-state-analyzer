@@ -243,6 +243,7 @@ mod tests {
         let function = named_children(parsed.tree().root_node())[0];
         let head = FunctionHead {
             parameters_root: function,
+            parameters: function.child_by_field_name("parameters"),
             body: function.child_by_field_name("body").unwrap_or(function),
         };
         guarded_validation(&head, &parsed).map(|found| parsed.text_of(found.condition))

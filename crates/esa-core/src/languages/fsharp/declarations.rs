@@ -7,7 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::languages::{CallableView, FunctionHead, TypedParameter};
-use crate::traversal::{Step, children, named_children, walk};
+use crate::traversal::{Step, children, named_children, nearest_child_of_kind, walk};
 
 pub const FUNCTION_DEFINITION: &str = "function_or_value_defn";
 pub const FUNCTION_EXPRESSION: &str = "fun_expression";
@@ -84,6 +84,7 @@ pub fn function_heads(definition: Node) -> Vec<FunctionHead> {
     if heads.len() <= 1 {
         return vec![FunctionHead {
             parameters_root: definition,
+            parameters: nearest_child_of_kind(definition, ARGUMENT_PATTERNS),
             body: definition,
         }];
     }
@@ -91,6 +92,7 @@ pub fn function_heads(definition: Node) -> Vec<FunctionHead> {
         .into_iter()
         .map(|index| FunctionHead {
             parameters_root: siblings[index],
+            parameters: nearest_child_of_kind(siblings[index], ARGUMENT_PATTERNS),
             body: body_after(&siblings, index).unwrap_or(definition),
         })
         .collect()

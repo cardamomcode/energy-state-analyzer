@@ -25,7 +25,7 @@ use super::structure::{GenericBrackets, ImportBinding, ImportInfo, ImportKind};
 use super::{
     CasePatternSyntax, EqualityComparison, FieldSlot, FunctionHead, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, named_children, nearest_child_of_kind};
 
 const ATOM: &str = "atom";
 const INTEGER: &str = "integer";
@@ -75,7 +75,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_statement: Some(IMPORT_ATTRIBUTE),
         import_from_statement: Some(INCLUDE),
         additional_import_kinds: &[INCLUDE_LIB],
-        parameters: Some(EXPR_ARGS),
     },
     subscript_kinds: &[],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -119,6 +118,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         declaration_clause(node)
             .map(|clause| FunctionHead {
                 parameters_root: clause,
+                parameters: nearest_child_of_kind(clause, EXPR_ARGS),
                 body: clause,
             })
             .into_iter()

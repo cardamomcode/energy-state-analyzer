@@ -24,8 +24,10 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
     LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, has_token, named_children};
+use crate::traversal::{children, has_token, named_children, nearest_child_of_kind};
 
+/// The node that holds a function's parameters.
+const PARAMETER_LIST_KIND: &str = "parameter_list";
 const IF_STATEMENT: &str = "if_statement";
 const FOR_STATEMENT: &str = "for_statement";
 const FOREACH_STATEMENT: &str = "foreach_statement";
@@ -107,7 +109,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_statement: Some("using_directive"),
         import_from_statement: None,
         additional_import_kinds: &[],
-        parameters: Some("parameter_list"),
     },
     subscript_kinds: &["element_access_expression"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -173,6 +174,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
+            parameters: nearest_child_of_kind(node, PARAMETER_LIST_KIND),
             body: node,
         }]
     },

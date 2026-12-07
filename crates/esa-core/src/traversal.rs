@@ -109,6 +109,23 @@ pub fn has_token(node: Node, token: &str) -> bool {
         .any(|child| !child.is_named() && child.kind() == token)
 }
 
+/// The first node of `kind` that is a direct child of `root` or, failing that, of a descendant,
+/// trying descendants in source order.
+///
+/// decision: direct children are tried before descending, because a grammar may place what is
+/// looked for, such as a function's parameters, one level below the definition while most have
+/// it directly under it.
+/// tradeoff: a root without such a node of its own yields the first one below it, which may be
+/// another definition's. An adapter whose grammar can place another's first reads its own.
+pub fn nearest_child_of_kind<'tree>(root: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
+    walk(root).find_map(|step| match step {
+        Step::Enter(node) => children(node)
+            .into_iter()
+            .find(|child| child.kind() == kind),
+        Step::Leave(_) => None,
+    })
+}
+
 /// The direct named children of a node in source order.
 pub fn named_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     let mut cursor = node.walk();
