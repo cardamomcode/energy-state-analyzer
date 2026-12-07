@@ -10,7 +10,7 @@ use esa_grammars::{Node, ParsedSource};
 use regex::Regex;
 
 use crate::languages::comparison_syntax::ComparisonOperators;
-use crate::languages::{CasePatternSyntax, EqualityComparison, field_pattern_slot};
+use crate::languages::{CasePatternSyntax, EqualityComparison, FieldSlot};
 use crate::traversal::{children, named_children};
 
 pub const STRING_LITERAL: &str = "string_literal";
@@ -131,7 +131,11 @@ fn is_pattern_slot(parent: Node, child: Node, parsed: &ParsedSource) -> bool {
             .child_by_field_name("condition")
             .is_none_or(|guard| guard.id() != child.id());
     is_arm_pattern
-        || field_pattern_slot("let_condition", "pattern", parent, child)
+        || FieldSlot {
+            parent_kind: "let_condition",
+            field: "pattern",
+        }
+        .holds(parent, child)
         || is_matches_pattern(parent, child, parsed)
 }
 

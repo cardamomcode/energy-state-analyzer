@@ -3,6 +3,7 @@
 use std::fmt::Write;
 
 use super::coherence;
+use crate::analyze::SourceFile;
 use crate::detectors::test_support::python_findings_in;
 use crate::options::Options;
 use crate::violation::Severity;
@@ -13,23 +14,31 @@ const UNRELATED: [&str; 16] = [
 ];
 
 /// The findings as `(line, severity, message)`.
-fn found_in(file_name: &str, source: &str) -> Vec<(usize, Severity, String)> {
-    python_findings_in(file_name, coherence, source, &Options::default())
+fn found_in(file: SourceFile) -> Vec<(usize, Severity, String)> {
+    python_findings_in(file.name, coherence, file.text, &Options::default())
         .into_iter()
         .map(|finding| (finding.line, finding.severity, finding.message))
         .collect()
 }
 
 fn found(source: &str) -> Vec<(usize, Severity, String)> {
-    found_in("module.py", source)
+    found_in(SourceFile {
+        name: "module.py",
+        text: source,
+    })
 }
 
-/// One function per name, each with the given parameter list and body.
-fn functions(names: &[&str], parameters: &str, body: &str) -> String {
+/// One function per name, each with the given parameter list and an empty body.
+fn functions_taking(names: &[&str], parameters: &str) -> String {
     names.iter().fold(String::new(), |mut source, name| {
-        let _ = write!(source, "def {name}({parameters}):\n    {body}\n\n");
+        let _ = write!(source, "def {name}({parameters}):\n    pass\n\n");
         source
     })
+}
+
+/// One function per name, each without parameters and with an empty body.
+fn functions(names: &[&str]) -> String {
+    functions_taking(names, "")
 }
 
 fn numbered(prefix: &str, count: usize) -> Vec<String> {
@@ -42,9 +51,9 @@ fn borrowed(names: &[String]) -> Vec<&str> {
 
 #[test]
 fn many_unrelated_functions_are_sprawl_and_twelve_are_allowed() {
-    assert!(found(&functions(&UNRELATED[..12], "", "pass")).is_empty());
+    assert!(found(&functions(&UNRELATED[..12])).is_empty());
     assert_eq!(
-        found(&functions(&UNRELATED[..13], "", "pass")),
+        found(&functions(&UNRELATED[..13])),
         [(
             0,
             Severity::Medium,
@@ -56,7 +65,7 @@ fn many_unrelated_functions_are_sprawl_and_twelve_are_allowed() {
 #[test]
 fn a_shared_name_word_or_mutual_references_make_one_domain() {
     let prefixed = numbered("parse_", 13);
-    assert!(found(&functions(&borrowed(&prefixed), "", "pass")).is_empty());
+    assert!(found(&functions(&borrowed(&prefixed))).is_empty());
 
     let chain: String = (0..13).fold(String::new(), |mut source, index| {
         let _ = write!(
@@ -74,7 +83,7 @@ fn a_shared_name_word_or_mutual_references_make_one_domain() {
 fn the_message_names_the_groups_that_reference_one_another() {
     let source = format!(
         "def load():\n    save()\n    parse()\n\ndef save():\n    pass\n\ndef parse():\n    pass\n\ndef render():\n    encode()\n\n{}",
-        functions(&UNRELATED[4..13], "", "pass")
+        functions(&UNRELATED[4..13])
     );
     let messages: Vec<String> = found(&source)
         .into_iter()
@@ -112,32 +121,29 @@ fn measured_type_diversity_is_named_and_makes_a_large_count_high() {
         "{}",
         diverse[0].2
     );
-    assert!(found(&functions(&UNRELATED, "order: Order", "pass")).is_empty());
+    assert!(found(&functions_taking(&UNRELATED, "order: Order")).is_empty());
     // Without annotations nothing is measured, so the same count stays medium.
-    assert_eq!(
-        found(&functions(&UNRELATED, "", "pass"))[0].1,
-        Severity::Medium
-    );
+    assert_eq!(found(&functions(&UNRELATED))[0].1, Severity::Medium);
 }
 
 #[test]
 fn a_helper_file_name_lowers_the_bar_and_overrides_cohesion() {
     let nine = numbered("parse_", 9);
     let sixteen = numbered("parse_", 16);
-    assert!(found(&functions(&borrowed(&nine), "", "pass")).is_empty());
+    assert!(found(&functions(&borrowed(&nine))).is_empty());
 
-    let in_helper_file = found_in(
-        "pkg/string_utils.py",
-        &functions(&borrowed(&nine), "", "pass"),
-    );
+    let in_helper_file = found_in(SourceFile {
+        name: "pkg/string_utils.py",
+        text: &functions(&borrowed(&nine)),
+    });
     assert_eq!(in_helper_file.len(), 1);
     assert_eq!(in_helper_file[0].1, Severity::Medium);
     assert_eq!(
-        found_in(
-            "pkg/string_utils.py",
-            &functions(&borrowed(&sixteen), "", "pass")
-        )[0]
-        .1,
+        found_in(SourceFile {
+            name: "pkg/string_utils.py",
+            text: &functions(&borrowed(&sixteen)),
+        })[0]
+            .1,
         Severity::High
     );
 }
@@ -146,21 +152,18 @@ fn a_helper_file_name_lowers_the_bar_and_overrides_cohesion() {
 fn spellings_of_one_name_nested_functions_and_methods_are_not_counted() {
     let overloads = format!(
         "{}{}",
-        functions(&["convert"; 13], "", "pass"),
-        functions(&UNRELATED[..11], "", "pass")
+        functions(&["convert"; 13]),
+        functions(&UNRELATED[..11])
     );
     assert!(found(&overloads).is_empty());
 
     let nested = format!(
         "{}def outer():\n    def a():\n        pass\n    def b():\n        pass\n",
-        functions(&UNRELATED[..11], "", "pass")
+        functions(&UNRELATED[..11])
     );
     assert!(found(&nested).is_empty());
 
-    let with_bound_lambda = format!(
-        "{}extra = lambda: None\n",
-        functions(&UNRELATED[..12], "", "pass")
-    );
+    let with_bound_lambda = format!("{}extra = lambda: None\n", functions(&UNRELATED[..12]));
     assert_eq!(found(&with_bound_lambda).len(), 1);
 }
 
@@ -316,12 +319,15 @@ fn import_breadth_counts_distinct_modules_outside_the_standard_library() {
 fn a_test_file_is_judged_on_its_imports_only() {
     let source = format!(
         "from a import *\n\nclass Invoice:\n    pass\n\nclass Parser:\n    pass\n\n{}",
-        functions(&UNRELATED, "", "pass")
+        functions(&UNRELATED)
     );
-    let messages: Vec<String> = found_in("tests/test_module.py", &source)
-        .into_iter()
-        .map(|(_, _, message)| message)
-        .collect();
+    let messages: Vec<String> = found_in(SourceFile {
+        name: "tests/test_module.py",
+        text: &source,
+    })
+    .into_iter()
+    .map(|(_, _, message)| message)
+    .collect();
 
     assert_eq!(messages.len(), 1);
     assert!(messages[0].starts_with("Import scope pollution"));
@@ -341,6 +347,19 @@ fn a_package_facade_re_exports_without_importing() {
             .join(", ")
     );
 
-    assert!(found_in("pkg/__init__.py", &facade).is_empty());
-    assert_eq!(found_in("pkg/module.py", &facade).len(), 1);
+    assert!(
+        found_in(SourceFile {
+            name: "pkg/__init__.py",
+            text: &facade
+        })
+        .is_empty()
+    );
+    assert_eq!(
+        found_in(SourceFile {
+            name: "pkg/module.py",
+            text: &facade
+        })
+        .len(),
+        1
+    );
 }

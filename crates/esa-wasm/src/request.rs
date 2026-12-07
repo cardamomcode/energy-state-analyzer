@@ -15,7 +15,7 @@
 //! that one file, or `{ "error": "…" }`.
 
 use esa_core::Grammar;
-use esa_core::analyze::analyze;
+use esa_core::analyze::{SourceFile, analyze};
 use esa_core::config::options_from;
 use esa_core::options::{Options, RuleSelection};
 use esa_core::report::{FileResult, scan_report};
@@ -150,7 +150,11 @@ fn report_for(request_text: &str) -> Result<Value, String> {
     let grammar =
         grammar_for(file_name).ok_or_else(|| format!("Unsupported file type: {file_name}"))?;
     let options = options_of(&request)?;
-    let violations = analyze(file_name, source, grammar, &options)
+    let file = SourceFile {
+        name: file_name,
+        text: source,
+    };
+    let violations = analyze(file, grammar, &options)
         .map_err(|error| format!("Could not analyze {file_name}: {error}"))?;
     Ok(scan_report(&[FileResult {
         file_path: file_name.to_owned(),

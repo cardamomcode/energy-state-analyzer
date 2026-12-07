@@ -25,6 +25,14 @@ pub struct Document<'a> {
     pub options: &'a Options,
 }
 
+/// A file to analyze: the path the rules know it by, and its text.
+#[derive(Debug, Clone, Copy)]
+pub struct SourceFile<'a> {
+    /// The file's path as the host knows it; only the test-file rules read it.
+    pub name: &'a str,
+    pub text: &'a str,
+}
+
 /// The rules a selection switches on that no detector implements yet, in their public order.
 ///
 /// invariant: a host must refuse a run for which this is not empty. A rule that was not checked
@@ -65,11 +73,11 @@ impl std::error::Error for AnalysisError {}
 /// decision: the syntax-error finding is not a switchable detector — it qualifies every other
 /// finding in the file, so it is always produced and only an `esa-ignore` can silence it.
 pub fn analyze(
-    file_name: &str,
-    source: &str,
+    file: SourceFile,
     grammar: Grammar,
     options: &Options,
 ) -> Result<Vec<Violation>, AnalysisError> {
+    let (file_name, source) = (file.name, file.text);
     let language = adapter_for(grammar);
     let parsed = ParsedSource::parse(grammar, source).map_err(AnalysisError::Parse)?;
     let document = Document {
@@ -105,13 +113,20 @@ mod tests {
 
     const DEEP: &str = "if a:\n if b:\n  if c:\n   if d:\n    if e:\n     pass\n";
 
+    fn module(text: &str) -> SourceFile<'_> {
+        SourceFile {
+            name: "module.py",
+            text,
+        }
+    }
+
     fn rules_of(findings: &[Violation]) -> Vec<Rule> {
         findings.iter().map(|finding| finding.rule).collect()
     }
 
     #[test]
     fn a_document_yields_its_detector_findings() {
-        let findings = analyze("module.py", DEEP, Grammar::Python, &Options::default()).unwrap();
+        let findings = analyze(module(DEEP), Grammar::Python, &Options::default()).unwrap();
         assert_eq!(rules_of(&findings), [Rule::Nesting]);
     }
 
@@ -122,7 +137,7 @@ mod tests {
             ..Options::default()
         };
         assert_eq!(
-            analyze("module.py", DEEP, Grammar::Python, &options).unwrap(),
+            analyze(module(DEEP), Grammar::Python, &options).unwrap(),
             []
         );
     }
@@ -130,7 +145,7 @@ mod tests {
     #[test]
     fn the_syntax_finding_leads_and_directive_findings_trail() {
         let source = format!("{DEEP}def f(:\n    pass\nx = 1  # esa-ignore: nesting\n");
-        let findings = analyze("module.py", &source, Grammar::Python, &Options::default()).unwrap();
+        let findings = analyze(module(&source), Grammar::Python, &Options::default()).unwrap();
 
         assert_eq!(
             rules_of(&findings),
@@ -142,7 +157,7 @@ mod tests {
     fn a_suppressed_finding_is_removed() {
         let source = DEEP.replace("    if e:", "    if e:  # esa-ignore: nesting");
         assert_eq!(
-            analyze("module.py", &source, Grammar::Python, &Options::default()).unwrap(),
+            analyze(module(&source), Grammar::Python, &Options::default()).unwrap(),
             []
         );
     }

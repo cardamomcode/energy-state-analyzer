@@ -300,6 +300,10 @@ pub struct LanguageAdapter {
     pub else_if_branches: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
     /// Type names that are primitives: values with no domain meaning of their own.
     pub primitive_type_names: &'static [&'static str],
+    /// A parameter's stated type without what only says how the value is passed, such as a
+    /// borrow. The primitive names are looked up by this text, so a borrowed primitive is still
+    /// one. The stated text itself where the language has no such spelling.
+    pub value_type: fn(&str) -> &str,
     /// How the language gives a value a distinct type, as the swap-risk message advises.
     pub distinct_type_advice: &'static str,
     /// Kinds in a parameter list after which parameters can only be passed by name.
@@ -336,13 +340,21 @@ pub struct LanguageAdapter {
     pub boolean_label_advice: &'static str,
 }
 
-/// Whether `child` occupies the grammar field `field` of `parent`, a node of the kind
-/// `parent_kind`. A field may repeat; any of its occupants qualifies.
-pub fn field_pattern_slot(parent_kind: &str, field: &str, parent: Node, child: Node) -> bool {
-    parent.kind() == parent_kind
-        && parent
-            .children_by_field_name(field, &mut parent.walk())
-            .any(|slot| slot.id() == child.id())
+/// A grammar field of one kind of node, such as the pattern of a match arm.
+pub struct FieldSlot {
+    pub parent_kind: &'static str,
+    pub field: &'static str,
+}
+
+impl FieldSlot {
+    /// Whether `child` occupies this field of `parent`. A field may repeat; any of its
+    /// occupants qualifies.
+    pub fn holds(&self, parent: Node, child: Node) -> bool {
+        parent.kind() == self.parent_kind
+            && parent
+                .children_by_field_name(self.field, &mut parent.walk())
+                .any(|slot| slot.id() == child.id())
+    }
 }
 
 /// The adapter for a grammar. Every grammar has one.

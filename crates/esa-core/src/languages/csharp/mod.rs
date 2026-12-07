@@ -159,6 +159,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "bool", "byte", "char", "decimal", "double", "float", "int", "long", "sbyte", "short",
         "string", "uint", "ulong", "ushort",
     ],
+    value_type: |stated| stated,
     distinct_type_advice: "a readonly record struct or enum",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {

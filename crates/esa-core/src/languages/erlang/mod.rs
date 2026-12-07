@@ -23,8 +23,7 @@ use super::comparison_syntax::ComparisonOperators;
 use super::standard_library::is_erlang;
 use super::structure::{GenericBrackets, ImportBinding, ImportInfo, ImportKind};
 use super::{
-    CasePatternSyntax, EqualityComparison, FunctionHead, LanguageAdapter, NodeKinds,
-    field_pattern_slot,
+    CasePatternSyntax, EqualityComparison, FieldSlot, FunctionHead, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, named_children};
 
@@ -98,12 +97,19 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     membership_comparisons: |_, _| Vec::new(),
     case_patterns: CasePatternSyntax {
         wrappers: &["tuple", "list"],
-        is_pattern_slot: |parent, child, _| field_pattern_slot(CR_CLAUSE, "pat", parent, child),
+        is_pattern_slot: |parent, child, _| {
+            FieldSlot {
+                parent_kind: CR_CLAUSE,
+                field: "pat",
+            }
+            .holds(parent, child)
+        },
     },
     key_lookups: None,
     else_if_branches: |_| Vec::new(),
     // Parameters carry no static types, so none is primitive and none is a boolean flag.
     primitive_type_names: &[],
+    value_type: |stated| stated,
     distinct_type_advice: "a tagged tuple or record",
     keyword_only_boundary_kinds: &[],
     branch_condition: |_| None,

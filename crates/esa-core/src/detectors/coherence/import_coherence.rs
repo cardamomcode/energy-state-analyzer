@@ -12,7 +12,7 @@ use super::{count, finding};
 use crate::analyze::Document;
 use crate::languages::{ImportBinding, ImportInfo, ImportKind};
 use crate::options::CoherenceOptions;
-use crate::text::utf16_order;
+use crate::text::sort_by_utf16;
 use crate::violation::{Severity, Violation};
 
 /// Kotlin's one-declaration-per-import style needs a higher member fan-out bar.
@@ -251,7 +251,7 @@ pub fn check(document: &Document, sites: &[&ImportSite]) -> Vec<Violation> {
     let options = &document.options.coherence;
     let language = document.language;
     let mut sources: Vec<&str> = sites.iter().map(|site| site.info.source.as_str()).collect();
-    sources.sort_by(|first, second| utf16_order(first, second));
+    sort_by_utf16(&mut sources);
     sources.dedup();
     let dependencies = sources
         .iter()

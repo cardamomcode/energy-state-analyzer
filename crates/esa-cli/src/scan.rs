@@ -65,12 +65,8 @@ pub struct ScanRoot<'a> {
 impl ScanRoot<'_> {
     /// Whether the ignore patterns exclude an absolute path.
     pub fn ignores(&self, path: &Path) -> bool {
-        let name = path
-            .file_name()
-            .map(|name| name.to_string_lossy())
-            .unwrap_or_default();
         let relative = slash_separated(&relative(self.directory, path));
-        is_ignored(&relative, &name, self.ignore_patterns)
+        is_ignored(&relative, self.ignore_patterns)
     }
 
     /// Every supported file beneath `directory`, in no particular order.

@@ -699,6 +699,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
+## rust/magic_string.rs — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
 ## rust/parse_dont_validate.rs — Medium (score 5.0)
 
 - **Primitive obsession**: 2 findings (1 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -986,10 +991,6 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
-## rust/magic_string.rs — Low (score 2.0)
-
-- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
-
 ## tsx/magicNumbers.tsx — Low (score 2.0)
 
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
@@ -1035,9 +1036,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 72 |
-| Low | 50 |
-| Medium | 99 |
+| Low | 49 |
+| Medium | 100 |
 | High | 41 |
 | Critical | 1 |
 
-**3095 total findings** (156 high, 723 medium, 2216 low) — breadth of issues across the scan, independent of peak severity.
+**3098 total findings** (156 high, 726 medium, 2216 low) — breadth of issues across the scan, independent of peak severity.

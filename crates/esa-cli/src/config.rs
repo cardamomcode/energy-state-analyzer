@@ -141,12 +141,18 @@ mod tests {
         assert_eq!(find(&nested), Some(directory.join("a").join(FILE_NAME)));
     }
 
+    /// The text of a base configuration file and of the one in `packages/app`.
+    struct Extending<'a> {
+        base: &'a str,
+        app: &'a str,
+    }
+
     /// A directory with a base file and `packages/app`, whose file extends it.
-    fn extending(name: &str, base: &str, app: &str) -> PathBuf {
+    fn extending(name: &str, files: &Extending) -> PathBuf {
         let directory = scratch_directory(name);
         fs::create_dir_all(directory.join("packages/app")).unwrap();
-        fs::write(directory.join(FILE_NAME), base).unwrap();
-        fs::write(directory.join("packages/app").join(FILE_NAME), app).unwrap();
+        fs::write(directory.join(FILE_NAME), files.base).unwrap();
+        fs::write(directory.join("packages/app").join(FILE_NAME), files.app).unwrap();
         directory
     }
 
@@ -158,8 +164,10 @@ mod tests {
     fn an_extending_file_is_laid_over_the_file_it_names_relative_to_itself() {
         let directory = extending(
             "config-extends",
-            r#"{"nesting":{"mediumThreshold":2,"highThreshold":6},"cyclomaticComplexity":{"highThreshold":30}}"#,
-            r#"{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4}}"#,
+            &Extending {
+                base: r#"{"nesting":{"mediumThreshold":2,"highThreshold":6},"cyclomaticComplexity":{"highThreshold":30}}"#,
+                app: r#"{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4}}"#,
+            },
         );
 
         let options = load(&app_file(), &directory).unwrap();
@@ -172,8 +180,10 @@ mod tests {
     fn a_problem_in_an_extended_file_names_it_and_the_file_that_extends_it() {
         let directory = extending(
             "config-extends-broken",
-            r#"{"nestng":{}}"#,
-            r#"{"extends":"../../.esaconfig.json"}"#,
+            &Extending {
+                base: r#"{"nestng":{}}"#,
+                app: r#"{"extends":"../../.esaconfig.json"}"#,
+            },
         );
 
         let problem = load(&app_file(), &directory).unwrap_err();
@@ -203,8 +213,10 @@ mod tests {
     fn a_file_that_extends_itself_through_another_is_an_error() {
         let directory = extending(
             "config-extends-cycle",
-            r#"{"extends":"packages/app/.esaconfig.json"}"#,
-            r#"{"extends":"../../.esaconfig.json"}"#,
+            &Extending {
+                base: r#"{"extends":"packages/app/.esaconfig.json"}"#,
+                app: r#"{"extends":"../../.esaconfig.json"}"#,
+            },
         );
 
         let problem = load(Path::new(FILE_NAME), &directory).unwrap_err();

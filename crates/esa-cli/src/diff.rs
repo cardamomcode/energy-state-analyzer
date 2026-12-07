@@ -184,8 +184,8 @@ mod tests {
         assert!(status.success(), "git {arguments:?}");
     }
 
-    fn write(directory: &Path, file: &str, text: &str) {
-        fs::write(directory.join(file), text).unwrap();
+    fn write(file: &Path, text: &str) {
+        fs::write(file, text).unwrap();
     }
 
     /// A repository whose base commit has `worse.py`, `better.py`, `gone.py`, and `notes.md`,
@@ -193,17 +193,17 @@ mod tests {
     fn repository(name: &str) -> PathBuf {
         let directory = scratch_directory(name);
         git(&directory, &["init", "-q", "-b", "main"]);
-        write(&directory, "worse.py", FLAT);
-        write(&directory, "better.py", DEEP);
-        write(&directory, "gone.py", FLAT);
-        write(&directory, "notes.md", "base\n");
+        write(&directory.join("worse.py"), FLAT);
+        write(&directory.join("better.py"), DEEP);
+        write(&directory.join("gone.py"), FLAT);
+        write(&directory.join("notes.md"), "base\n");
         git(&directory, &["add", "-A"]);
         git(&directory, &["commit", "-q", "-m", "base"]);
         git(&directory, &["checkout", "-q", "-b", "feature"]);
-        write(&directory, "worse.py", DEEP);
-        write(&directory, "better.py", FLAT);
-        write(&directory, "added.py", FLAT);
-        write(&directory, "notes.md", "head\n");
+        write(&directory.join("worse.py"), DEEP);
+        write(&directory.join("better.py"), FLAT);
+        write(&directory.join("added.py"), FLAT);
+        write(&directory.join("notes.md"), "head\n");
         fs::remove_file(directory.join("gone.py")).unwrap();
         git(&directory, &["add", "-A"]);
         git(&directory, &["commit", "-q", "-m", "head"]);
@@ -279,14 +279,14 @@ mod tests {
         let package = directory.join("pkg");
         fs::create_dir_all(&package).unwrap();
         git(&directory, &["init", "-q", "-b", "main"]);
-        write(&directory, "top.py", FLAT);
-        write(&package, "worse.py", FLAT);
+        write(&directory.join("top.py"), FLAT);
+        write(&package.join("worse.py"), FLAT);
         git(&directory, &["add", "-A"]);
         git(&directory, &["commit", "-q", "-m", "base"]);
         git(&directory, &["checkout", "-q", "-b", "feature"]);
-        write(&directory, "top.py", DEEP);
-        write(&package, "worse.py", DEEP);
-        write(&package, "added.py", FLAT);
+        write(&directory.join("top.py"), DEEP);
+        write(&package.join("worse.py"), DEEP);
+        write(&package.join("added.py"), FLAT);
         git(&directory, &["add", "-A"]);
         git(&directory, &["commit", "-q", "-m", "head"]);
         directory

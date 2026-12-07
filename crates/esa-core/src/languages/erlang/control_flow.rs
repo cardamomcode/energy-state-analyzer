@@ -116,24 +116,23 @@ mod tests {
         panic!("no {kind} in the source");
     }
 
-    fn outcomes(source: &str, kind: &str) -> Option<usize> {
-        let parsed = parse(source);
-        branch_count(first(&parsed, kind), &parsed)
+    fn outcomes(parsed: &ParsedSource, kind: &str) -> Option<usize> {
+        branch_count(first(parsed, kind), parsed)
     }
 
     #[test]
     fn a_case_counts_its_clauses_and_the_unmatched_path_unless_a_variable_catches_all() {
         assert_eq!(
-            outcomes("f(X) -> case X of a -> 1; b -> 2 end.", CASE_EXPR),
+            outcomes(&parse("f(X) -> case X of a -> 1; b -> 2 end."), CASE_EXPR),
             Some(3)
         );
         assert_eq!(
-            outcomes("f(X) -> case X of a -> 1; _ -> 2 end.", CASE_EXPR),
+            outcomes(&parse("f(X) -> case X of a -> 1; _ -> 2 end."), CASE_EXPR),
             Some(2)
         );
         assert_eq!(
             outcomes(
-                "f(X) -> case X of a -> 1; Y when Y > 1 -> 2 end.",
+                &parse("f(X) -> case X of a -> 1; Y when Y > 1 -> 2 end."),
                 CASE_EXPR
             ),
             Some(3)
@@ -143,11 +142,11 @@ mod tests {
     #[test]
     fn an_if_counts_its_clauses_and_the_unmatched_path_unless_one_is_true() {
         assert_eq!(
-            outcomes("f(X) -> if X > 1 -> a; X < 0 -> b end.", IF_EXPR),
+            outcomes(&parse("f(X) -> if X > 1 -> a; X < 0 -> b end."), IF_EXPR),
             Some(3)
         );
         assert_eq!(
-            outcomes("f(X) -> if X > 1 -> a; true -> b end.", IF_EXPR),
+            outcomes(&parse("f(X) -> if X > 1 -> a; true -> b end."), IF_EXPR),
             Some(2)
         );
     }
@@ -155,11 +154,14 @@ mod tests {
     #[test]
     fn a_receive_counts_its_clauses_and_its_after() {
         assert_eq!(
-            outcomes("f() -> receive a -> 1; b -> 2 end.", RECEIVE_EXPR),
+            outcomes(&parse("f() -> receive a -> 1; b -> 2 end."), RECEIVE_EXPR),
             Some(2)
         );
         assert_eq!(
-            outcomes("f() -> receive a -> 1 after 10 -> 2 end.", RECEIVE_EXPR),
+            outcomes(
+                &parse("f() -> receive a -> 1 after 10 -> 2 end."),
+                RECEIVE_EXPR
+            ),
             Some(2)
         );
     }

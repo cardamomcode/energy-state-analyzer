@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use esa_core::Grammar;
-use esa_core::analyze::analyze;
+use esa_core::analyze::{SourceFile, analyze};
 use esa_core::options::Options;
 use esa_core::violation::Violation;
 
@@ -42,8 +42,11 @@ pub fn analyze_named(
     let grammar =
         Grammar::for_file_name(given).ok_or_else(|| format!("Unsupported file type: {given}"))?;
     let source = String::from_utf8_lossy(bytes);
-    analyze(names.reported, &source, grammar, options)
-        .map_err(|error| format!("Could not analyze {given}: {error}"))
+    let file = SourceFile {
+        name: names.reported,
+        text: &source,
+    };
+    analyze(file, grammar, options).map_err(|error| format!("Could not analyze {given}: {error}"))
 }
 
 /// The findings of the file at `path`.
@@ -63,20 +66,32 @@ mod tests {
 
     const SOURCE: &[u8] = b"def f(x):\n    return x * 42\n";
 
-    fn findings(given: &str, reported: &str) -> usize {
-        analyze_named(FileNames { given, reported }, SOURCE, &Options::default())
+    fn findings(names: FileNames) -> usize {
+        analyze_named(names, SOURCE, &Options::default())
             .expect("the sample is analyzed")
             .len()
     }
 
     #[test]
     fn a_test_directory_above_the_working_directory_does_not_make_a_test_file() {
-        assert_eq!(findings("/home/me/tests/project/src/a.py", "src/a.py"), 1);
+        assert_eq!(
+            findings(FileNames {
+                given: "/home/me/tests/project/src/a.py",
+                reported: "src/a.py",
+            }),
+            1
+        );
     }
 
     #[test]
     fn a_test_directory_in_the_reported_path_makes_a_test_file() {
-        assert_eq!(findings("/home/me/project/tests/a.py", "tests/a.py"), 0);
+        assert_eq!(
+            findings(FileNames {
+                given: "/home/me/project/tests/a.py",
+                reported: "tests/a.py",
+            }),
+            0
+        );
     }
 
     #[test]
