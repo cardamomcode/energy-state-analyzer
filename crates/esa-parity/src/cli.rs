@@ -19,8 +19,8 @@ Options:
   --case <name>   run only this case; repeat for more than one
   --only <dir>    check only files under this corpus directory, e.g. python (check only)
 
-The analyzer command defaults to `node <root>/dist/cli.js`. It runs inside each case's corpus
-directory, so name a different analyzer by absolute path.
+The analyzer command defaults to the native analyzer, <root>/target/release/esa. It runs inside
+each case's corpus directory, so name a different analyzer by absolute path.
 
 Exit codes: 0 every case matches, 1 a case differs, 2 usage or harness error";
 

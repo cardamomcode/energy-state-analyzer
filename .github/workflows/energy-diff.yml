@@ -16,28 +16,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: "10.x"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install F# tools
-        run: dotnet tool restore
-
-      - name: Build CLI
-        run: npm run compile
+      # The pull request's own analyzer, built natively. The runner image ships Rust.
+      - name: Build the analyzer
+        run: cargo build --quiet --release -p esa-cli
 
       - name: Run energy state diff
-        run: node dist/cli.js --base-ref "origin/${{ github.base_ref }}" --report md > energy-diff.md
+        run: target/release/esa --base-ref "origin/${{ github.base_ref }}" --report md > energy-diff.md
 
       - name: Prepare energy state diff artifact
         if: always()

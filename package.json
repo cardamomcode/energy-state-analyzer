@@ -211,7 +211,7 @@
     "test:extension": "npm run fable-tests && node fable-tests/Main.js extension",
     "test:modules": "npm run fable-tests && node fable-tests/Main.js modules",
     "modules": "./crates/esa-wasm/build-modules.sh && rm -rf modules && mkdir modules && cp target/wasm-modules/esa-*.wasm modules/",
-    "analyze": "node dist/cli.js",
+    "analyze": "cargo run --quiet --release -p esa-cli --",
     "license-check": "license-checker --production --onlyAllow \"MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0;Unlicense\" --excludePackages \"$npm_package_name@$npm_package_version\""
   },
   "devDependencies": {

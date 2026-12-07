@@ -42,13 +42,13 @@ lean-check leanify="../adc/tools/leanify.py":
     python3 "{{leanify}}" src/Core/Context.fs .lean-out/Context.lean --check
     python3 "{{leanify}}" src/Core/Detectors/Cyclomatic.fs .lean-out/Cyclomatic.lean --check
 
-# Run the F# analyzer against src/ (or supplied paths). Rebuilds the webpack bundles only when dist/
-# is missing; otherwise it reuses the existing bundle so per-file checks stay near-instant. With no
-# arguments it scans src; otherwise the remaining args are forwarded unchanged to the CLI.
+# Run the analyzer against src/ (or supplied paths). Builds the native analyzer first; cargo does
+# nothing when it is up to date. With no arguments it scans src; otherwise the remaining args are
+# forwarded unchanged to the CLI.
 # Examples: `just analyze`, `just analyze tests`, `just analyze --base-ref main --report human`.
 analyze *args:
-    @if [ ! -d dist ]; then echo "just analyze: rebuilding before analysis…"; npm run compile; fi
-    @paths="{{args}}"; [ -z "$paths" ] && paths=src; npm run analyze -- $paths
+    @cargo build --quiet --release -p esa-cli
+    @paths="{{args}}"; [ -z "$paths" ] && paths=src; target/release/esa $paths
 
 # Run the F# analyzers (fsharp-analyzers + G-Research rules) over one or more .fsproj. Emits a
 # SARIF report per project under fsharp-analyzer-reports/. With no args, it
@@ -66,34 +66,34 @@ fsharp-analyze *args:
 test:
     npm test
 
-# Compare the analyzer's output over every case in parity/cases.json with parity/golden/. With no
-# arguments it checks the Node CLI in dist/ (rebuilt only when missing). Arguments are forwarded to
-# the harness. Examples: `just parity --only python`,
-# `just parity -- /abs/path/to/other-analyzer`.
+# Compare the analyzer's output over every case in parity/cases.json with parity/golden/: every
+# rule in every language, suppressions, syntax errors, the scan, and the report formats. With no
+# analyzer named it builds and checks the native analyzer. Arguments are forwarded to the harness.
+# Examples: `just parity --only python`, `just parity -- /abs/path/to/other-analyzer`.
 parity *args:
-    @if [ ! -d dist ]; then echo "just parity: building the CLI first…"; npm run compile; fi
+    cargo build --quiet --release -p esa-cli
     cargo run --quiet --release -p esa-parity -- check {{args}}
 
-# Rewrite parity/golden/ from the current Node CLI after an intended change in analyzer output.
-# Always rebuilds first so the golden files cannot come from a stale bundle. Review the diff.
+# Rewrite parity/golden/ from the native analyzer after an intended change in its output. Always
+# rebuilds first so the golden files cannot come from a stale binary. Review the diff.
 parity-bless:
-    npm run compile
+    cargo build --quiet --release -p esa-cli
     cargo run --quiet --release -p esa-parity -- bless
 
-# Check the native analyzer (crates/esa-cli) against every golden file: every rule in every
-# language, suppressions, syntax errors, the scan, and the four report formats.
-native-parity:
-    cargo build --quiet --release -p esa-cli
-    cargo run --quiet --release -p esa-parity -- check -- "{{justfile_directory()}}/target/release/esa"
+# Check the F# analyzer in dist/ against the same golden files, for as long as it exists. Always
+# rebuilds it first.
+fsharp-parity:
+    npm run compile
+    cargo run --quiet --release -p esa-parity -- check -- node "{{justfile_directory()}}/dist/cli.js"
 
-# Check that the native analyzer and the reference in dist/ print the same bytes on this platform,
-# for runs the golden files cannot cover: standard error, error exits, and Windows paths.
+# Check that the native analyzer and the F# analyzer in dist/ print the same bytes on this
+# platform, for runs the golden files cannot cover: standard error, error exits, and Windows paths.
 reference-parity:
     cargo build --quiet --release -p esa-cli
     ./parity/reference-parity.sh
 
 # Check the command line built as WebAssembly (npm/esa.wasm, run by npm/cli.js) against every
-# golden file and against the reference. Needs `rustup target add wasm32-wasip1`.
+# golden file and against the F# analyzer. Needs `rustup target add wasm32-wasip1`.
 wasi-parity:
     ./npm/build-wasm.sh
     @if [ ! -d dist ]; then npm run compile; fi
