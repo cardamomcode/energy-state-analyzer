@@ -1,16 +1,16 @@
 {
   "filePath": "python/flag_argument.py",
-  "score": 59,
+  "score": 84,
   "counts": {
-    "low": 3,
-    "medium": 14,
+    "low": 4,
+    "medium": 20,
     "high": 0
   },
   "byType": {
-    "cognitive": 4,
-    "complexity": 4,
-    "parameters": 6,
-    "primitive-obsession": 3
+    "cognitive": 6,
+    "complexity": 6,
+    "parameters": 8,
+    "primitive-obsession": 4
   },
   "violations": [
     {
@@ -35,6 +35,14 @@
       "type": "primitive-obsession",
       "severity": "low",
       "message": "Flag argument: boolean parameter 'rounded' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 37,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
       "hotspots": []
     },
     {
@@ -86,6 +94,22 @@
       "hotspots": []
     },
     {
+      "line": 38,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "cognitive",
@@ -138,6 +162,32 @@
       ]
     },
     {
+      "line": 38,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 39,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 45,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 46,
+          "weight": 1
+        }
+      ]
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "complexity",
@@ -185,6 +235,32 @@
       "hotspots": [
         {
           "line": 32,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 38,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 39,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 45,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 46,
           "weight": 1
         }
       ]

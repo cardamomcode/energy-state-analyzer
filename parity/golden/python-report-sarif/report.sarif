@@ -12197,6 +12197,30 @@
           }
         },
         {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/flag_argument.py"
+                },
+                "region": {
+                  "startLine": 39,
+                  "startColumn": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA008",
           "level": "warning",
           "message": {

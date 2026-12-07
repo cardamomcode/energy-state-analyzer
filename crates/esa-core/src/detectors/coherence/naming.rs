@@ -66,8 +66,10 @@ pub fn split_into_words(text: &str) -> Vec<String> {
 ///
 /// decision: a whole word and not a substring, so `commonwealth.ts` and `futileName.ts` are not
 /// helper files.
+/// invariant: a directory ends at `/` or `\\`, so a Windows path is read as any other and
+/// `src\\utils\\orders.py` is not a helper file for the directory it is in.
 pub fn is_utils_file_name(file_name: &str) -> bool {
-    let base_name = file_name.rsplit('/').next().unwrap_or_default();
+    let base_name = file_name.rsplit(['/', '\\']).next().unwrap_or_default();
     let stem = base_name
         .rfind('.')
         .map_or(base_name, |dot| &base_name[..dot]);
@@ -144,7 +146,9 @@ mod tests {
                 && is_utils_file_name("commonHelpers.test.ts")
         );
         assert!(
-            !is_utils_file_name("src/utils/commonwealth.py")
+            !is_utils_file_name("src\\utils\\orders.py")
+                && is_utils_file_name("src\\orders\\string_utils.py")
+                && !is_utils_file_name("src/utils/commonwealth.py")
                 && !is_utils_file_name("futileName.ts")
         );
     }

@@ -198,7 +198,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/flag_argument.py — Low (score 2.0)
 
-- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 4 findings (4 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## python/logical_control_flow.py — Low (score 2.0)
 
@@ -261,4 +261,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 7 |
 | Critical | 1 |
 
-**637 total findings** (19 high, 103 medium, 515 low) — breadth of issues across the scan, independent of peak severity.
+**638 total findings** (19 high, 103 medium, 516 low) — breadth of issues across the scan, independent of peak severity.

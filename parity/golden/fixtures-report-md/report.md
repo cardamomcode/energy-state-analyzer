@@ -200,7 +200,7 @@
 | python/error_shadowing.py | 1 | 0 | 0 | 1 |
 | python/error_shadowing_nested.py | 0 | 0 | 0 | 0 |
 | python/error_shadowing_recovery_heavy.py | 13 | 1 | 1 | 0 |
-| python/flag_argument.py | 3 | 0 | 0 | 3 |
+| python/flag_argument.py | 4 | 0 | 0 | 4 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
@@ -294,4 +294,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6696** (162 high, 741 medium, 2274 low)
+**Total score: 6697** (162 high, 741 medium, 2275 low)
