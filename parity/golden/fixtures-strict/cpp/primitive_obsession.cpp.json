@@ -1,18 +1,18 @@
 {
   "filePath": "cpp/primitive_obsession.cpp",
-  "score": 127,
+  "score": 143,
   "counts": {
     "low": 2,
-    "medium": 20,
+    "medium": 24,
     "high": 5
   },
   "byType": {
-    "cognitive": 4,
-    "complexity": 4,
+    "cognitive": 5,
+    "complexity": 5,
     "magic": 1,
     "nesting": 2,
-    "parameters": 10,
-    "primitive-obsession": 6
+    "parameters": 11,
+    "primitive-obsession": 7
   },
   "violations": [
     {
@@ -61,6 +61,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'width: int' and 'height: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 58,
+      "column": 30,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -144,6 +152,14 @@
       "hotspots": []
     },
     {
+      "line": 58,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 22,
       "column": 15,
       "type": "magic",
@@ -211,6 +227,19 @@
         },
         {
           "line": 39,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 58,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 59,
           "weight": 1
         }
       ]
@@ -284,6 +313,19 @@
         {
           "line": 39,
           "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 58,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 59,
+          "weight": 1
         }
       ]
     },

@@ -1,6 +1,6 @@
 # Energy State Report
 
-**290 files scanned** — 74 with no findings, 216 with findings
+**291 files scanned** — 74 with no findings, 217 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@
 | cpp/parameter_count.cpp | 69 | 1 | 15 | 0 |
 | cpp/parameter_list_declarator.cpp | 48 | 0 | 12 | 0 |
 | cpp/parse_dont_validate.cpp | 52 | 0 | 10 | 12 |
-| cpp/primitive_obsession.cpp | 22 | 0 | 5 | 2 |
+| cpp/primitive_obsession.cpp | 26 | 0 | 6 | 2 |
 | cpp/recovery_comments.cpp | 9 | 1 | 0 | 0 |
 | cpp/recovery_rules.cpp | 39 | 3 | 3 | 0 |
 | cpp/suppressions.cpp | 0 | 0 | 0 | 0 |
@@ -246,6 +246,7 @@
 | rust/magic_string_spellings.rs | 4 | 0 | 0 | 4 |
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
+| rust/primitive_obsession.rs | 12 | 0 | 3 | 0 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
 | tsx/magicNumbers.tsx | 4 | 0 | 0 | 4 |
 | typescript/anonymousCallableAnalysis.ts | 121 | 4 | 9 | 49 |
@@ -295,4 +296,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6810** (164 high, 759 medium, 2298 low)
+**Total score: 6826** (164 high, 763 medium, 2298 low)

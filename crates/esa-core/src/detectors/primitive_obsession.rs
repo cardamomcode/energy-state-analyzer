@@ -30,13 +30,13 @@ struct TypedParameterNode<'tree> {
     keyword_only: bool,
     /// Whether a call writes it in front of the callee, so it is never one of the arguments.
     is_receiver: bool,
+    /// Whether the value it takes is a boolean, behind a borrow or a reference or not.
+    is_boolean: bool,
 }
 
 impl TypedParameterNode<'_> {
     fn is_positional_boolean(&self) -> bool {
-        BOOLEAN_TYPE_NAMES.contains(&self.type_name.as_str())
-            && !self.keyword_only
-            && !self.is_receiver
+        self.is_boolean && !self.keyword_only && !self.is_receiver
     }
 }
 
@@ -71,7 +71,10 @@ fn typed_parameters<'tree>(
         if language.keyword_only_boundary_kinds.contains(&node.kind()) {
             keyword_only = true;
         } else if let Some(parameter) = (language.typed_parameter)(node, document.parsed) {
+            let value = (language.value_type)(&parameter.type_name);
+            let is_boolean = BOOLEAN_TYPE_NAMES.contains(&value);
             typed.push(TypedParameterNode {
+                is_boolean,
                 name: parameter.name,
                 type_name: parameter.type_name,
                 node,
@@ -91,6 +94,8 @@ fn typed_parameters<'tree>(
 /// decision: a pair is exempt only when both are keyword-only. Optional named-argument syntax does
 /// not stop a later positional call from swapping the values.
 /// decision: booleans are left to `boolean_blindness`, which does not depend on adjacency.
+/// invariant: a boolean is told by the type of its value, so `&bool` and `const bool&` are
+/// booleans too.
 /// invariant: a receiver is in no pair, and neither separates the parameters after it nor counts
 /// as a positional boolean: no call writes it among the arguments.
 fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violation> {
@@ -107,7 +112,7 @@ fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violatio
                 && language
                     .primitive_type_names
                     .contains(&(language.value_type)(&first.type_name))
-                && !BOOLEAN_TYPE_NAMES.contains(&first.type_name.as_str())
+                && !first.is_boolean
                 && !(first.keyword_only && second.keyword_only);
             swappable.then(|| {
                 let message = format!(
@@ -277,6 +282,23 @@ mod tests {
             .into_iter()
             .map(|finding| finding.message)
             .collect()
+    }
+
+    #[test]
+    fn a_borrowed_boolean_is_a_boolean_and_not_a_swap_risk() {
+        let kinds = |source: &str| -> Vec<String> {
+            rust_findings(primitive_obsession, source, &Options::default())
+                .into_iter()
+                .map(|finding| finding.message.split(':').next().unwrap().to_owned())
+                .collect()
+        };
+
+        assert_eq!(kinds("fn f(a: &bool, b: &bool) {}"), ["Boolean blindness"]);
+        assert_eq!(
+            kinds("fn f(a: &bool, n: u8, b: bool) {}"),
+            ["Boolean blindness"]
+        );
+        assert_eq!(kinds("fn f(a: &str, b: &str) {}"), ["Primitive obsession"]);
     }
 
     #[test]
