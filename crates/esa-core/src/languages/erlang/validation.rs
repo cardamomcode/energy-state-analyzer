@@ -194,6 +194,7 @@ mod tests {
         let clause = first(&parsed, "function_clause");
         let head = FunctionHead {
             parameters_root: clause,
+            parameters: None,
             body: clause,
         };
         guarded_validation(&head, &parsed).map(|found| {

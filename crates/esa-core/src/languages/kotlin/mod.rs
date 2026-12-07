@@ -28,7 +28,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, has_token, named_children};
+use crate::traversal::{children, has_token, named_children, nearest_child_of_kind};
 
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
@@ -94,7 +94,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_statement: Some("import"),
         import_from_statement: None,
         additional_import_kinds: &[],
-        parameters: Some(FUNCTION_VALUE_PARAMETERS),
     },
     subscript_kinds: &["index_expression"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -183,6 +182,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
+            parameters: nearest_child_of_kind(node, FUNCTION_VALUE_PARAMETERS),
             body: node,
         }]
     },

@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 # Energy State Report
 
-**71 files scanned** — 49 with no findings, 22 with findings
+**72 files scanned** — 49 with no findings, 23 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ exit code 0
 | python/parameter_count.py | 0 | 0 | 0 | 0 |
 | python/parse_dont_validate.py | 1 | 0 | 0 | 1 |
 | python/primitive_obsession.py | 4 | 0 | 0 | 4 |
+| python/primitive_obsession_nested.py | 1 | 0 | 0 | 1 |
 | python/recovery_boundaries.py | 0 | 0 | 0 | 0 |
 | python/recovery_rules.py | 0 | 0 | 0 | 0 |
 | python/suppressions.py | 2 | 0 | 0 | 2 |
@@ -80,4 +81,4 @@ exit code 0
 | python/syntax_error.py | 1 | 0 | 0 | 1 |
 | python/syntax_error_unrecovered.py | 1 | 0 | 0 | 1 |
 
-**Total score: 473** (0 high, 0 medium, 473 low)
+**Total score: 474** (0 high, 0 medium, 474 low)

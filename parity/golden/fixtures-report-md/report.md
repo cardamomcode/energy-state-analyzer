@@ -1,6 +1,6 @@
 # Energy State Report
 
-**279 files scanned** — 74 with no findings, 205 with findings
+**283 files scanned** — 74 with no findings, 209 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@
 | cpp/nesting.cpp | 53 | 2 | 7 | 7 |
 | cpp/opaque_boolean.cpp | 3 | 0 | 0 | 3 |
 | cpp/parameter_count.cpp | 69 | 1 | 15 | 0 |
+| cpp/parameter_list_declarator.cpp | 48 | 0 | 12 | 0 |
 | cpp/parse_dont_validate.cpp | 52 | 0 | 10 | 12 |
 | cpp/primitive_obsession.cpp | 14 | 0 | 3 | 2 |
 | cpp/recovery_rules.cpp | 39 | 3 | 3 | 0 |
@@ -210,6 +211,7 @@
 | python/parameter_count.py | 13 | 1 | 1 | 0 |
 | python/parse_dont_validate.py | 57 | 0 | 11 | 13 |
 | python/primitive_obsession.py | 23 | 0 | 4 | 7 |
+| python/primitive_obsession_nested.py | 6 | 0 | 0 | 6 |
 | python/recovery_boundaries.py | 8 | 0 | 2 | 0 |
 | python/recovery_rules.py | 109 | 5 | 16 | 0 |
 | python/suppressions.py | 32 | 0 | 7 | 4 |
@@ -231,6 +233,8 @@
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
+| rust/inline_tests_commented.rs | 2 | 0 | 0 | 2 |
+| rust/magic_number_hex_suffix.rs | 2 | 0 | 0 | 2 |
 | rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
 | rust/magic_string_spellings.rs | 2 | 0 | 0 | 2 |
@@ -284,4 +288,4 @@
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6584** (156 high, 729 medium, 2264 low)
+**Total score: 6642** (156 high, 741 medium, 2274 low)

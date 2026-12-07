@@ -6,7 +6,6 @@
 
 use esa_grammars::Node;
 
-use super::callables::parameters_node;
 use crate::analyze::Document;
 use crate::languages::{
     FunctionHead, GuardedValidation, IdentityReturnPolicy, LanguageAdapter, ValidationSuccess,
@@ -31,11 +30,7 @@ struct Parameter {
 /// named by its whole text.
 fn parameters(document: &Document, head: &FunctionHead) -> Vec<Parameter> {
     let language = document.language;
-    let Some(container) = language
-        .kinds
-        .parameters
-        .and_then(|kind| parameters_node(head.parameters_root, kind))
-    else {
+    let Some(container) = head.parameters else {
         return Vec::new();
     };
     named_children(container)

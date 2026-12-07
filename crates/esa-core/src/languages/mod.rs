@@ -88,8 +88,6 @@ pub struct NodeKinds {
     pub import_from_statement: Option<&'static str>,
     /// Further kinds that import, in a grammar with more than two import forms.
     pub additional_import_kinds: &'static [&'static str],
-    /// The node that holds a function's parameters.
-    pub parameters: Option<&'static str>,
 }
 
 /// One direct equality or inequality comparison, with both operands.
@@ -147,6 +145,12 @@ pub struct KeyLookupSyntax {
 pub struct FunctionHead<'tree> {
     /// The node under which this function's parameters and return type are found.
     pub parameters_root: Node<'tree>,
+    /// The node that holds this function's own parameters, one child each; `None` for a function
+    /// written without a parameter list.
+    ///
+    /// invariant: never the parameter list of another callable, such as one in the return type
+    /// or in the body.
+    pub parameters: Option<Node<'tree>>,
     pub body: Node<'tree>,
 }
 

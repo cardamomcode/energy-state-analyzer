@@ -70,11 +70,26 @@ pub fn declarator_name(declarator: Node, parsed: &ParsedSource) -> Option<String
     name_node(declarator).map(|name| parsed.text_of(name))
 }
 
-/// The parameters of a callable: those of the first parameter list at or below it.
+/// The field of a function definition or a lambda that holds its declarator.
+const DECLARATOR_FIELD: &str = "declarator";
+
+/// The parameter list of a function definition or a lambda: the first one in its declarator.
+///
+/// invariant: only the declarator is searched. A parameter list in the return type, such as that
+/// of `std::function<bool(int, int)>`, or in the body is another callable's, and a lambda without
+/// a declarator (`[] { … }`) has no parameters.
+/// invariant: in a declarator that returns a function pointer, `int (*f(int a))(int b)`, the
+/// function's own list `(int a)` comes first in source order.
+pub fn parameter_list_of(node: Node) -> Option<Node> {
+    node.child_by_field_name(DECLARATOR_FIELD)
+        .and_then(|declarator| find_kind(declarator, PARAMETER_LIST))
+}
+
+/// The parameters of a function definition or a lambda, one node each.
 ///
 /// invariant: a lambda's captures are not in a parameter list and do not count.
 pub fn parameters_of(node: Node) -> Vec<Node> {
-    find_kind(node, PARAMETER_LIST)
+    parameter_list_of(node)
         .map(children)
         .unwrap_or_default()
         .into_iter()
@@ -116,6 +131,49 @@ mod tests {
         assert_eq!(
             declarator_name(declarator, &parsed),
             Some("lookup".to_owned())
+        );
+    }
+
+    /// How many parameters the first function definition of a source has.
+    fn function_parameters(source: &str) -> usize {
+        let parsed = parse(source);
+        parameters_of(first(&parsed, "function_definition")).len()
+    }
+
+    /// How many parameters the first lambda of a source has.
+    fn lambda_parameters(source: &str) -> usize {
+        let parsed = parse(source);
+        parameters_of(first(&parsed, "lambda_expression")).len()
+    }
+
+    #[test]
+    fn parameters_come_from_the_declarator_and_not_from_the_return_type_or_the_body() {
+        assert_eq!(
+            function_parameters(
+                "std::function<bool(int, int)> make(int a, int b, int c) { return nullptr; }"
+            ),
+            3
+        );
+        assert_eq!(
+            function_parameters("int *lookup(int key) { return nullptr; }"),
+            1
+        );
+        assert_eq!(
+            function_parameters("int (*pick(int a))(int b, int c) { return nullptr; }"),
+            1
+        );
+        assert_eq!(
+            function_parameters("void each(void (*visit)(int, int), int count) {}"),
+            2
+        );
+        assert_eq!(
+            lambda_parameters("auto f = [] { return g([](int a, int b) { return a; }); };"),
+            0,
+            "a lambda without a declarator takes nothing"
+        );
+        assert_eq!(
+            lambda_parameters("auto f = [x](int a, int b) { return a; };"),
+            2
         );
     }
 }

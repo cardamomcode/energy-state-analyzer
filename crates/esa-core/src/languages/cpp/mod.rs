@@ -11,7 +11,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 
 use self::recovery::{body_items, error_handling_region};
 use self::structure::{
-    base_class_names, callable_views, class_name, import_info, is_class_definition,
+    base_class_names, callable_views, class_name, function_heads, import_info, is_class_definition,
     is_explicit_constant, is_static_method,
 };
 use self::validation::{
@@ -21,10 +21,7 @@ use super::cognitive_syntax::classify;
 use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_cpp;
 use super::structure::GenericBrackets;
-use super::{
-    BooleanOperator, CasePatternSyntax, CognitiveStructure, FunctionHead, LanguageAdapter,
-    NodeKinds,
-};
+use super::{BooleanOperator, CasePatternSyntax, CognitiveStructure, LanguageAdapter, NodeKinds};
 use crate::traversal::{children, named_children};
 
 const FUNCTION_DEFINITION: &str = "function_definition";
@@ -80,7 +77,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_statement: Some("preproc_include"),
         import_from_statement: None,
         additional_import_kinds: &[],
-        parameters: Some("parameter_list"),
     },
     subscript_kinds: &["subscript_expression"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
@@ -175,13 +171,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     match_string_cases: |_| None,
     error_handling_region,
     function_logical_items: body_items,
-    // One definition node is one function.
-    function_heads: |node| {
-        vec![FunctionHead {
-            parameters_root: node,
-            body: node,
-        }]
-    },
+    function_heads,
     guarded_validation,
     typed_parameter,
     return_type,

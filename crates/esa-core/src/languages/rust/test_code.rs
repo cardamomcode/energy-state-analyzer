@@ -6,7 +6,7 @@
 use esa_grammars::{Node, ParsedSource};
 
 use crate::test_file::is_test_file;
-use crate::traversal::named_children;
+use crate::traversal::{is_comment, named_children};
 
 const ATTRIBUTE_ITEM: &str = "attribute_item";
 const RUST_SUFFIX: &str = ".rs";
@@ -52,10 +52,14 @@ fn is_test_attribute(item: Node, parsed: &ParsedSource) -> bool {
     })
 }
 
-/// Whether any of the attribute items directly in front of a node satisfies `marks`. The search
-/// stops at the first sibling that is not an attribute item.
+/// Whether any of the attribute items in front of a node satisfies `marks`. The search stops at
+/// the first sibling that is neither an attribute item nor a comment.
+///
+/// invariant: a comment between an attribute and its item, a doc comment included, does not
+/// separate them; the attribute still applies to the item.
 fn has_attribute(node: Node, marks: impl Fn(Node) -> bool) -> bool {
     std::iter::successors(node.prev_named_sibling(), |item| item.prev_named_sibling())
+        .filter(|item| !is_comment(*item))
         .take_while(|item| item.kind() == ATTRIBUTE_ITEM)
         .any(marks)
 }
@@ -119,6 +123,12 @@ mod tests {
     #[test]
     fn a_function_under_a_test_attribute_is_test_code_through_other_attributes() {
         let source = "#[test]\n#[ignore]\nfn a() {}\n#[tokio::test]\nasync fn b() {}\n#[cfg(test)]\nfn c() {}\n#[inline]\nfn d() {}\n";
+        assert_eq!(test_functions(source), ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn a_comment_between_an_attribute_and_its_item_does_not_separate_them() {
+        let source = "#[cfg(test)]\n// helpers\nmod checks { fn a() {} }\n#[test]\n/// Documented.\n#[ignore]\n/* why */\nfn b() {}\n#[test]\nfn c() {}\n// about d\nfn d() {}\n";
         assert_eq!(test_functions(source), ["a", "b", "c"]);
     }
 

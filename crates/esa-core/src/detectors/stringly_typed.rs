@@ -7,11 +7,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use esa_grammars::Node;
 
+use super::callables::own_nodes;
 use super::primitive_obsession::finding;
 use crate::analyze::Document;
 use crate::languages::{ComparisonPolarity, EqualityComparison};
 use crate::text::without_delimiters;
-use crate::traversal::{Step, walk};
 use crate::violation::{Severity, Violation};
 
 /// A variable is stringly typed from three distinct compared strings on.
@@ -102,14 +102,13 @@ fn record_node<'tree>(document: &Document, node: Node<'tree>, choices: &mut Stri
 /// A low finding for each variable name compared against three or more distinct string literals
 /// under `root`, in the order of the names, at the name's first compared occurrence.
 ///
-/// tradeoff: names are grouped by spelling, so nested scopes and shadowed names are not told
-/// apart; an if/elif chain and a match on the same name add up.
+/// invariant: a function definition nested under `root` is not read; it is a root of its own.
+/// tradeoff: names are grouped by spelling, so block scopes, anonymous callables, and shadowed
+/// names are not told apart; an if/elif chain and a match on the same name add up.
 pub fn stringly_typed_control_flow(document: &Document, root: Node) -> Vec<Violation> {
     let mut choices = StringChoices::default();
-    for step in walk(root) {
-        if let Step::Enter(node) = step {
-            record_node(document, node, &mut choices);
-        }
+    for node in own_nodes(document, root) {
+        record_node(document, node, &mut choices);
     }
     let shown = |text: &OrderedText| String::from_utf16_lossy(text);
     choices

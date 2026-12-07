@@ -1,0 +1,55 @@
+{
+  "filePath": "rust/magic_number_hex_suffix.rs",
+  "score": 14,
+  "counts": {
+    "low": 2,
+    "medium": 3,
+    "high": 0
+  },
+  "byType": {
+    "magic": 2,
+    "parameters": 3
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0x1f32. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0x2f64. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

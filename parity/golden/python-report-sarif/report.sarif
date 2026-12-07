@@ -14866,6 +14866,150 @@
           }
         },
         {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'kind' is compared against 3 distinct string literals (create, delete, update). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession_nested.py"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession_nested.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, held, open). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession_nested.py"
+                },
+                "region": {
+                  "startLine": 42,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (amber, green, red). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession_nested.py"
+                },
+                "region": {
+                  "startLine": 38,
+                  "startColumn": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA010",
+          "level": "note",
+          "message": {
+            "text": "This 3-way if/elif chain all branch on 'kind'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession_nested.py"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 3. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession_nested.py"
+                },
+                "region": {
+                  "startLine": 13,
+                  "startColumn": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA016",
           "level": "warning",
           "message": {

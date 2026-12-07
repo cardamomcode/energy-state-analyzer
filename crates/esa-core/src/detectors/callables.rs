@@ -8,7 +8,7 @@ use esa_grammars::Node;
 use crate::analyze::Document;
 use crate::languages::CallableView;
 use crate::options::Thresholds;
-use crate::traversal::{Step, children, walk};
+use crate::traversal::{Step, walk};
 use crate::violation::{Hotspot, Rule, Severity, Violation};
 
 /// Every callable of the document, named or anonymous.
@@ -23,6 +23,25 @@ pub fn callables<'tree>(document: &Document<'tree>) -> Vec<CallableView<'tree>> 
         })
         .flatten()
         .collect()
+}
+
+/// The nodes of one function's body in source order, without the definitions nested in it.
+///
+/// invariant: a nested function definition and everything below it belong to that function only.
+/// It is analyzed as a function of its own, so what is inside it is never counted twice. An
+/// anonymous callable is not a definition; its nodes belong to the function that holds it.
+pub fn own_nodes<'tree>(document: &Document, body: Node<'tree>) -> Vec<Node<'tree>> {
+    let mut nodes = Vec::new();
+    let mut walker = walk(body);
+    while let Some(step) = walker.next() {
+        let Step::Enter(node) = step else { continue };
+        if node != body && (document.language.is_function_definition)(node) {
+            walker.skip_children();
+        } else {
+            nodes.push(node);
+        }
+    }
+    nodes
 }
 
 /// One callable's measure for one rule, with the lines that produced it.
@@ -62,18 +81,5 @@ pub fn finding_above(
             message: (rule.message)(measure.value),
             hotspots: measure.hotspots,
         }
-    })
-}
-/// The first node of `kind` that is a direct child of `root` or, failing that, of a descendant,
-/// trying descendants in source order.
-///
-/// decision: direct children are tried before descending, because a grammar may place the
-/// parameters one level below the definition while most have them directly under it.
-pub fn parameters_node<'tree>(root: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    walk(root).find_map(|step| match step {
-        Step::Enter(node) => children(node)
-            .into_iter()
-            .find(|child| child.kind() == kind),
-        Step::Leave(_) => None,
     })
 }

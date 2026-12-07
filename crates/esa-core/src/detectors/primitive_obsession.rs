@@ -6,7 +6,7 @@
 
 use esa_grammars::Node;
 
-use super::callables::parameters_node;
+use super::callables::own_nodes;
 use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
 use crate::languages::FunctionHead;
@@ -167,10 +167,9 @@ fn flag_argument(
     let (Some(flag), None) = (booleans.next(), booleans.next()) else {
         return None;
     };
-    let branches_on_flag = walk(body).any(|step| match step {
-        Step::Enter(node) => (document.language.branch_condition)(node)
-            .is_some_and(|condition| tested_name(document, condition) == flag.name),
-        Step::Leave(_) => false,
+    let branches_on_flag = own_nodes(document, body).into_iter().any(|node| {
+        (document.language.branch_condition)(node)
+            .is_some_and(|condition| tested_name(document, condition) == flag.name)
     });
     branches_on_flag.then(|| {
         let message = format!(
@@ -184,12 +183,8 @@ fn flag_argument(
 /// The findings of one function head: swap risks, boolean blindness, a flag argument, then
 /// stringly-typed control flow.
 fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
-    let parameters = document
-        .language
-        .kinds
+    let typed = head
         .parameters
-        .and_then(|kind| parameters_node(head.parameters_root, kind));
-    let typed = parameters
         .map(|parameters| typed_parameters(document, parameters))
         .unwrap_or_default();
     swap_risks(document, &typed)
@@ -330,6 +325,30 @@ mod tests {
         assert_eq!(
             found[0].message,
             "Stringly-typed control flow: 'kind' is compared against 5 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+        );
+    }
+
+    #[test]
+    fn a_nested_function_is_read_once_and_not_as_part_of_its_outer_function() {
+        let comparisons = "def outer():\n    def inner(kind):\n        if kind == \"a\" or kind == \"b\" or kind == \"c\":\n            pass\n    return inner\n";
+        assert_eq!(
+            reported(comparisons),
+            [(
+                2,
+                11,
+                Severity::Low,
+                "Stringly-typed control flow".to_owned()
+            )]
+        );
+
+        let outer_flag = "def outer(verbose: bool):\n    def inner(verbose):\n        if verbose:\n            pass\n    return inner\n";
+        assert!(reported(outer_flag).is_empty());
+
+        let callback = "def outer(verbose: bool):\n    return lambda: 1 if verbose else 2\n";
+        assert_eq!(
+            reported(callback).len(),
+            1,
+            "a lambda is part of its function"
         );
     }
 
