@@ -1,15 +1,31 @@
 {
   "filePath": "rust/magic_string_spellings.rs",
-  "score": 2,
+  "score": 4,
   "counts": {
-    "low": 2,
+    "low": 4,
     "medium": 0,
     "high": 0
   },
   "byType": {
-    "magic": 2
+    "magic": 4
   },
   "violations": [
+    {
+      "line": 1,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"guard\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
     {
       "line": 7,
       "column": 12,

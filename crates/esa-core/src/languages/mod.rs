@@ -82,7 +82,9 @@ pub struct NodeKinds {
     /// The root of a file.
     pub module: Option<&'static str>,
     pub export_statement: Option<&'static str>,
-    pub string_literal: Option<&'static str>,
+    /// Every kind that is one string literal, in each way the language spells one: plain, raw,
+    /// verbatim, or with tripled quotes.
+    pub string_literals: &'static [&'static str],
     pub block: Option<&'static str>,
     pub if_statement: Option<&'static str>,
     pub else_clause: Option<&'static str>,

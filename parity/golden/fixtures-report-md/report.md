@@ -32,7 +32,7 @@
 | cpp/inversion_feedback.cpp | 91 | 0 | 22 | 3 |
 | cpp/logical_control_flow.cpp | 3 | 0 | 0 | 3 |
 | cpp/magic_number.cpp | 4 | 0 | 0 | 4 |
-| cpp/magic_string.cpp | 6 | 0 | 1 | 2 |
+| cpp/magic_string.cpp | 12 | 0 | 2 | 4 |
 | cpp/match_opportunity.cpp | 17 | 0 | 0 | 17 |
 | cpp/nesting.cpp | 53 | 2 | 7 | 7 |
 | cpp/opaque_boolean.cpp | 3 | 0 | 0 | 3 |
@@ -56,7 +56,7 @@
 | csharp/LogicalControlFlow.cs | 1 | 0 | 0 | 1 |
 | csharp/MagicNumber.cs | 4 | 0 | 0 | 4 |
 | csharp/MagicNumberSpellings.cs | 6 | 0 | 0 | 6 |
-| csharp/MagicString.cs | 16 | 1 | 1 | 3 |
+| csharp/MagicString.cs | 30 | 1 | 4 | 5 |
 | csharp/MatchOpportunity.cs | 20 | 1 | 0 | 11 |
 | csharp/Nesting.cs | 53 | 2 | 7 | 7 |
 | csharp/OpaqueBoolean.cs | 3 | 0 | 0 | 3 |
@@ -92,7 +92,7 @@
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
 | fsharp/MagicNumber.fs | 9 | 0 | 0 | 9 |
-| fsharp/MagicString.fs | 7 | 0 | 1 | 3 |
+| fsharp/MagicString.fs | 21 | 0 | 4 | 5 |
 | fsharp/MatchFallback.fs | 1 | 0 | 0 | 1 |
 | fsharp/MatchOpportunity.fs | 9 | 0 | 0 | 9 |
 | fsharp/Nesting.fs | 45 | 2 | 5 | 7 |
@@ -126,7 +126,7 @@
 | kotlin/LogicalControlFlow.kt | 1 | 0 | 0 | 1 |
 | kotlin/MagicNumber.kt | 4 | 0 | 0 | 4 |
 | kotlin/MagicNumberSpellings.kt | 5 | 0 | 0 | 5 |
-| kotlin/MagicString.kt | 14 | 0 | 2 | 6 |
+| kotlin/MagicString.kt | 27 | 0 | 5 | 7 |
 | kotlin/MatchOpportunity.kt | 9 | 0 | 0 | 9 |
 | kotlin/Nesting.kt | 53 | 2 | 7 | 7 |
 | kotlin/OpaqueBoolean.kt | 3 | 0 | 0 | 3 |
@@ -243,7 +243,7 @@
 | rust/magic_number_hex_suffix.rs | 2 | 0 | 0 | 2 |
 | rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
-| rust/magic_string_spellings.rs | 2 | 0 | 0 | 2 |
+| rust/magic_string_spellings.rs | 4 | 0 | 0 | 4 |
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
@@ -284,7 +284,7 @@
 | typescript/inversionFeedback.ts | 91 | 0 | 22 | 3 |
 | typescript/logicalControlFlow.ts | 3 | 0 | 0 | 3 |
 | typescript/magicNumber.ts | 4 | 0 | 0 | 4 |
-| typescript/magicString.ts | 14 | 0 | 2 | 6 |
+| typescript/magicString.ts | 27 | 0 | 5 | 7 |
 | typescript/magic_number_spellings.ts | 5 | 0 | 0 | 5 |
 | typescript/matchOpportunity.ts | 9 | 0 | 0 | 9 |
 | typescript/nesting.ts | 53 | 2 | 7 | 7 |
@@ -295,4 +295,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6711** (163 high, 741 medium, 2280 low)
+**Total score: 6773** (163 high, 754 medium, 2290 low)

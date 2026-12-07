@@ -50,6 +50,7 @@ const EXPORT_STATEMENT: &str = "export_statement";
 const PROGRAM: &str = "program";
 const COMMENT: &str = "comment";
 const STRING: &str = "string";
+const TEMPLATE_STRING: &str = "template_string";
 
 const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
     equal: &["===", "=="],
@@ -84,7 +85,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         expression_statement: Some("expression_statement"),
         module: Some(PROGRAM),
         export_statement: Some(EXPORT_STATEMENT),
-        string_literal: Some(STRING),
+        string_literals: &[STRING, TEMPLATE_STRING],
         block: Some("statement_block"),
         if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),
@@ -123,7 +124,12 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     cyclomatic_branch_count,
     cognitive_structure,
     // A template literal has its own node kind, so no string literal is interpolated.
-    is_formatted_or_interpolated_string: |_, _| false,
+    // invariant: a template without a substitution is a string like a quoted one.
+    is_formatted_or_interpolated_string: |node, _| {
+        named_children(node)
+            .into_iter()
+            .any(|part| part.kind() == "template_substitution")
+    },
     equality_comparisons: |node, parsed| {
         binary_comparisons(&EQUALITY_OPERATORS, BINARY_EXPRESSION, node, parsed)
     },

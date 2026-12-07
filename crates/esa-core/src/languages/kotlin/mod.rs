@@ -84,7 +84,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         expression_statement: None,
         module: Some(SOURCE_FILE),
         export_statement: None,
-        string_literal: Some(STRING_LITERAL),
+        string_literals: &[STRING_LITERAL, "multiline_string_literal"],
         // tradeoff: the grammar has line and block comments and this names one kind, so a block
         // comment is not recognized as a comment where a detector asks.
         block: Some("block"),

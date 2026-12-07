@@ -1,18 +1,18 @@
 {
   "filePath": "fsharp/MagicString.fs",
-  "score": 67,
+  "score": 117,
   "counts": {
-    "low": 3,
-    "medium": 16,
+    "low": 5,
+    "medium": 28,
     "high": 0
   },
   "byType": {
-    "cognitive": 4,
-    "complexity": 4,
-    "magic": 3,
+    "cognitive": 7,
+    "complexity": 7,
+    "magic": 5,
     "nesting": 1,
-    "parameters": 6,
-    "primitive-obsession": 1
+    "parameters": 9,
+    "primitive-obsession": 4
   },
   "violations": [
     {
@@ -21,6 +21,30 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'status: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 25,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -72,6 +96,30 @@
       "hotspots": []
     },
     {
+      "line": 33,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 7,
       "column": 16,
       "type": "magic",
@@ -93,6 +141,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 11,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"verbatim\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 11,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -156,6 +220,45 @@
       ]
     },
     {
+      "line": 33,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 34,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 38,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 41,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 42,
+          "weight": 1
+        }
+      ]
+    },
+    {
       "line": 6,
       "column": 0,
       "type": "complexity",
@@ -207,6 +310,45 @@
       "hotspots": [
         {
           "line": 26,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 33,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 34,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 38,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 41,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 42,
           "weight": 1
         }
       ]

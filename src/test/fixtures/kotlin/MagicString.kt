@@ -66,3 +66,11 @@ fun cleanGetNonKey(client: Client, cache: Cache) {
     cache.get("tier", load)
     cache.get("tier", load)
 }
+
+// flagged — magic string: a multiline string is the same string as a plain one
+fun flaggedMultiline(mode: String, other: String): Boolean =
+    mode == """tripled""" || other == "tripled"
+
+// clean — not flagged by magic string; a multiline string with an interpolation is a template
+fun cleanMultilineTemplate(mode: String, other: String, name: String): Boolean =
+    mode == """hello $name""" || other == """hello $name"""
