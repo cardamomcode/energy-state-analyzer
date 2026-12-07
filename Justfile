@@ -95,6 +95,16 @@ wasm-parity: wasm
     cargo build --quiet --release -p esa-cli
     node crates/esa-wasm/check-modules.mjs
 
+# Unit-test the grammar and module crates built with one language at a time, the shape a
+# WebAssembly module ships in. `cargo test` alone only ever builds all eight.
+one-language-check:
+    #!/bin/sh
+    set -eu
+    for language in cpp csharp erlang fsharp kotlin python rust typescript; do
+        echo "one language: $language"
+        cargo test --quiet -p esa-grammars -p esa-wasm --no-default-features --features "$language"
+    done
+
 # Format, lint, and unit-test the Rust workspace
 rust-check:
     cargo fmt --check
