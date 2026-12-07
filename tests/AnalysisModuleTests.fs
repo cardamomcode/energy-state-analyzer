@@ -14,7 +14,6 @@ open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
 open Energy.Core.AnalysisError
-open Energy.Core.Analyze
 open Energy.Core.FsPath
 open Energy.Core.Violation
 open Energy.Extension.ConfigurationValues

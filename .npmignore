@@ -2,7 +2,6 @@
 .devcontainer/**
 src/**
 tests/**
-cli/**
 fable-out/**
 fable-tests/**
 .github/**
@@ -12,8 +11,7 @@ webpack.config.js
 Justfile
 RELEASING.md
 CLAUDE.md
-dist/extension.js
-dist/extension.js.map
+dist/**
 **/*.fs
 **/*.fsproj
 **/bin/**
@@ -53,9 +51,7 @@ out/**
 .gitattributes
 .prettierrc.json
 .vscodeignore
-lean-toolchain
 *.log
-.lean-out/**
 
 # Of npm/, the package ships the command and the WebAssembly build it falls back on; the rest
 # builds the platform packages.

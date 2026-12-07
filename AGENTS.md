@@ -3,8 +3,9 @@
 ## Project overview
 
 Energy State Analyzer is a VS Code extension and CLI that analyze Python, F#, TypeScript, Kotlin,
-C++, C#, Erlang, and Rust through `web-tree-sitter` grammars in `grammars/`. Product source is F# and is compiled
-by Fable 5 to JavaScript before webpack packages the extension and CLI.
+C++, C#, Erlang, and Rust with tree-sitter grammars. The analyzer is a Rust workspace in `crates/`:
+the CLI runs it natively, and the extension runs it as WebAssembly modules. The extension's host
+code is F#, compiled by Fable 5 to JavaScript and packaged by webpack.
 
 See `energy-state.md` for the original design rationale and `docs/architecture.md` for the
 current architecture and build graph.
@@ -16,7 +17,7 @@ Prefer `Justfile` recipes:
 ```bash
 just install       # npm install
 just fable         # F# -> Fable JavaScript in fable-out/
-just build         # Fable + webpack development bundles
+just build         # Fable + webpack development bundle of the extension
 just watch         # Fable and webpack watchers
 just lint          # Fantomas check over F# source and tests
 just format        # Format F# source and tests
@@ -25,20 +26,19 @@ just md-lint       # Check markdown formatting (CI check)
 just analyze       # Build, then run the native analyzer against src/ or supplied paths
 just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SARIF
 just test          # Fable Scriptorium suite under Node (all suites; needs `npm run modules`)
+just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
 just parity        # Check the native analyzer against parity/golden/, over all fixtures
 just parity-bless  # Rebuild the native analyzer and rewrite parity/golden/ from it
-just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
-just fsharp-parity # Check the F# analyzer against the same golden files, while it exists
-just reference-parity # Compare the native analyzer with the reference run for run, on this platform
-just wasm-parity  # Build the WebAssembly modules and check them against the native analyzer
-just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
-just pack          # Production bundles + .vsix
+just command-line-parity # Check standard error, exit codes, and path arguments against parity/command-line/
+just wasm-parity   # Build the WebAssembly modules and check them against the native analyzer
+just wasi-parity   # Build the CLI as WebAssembly and check it against the recorded output
+just pack          # Production bundle + .vsix
 just clean         # Generated outputs and packages
 ```
 
 Fable commands use `--lang javascript --noCache`. Fable emits ESM, so test output receives a
 `{"type":"module"}` shim. Webpack consumes those ESM files and preserves the public CommonJS
-contracts: `dist/extension.js`, `dist/cli.js`, and the CLI shebang.
+contract `dist/extension.js`.
 
 Press `F5` to launch an Extension Development Host; `.vscode/tasks.json` runs the Fable and
 webpack watch pipeline. Run `npm run modules` once first: the extension analyzes through the
@@ -50,41 +50,40 @@ Code-quality parameters such as function and import counts are enforced by the a
 `EnableDefaultCompileItems=false` behavior, so add every new `.fs` file explicitly in dependency
 order.
 
-- **`src/Core/`**: host-independent synchronous detector pipeline, tree-sitter facade,
-  suppression, scanning, and report rendering. `Analyze.fs` is the one detector composition
-  point shared by extension and CLI.
-- **`src/Languages/`**: grammar-specific `LanguageAdapter` records for the eight supported
-  analyzed languages.
-- **`src/Extension/`**: VS Code Fable facade, configuration boundary, grammar cache, analysis
-  orchestration, editor/Problems presentation, and `Extension.fs` composition root. The narrow
-  VS Code bindings (`Host`, `Document`, `Workspace`, `Presentation`, `Diagnostics`,
+- **`crates/`**: the analyzer. `esa-grammars` (grammars and parsing), `esa-core` (every rule and
+  language adapter, no I/O), `esa-cli` (the `esa` command), `esa-wasm` (the analysis modules the
+  extension loads), and `esa-parity` (the golden-file harness). See the sections below.
+- **`src/Core/`**: what the extension shares with no analyzer of its own: paths, configuration,
+  the finding and report types (`Violation.fs`, `Report.fs`), the directory scan, `.esaignore`,
+  and SARIF rendering.
+- **`src/Extension/`**: VS Code Fable facade, configuration boundary, analysis-module cache,
+  analysis orchestration, editor/Problems presentation, and `Extension.fs` composition root. The
+  narrow VS Code bindings (`Host`, `Document`, `Workspace`, `Presentation`, `Diagnostics`,
   `DiagnosticValues`, `Identity`) live in the `src/Extension/Vscode/` subfolder with their
   `Vscode*` prefix dropped from both path and module name. `DecorationModel.fs`,
   `DiagnosticModel.fs`, and `ConfigurationValues.fs` remain pure and have direct Scriptorium
   coverage.
-- **`src/Cli*.fs` and `cli/Main.fs`**: CLI argument parsing, modes, runtime, narrow Node
-  bindings, and Fable entry point. Scan, legacy single-file, `--report`, `--base-ref`, and
-  thresholds share the Core pipeline.
-- **`tests/`**: F# Scriptorium suites. `src/test/fixtures/` is retained only as multi-language
-  analyzer input, including `.ts` and `.cpp` fixtures; it is not product or test implementation
-  source in those languages.
+- **`npm/`**: the npm command's launcher and the scripts that build and check the npm packages.
+- **`tests/`**: F# Scriptorium suites for the extension and the shared files. `src/test/fixtures/`
+  is multi-language analyzer input; it is not product or test implementation source in those
+  languages.
 
-### Detector fixture parity
+### Detector fixtures
 
-Put realistic, multi-function analyzer examples under `src/test/fixtures/<language>/`. For every
-detector supported by multiple languages, add named positive and negative scenarios to
-`tests/DetectorFixtureMatrixTests.fs`; the matrix runs the complete registered pipeline and makes
-the cross-language contract readable in CI. State an unsupported language semantic explicitly as a
-clean limitation case rather than silently omitting it. Keep detector-specific tests for thresholds,
-configuration, and grammar edge cases alongside the detector's existing suite.
+Put realistic, multi-function analyzer examples under `src/test/fixtures/<language>/`, with named
+positive and negative scenarios for every language a detector supports. State an unsupported
+language semantic explicitly as a clean limitation case rather than silently omitting it. Every
+fixture is pinned by the golden files (see Output parity), so a new fixture needs
+`just parity-bless`. Keep unit tests for thresholds, configuration, and grammar edge cases beside
+the detector in `crates/esa-core`.
 
-The extension composition root owns lifecycle state, grammar caches, decorations, diagnostics,
+The extension composition root owns lifecycle state, module caches, decorations, diagnostics,
 commands, and editor/document/configuration event subscriptions. Presentation never leaks into
-`Core/`; `Core/TreeSitter.fs` is the only web-tree-sitter facade.
+`Core/`.
 
-`EnergyViolation` is the DU/record model in `src/Core/Violation.fs`. Add a new detector by adding
-its `Detector` to `Core/Analyze.fs`, and add a `ViolationType` case plus special presentation
-mapping only when required.
+`EnergyViolation` is the DU/record model in `src/Core/Violation.fs`; it mirrors what the analysis
+modules report. A new rule is added in `crates/esa-core`, and needs a `ViolationType` case plus
+its presentation mapping in the extension.
 
 ### Docstrings and Agent Decision Comments
 
@@ -120,44 +119,45 @@ the code works.
 ### Output parity
 
 `parity/golden/` pins what the analyzer prints for every fixture, in every report format. The
-files are recorded from the native analyzer (`crates/esa-cli`); CI fails when it, or the F# analyzer
-while that exists, prints anything else. The harness is the Rust crate `crates/esa-parity`, and
+files are recorded from the native analyzer (`crates/esa-cli`); CI fails when it prints anything
+else. The harness is the Rust crate `crates/esa-parity`, and
 [`parity/README.md`](parity/README.md) describes the cases and golden layout. A change that alters
 findings, messages, scores, or report layout must run `just parity-bless` and commit the updated
 golden files; review that diff, because it is the complete list of what the change does to output.
-A new fixture needs the same step. The golden files are also the acceptance test for another
-implementation of the analyzer, so do not edit them by hand.
+A new fixture needs the same step. Do not edit the golden files by hand.
 
-### Native grammars
+`parity/command-line/` records the same for command lines the golden cases cannot hold: standard
+error, error exits, mixed path arguments, and wildcards. `just command-line-parity` checks it and
+`just command-line-parity --bless` rewrites it.
 
-`crates/esa-grammars` holds the same grammars as `grammars/*.wasm`, as native Rust crates, for a
-native implementation of the analyzer. Its contract is that a parse yields the tree and positions
-`web-tree-sitter` yields for the same text; `just tree-parity` and CI check this over every source
-file and over broken variants of every fixture. Two rules follow:
+### Grammars
 
-- **A grammar or runtime version changes on both sides at once.** Update the `.wasm` file and its
-  `NOTICE.md`, the matching `=` pin in `crates/esa-grammars/Cargo.toml`, and `web-tree-sitter`
-  together with the `tree-sitter` pin, then run `just tree-parity` and `just parity-bless`.
-- **A new file suffix goes in both tables:** `suffixToLanguageId` in `src/Languages/Registry.fs` and
-  `SUFFIXES` in `crates/esa-grammars/src/grammar.rs`. A Rust test fails when they differ.
+`crates/esa-grammars` holds the tree-sitter grammars as Rust crates and is the only place that
+parses. Three rules follow:
 
-Native code must parse through `ParsedSource::parse`, which hands the text to the parser as UTF-16.
-With UTF-8 input the native parser recovers from syntax errors differently from the reference.
+- **Grammar and runtime versions are pinned exactly** in `crates/esa-grammars/Cargo.toml`. A
+  different release can parse the same text into a different tree. Change a pin on purpose,
+  update the grammar's `NOTICE.md` in `grammars/`, then run `just parity-bless` and review what
+  moved.
+- **A new file suffix goes in both tables:** `suffixToLanguageId` in `src/Core/SupportedFiles.fs`,
+  from which the extension's scan chooses files, and `SUFFIXES` in
+  `crates/esa-grammars/src/grammar.rs`. A Rust test fails when they differ.
+- **Parse through `ParsedSource::parse`**, which hands the text to the parser as UTF-16. With
+  UTF-8 input the parser recovers from syntax errors differently, which changes findings.
+
+`grammars/` holds each grammar's license and notice; they ship in every package.
 
 ### Native analyzer
 
-`crates/esa-core` (analysis, no I/O) and `crates/esa-cli` (the `esa` binary) are a Rust port of
-`src/Core`, `src/Languages`, and the CLI: every rule, language, report format, and flag. It is the
-product: the extension runs it as WebAssembly modules and the npm command runs it natively or as
-WebAssembly. The F# analyzer is kept for now as a second implementation that must print the same.
+`crates/esa-core` (analysis, no I/O) and `crates/esa-cli` (the `esa` binary) are the analyzer:
+every rule, language, report format, and flag. The extension runs it as WebAssembly modules and
+the npm command runs it natively or as WebAssembly.
 
-- **Port by reading the F# source's prose and directives**, then prove the result with
-  `just parity`. Carry each `decision:`/`invariant:` into the Rust doc comment it governs.
-- **Nothing is skipped silently.** If the reference gains a flag, configuration key, report format,
-  rule, or language before the port has it, the port refuses it by name (exit code `2`), so a
-  native run never reports a file as clean without having analyzed it.
-- **Paths follow the platform.** A reported path uses the platform's separator, as the
-  reference's does; `.esaignore` patterns are matched against the slash-separated form. Go through
+- **Nothing is skipped silently.** A flag, configuration key, report format, rule, or language
+  the analyzer does not have is refused by name (exit code `2`), so a run never reports a file as
+  clean without having analyzed it.
+- **Paths follow the platform.** A reported path uses the platform's separator; `.esaignore`
+  patterns are matched against the slash-separated form. Go through
   `crates/esa-cli/src/paths.rs`, and do not split a path on `/` elsewhere in `esa-cli`.
 - **One version.** The crates take the workspace version in `Cargo.toml`, which equals the version
   in `package.json`; a test in `crates/esa-cli` fails when they differ. Release tooling updates
@@ -175,13 +175,13 @@ WebAssembly. The F# analyzer is kept for now as a second implementation that mus
   `npm/wasm.js`). WASI has no working directory and no processes, so the launcher passes the
   directory in `PWD` and runs `git` for the module; `crates/esa-cli/src/host.rs` is the only
   place the command line asks for either. `just wasi-parity` checks that build against the
-  golden files and the reference, and CI installs the package on Alpine (`npm/check-musl.sh`). `npm/build-packages.mjs` builds the platform packages from the release archives,
+  golden files and the recorded command lines, and CI installs the package on Alpine (`npm/check-musl.sh`). `npm/build-packages.mjs` builds the platform packages from the release archives,
   `npm/publish-packages.sh` publishes them, and `npm/check-packages.sh` installs and tries them.
   The platform packages are optional dependencies added at release, never committed
   (`RELEASING.md`). Development and the parity harness call `target/release/esa` directly.
-- A change to analyzer behavior is made in both analyzers while the F# one exists, and recorded
-  with `just parity-bless`; `just fsharp-parity` and `just reference-parity` then show that the two
-  still agree. The golden files are never edited by hand.
+- A change to analyzer behavior is recorded with `just parity-bless`, and
+  `just command-line-parity --bless` where it changes what those runs print. The recorded files
+  are never edited by hand.
 
 ### WebAssembly modules
 
@@ -202,18 +202,15 @@ The extension analyzes through them; its host code (settings, decorations, diagn
 
 ## Build and packaging
 
-`npm run fable` writes generated JavaScript and `fable_modules` to ignored `fable-out/`. It first
-compiles the library project for the extension entry, then the CLI project for `Main.js`.
-`webpack.config.js` consumes only generated `.js`, treats `vscode` as an external, bundles
-`web-tree-sitter` into the CLI only, copies its WASM, and emits the fixed output names. The
-extension bundle holds no parser and no analyzer: of `Core/` it uses only paths, configuration,
-the finding and report types, the directory scan, and SARIF rendering. Keep it that way; an `open`
-of `Core/Analyze`, `Core/TreeSitter`, or `Languages/` in `src/Extension/` pulls the analyzer back in. Do not add `ts-loader`,
+`npm run fable` writes generated JavaScript and `fable_modules` to ignored `fable-out/`.
+`webpack.config.js` consumes only generated `.js`, treats `vscode` as an external, and emits
+`dist/extension.js`. The extension bundle holds no parser and no analyzer. Do not add `ts-loader`,
 `tsconfig.json`, or TypeScript product tooling back.
 
-The `.vsix` ships the extension bundle and the analysis modules; the npm package ships the CLI
-bundle and the grammar WASMs. Neither ships the other's. Keep F#
-sources, tests, `fable-out/`, `fable_modules/`, `bin/`, `obj/`, and maps excluded by ignore files.
+The `.vsix` ships the extension bundle and the analysis modules. The npm package ships the
+launcher and the WebAssembly command line (`npm/cli.js`, `npm/wasm.js`, `npm/esa.wasm`); the
+native binaries are in the platform packages. Neither ships the other's. Keep F# sources, tests,
+`fable-out/`, `fable_modules/`, `bin/`, `obj/`, and maps excluded by ignore files.
 
 ## F# analyzers (fsharp-analyzers)
 
@@ -235,13 +232,14 @@ reset it back to `origin/main` and carry the work on a feature branch instead. T
 change reviewable through a PR and preserves ShipIt's release flow, which reads conventional
 commit subjects from merged PRs.
 
-Run `just format`, `just lint`, `just md-lint`, and `just analyze`. After changing F#, also run
-`just test`, which needs `npm run modules` once. CI runs only the extension's suites
-(`npm run test:extension`, and `npm run test:modules` where the modules are built), and not the
-F# analyzer's tests or the Fantomas check. Triage every analyzer finding:
+Run `just format`, `just lint`, `just md-lint`, and `just analyze`. After changing Rust, run
+`just rust-check`, `just parity`, and `just command-line-parity`. After changing F#, run
+`just test`, which needs `npm run modules` once. CI runs the F# suites (`npm run test:extension`,
+and `npm run test:modules` where the modules are built) but not the Fantomas check. Triage every
+analyzer finding:
 
 - **Real violation**: fix it.
-- **Wrong implementation**: add a fixture and integration test, then fix the detector.
+- **Wrong implementation**: add a fixture, then fix the detector and record the change.
 - **Wrong threshold**: adjust the detector/configuration threshold with a boundary test.
 - **Legitimate exception**: use a reasoned `esa-ignore` directive; stale directives remain
   findings.

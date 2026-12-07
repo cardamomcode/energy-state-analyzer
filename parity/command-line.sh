@@ -1,0 +1,83 @@
+#!/bin/sh
+# Check what the analyzer prints for command lines the golden cases cannot hold: standard error,
+# error exits, mixed path arguments, and wildcards.
+#
+# Each run's standard output, standard error, and exit code are compared with one recorded file
+# in parity/command-line/. Run from the repository root after `cargo build --release -p esa-cli`.
+#
+#   parity/command-line.sh [--bless] [program]
+#
+# `--bless` rewrites the recorded files from the native analyzer after an intended change; review
+# the diff. `program` names another build to check in the native analyzer's place, such as the
+# WebAssembly build's launcher. Exits 0 when every run matches, 1 otherwise.
+#
+# decision: recorded on Linux and checked on Linux and macOS only. Reported paths use the
+# platform's separator, so these files do not describe Windows.
+# invariant: the `--base-ref HEAD` runs compare fixtures with their committed versions, so an
+# uncommitted edit to one of those fixtures shows up as a difference here.
+set -eu
+
+root=$(pwd)
+bless=no
+if [ "${1:-}" = --bless ]; then
+  bless=yes
+  shift
+fi
+under_test="${1:-$root/target/release/esa}"
+recorded="$root/parity/command-line"
+work="$root/target/command-line-parity"
+config="$root/parity/empty.esaconfig.json"
+rm -rf "$work"
+mkdir -p "$work" "$recorded"
+
+runs=0
+differing=0
+
+# Run the analyzer in a corpus directory and compare, or record, everything it prints.
+check() {
+  name=$1
+  corpus=$2
+  shift 2
+  runs=$((runs + 1))
+  status=0
+  (cd "$root/$corpus" && "$under_test" "$@" --config "$config") \
+    > "$work/stdout" 2> "$work/stderr" || status=$?
+  {
+    echo "\$ esa $*"
+    echo "exit code $status"
+    echo "--- standard error ---"
+    cat "$work/stderr"
+    echo "--- standard output ---"
+    cat "$work/stdout"
+  } > "$work/$name.txt"
+  if [ "$bless" = yes ]; then
+    cp "$work/$name.txt" "$recorded/$name.txt"
+  elif ! cmp -s "$recorded/$name.txt" "$work/$name.txt"; then
+    differing=$((differing + 1))
+    echo "command-line parity: $name differs" >&2
+    diff "$recorded/$name.txt" "$work/$name.txt" | head -20 >&2 || true
+  fi
+}
+
+fixtures=src/test/fixtures
+scans=tests/scan-fixtures
+
+check report-human $fixtures . --report human
+check mixed-paths $fixtures python rust/adapter.rs ./fsharp/CognitiveRules.fs --report human
+check wildcard-one-rule $fixtures 'python/**/*.py' --only magic --report md
+check missing-file $fixtures missing.py
+check unsupported-file $fixtures python/notes.txt python/nesting.py
+check diff-two-files $fixtures --base-ref HEAD ./python/cognitive_rules.py rust/adapter.rs
+check diff-json $fixtures --base-ref HEAD ./python/cognitive_rules.py --report json
+check diff-unknown-ref $fixtures --base-ref no-such-ref
+check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'
+check scan-wildcard-md $scans 'ignored-directories/**/*.py' --report md
+
+if [ "$bless" = yes ]; then
+  echo "command-line parity: recorded $runs runs in parity/command-line/"
+elif [ "$differing" -eq 0 ]; then
+  echo "command-line parity: $runs runs match"
+else
+  echo "command-line parity: $differing of $runs runs differ" >&2
+  exit 1
+fi

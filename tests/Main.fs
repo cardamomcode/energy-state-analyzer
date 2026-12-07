@@ -1,9 +1,7 @@
 // # Main
 //
-// This executable registers the complete Scriptorium suite for Node. Shared grammar and fixture tasks
-// allow concurrent asynchronous cases to reuse immutable parse data; the runner controls the final process
-// status. DetectorFixtureMatrixTests.fs is the cross-language scenario catalogue, and TestUtils.fs owns
-// its common harness.
+// This executable registers the Scriptorium suites for Node: the extension's own code and the shared
+// files it uses. The runner controls the final process status.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 
@@ -23,10 +21,14 @@ open type Scriptorium.Quill.Test
 /// test's 5-second timeout would also count every other suite's work ahead of it, and the whole suite
 /// takes about that long on CI. Cases inside one suite still start together, so a single suite must
 /// stay well under the timeout.
-/// The suites that cover the extension's own code and need nothing built beforehand.
+/// The suites that cover the extension's own code and the shared files it uses, and need nothing
+/// built beforehand.
 let private extensionSuites =
     [
         ConfigTests.tests
+        EsaignoreTests.tests
+        ScanTests.tests
+        ReportTests.tests
         ExtensionPresentationTests.tests
         GrammarTests.tests
         ModuleReportTests.tests
@@ -36,45 +38,8 @@ let private extensionSuites =
 /// The suite that needs the analysis modules built into `modules/`.
 let private moduleSuites = [ AnalysisModuleTests.tests ]
 
-/// The suites that cover the F# analyzer, which the CLI still ships.
-let private analyzerSuites =
-    [
-        SpikeTests.tests
-        CPlusPlusTests.tests
-        CSharpTests.tests
-        ErlangTests.tests
-        RustTests.tests
-        TsxTests.tests
-        AnonymousCallableTests.tests
-        NestingTests.tests
-        NestingTests.gatingTests
-        CyclomaticTests.tests
-        CognitiveTests.tests
-        CoherenceTests.tests
-        MagicNumberTests.tests
-        MagicStringTests.tests
-        InversionTests.tests
-        MatchOpportunityTests.tests
-        LogicalControlFlowTests.tests
-        OpaqueBooleanTests.tests
-        ParseDontValidateTests.tests
-        ParameterCountTests.tests
-        ParameterCountTests.configOverrideTests
-        PrimitiveObsessionTests.tests
-        ErrorShadowingTests.tests
-        RecoveryRuleTests.tests
-        SuppressionsTests.tests
-        EsaignoreTests.tests
-        ScanTests.tests
-        DetectorFixtureMatrixTests.tests
-        ReportTests.tests
-        ParsedAnalysisTests.tests
-        SyntaxErrorTests.tests
-        RuleSelectionTests.tests
-    ]
-
-/// Run the suites the first argument names: `extension`, `modules`, or `analyzer`. Without an argument
-/// every suite runs.
+/// Run the suites the first argument names: `extension` or `modules`. Without an argument every suite
+/// runs.
 ///
 /// decision: an unknown name fails the run. Running nothing and reporting success would hide a misspelled
 /// suite in CI.
@@ -82,10 +47,9 @@ let private analyzerSuites =
 let main arguments =
     let suites =
         match List.ofArray arguments with
-        | [] -> analyzerSuites @ extensionSuites @ moduleSuites
+        | [] -> extensionSuites @ moduleSuites
         | [ "extension" ] -> extensionSuites
         | [ "modules" ] -> moduleSuites
-        | [ "analyzer" ] -> analyzerSuites
         | other -> failwith ("Unknown test suite: " + String.concat " " other)
 
     runTests [ testSequenced ("Energy State Analyzer", suites) ]

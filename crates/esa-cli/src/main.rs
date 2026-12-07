@@ -1,10 +1,9 @@
 //! # esa
 //!
-//! The command line of the native Energy State Analyzer. It accepts the reference CLI's command
-//! line (`docs/cli.md`) and prints the same reports with the same exit codes, so the output parity
-//! harness can check it against the golden files (`parity/README.md`).
+//! The command line of Energy State Analyzer (`docs/cli.md`). The output parity harness pins its
+//! reports and exit codes with the golden files (`parity/README.md`).
 //!
-//! Every part of the reference command line is implemented: scanning files, directories, and
+//! It covers scanning files, directories, and
 //! `dir/**/*.ext` wildcards, comparing with a base revision (`--base-ref`), `.esaignore`, the
 //! report formats, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and every rule
 //! with its settings from flags and `.esaconfig.json`, for every language.

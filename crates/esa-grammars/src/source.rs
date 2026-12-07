@@ -66,12 +66,11 @@ impl ParsedSource {
     /// Parse `text` with `grammar`. Text with syntax errors still parses; its tree then contains
     /// error and missing nodes.
     ///
-    /// decision: the text is handed to the parser as UTF-16, not UTF-8 — `web-tree-sitter` does
-    /// the same, and with UTF-8 input the native parser recovers from syntax errors differently
-    /// (44 of 1028 broken fixture variants, and `kotlin/coherence/CohesiveValueType.kt` as
-    /// written).
-    /// tradeoff: one transcoded copy of the text per parse, in exchange for trees and columns that
-    /// equal the reference implementation's on every input checked.
+    /// decision: the text is handed to the parser as UTF-16, not UTF-8. The golden files were
+    /// first recorded from an analyzer that parsed UTF-16, and with UTF-8 input the parser
+    /// recovers from syntax errors differently (44 of 1028 broken fixture variants, and
+    /// `kotlin/coherence/CohesiveValueType.kt` as written).
+    /// tradeoff: one transcoded copy of the text per parse, in exchange for unchanged findings.
     pub fn parse(grammar: Grammar, text: &str) -> Result<Self, ParseError> {
         let mut parser = Parser::new();
         parser

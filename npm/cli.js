@@ -10,8 +10,8 @@
 // not fit the machine or cannot be fetched, and musl Linux has none, so the WebAssembly build is
 // what runs there.
 // decision: ENERGY_STATE_ANALYZER_ENGINE names the build to run, so a suspected difference
-// between them can be checked on the spot: `native` (an error when its package is absent),
-// `wasm`, or `javascript`, the earlier analyzer in dist/cli.js, kept until it is removed.
+// between them can be checked on the spot: `native` (an error when its package is absent) or
+// `wasm`.
 'use strict';
 
 const { spawnSync } = require('node:child_process');
@@ -47,15 +47,9 @@ function runNative(binary) {
 
 function main() {
   const engine = process.env[ENGINE_VARIABLE] ?? '';
-  if (!['', 'native', 'wasm', 'javascript'].includes(engine)) {
-    console.error(
-      `energy-state-analyzer: ${ENGINE_VARIABLE} must be "native", "wasm" or "javascript", not "${engine}"`
-    );
+  if (!['', 'native', 'wasm'].includes(engine)) {
+    console.error(`energy-state-analyzer: ${ENGINE_VARIABLE} must be "native" or "wasm", not "${engine}"`);
     process.exitCode = FAILURE;
-    return;
-  }
-  if (engine === 'javascript') {
-    require('../dist/cli.js');
     return;
   }
   const binary = engine === 'wasm' ? null : nativeBinary();

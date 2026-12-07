@@ -196,16 +196,16 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
-    "prepublishOnly": "./npm/build-wasm.sh && npm run bundle",
-    "fable": "rm -rf fable-out && dotnet fable src/EnergyState.fsproj --lang javascript --outDir fable-out/extension --noCache && dotnet fable cli/EnergyState.Cli.fsproj --lang javascript --outDir fable-out/cli --noCache",
+    "prepublishOnly": "./npm/build-wasm.sh",
+    "fable": "rm -rf fable-out && dotnet fable src/EnergyState.fsproj --lang javascript --outDir fable-out/extension --noCache",
     "fable-tests": "rm -rf fable-tests && dotnet fable tests/EnergyState.Tests.fsproj --lang javascript --outDir fable-tests --noCache && echo '{\"type\":\"module\"}' > fable-tests/package.json",
-    "compile": "npm run fable && webpack && chmod +x dist/cli.js",
-    "watch": "npm run compile && (dotnet fable watch src/EnergyState.fsproj --lang javascript --outDir fable-out/extension --noCache --runWatch npx webpack & dotnet fable watch cli/EnergyState.Cli.fsproj --lang javascript --outDir fable-out/cli --noCache)",
-    "bundle": "rm -rf dist && npm run fable && webpack --mode production --devtool hidden-source-map && chmod +x dist/cli.js",
+    "compile": "npm run fable && webpack",
+    "watch": "npm run compile && dotnet fable watch src/EnergyState.fsproj --lang javascript --outDir fable-out/extension --noCache --runWatch npx webpack",
+    "bundle": "rm -rf dist && npm run fable && webpack --mode production --devtool hidden-source-map",
     "package": "npm run modules && npm run bundle",
-    "lint": "dotnet fantomas src tests cli --check",
-    "format": "dotnet fantomas src tests cli",
-    "format-check": "dotnet fantomas src tests cli --check",
+    "lint": "dotnet fantomas src tests --check",
+    "format": "dotnet fantomas src tests",
+    "format-check": "dotnet fantomas src tests --check",
     "md-lint": "markdownlint .",
     "test": "npm run fable-tests && node fable-tests/Main.js",
     "test:extension": "npm run fable-tests && node fable-tests/Main.js extension",
@@ -216,14 +216,10 @@
   },
   "devDependencies": {
     "@vscode/vsce": "^4.0.0",
-    "copy-webpack-plugin": "^14.0.0",
     "license-checker": "^25.0.1",
     "markdownlint-cli": "^0.50.0",
     "ovsx": "^1.4.0",
     "webpack": "^5.75.0",
     "webpack-cli": "^7.2.2"
-  },
-  "dependencies": {
-    "web-tree-sitter": "^0.27.0"
   }
 }

@@ -107,17 +107,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: "10.x"
-
-      - name: Build the JavaScript analyzer
-        run: |
-          npm ci
-          dotnet tool restore
-          npm run compile
-
       # The runner image ships clang, which compiles the grammars' C code for WebAssembly.
       - name: Check the installed commands
         run: |

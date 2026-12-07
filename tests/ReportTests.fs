@@ -1,26 +1,22 @@
 // # ReportTests
 //
 // This suite exercises report scoring and rendering scenarios; each case describes the positive result,
-// exemption, boundary, or failure contract it protects. Tests are registered by Main.fs. Shared parsing
-// and fixture assertions live in TestUtils.fs, while named case descriptions below state the protected
-// outcomes.
+// exemption, boundary, or failure contract it protects. Tests are registered by Main.fs.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 
 module Energy.Tests.ReportTests
 
-open System.Threading.Tasks
+open Fable.Core
 
-open Scriptorium.Quill
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
-open Energy.CliRuntime
-open Energy.Core.AnalysisError
-open Energy.Core.Analyze
 open Energy.Core.Report
-open Energy.Core.ReportDiff
-open Energy.Core.ReportHuman
 open Energy.Core.Violation
+
+/// Serialize a document the way the extension's SARIF export writes it.
+[<Emit("JSON.stringify($0, null, 2)")>]
+let private stringify (value: obj) : string = jsNative
 
 /// Construct a detached finding with the supplied scenario values so presentation or suppression behavior
 /// can be tested without parsing source.
@@ -34,19 +30,11 @@ let private violation severity violationType message =
         Hotspots = []
     }
 
-/// Construct a complexity finding whose established message includes the supplied numeric score for human-
-/// report extraction tests.
-let private cyclomatic value severity =
-    violation
-        severity
-        Complexity
-        (sprintf "High cyclomatic complexity: %d. Consider breaking down this function." value)
-
 /// Run the named report scoring and rendering scenarios below; each case describes the positive result,
 /// exemption, boundary, or failure contract it protects.
 let tests =
     testList (
-        "Integration: report (summarize/diff/render)",
+        "Report summaries, rule identities, and SARIF",
         [
             test (
                 "summarizeFile scores by severity weight and tallies counts/types",
@@ -124,71 +112,6 @@ let tests =
 
                     assertThat (markdown.Contains("| a.py | 9 | 1 | 0 | 0 |")) isTrue
                     assertThat (markdown.Contains("1 with no findings, 1 with findings")) isTrue
-            )
-            test (
-                "JSON report retains actionable finding locations and messages",
-                fun _ ->
-                    let finding =
-                        { violation Medium PrimitiveObsession "Introduce a value object so swaps fail type checking." with
-                            Line = 5
-                            Column = 12
-                            Hotspots = [ { Line = 5; Weight = 3 } ]
-                        }
-
-                    let json =
-                        [
-                            {
-                                FilePath = "agents.fs"
-                                Violations = [ finding ]
-                            }
-                        ]
-                        |> Energy.CliModes.summaryJson
-                        |> Energy.CliNode.stringify
-
-                    assertThat (json.Contains("\"violations\"")) isTrue
-                    assertThat (json.Contains("\"line\": 5")) isTrue
-                    assertThat (json.Contains("\"column\": 12")) isTrue
-
-                    assertThat
-                        (json.Contains("\"message\": \"Introduce a value object so swaps fail type checking.\""))
-                        isTrue
-
-                    assertThat (json.Contains("\"hotspots\"")) isTrue
-                    assertThat (json.Contains("\"weight\": 3")) isTrue
-                    assertThat (json.Contains("\"filesScanned\": 1")) isTrue
-            )
-            test (
-                "JSON report omits clean files but keeps the scanned count",
-                fun _ ->
-                    let finding =
-                        { violation Medium PrimitiveObsession "Introduce a value object so swaps fail type checking." with
-                            Line = 5
-                            Column = 12
-                            Hotspots = []
-                        }
-
-                    let json =
-                        [
-                            {
-                                FilePath = "dirty.fs"
-                                Violations = [ finding ]
-                            }
-                            {
-                                FilePath = "clean.fs"
-                                Violations = []
-                            }
-                            {
-                                FilePath = "cleaner.py"
-                                Violations = []
-                            }
-                        ]
-                        |> Energy.CliModes.summaryJson
-                        |> Energy.CliNode.stringify
-
-                    assertThat (json.Contains("\"dirty.fs\"")) isTrue
-                    assertThat (json.Contains("clean.fs")) isFalse
-                    assertThat (json.Contains("cleaner.py")) isFalse
-                    assertThat (json.Contains("\"filesScanned\": 3")) isTrue
             )
             test (
                 "rule IDs are stable and unique across every violation type",
@@ -290,7 +213,7 @@ let tests =
                             }
                         ]
                         |> Energy.Core.ReportSarif.renderSarif
-                        |> Energy.CliNode.stringify
+                        |> stringify
 
                     assertThat (sarif.Contains("\"version\": \"2.1.0\"")) isTrue
                     assertThat (sarif.Contains("\"ruleId\": \"ESA006\"")) isTrue
@@ -307,7 +230,7 @@ let tests =
                     assertThat (sarif.Contains("Extract this literal to a named constant.")) isTrue
             )
             test (
-                "error-boundary rules retain independent CLI and SARIF identities",
+                "error-boundary rules retain independent SARIF identities",
                 fun _ ->
                     let findings =
                         [
@@ -324,99 +247,12 @@ let tests =
                             }
                         ]
 
-                    let sarif =
-                        results |> Energy.Core.ReportSarif.renderSarif |> Energy.CliNode.stringify
-
-                    let json = results |> Energy.CliModes.summaryJson |> Energy.CliNode.stringify
+                    let sarif = results |> Energy.Core.ReportSarif.renderSarif |> stringify
 
                     for kind in [ ErrorShadowing; RecoveryDominance; OversizedRecoveryBlock ] do
                         assertThat (sarif.Contains(violationRuleId kind)) isTrue
                         assertThat (sarif.Contains(violationDisplayName kind)) isTrue
                         assertThat (sarif.Contains(violationHelpUri kind)) isTrue
-                        assertThat (json.Contains(violationTypeName kind)) isTrue
-            )
-            test (
-                "diff identifies every status and renders deltas",
-                fun _ ->
-                    /// Create a file summary with the supplied path and score and zeroed counts,
-                    /// isolating diff classification.
-                    let file path score =
-                        {
-                            FilePath = path
-                            Score = score
-                            Counts = emptyCounts
-                            ByType = Map.empty
-                        }
-
-                    let entries =
-                        diffSummaries
-                            [ file "worse.py" 0; file "better.py" 9; file "same.py" 4 ]
-                            [ file "worse.py" 9; file "better.py" 0; file "same.py" 4; file "new.py" 1 ]
-
-                    let byPath = entries |> List.map (fun entry -> entry.FilePath, entry) |> Map.ofList
-                    assertThat (Map.find "worse.py" byPath).Status (isEqualTo Worsened)
-                    assertThat (Map.find "better.py" byPath).Status (isEqualTo Improved)
-                    assertThat (Map.find "same.py" byPath).Status (isEqualTo Unchanged)
-                    assertThat (Map.find "new.py" byPath).Status (isEqualTo New)
-                    let markdown = renderDiffMarkdown entries "origin/main"
-                    assertThat (markdown.Contains("| worse.py | 0 | 9 | +9 | 🔴 worsened |")) isTrue
-            )
-            test (
-                "human report preserves complexity scores, fallback scores, and worst-first ordering",
-                fun _ ->
-                    let report =
-                        renderHumanReport
-                            [
-                                {
-                                    FilePath = "mild.py"
-                                    Violations = [ cyclomatic 15 Medium ]
-                                }
-                                {
-                                    FilePath = "severe.py"
-                                    Violations = [ cyclomatic 60 High ]
-                                }
-                                {
-                                    FilePath = "pattern.py"
-                                    Violations = [ violation High Coherence "test" ]
-                                }
-                                {
-                                    FilePath = "clean.py"
-                                    Violations = []
-                                }
-                            ]
-
-                    assertThat (report.Contains("4 files scanned** — 1 with no findings, 3 flagged")) isTrue
-                    assertThat (report.Contains("## severe.py — Critical (score 9.1)")) isTrue
-                    assertThat (report.Contains("## pattern.py — High (score 7.5)")) isTrue
-
-                    assertThat
-                        (report.IndexOf("## severe.py", System.StringComparison.Ordinal) <
-                            report.IndexOf("## mild.py", System.StringComparison.Ordinal))
-                        isTrue
-
-                    assertThat (report.Contains("**Repo score: 9.1 (Critical)**")) isTrue
-            )
-            test (
-                "complexity scores retain documented boundaries",
-                fun _ ->
-                    assertThat (complexityToScore 10) (isEqualTo 3.9)
-                    assertThat (complexityToScore 20) (isEqualTo 6.9)
-                    assertThat (classifyComplexityScore 34) (isEqualTo HighRisk)
-                    assertThat (classifyComplexityScore 60) (isEqualTo Critical)
-            )
-            testAsync (
-                "unsupported CLI input becomes a typed analysis error",
-                fun _ ->
-                    toAsync (
-                        task {
-                            // Fully qualified — this file sits at the coherence detector's 10-import
-                            // threshold, and Paths is needed at exactly this one call site.
-                            let! result =
-                                analyzeFile (Energy.Core.Paths.Path "unsupported.txt") "" defaultThresholds
-
-                            assertThat result (isEqualTo (Error(UnsupportedLanguage "unsupported.txt")))
-                        }
-                    )
             )
         ]
     )

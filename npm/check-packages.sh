@@ -4,13 +4,12 @@
 #
 #   npm/check-packages.sh
 #
-# Expects `npm run compile` to have built dist/cli.js. Builds the native analyzer for this
+# Builds the native analyzer for this
 # machine and the WebAssembly build, packs the platform package and the main package, and
 # installs the tarballs into scratch projects. The main tarball is left in target/npm-check/.
 #
 # invariant: with the platform package the command runs the native analyzer; without it the
-# WebAssembly build; both print the same report as the JavaScript analyzer, and the exit code
-# passes through.
+# WebAssembly build; both print the same report, and the exit code passes through.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -75,9 +74,9 @@ run "$work/without" "$sample" --config strict.json > "$work/fallback.json" || fa
 cmp -s "$work/native.json" "$work/fallback.json" || fail "the native and WebAssembly reports differ"
 [ "$native_status" -eq 1 ] || fail "the native command exited $native_status, expected 1 for findings"
 [ "$fallback_status" -eq 1 ] || fail "the WebAssembly command exited $fallback_status, expected 1 for findings"
-ENERGY_STATE_ANALYZER_ENGINE=javascript run "$work/with" "$sample" --config "$work/strict.json" \
+ENERGY_STATE_ANALYZER_ENGINE=wasm run "$work/with" "$sample" --config "$work/strict.json" \
   > "$work/forced.json" || true
-cmp -s "$work/forced.json" "$work/native.json" || fail "forcing the JavaScript analyzer changed the report"
+cmp -s "$work/forced.json" "$work/native.json" || fail "forcing the WebAssembly build changed the report"
 
 optional="$(tar -xzOf "$main_tarball" package/package.json | node -p "Object.keys(JSON.parse(require('fs').readFileSync(0)).optionalDependencies).length")"
 [ "$optional" -eq 6 ] || fail "the packed main package names $optional platform packages, expected 6"
@@ -85,4 +84,4 @@ optional="$(tar -xzOf "$main_tarball" package/package.json | node -p "Object.key
 mkdir -p target/npm-check
 cp "$main_tarball" target/npm-check/
 
-echo "check-packages: the native, WebAssembly, and JavaScript commands agree ($target)"
+echo "check-packages: the native and WebAssembly commands agree ($target)"

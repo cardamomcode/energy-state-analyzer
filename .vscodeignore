@@ -3,7 +3,6 @@
 node_modules/**
 src/**
 tests/**
-cli/**
 fable-out/**
 fable-tests/**
 .gitignore
@@ -24,10 +23,6 @@ RELEASING.md
 Justfile
 .npmignore
 
-# The extension analyzes through the modules in modules/; the grammar files serve the npm CLI.
-# Their license and notice files stay, because the modules are built from the same grammars.
-grammars/*.wasm
-
 # Local analysis artifacts and contributor tooling are not package contents.
 .probe/**
 fsharp-analyzer-reports/**
@@ -47,10 +42,8 @@ target/**
 Cargo.toml
 Cargo.lock
 
-# The command-line analyzer and its parser runtime ship in the npm package, not in the extension.
-dist/cli.js
+# The command-line analyzer ships in the npm package, not in the extension.
 npm/**
-dist/*.wasm
 action.yml
 
 # Local files and contributor tooling. out/ is where the TypeScript build once wrote; a checkout
@@ -58,5 +51,3 @@ action.yml
 out/**
 *.log
 .esaignore
-.lean-out/**
-lean-toolchain

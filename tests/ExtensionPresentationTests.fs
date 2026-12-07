@@ -1,9 +1,7 @@
 // # ExtensionPresentationTests
 //
 // This suite exercises pure editor presentation scenarios; each case describes the positive result,
-// exemption, boundary, or failure contract it protects. Tests are registered by Main.fs. Shared parsing
-// and fixture assertions live in TestUtils.fs, while named case descriptions below state the protected
-// outcomes.
+// exemption, boundary, or failure contract it protects. Tests are registered by Main.fs.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 

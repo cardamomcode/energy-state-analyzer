@@ -1,0 +1,1043 @@
+$ esa . --report human
+exit code 1
+--- standard error ---
+--- standard output ---
+# Energy State Report
+
+## Score legend
+
+_Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss/v3.1/specification-document#t5) to communicate the seriousness of analyzer findings. These are code complexity and maintainability scores, not security vulnerability scores._
+
+| Score | Severity | Meaning and action | Cyclomatic/cognitive input |
+| --- | --- | --- | --- |
+| 0.0 | None | No violations found | — |
+| 0.1–3.9 | Low | Relatively simple; keep changes small and verify behavior | 1–10 |
+| 4.0–6.9 | Medium | Becoming harder to understand and test; simplify branching or nesting | 11–20 |
+| 7.0–8.9 | High | Complex and difficult to verify; separate responsibilities and test decisions independently | 21–50 |
+| 9.0–10.0 | Critical | Extremely complex; restructure into smaller, independently understandable and testable units | 50+ |
+
+_Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
+
+**263 files scanned** — 72 with no findings, 191 flagged
+
+## python/anonymous_callable_analysis.py — Critical (score 10.0)
+
+- **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 4 functions score 136, 66, 28, 21 (worst: 136) — score 10.0 (Critical): extremely complex; restructure into smaller, independently understandable and testable units.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## fsharp/AnonymousCallableAnalysis.fs — High (score 7.9)
+
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 48 findings (48 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 3 functions score 35, 20, 17 (worst: 35) — score 7.9 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 4 findings (1 high, 3 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## fsharp/CognitiveComplexity.fs — High (score 7.9)
+
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 35, 20 (worst: 35) — score 7.9 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 4 findings (1 high, 3 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## fsharp/Nesting.fs — High (score 7.9)
+
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 35, 20 (worst: 35) — score 7.9 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/parameter_count.cpp — High (score 7.5)
+
+- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## cpp/recovery_rules.cpp — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+- **Recovery Dominance**: 4 findings (2 high, 2 medium) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 1 finding (1 medium) — an individual handler or cleanup body exceeding the configured line limit.
+
+## csharp/FlagArgument.cs — High (score 7.5)
+
+- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## csharp/Inversion.cs — High (score 7.5)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## csharp/MagicString.cs — High (score 7.5)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## csharp/MatchOpportunity.cs — High (score 7.5)
+
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 10 findings (10 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## csharp/ParameterCount.cs — High (score 7.5)
+
+- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## csharp/RecoveryRules.cs — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+- **Recovery Dominance**: 4 findings (2 high, 2 medium) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 2 findings (2 medium) — an individual handler or cleanup body exceeding the configured line limit.
+
+## erlang/ErrorBoundary.erl — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+- **Recovery Dominance**: 1 finding (1 high) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 1 finding (1 medium) — an individual handler or cleanup body exceeding the configured line limit.
+
+## fsharp/ParameterCount.fs — High (score 7.5)
+
+- **Primitive obsession**: 19 findings (19 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## fsharp/RecoveryRules.fs — High (score 7.5)
+
+- **Broad Protected Scope**: 2 findings (2 high) — an overly broad protected try region.
+- **Recovery Dominance**: 5 findings (3 high, 2 medium) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 2 findings (2 medium) — an individual handler or cleanup body exceeding the configured line limit.
+- **File coherence**: 2 findings (1 high, 1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/ParameterCount.kt — High (score 7.5)
+
+- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## kotlin/RecoveryRules.kt — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+- **Recovery Dominance**: 4 findings (2 high, 2 medium) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 2 findings (2 medium) — an individual handler or cleanup body exceeding the configured line limit.
+
+## python/coherence/typed_grab_bag.py — High (score 7.5)
+
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/wide_fan_out.py — High (score 7.5)
+
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/error_shadowing_recovery_heavy.py — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+- **Recovery Dominance**: 1 finding (1 medium) — recovery/cleanup policy that dominates a function.
+
+## python/parameter_count.py — High (score 7.5)
+
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## python/recovery_rules.py — High (score 7.5)
+
+- **Broad Protected Scope**: 2 findings (1 high, 1 medium) — an overly broad protected try region.
+- **Recovery Dominance**: 7 findings (3 high, 4 medium) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 10 findings (10 medium) — an individual handler or cleanup body exceeding the configured line limit.
+- **File coherence**: 2 findings (1 high, 1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/coherence/flat_module.rs — High (score 7.5)
+
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/parameterCount.ts — High (score 7.5)
+
+- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## typescript/recovery_rules.ts — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+- **Recovery Dominance**: 4 findings (2 high, 2 medium) — recovery/cleanup policy that dominates a function.
+- **Oversized Recovery Block**: 2 findings (2 medium) — an individual handler or cleanup body exceeding the configured line limit.
+
+## cpp/anonymous_callable_analysis.cpp — High (score 7.4)
+
+- **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/cognitive_complexity.cpp — High (score 7.4)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 28, 21 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/nesting.cpp — High (score 7.4)
+
+- **Inversion opportunities**: 3 findings (3 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 28 — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## csharp/AnonymousCallableAnalysis.cs — High (score 7.4)
+
+- **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+- **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## csharp/CognitiveComplexity.cs — High (score 7.4)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 28, 21 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## csharp/Nesting.cs — High (score 7.4)
+
+- **Inversion opportunities**: 3 findings (3 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 28 — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## erlang/Anonymous.erl — High (score 7.4)
+
+- **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Cognitive complexity**: 2 functions score 27, 21 (worst: 27) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 2 findings (2 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## kotlin/AnonymousCallableAnalysis.kt — High (score 7.4)
+
+- **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## kotlin/CognitiveComplexity.kt — High (score 7.4)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 28, 21 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## kotlin/Nesting.kt — High (score 7.4)
+
+- **Inversion opportunities**: 3 findings (3 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 28 — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## python/cognitive_complexity.py — High (score 7.4)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 28, 21 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## python/nesting.py — High (score 7.4)
+
+- **Inversion opportunities**: 3 findings (3 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 28 — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## typescript/anonymousCallableAnalysis.ts — High (score 7.4)
+
+- **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## typescript/cognitiveComplexity.ts — High (score 7.4)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 2 functions score 28, 21 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## typescript/nesting.ts — High (score 7.4)
+
+- **Inversion opportunities**: 3 findings (3 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 28 — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## erlang/ControlFlow.erl — High (score 7.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 21 — score 7.0 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 2 findings (2 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## rust/adapter.rs — High (score 7.0)
+
+- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Logical operator as control flow**: 1 finding (1 low) — &&/|| used to hide an if statement.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Parameter count**: 4 findings (4 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 26 findings (26 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 21 — score 7.0 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
+- **Cyclomatic complexity**: 1 function scores 11 — score 4.2 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 2 findings (2 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/cyclomatic_complexity.cpp — Medium (score 6.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 23 findings (23 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 16 — score 5.7 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 19 findings (15 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## csharp/CyclomaticComplexity.cs — Medium (score 6.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 23 findings (23 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 16 — score 5.7 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 19 findings (15 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## fsharp/CyclomaticComplexity.fs — Medium (score 6.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 23 findings (23 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 17 — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## kotlin/CyclomaticComplexity.kt — Medium (score 6.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 23 findings (23 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 16 — score 5.7 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 19 findings (15 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## python/cyclomatic_complexity.py — Medium (score 6.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 23 findings (23 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 16 — score 5.7 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## typescript/cyclomaticComplexity.ts — Medium (score 6.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 23 findings (23 low) — unnamed literals standing in for a value that deserves a name.
+- **Cognitive complexity**: 1 function scores 16 — score 5.7 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
+- **Nesting depth**: 19 findings (15 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/cognitive_rules.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 20 findings (20 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+
+## cpp/coherence/clean.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## cpp/coherence/entropy_dump.cpp — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## cpp/coherence/god_class.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## cpp/coherence/many_imports.cpp — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## cpp/coherence/many_large_functions.cpp — Medium (score 5.0)
+
+- **Magic values**: 114 findings (114 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## cpp/coherence/unrelated_classes.cpp — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## cpp/inversion.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## cpp/inversion_feedback.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 15 findings (15 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 6 findings (6 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/magic_string.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+
+## cpp/parse_dont_validate.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 11 findings (11 low) — a checked property that is not preserved in the returned type.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## cpp/primitive_obsession.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## csharp/CognitiveRules.cs — Medium (score 5.0)
+
+- **Primitive obsession**: 23 findings (23 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+
+## csharp/InversionFeedback.cs — Medium (score 5.0)
+
+- **Primitive obsession**: 15 findings (15 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 6 findings (6 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## csharp/ParseDontValidate.cs — Medium (score 5.0)
+
+- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 12 findings (12 low) — a checked property that is not preserved in the returned type.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## csharp/PrimitiveObsession.cs — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (1 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## erlang/Adapter.erl — Medium (score 5.0)
+
+- **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
+## erlang/Attributes.erl — Medium (score 5.0)
+
+- **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## erlang/ParseDontValidate.erl — Medium (score 5.0)
+
+- **Parse, don't validate**: 10 findings (10 low) — a checked property that is not preserved in the returned type.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## fsharp/CognitiveRules.fs — Medium (score 5.0)
+
+- **Primitive obsession**: 19 findings (19 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## fsharp/Inversion.fs — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## fsharp/MagicString.fs — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/ParseDontValidate.fs — Medium (score 5.0)
+
+- **Primitive obsession**: 10 findings (10 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 14 findings (14 low) — a checked property that is not preserved in the returned type.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/PrimitiveObsession.fs — Medium (score 5.0)
+
+- **Primitive obsession**: 7 findings (4 medium, 3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 9 findings (9 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/coherence/EntropyDump.fs — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## fsharp/coherence/FlatModule.fs — Medium (score 5.0)
+
+- **Magic values**: 20 findings (20 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## fsharp/coherence/ManyImports.fs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## fsharp/coherence/ManyLargeFunctions.fs — Medium (score 5.0)
+
+- **Magic values**: 114 findings (114 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## fsharp/coherence/SiblingImports.fs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/CognitiveRules.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 25 findings (25 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+
+## kotlin/Inversion.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 3 findings (3 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/InversionFeedback.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 15 findings (15 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 6 findings (6 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## kotlin/MagicString.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/PrimitiveObsession.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/coherence/Clean.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## kotlin/coherence/EntropyDump.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/coherence/GodClass.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/coherence/ManyImports.kt — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/coherence/ManyLargeFunctions.kt — Medium (score 5.0)
+
+- **Magic values**: 114 findings (114 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/coherence/MemberFanOut.kt — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/coherence/UnrelatedClasses.kt — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/parseDontValidate.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 13 findings (13 low) — a checked property that is not preserved in the returned type.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/cognitive_rules.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/absolute/__init__.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/active/__init__.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/entropy_dump.py — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/god_class.py — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/implicit/__init__.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/import_anchor.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/many_imports.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/many_large_functions.py — Medium (score 5.0)
+
+- **Magic values**: 114 findings (114 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/member_fan_out.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/narrow_imports.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/overloads.py — Medium (score 5.0)
+
+- **Parameter count**: 3 findings (3 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## python/coherence/pipeline_checks.py — Medium (score 5.0)
+
+- **Magic values**: 119 findings (119 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 2 findings (2 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/two_groups.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/two_import_signals.py — Medium (score 5.0)
+
+- **File coherence**: 2 findings (2 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/unrelated_classes.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/coherence/wildcard_import.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/inversion.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/inversion_feedback.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 6 findings (6 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## python/parse_dont_validate.py — Medium (score 5.0)
+
+- **Primitive obsession**: 9 findings (9 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 12 findings (12 low) — a checked property that is not preserved in the returned type.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/primitive_obsession.py — Medium (score 5.0)
+
+- **Primitive obsession**: 6 findings (4 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/recovery_boundaries.py — Medium (score 5.0)
+
+- **Recovery Dominance**: 2 findings (2 medium) — recovery/cleanup policy that dominates a function.
+
+## python/suppressions.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 5 findings (5 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Nesting depth**: 2 findings (2 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+- **Suppression directives**: 4 findings (4 low) — an esa-ignore comment that names an unknown violation type, or no longer matches any violation.
+
+## python/suppressions_file.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+
+## python/syntax_error.py — Medium (score 5.0)
+
+- **Syntax errors**: 1 finding (1 low) — a file the parser could not read completely, so its other findings may be incomplete.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## rust/coherence/active/mod.rs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/coherence/inline_test_imports.rs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/coherence/private/mod.rs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/explicit_imports.rs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/imports.rs — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/parse_dont_validate.rs — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (1 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 5 findings (5 low) — a checked property that is not preserved in the returned type.
+
+## typescript/cognitiveRules.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 27 findings (27 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+
+## typescript/coherence/active/index.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/clean.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## typescript/coherence/entropyDump.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/godClass.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/inlineTypeSpecifiers/index.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/manyImports.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/manyLargeFunctions.ts — Medium (score 5.0)
+
+- **Magic values**: 114 findings (114 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/memberFanOut.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/narrowImports.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/typeOnly/index.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/typeOnlyFanOut/index.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/typeOnlyRequire/index.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/coherence/unrelatedClasses.ts — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/inversion.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/inversionFeedback.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 15 findings (15 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 6 findings (6 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## typescript/magicString.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/parseDontValidate.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Parse, don't validate**: 13 findings (13 low) — a checked property that is not preserved in the returned type.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## typescript/primitiveObsession.ts — Medium (score 5.0)
+
+- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## tsx/components.tsx — Medium (score 4.5)
+
+- **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
+- **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## cpp/coherence/doc_comment_boundary.cpp — Low (score 2.0)
+
+- **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
+
+## cpp/flag_argument.cpp — Low (score 2.0)
+
+- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## cpp/logical_control_flow.cpp — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Logical operator as control flow**: 2 findings (2 low) — &&/|| used to hide an if statement.
+
+## cpp/magic_number.cpp — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## cpp/match_opportunity.cpp — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 9 findings (9 low) — unnamed literals standing in for a value that deserves a name.
+
+## cpp/opaque_boolean.cpp — Low (score 2.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+
+## csharp/Adapter.cs — Low (score 2.0)
+
+- **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## csharp/LogicalControlFlow.cs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## csharp/MagicNumber.cs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## csharp/OpaqueBoolean.cs — Low (score 2.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+
+## erlang/FlowForms.erl — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## erlang/MagicString.erl — Low (score 2.0)
+
+- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+
+## erlang/Primitive.erl — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/ErrorShadowing.fs — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/FlagArgument.fs — Low (score 2.0)
+
+- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## fsharp/LogicalControlFlow.fs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## fsharp/MagicNumber.fs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/MatchOpportunity.fs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/OpaqueBoolean.fs — Low (score 2.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+
+## fsharp/coherence/DocCommentBoundary.fs — Low (score 2.0)
+
+- **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/coherence/NestedModules.fs — Low (score 2.0)
+
+- **Magic values**: 20 findings (20 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/FlagArgument.kt — Low (score 2.0)
+
+- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## kotlin/LogicalControlFlow.kt — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## kotlin/MagicNumber.kt — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/MatchOpportunity.kt — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/OpaqueBoolean.kt — Low (score 2.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+
+## kotlin/coherence/CohesiveValueType.kt — Low (score 2.0)
+
+- **Syntax errors**: 1 finding (1 low) — a file the parser could not read completely, so its other findings may be incomplete.
+
+## kotlin/coherence/DocCommentBoundary.kt — Low (score 2.0)
+
+- **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/coherence/doc_comment_boundary.py — Low (score 2.0)
+
+- **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/error_shadowing.py — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/flag_argument.py — Low (score 2.0)
+
+- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## python/logical_control_flow.py — Low (score 2.0)
+
+- **Logical operator as control flow**: 2 findings (2 low) — &&/|| used to hide an if statement.
+
+## python/magic_number.py — Low (score 2.0)
+
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/magic_string.py — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Opaque boolean literals**: 2 findings (2 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/match_opportunity.py — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/opaque_boolean.py — Low (score 2.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+
+## python/syntax_error_unrecovered.py — Low (score 2.0)
+
+- **Syntax errors**: 1 finding (1 low) — a file the parser could not read completely, so its other findings may be incomplete.
+
+## rust/cognitive_rules.rs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## rust/constants.rs — Low (score 2.0)
+
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
+
+## rust/cyclomatic_branches.rs — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## rust/flag_argument.rs — Low (score 2.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## rust/magic_string.rs — Low (score 2.0)
+
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## tsx/magicNumbers.tsx — Low (score 2.0)
+
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/anonymousMagicNumbers.ts — Low (score 2.0)
+
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/coherence/docCommentBoundary.ts — Low (score 2.0)
+
+- **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/flagArgument.ts — Low (score 2.0)
+
+- **Primitive obsession**: 3 findings (3 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## typescript/logicalControlFlow.ts — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Logical operator as control flow**: 2 findings (2 low) — &&/|| used to hide an if statement.
+
+## typescript/magicNumber.ts — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/matchOpportunity.ts — Low (score 2.0)
+
+- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/opaqueBoolean.ts — Low (score 2.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+
+## Total evaluation
+
+**Repo score: 10.0 (Critical)** — driven by the worst file in the scan, `python/anonymous_callable_analysis.py` (extremely complex; restructure into smaller, independently understandable and testable units).
+
+This is the _maximum_ file score, not an average across files — see the note at the top of this report for why an average would hide the file most worth fixing.
+
+| Risk | Files |
+| --- | --- |
+| None | 72 |
+| Low | 50 |
+| Medium | 99 |
+| High | 41 |
+| Critical | 1 |
+
+**3095 total findings** (156 high, 723 medium, 2216 low) — breadth of issues across the scan, independent of peak severity.
