@@ -56,20 +56,26 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
     (role, name)
 }
 
-/// Whether a node's direct children include one spelled `word`.
-fn has_child_spelled(node: Node, word: &str, parsed: &ParsedSource) -> bool {
-    children(node)
-        .into_iter()
-        .any(|child| parsed.text_of(child) == word)
+/// Whether a node's direct children include the modifier `keyword`.
+///
+/// invariant: a modifier is a `modifier` node that holds one keyword token, whose kind is its
+/// spelling. The tree is asked, and no text is compared.
+fn has_modifier(node: Node, keyword: &str) -> bool {
+    children(node).into_iter().any(|child| {
+        child.kind() == "modifier"
+            && children(child)
+                .into_iter()
+                .any(|token| token.kind() == keyword)
+    })
 }
 
 /// Whether a callable, or a declaration it sits in below the nearest type body, is `static`.
 ///
 /// invariant: the search goes outward from the callable and stops at the first declaration list,
 /// which is itself still tested.
-pub fn is_static_method(node: Node, parsed: &ParsedSource) -> bool {
+pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     for candidate in std::iter::successors(Some(node), |candidate| candidate.parent()) {
-        if has_child_spelled(candidate, STATIC, parsed) {
+        if has_modifier(candidate, STATIC) {
             return true;
         }
         if candidate.kind() == DECLARATION_LIST {
@@ -80,8 +86,8 @@ pub fn is_static_method(node: Node, parsed: &ParsedSource) -> bool {
 }
 
 /// Whether a node is a `const` field declaration.
-pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
-    node.kind() == FIELD_DECLARATION && has_child_spelled(node, CONST, parsed)
+pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
+    node.kind() == FIELD_DECLARATION && has_modifier(node, CONST)
 }
 
 /// What a `using` directive brings in: the namespace its last named child spells, as a module.
@@ -199,6 +205,14 @@ mod tests {
             is_static_method(first(&parsed, kind), &parsed)
         };
 
+        assert!(is_static(
+            "class C { public /* shared */ static async void M() {} }",
+            "method_declaration"
+        ));
+        assert!(!is_static(
+            "class C { void M() { var word = \"static\"; } }",
+            "method_declaration"
+        ));
         assert!(is_static(
             "class C { static void M() {} }",
             "method_declaration"
