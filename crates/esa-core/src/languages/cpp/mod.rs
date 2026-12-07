@@ -15,7 +15,7 @@ use self::structure::{
     is_explicit_constant, is_static_method,
 };
 use self::validation::{
-    boolean_literal_polarity, guarded_validation, return_type, typed_parameter,
+    boolean_literal_polarity, guarded_validation, return_type, typed_parameter, value_type,
 };
 use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
@@ -159,7 +159,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "unsigned short int",
         "wchar_t",
     ],
-    value_type: |stated| stated,
+    value_type,
     distinct_type_advice: "a small value type (for example, a struct or enum class)",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {

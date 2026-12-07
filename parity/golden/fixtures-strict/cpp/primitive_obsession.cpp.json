@@ -1,9 +1,9 @@
 {
   "filePath": "cpp/primitive_obsession.cpp",
-  "score": 107,
+  "score": 127,
   "counts": {
     "low": 2,
-    "medium": 15,
+    "medium": 20,
     "high": 5
   },
   "byType": {
@@ -11,8 +11,8 @@
     "complexity": 4,
     "magic": 1,
     "nesting": 2,
-    "parameters": 7,
-    "primitive-obsession": 4
+    "parameters": 10,
+    "primitive-obsession": 6
   },
   "violations": [
     {
@@ -45,6 +45,22 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 35,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: const std::string&' and 'last: const std::string&' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 53,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'width: int' and 'height: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -101,6 +117,30 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 48,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 53,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
       "hotspots": []
     },
     {

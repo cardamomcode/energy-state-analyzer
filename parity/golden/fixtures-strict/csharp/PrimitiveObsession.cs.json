@@ -1,17 +1,18 @@
 {
   "filePath": "csharp/PrimitiveObsession.cs",
-  "score": 48,
+  "score": 86,
   "counts": {
     "low": 2,
-    "medium": 7,
-    "high": 2
+    "medium": 12,
+    "high": 4
   },
   "byType": {
-    "cognitive": 2,
-    "complexity": 2,
+    "cognitive": 3,
+    "coherence": 1,
+    "complexity": 3,
     "magic": 1,
-    "parameters": 4,
-    "primitive-obsession": 2
+    "parameters": 7,
+    "primitive-obsession": 3
   },
   "violations": [
     {
@@ -28,6 +29,14 @@
       "type": "primitive-obsession",
       "severity": "low",
       "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 57,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'prefix: string' and 'suffix: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -63,11 +72,43 @@
       "hotspots": []
     },
     {
+      "line": 34,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 19,
       "column": 39,
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 5 classes in one file split into 5 unrelated groups: {CleanPrimitiveExamples} vs {SwapRiskExamples} vs {StringlyTypedExamples} vs {InequalityChecks} vs {ExtensionMethods}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     },
     {
@@ -104,6 +145,19 @@
         },
         {
           "line": 28,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 40,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 40,
           "weight": 1
         }
       ]
@@ -147,6 +201,19 @@
         {
           "line": 28,
           "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 40,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 40,
+          "weight": 1
         }
       ]
     }

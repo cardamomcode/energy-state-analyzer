@@ -128,6 +128,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     Some(TypedParameter {
         name: parsed.text_of(name),
         type_name: parsed.text_of(stated),
+        is_receiver: false,
     })
 }
 

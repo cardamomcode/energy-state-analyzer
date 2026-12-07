@@ -84,8 +84,25 @@ fn carries_narrowing(function: Node, condition: Option<Node>, parsed: &ParsedSou
         })
 }
 
+/// The modifier that makes a parameter the receiver of an extension method.
+const THIS: &str = "this";
+const MODIFIER: &str = "modifier";
+
+/// Whether a parameter is the receiver of an extension method: `this string text`.
+///
+/// tradeoff: the grammar gives a parameter's modifier a `modifier` node without a token below
+/// it, so the keyword is read from the node's text; a declaration's modifier holds a token.
+fn is_extension_receiver(parameter: Node, parsed: &ParsedSource) -> bool {
+    named_children(parameter)
+        .into_iter()
+        .any(|part| part.kind() == MODIFIER && parsed.text_of(part) == THIS)
+}
+
 /// The name and type of a parameter, read from its `name` and `type` fields, so an attribute
 /// list (`[NotNull] string s`) or a modifier (`ref int x`, `this T self`) in front is neither.
+///
+/// invariant: the `this` parameter of an extension method is the receiver; a call writes it in
+/// front of the dot.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
     if node.kind() != PARAMETER {
         return None;
@@ -93,6 +110,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     Some(TypedParameter {
         name: parsed.text_of(node.child_by_field_name("name")?),
         type_name: parsed.text_of(node.child_by_field_name("type")?),
+        is_receiver: is_extension_receiver(node, parsed),
     })
 }
 
@@ -104,7 +122,7 @@ pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
     }
     named_children(function)
         .into_iter()
-        .find(|part| !matches!(part.kind(), "modifier" | ATTRIBUTE_LIST))
+        .find(|part| !matches!(part.kind(), MODIFIER | ATTRIBUTE_LIST))
         .map(|stated| parsed.text_of(stated))
 }
 

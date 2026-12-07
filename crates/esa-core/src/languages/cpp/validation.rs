@@ -23,6 +23,23 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     preserves_checked_information: |_, _, _| false,
 };
 
+/// What a reference in front of a value adds to its type: the `const` before and the `&` or `&&`
+/// after.
+const CONST_PREFIX: &str = "const ";
+const REFERENCE: char = '&';
+
+/// The type of the value behind a reference: `const std::string&` is a `std::string`.
+///
+/// decision: a reference to a primitive is that primitive, as a Rust borrow is. A pointer is
+/// not: what it points at may be one value or many.
+pub fn value_type(stated: &str) -> &str {
+    let referenced = stated.trim_end_matches(REFERENCE);
+    if referenced.len() == stated.len() {
+        return stated;
+    }
+    referenced.trim_start_matches(CONST_PREFIX)
+}
+
 /// The polarity of a `true` or `false` literal; `None` for any other node.
 pub fn boolean_literal_polarity(node: Node) -> Option<BooleanLiteralPolarity> {
     match node.kind() {
@@ -32,10 +49,16 @@ pub fn boolean_literal_polarity(node: Node) -> Option<BooleanLiteralPolarity> {
     }
 }
 
+const TYPE_QUALIFIER: &str = "type_qualifier";
+
 /// The name and type of a parameter that has both a type and a declarator among its children.
 ///
 /// decision: what the declarator adds around the name stays in the type, with whitespace
 /// removed, so `int` and `int*` are different types and are not reported as interchangeable.
+/// decision: a qualifier is part of the type when the parameter is a pointer or a reference, and
+/// is written in front whichever side of the type it stands on: `const T&` and `T&` are an input
+/// and an output, and no call can swap them unnoticed. On a parameter passed by value a
+/// qualifier says nothing to the caller, so `const int a` has the type `int`.
 /// invariant: only the name itself is left out. The same text elsewhere in the declarator, as in
 /// the array size of `int n[n_max]`, stays.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
@@ -51,9 +74,15 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
             _ => None,
         })
         .collect();
+    let qualifiers: String = parts
+        .iter()
+        .filter(|part| part.kind() == TYPE_QUALIFIER && !shape.is_empty())
+        .map(|qualifier| parsed.text_of(*qualifier) + " ")
+        .collect();
     Some(TypedParameter {
-        type_name: parsed.text_of(*stated) + &shape,
+        type_name: qualifiers + &parsed.text_of(*stated) + &shape,
         name: parsed.text_of(name),
+        is_receiver: false,
     })
 }
 
@@ -122,11 +151,33 @@ mod tests {
             [
                 "int a",
                 "int* b",
-                "std::string& c",
+                "const std::string& c",
                 "char[4] d",
                 "unsigned long e"
             ]
         );
+    }
+
+    #[test]
+    fn a_qualifier_is_part_of_a_pointer_or_reference_type_and_not_of_a_value() {
+        assert_eq!(
+            parameters("void f(const int a, const S &b, S const &c, const char *d, S &e) {}"),
+            ["int a", "const S& b", "const S& c", "const char* d", "S& e"]
+        );
+    }
+
+    #[test]
+    fn the_value_behind_a_reference_is_its_type_and_a_pointer_is_its_own() {
+        let expected = [
+            ("const std::string&", "std::string"),
+            ("std::string&", "std::string"),
+            ("int&&", "int"),
+            ("const char*", "const char*"),
+            ("int", "int"),
+        ];
+        for (stated, value) in expected {
+            assert_eq!(value_type(stated), value, "{stated}");
+        }
     }
 
     #[test]

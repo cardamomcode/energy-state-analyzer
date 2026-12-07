@@ -66,6 +66,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     Some(TypedParameter {
         name: parsed.text_of(name),
         type_name: annotated_type(node, parsed)?,
+        is_receiver: false,
     })
 }
 

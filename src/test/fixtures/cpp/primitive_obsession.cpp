@@ -39,3 +39,18 @@ bool flaggedNonAdjacentBooleanBlindness(bool compress, std::string name, bool no
 int cleanInequalityChecks(std::string status) {
     return status != "draft" && status != "review" && status != "final" ? 1 : 0;
 }
+
+// flagged — primitive obsession (swap risk): a reference to a primitive is that primitive
+std::size_t flaggedConstReferences(const std::string& first, const std::string& last) {
+    return first.size() + last.size();
+}
+
+// clean — not flagged by primitive obsession: an input and an output reference are different types
+void cleanInputAndOutput(const std::string& source, std::string& target) {
+    target = source;
+}
+
+// flagged — primitive obsession (swap risk): const on a value says nothing to the caller
+int flaggedConstValue(const int width, int height) {
+    return width * height;
+}

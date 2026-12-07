@@ -163,6 +163,9 @@ pub struct FunctionHead<'tree> {
 pub struct TypedParameter {
     pub name: String,
     pub type_name: String,
+    /// Whether a call writes this argument in front of the callee and not in the argument list,
+    /// as with the `this` parameter of a C# extension method.
+    pub is_receiver: bool,
 }
 
 /// Whether a boolean literal is `true` or `false`.

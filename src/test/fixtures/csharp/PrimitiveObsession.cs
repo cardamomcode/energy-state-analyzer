@@ -28,3 +28,15 @@ class InequalityChecks
     static int CleanInequalityChecks(string status) =>
         status != "draft" && status != "review" && status != "final" ? 1 : 0;
 }
+
+static class ExtensionMethods
+{
+    // clean — not flagged by primitive obsession: a call writes the receiver in front of the dot
+    static string CleanExtensionReceiver(this string text, string suffix) => text + suffix;
+
+    // flagged — primitive obsession (swap risk): the two arguments after the receiver are a pair
+    static string FlaggedAfterReceiver(this string text, string prefix, string suffix) => prefix + text + suffix;
+
+    // clean — not flagged by primitive obsession: a boolean receiver is not a positional boolean
+    static bool CleanBooleanReceiver(this bool enabled, bool forced) => enabled || forced;
+}
