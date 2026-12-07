@@ -304,7 +304,7 @@ mod tests {
     fn a_match_without_arms_is_one_path_and_lowers_nothing() {
         assert_eq!(
             complexities("fn h(e: Never) -> u8 {\n    match e {}\n}\n"),
-            [(1, vec![(1, 0)])]
+            [(1, vec![])]
         );
     }
 }

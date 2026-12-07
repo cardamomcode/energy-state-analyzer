@@ -125,7 +125,7 @@ SARIF 2.1.0 is the format to pick when the consumer is an editor or a code-scann
 npx energy-state-analyzer src --report sarif
 ```
 
-Each SARIF result has a stable `ESA###` rule ID (for example, `ESA006` for magic literals), a one-based source location, a severity mapped to SARIF `error`/`warning`/`note`, and the detector message with its concrete remediation guidance. The default JSON report carries the same findings in a flat `files[].violations[]` shape at roughly half SARIF's size, so there is nothing to walk; use `md` or `human` for human-readable output. File locations are written with `/` on every platform, as SARIF URIs require. SARIF is available for scan mode; `--base-ref` continues to emit its score-delta JSON or Markdown report.
+Each SARIF result has a stable `ESA###` rule ID (for example, `ESA006` for magic literals), a one-based source location, a severity mapped to SARIF `error`/`warning`/`note`, and the detector message with its concrete remediation guidance. The default JSON report carries the same findings in a flat `files[].violations[]` shape at roughly half SARIF's size, so there is nothing to walk; use `md` or `human` for human-readable output. File locations are written with `/` on every platform, as SARIF URIs require. SARIF is available for scan mode; `--base-ref` continues to emit its score-delta JSON or Markdown report: `--report sarif` gives the JSON there, and `--report human` the Markdown table.
 
 In VS Code, run **Energy State Analyzer: Export SARIF Report** to scan the open workspace and write `.energy-state/latest.sarif`. Optionally install the [SARIF Viewer](https://marketplace.visualstudio.com/items?itemName=MS-SarifVSCode.sarif-viewer) and open that file for its report panel, grouping, and filtering.
 

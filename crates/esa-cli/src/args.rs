@@ -121,14 +121,16 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     let fail_on = fail_on(&flags)?;
     let rules = rules(&flags)?;
 
-    // decision: a comparison is printed as Markdown unless another format is named, and every
-    // other format name gives JSON. A scan is printed as JSON unless a format is named.
+    // decision: a comparison has two formats. It is printed as the Markdown table unless a
+    // format is named; `human` asks for something to read and gets the table too. `json` gives
+    // JSON, and so does `sarif`, which has no form for a comparison. A scan is printed as JSON
+    // unless a format is named.
     let mode = match flags.get("base-ref") {
         Some(base_ref) => Mode::Diff {
             base_ref: base_ref.clone(),
             format: match report {
-                None | Some(Report::Markdown) => DiffFormat::Markdown,
-                Some(_) => DiffFormat::Json,
+                None | Some(Report::Markdown | Report::Human) => DiffFormat::Markdown,
+                Some(Report::Json | Report::Sarif) => DiffFormat::Json,
             },
         },
         None => Mode::Scan {
@@ -379,6 +381,10 @@ mod tests {
         assert_eq!(
             mode("--base-ref origin/main --report sarif"),
             diff(DiffFormat::Json)
+        );
+        assert_eq!(
+            mode("--base-ref origin/main --report human"),
+            diff(DiffFormat::Markdown)
         );
         assert_eq!(
             parse_words("--base-ref main --fail-on low"),
