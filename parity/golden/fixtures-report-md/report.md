@@ -1,6 +1,6 @@
 # Energy State Report
 
-**271 files scanned** — 72 with no findings, 199 with findings
+**273 files scanned** — 74 with no findings, 199 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -190,6 +190,7 @@
 | python/error_shadowing_nested.py | 0 | 0 | 0 | 0 |
 | python/error_shadowing_recovery_heavy.py | 13 | 1 | 1 | 0 |
 | python/flag_argument.py | 3 | 0 | 0 | 3 |
+| python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
 | python/logical_control_flow.py | 2 | 0 | 0 | 2 |
@@ -262,6 +263,7 @@
 | typescript/cyclomaticComplexity.ts | 195 | 16 | 6 | 27 |
 | typescript/errorShadowing.ts | 0 | 0 | 0 | 0 |
 | typescript/flagArgument.ts | 3 | 0 | 0 | 3 |
+| typescript/import_comment_in_list.ts | 0 | 0 | 0 | 0 |
 | typescript/inversion.ts | 19 | 0 | 4 | 3 |
 | typescript/inversionFeedback.ts | 91 | 0 | 22 | 3 |
 | typescript/logicalControlFlow.ts | 3 | 0 | 0 | 3 |

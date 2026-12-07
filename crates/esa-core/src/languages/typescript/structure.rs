@@ -9,14 +9,14 @@ use super::{COMMENT, EXPORT_STATEMENT, IMPORT_STATEMENT, PROGRAM, STRING};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
-use crate::text::js_trim;
 use crate::traversal::{children, named_children};
 
 const PUBLIC_FIELD_DEFINITION: &str = "public_field_definition";
 const TYPE_IDENTIFIER: &str = "type_identifier";
 const EXPORT_CLAUSE: &str = "export_clause";
-/// The marker of a type-only name inside an import list, with the space that follows it.
-const TYPE_MARKER: &str = "type ";
+const IMPORT_CLAUSE: &str = "import_clause";
+const NAMED_IMPORTS: &str = "named_imports";
+const IMPORT_SPECIFIER: &str = "import_specifier";
 const STATIC: &str = "static";
 
 /// Whether `node` is the `value` field of `owner`.
@@ -70,44 +70,45 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
 }
 
 /// One name of an import list: `name`, or `name as local`.
-fn import_binding(name: &str) -> ImportBinding {
-    let parts: Vec<&str> = name.split(' ').filter(|part| !part.is_empty()).collect();
-    let imported = parts.first().copied().unwrap_or_default();
-    let local = match parts.as_slice() {
-        [_, "as", local, ..] => local,
-        _ => imported,
-    };
-    ImportBinding {
-        imported_name: imported.to_owned(),
-        local_name: local.to_owned(),
-    }
+fn import_binding(specifier: Node, parsed: &ParsedSource) -> Option<ImportBinding> {
+    let imported = specifier.child_by_field_name("name")?;
+    let local = specifier.child_by_field_name("alias").unwrap_or(imported);
+    Some(ImportBinding {
+        imported_name: parsed.text_of(imported),
+        local_name: parsed.text_of(local),
+    })
+}
+
+/// The braced list of an import statement, when it has one.
+fn named_imports(node: Node) -> Option<Node> {
+    children(node)
+        .into_iter()
+        .find(|part| part.kind() == IMPORT_CLAUSE)
+        .and_then(|clause| {
+            children(clause)
+                .into_iter()
+                .find(|part| part.kind() == NAMED_IMPORTS)
+        })
 }
 
 /// What an import statement brings in. Its source is the text of its string, quotes included.
 /// With a braced list it imports members, one per name; any other form imports a module.
 ///
-/// invariant: the names are read from the statement's text between the first `{` and the first
-/// `}`, split at commas, so a comment inside the braces becomes part of a name.
-/// invariant: every `type ` inside a name is removed, wherever it stands.
+/// invariant: the names are the list's specifier nodes, so a comment inside the braces names
+/// nothing and a `type` marker in front of a name is not part of it.
 pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    let text = parsed.text_of(node);
     let source = children(node)
         .into_iter()
         .find(|part| part.kind() == STRING)
-        .map_or_else(|| text.clone(), |string| parsed.text_of(string));
-    let listed = text.find('{').and_then(|open| {
-        let close = text.find('}').filter(|close| *close > open)?;
-        text.get(open + 1..close)
-    });
-    let info = match listed {
-        Some(names) => ImportInfo {
+        .map_or_else(|| parsed.text_of(node), |string| parsed.text_of(string));
+    let info = match named_imports(node) {
+        Some(list) => ImportInfo {
             kind: ImportKind::Members,
             source,
-            bindings: names
-                .split(',')
-                .map(|name| js_trim(name).replace(TYPE_MARKER, ""))
-                .filter(|name| !name.is_empty())
-                .map(|name| import_binding(&name))
+            bindings: named_children(list)
+                .into_iter()
+                .filter(|item| item.kind() == IMPORT_SPECIFIER)
+                .filter_map(|specifier| import_binding(specifier, parsed))
                 .collect(),
         },
         None => ImportInfo {
@@ -336,10 +337,11 @@ mod tests {
     }
 
     #[test]
-    fn the_type_marker_is_removed_wherever_it_stands_in_a_name() {
+    fn a_name_is_read_from_its_specifier_not_from_the_text() {
+        assert_eq!(import("import { subtype as s } from 'm';").2, ["subtype>s"]);
         assert_eq!(
-            import("import { subtype as s } from 'm';").2,
-            ["subas>subas"]
+            import("import { type A, b /* c, d */, e as f } from 'm';").2,
+            ["A>A", "b>b", "e>f"]
         );
     }
 

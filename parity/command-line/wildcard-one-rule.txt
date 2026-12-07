@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 # Energy State Report
 
-**69 files scanned** — 48 with no findings, 21 with findings
+**70 files scanned** — 49 with no findings, 21 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -58,6 +58,7 @@ exit code 0
 | python/error_shadowing_nested.py | 0 | 0 | 0 | 0 |
 | python/error_shadowing_recovery_heavy.py | 0 | 0 | 0 | 0 |
 | python/flag_argument.py | 0 | 0 | 0 | 0 |
+| python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 3 | 0 | 0 | 3 |
 | python/inversion_feedback.py | 3 | 0 | 0 | 3 |
 | python/logical_control_flow.py | 0 | 0 | 0 | 0 |

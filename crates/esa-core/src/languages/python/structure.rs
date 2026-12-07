@@ -8,7 +8,6 @@ use esa_grammars::{Node, ParsedSource};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
-use crate::text::js_trim;
 use crate::traversal::{children, named_children};
 
 pub const IMPORT_STATEMENT: &str = "import_statement";
@@ -19,73 +18,70 @@ const BLOCK: &str = "block";
 const CLASS_DEFINITION: &str = "class_definition";
 const IDENTIFIER: &str = "identifier";
 const STRING: &str = "string";
-const FROM_PREFIX: &str = "from ";
-const IMPORT_SEPARATOR: &str = " import ";
-const IMPORT_PREFIX: &str = "import ";
+const ALIASED_IMPORT: &str = "aliased_import";
+const WILDCARD_IMPORT: &str = "wildcard_import";
+const NAME_FIELD: &str = "name";
 /// The name a package assigns its public names to.
 const ALL_NAME: &str = "__all__";
 /// The file that makes a directory a package.
 const PACKAGE_INITIALIZER: &str = "__init__.py";
 
-fn words(text: &str) -> Vec<&str> {
-    text.split(' ').filter(|word| !word.is_empty()).collect()
+/// The nodes in the `name` field of an import statement: one per imported module or name.
+fn imported(node: Node) -> Vec<Node> {
+    node.children_by_field_name(NAME_FIELD, &mut node.walk())
+        .collect()
+}
+
+/// The part of an imported item that names what is imported: the item itself, or the name in
+/// front of `as`.
+fn imported_part(item: Node) -> Node {
+    (item.kind() == ALIASED_IMPORT)
+        .then(|| item.child_by_field_name(NAME_FIELD))
+        .flatten()
+        .unwrap_or(item)
 }
 
 /// One name of a `from` import: `name`, or `name as local`.
-fn import_binding(name: &str) -> ImportBinding {
-    let parts = words(name);
-    let imported = parts.first().copied().unwrap_or_default();
-    let local = match parts.as_slice() {
-        [_, "as", local, ..] => local,
-        _ => imported,
-    };
+fn import_binding(item: Node, parsed: &ParsedSource) -> ImportBinding {
+    let imported = imported_part(item);
+    let local = item.child_by_field_name("alias").unwrap_or(imported);
     ImportBinding {
-        imported_name: imported.to_owned(),
-        local_name: local.to_owned(),
+        imported_name: parsed.text_of(imported),
+        local_name: parsed.text_of(local),
     }
 }
 
-/// A `from source import names` statement, read from its text. A statement without both parts
+/// A `from source import names` statement. A statement the parser could not give a module
 /// keeps its whole text as the source and binds nothing.
 ///
-/// invariant: the names are whatever stands between the commas, so a comment inside a
-/// parenthesized list becomes part of a name.
-fn import_from_info(text: &str) -> ImportInfo {
-    let parts = text
-        .find(IMPORT_SEPARATOR)
-        .filter(|index| *index > FROM_PREFIX.len())
-        .and_then(|index| {
-            Some((
-                text.get(FROM_PREFIX.len()..index)?,
-                text.get(index + IMPORT_SEPARATOR.len()..)?,
-            ))
-        });
-    let Some((source, names)) = parts else {
+/// invariant: the names are the statement's name nodes, so a comment or a line break inside a
+/// parenthesized list is not part of any name.
+fn import_from_info(node: Node, parsed: &ParsedSource) -> ImportInfo {
+    let Some(module) = node.child_by_field_name("module_name") else {
         return ImportInfo {
             kind: ImportKind::Members,
-            source: text.to_owned(),
+            source: parsed.text_of(node),
             bindings: Vec::new(),
         };
     };
-    let source = js_trim(source).to_owned();
-    let names = js_trim(names).trim_matches(['(', ')']);
-    if names == "*" {
+    let source = parsed.text_of(module);
+    let is_wildcard = children(node)
+        .into_iter()
+        .any(|part| part.kind() == WILDCARD_IMPORT);
+    if is_wildcard {
         return ImportInfo {
             kind: ImportKind::Wildcard,
             source,
             bindings: Vec::new(),
         };
     }
-    let bindings = names
-        .split(',')
-        .map(js_trim)
-        .filter(|name| !name.is_empty())
-        .map(import_binding)
-        .collect();
     ImportInfo {
         kind: ImportKind::Members,
         source,
-        bindings,
+        bindings: imported(node)
+            .into_iter()
+            .map(|item| import_binding(item, parsed))
+            .collect(),
     }
 }
 
@@ -95,20 +91,14 @@ fn import_from_info(text: &str) -> ImportInfo {
 /// decision: a `from` import's names are kept apart from module imports — they enter the file's
 /// own vocabulary, while a module import keeps its names qualified.
 pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    let text = parsed.text_of(node);
     if node.kind() == IMPORT_FROM_STATEMENT {
-        return vec![import_from_info(&text)];
+        return vec![import_from_info(node, parsed)];
     }
-    text.get(IMPORT_PREFIX.len()..)
-        .unwrap_or_default()
-        .split(',')
+    imported(node)
+        .into_iter()
         .map(|item| ImportInfo {
             kind: ImportKind::Module,
-            source: words(js_trim(item))
-                .first()
-                .copied()
-                .unwrap_or_default()
-                .to_owned(),
+            source: parsed.text_of(imported_part(item)),
             bindings: Vec::new(),
         })
         .collect()
@@ -185,7 +175,7 @@ pub fn is_re_export(file_name: &str, node: Node, parsed: &ParsedSource) -> bool 
         .flatten()
         .collect();
     public_names.extend(same_name_aliases(node, parsed));
-    let bindings = import_from_info(&parsed.text_of(node)).bindings;
+    let bindings = import_from_info(node, parsed).bindings;
     source.kind() == "relative_import"
         && items.iter().all(|item| is_facade_item(*item, parsed))
         && !bindings.is_empty()
@@ -314,6 +304,15 @@ mod tests {
                 "a.b",
                 &[("c", "c"), ("d", "e")]
             )]
+        );
+        assert_eq!(
+            imports("from a import (\n    b,  # one, two\n    c,\n)\n"),
+            [import(ImportKind::Members, "a", &[("b", "b"), ("c", "c")])],
+            "a comment in the list names nothing"
+        );
+        assert_eq!(
+            imports("from . import x\n"),
+            [import(ImportKind::Members, ".", &[("x", "x")])]
         );
         assert_eq!(
             imports("from .pkg import *\n"),
