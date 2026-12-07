@@ -98,6 +98,7 @@ fn finding(
         severity,
         message,
         hotspots: Vec::new(),
+        measure: None,
     }
 }
 

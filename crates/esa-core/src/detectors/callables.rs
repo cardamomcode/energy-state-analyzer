@@ -80,6 +80,7 @@ pub fn finding_above(
             severity,
             message: (rule.message)(measure.value),
             hotspots: measure.hotspots,
+            measure: Some(measure.value),
         }
     })
 }

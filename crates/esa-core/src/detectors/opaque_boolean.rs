@@ -53,6 +53,7 @@ pub fn opaque_boolean(document: &Document) -> Vec<Violation> {
                     language.boolean_label_advice
                 ),
                 hotspots: Vec::new(),
+                measure: None,
             }
         })
         .collect()

@@ -219,6 +219,7 @@ pub fn inversion(document: &Document) -> Vec<Violation> {
                 severity: Severity::Medium,
                 message,
                 hotspots: Vec::new(),
+                measure: None,
             })
         })
         .collect()

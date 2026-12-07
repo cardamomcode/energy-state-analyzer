@@ -169,6 +169,7 @@ pub fn match_opportunity(document: &Document) -> Vec<Violation> {
                     chain.len()
                 ),
                 hotspots: Vec::new(),
+                measure: None,
             });
         }
     }

@@ -46,6 +46,7 @@ pub fn logical_control_flow(document: &Document) -> Vec<Violation> {
                     spelling(operator)
                 ),
                 hotspots: Vec::new(),
+                measure: None,
             }
         })
         .collect()

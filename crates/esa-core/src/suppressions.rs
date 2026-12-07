@@ -144,6 +144,7 @@ impl Directive {
             severity: Severity::Low,
             message,
             hotspots: Vec::new(),
+            measure: None,
         }
     }
 
@@ -220,6 +221,7 @@ mod tests {
             severity: Severity::Medium,
             message: "m".to_owned(),
             hotspots: vec![],
+            measure: None,
         }
     }
 
