@@ -64,8 +64,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_test_module: |_, _| false,
     kinds: NodeKinds {
         // The grammar has one kind for every number.
-        integer_literal: Some(NUMBER_LITERAL),
-        float_literal: None,
+        number_literals: &[NUMBER_LITERAL],
         assignment: Some("declaration"),
         expression_statement: Some("expression_statement"),
         module: Some("translation_unit"),

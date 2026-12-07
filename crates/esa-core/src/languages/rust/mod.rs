@@ -60,8 +60,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code,
     is_test_module,
     kinds: NodeKinds {
-        integer_literal: Some(INTEGER_LITERAL),
-        float_literal: Some(FLOAT_LITERAL),
+        number_literals: &[INTEGER_LITERAL, FLOAT_LITERAL],
         assignment: Some("let_declaration"),
         expression_statement: Some("expression_statement"),
         module: Some(SOURCE_FILE),

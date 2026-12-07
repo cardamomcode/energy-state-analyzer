@@ -1,13 +1,13 @@
 {
   "filePath": "fsharp/MagicNumber.fs",
-  "score": 4,
+  "score": 9,
   "counts": {
-    "low": 4,
+    "low": 9,
     "medium": 0,
     "high": 0
   },
   "byType": {
-    "magic": 3,
+    "magic": 8,
     "primitive-obsession": 1
   },
   "violations": [
@@ -41,6 +41,46 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 15.75. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0xFF. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 23,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0o17. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 30,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 21,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10L. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 36,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 2.5f. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

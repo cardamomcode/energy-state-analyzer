@@ -76,8 +76,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_module: |_, _| false,
     kinds: NodeKinds {
-        integer_literal: Some(NUMBER_LITERAL),
-        float_literal: Some(FLOAT_LITERAL),
+        number_literals: &[NUMBER_LITERAL, FLOAT_LITERAL],
         // decision: a property declaration (`val name = value`), not an `assignment`, which is a
         // bare reassignment. The magic-number rule asks whether a literal is the value of a
         // named declaration.
