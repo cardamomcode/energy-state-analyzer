@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::options::RuleSelection;
-use crate::text::{is_js_blank, js_trim};
+use crate::text::{is_js_blank, js_trim, utf16_length};
 use crate::violation::{Rule, Severity, Violation};
 
 /// What a directive covers.
@@ -63,10 +63,6 @@ static DIRECTIVE: LazyLock<Regex> = LazyLock::new(|| {
     // The pattern is a constant; failing to compile it is a programming error.
     Regex::new(&pattern).expect("the directive pattern compiles")
 });
-
-fn utf16_length(text: &str) -> usize {
-    text.encode_utf16().count()
-}
 
 fn parse_names(raw: &str) -> (Named, Vec<String>) {
     if is_js_blank(raw) {

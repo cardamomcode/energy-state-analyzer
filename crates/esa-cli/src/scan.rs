@@ -11,7 +11,7 @@ use std::path::{MAIN_SEPARATOR, MAIN_SEPARATOR_STR, Path, PathBuf};
 
 use esa_core::Grammar;
 
-use crate::ignore::{NamePattern, is_ignored};
+use crate::ignore::{NamePattern, WILDCARD, is_ignored};
 use crate::paths::{relative, resolve, slash_separated};
 
 /// Directory names never walked into: dependencies, build output, caches, and environments.
@@ -45,7 +45,6 @@ const PRUNED_NAMES: [&str; 24] = [
     ".ruff_cache",
 ];
 
-const WILDCARD: char = '*';
 /// A separator accepted in a wildcard on every platform.
 const SLASH: char = '/';
 const CURRENT_DIRECTORY: &str = ".";

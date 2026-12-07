@@ -9,7 +9,7 @@ use esa_grammars::Node;
 use crate::analyze::Document;
 use crate::languages::{CognitiveIncrement, CognitiveStructure, LanguageAdapter};
 use crate::text::is_js_blank;
-use crate::traversal::{Step, children, is_comment, named_children, walk};
+use crate::traversal::{Step, children, has_kind, is_comment, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 // decision: these limits are heuristics of this detector, not published or configurable metric
@@ -28,10 +28,6 @@ const RETURN_KINDS: [&str; 2] = ["return_statement", "return_expression"];
 /// Comment kinds beyond the adapter's own, in grammars with two comment spellings.
 /// A bare `else` keyword, in grammars without an else-clause node.
 const ELSE_KEYWORD: &str = "else";
-
-fn has_kind(node: Node, kind: Option<&str>) -> bool {
-    kind == Some(node.kind())
-}
 
 fn block_child<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Option<Node<'tree>> {
     children(node)

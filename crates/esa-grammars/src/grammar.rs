@@ -21,7 +21,7 @@ pub enum Grammar {
 /// File-name suffix to grammar.
 ///
 /// invariant: the same pairs as `suffixToLanguageId` in `src/Core/SupportedFiles.fs`; a test
-/// compares the two while both exist.
+/// compares the two.
 /// decision: C (`.c`, `.i`), CUDA, and Objective-C++ suffixes are absent on purpose — they are not
 /// routed to the C++ grammar.
 const SUFFIXES: [(&str, Grammar); 37] = [
@@ -81,7 +81,7 @@ impl Grammar {
     /// The grammar for a file name or path, or `None` when its suffix is not supported.
     ///
     /// invariant: the longest matching suffix wins and letter case is ignored, so `config.hpp.in`
-    /// and `MAIN.PY` resolve as they do in the reference CLI.
+    /// and `MAIN.PY` each resolve to a grammar.
     pub fn for_file_name(file_name: &str) -> Option<Grammar> {
         let name = file_name.as_bytes();
         let ends_with = |suffix: &str| {

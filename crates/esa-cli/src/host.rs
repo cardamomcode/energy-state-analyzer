@@ -11,6 +11,9 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+/// The program diff mode runs, by the name it is found under on the search path.
+pub const GIT: &str = "git";
+
 /// What one `git` command gave.
 pub struct GitOutput {
     pub success: bool,
@@ -26,7 +29,7 @@ mod system {
 
     use super::GitOutput;
 
-    const GIT: &str = "git";
+    use super::GIT;
 
     pub fn working_directory() -> io::Result<PathBuf> {
         std::env::current_dir()

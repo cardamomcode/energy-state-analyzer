@@ -6,6 +6,8 @@
 use crate::languages::CallableView;
 
 /// File name words that admit the file is a grab-bag.
+/// The name a message gives a function or class that has none.
+pub const ANONYMOUS: &str = "(anonymous)";
 const UTILS_FILE_WORDS: [&str; 5] = ["util", "utils", "helper", "helpers", "common"];
 
 /// How many characters the word starting `rest` has, or `None` when `rest` starts with a

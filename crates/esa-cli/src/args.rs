@@ -1,7 +1,7 @@
 //! # Args
 //!
 //! Command-line parsing. Pure: tokens in, a request or a message out. The accepted command line is
-//! the reference CLI's (`docs/cli.md`).
+//! the one `docs/cli.md` describes.
 
 use std::collections::BTreeMap;
 

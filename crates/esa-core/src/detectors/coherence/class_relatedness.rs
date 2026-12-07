@@ -5,16 +5,13 @@
 
 use super::collection::ClassInfo;
 use super::finding;
-use super::naming::looks_like_single_domain_by_names;
+use super::naming::{ANONYMOUS, looks_like_single_domain_by_names};
 use super::reference_cohesion::leaf_texts;
 use super::type_cohesion::collect_type_signals;
 use super::union_find::UnionFind;
 use crate::analyze::Document;
 use crate::violation::{Severity, Violation};
 
-const ANONYMOUS: &str = "(anonymous)";
-/// A file needs two classes before they can be unrelated.
-const MIN_CLASSES: usize = 2;
 /// More families than this make the finding high severity.
 const MEDIUM_FAMILY_COUNT: usize = 2;
 
@@ -143,8 +140,7 @@ fn family_description(families: &[Vec<usize>], classes: &[&ClassInfo]) -> String
 /// measured diversity, so they do not outrank naming.
 pub fn check(document: &Document, classes: &[&ClassInfo]) -> Option<Violation> {
     let families = families_of(document, classes);
-    let unrelated = classes.len() >= MIN_CLASSES
-        && families.len() > 1
+    let unrelated = families.len() > 1
         && !names_share_a_domain(classes, document.options.coherence.single_domain_name_share);
     unrelated.then(|| {
         let severity = if families.len() > MEDIUM_FAMILY_COUNT { Severity::High } else { Severity::Medium };

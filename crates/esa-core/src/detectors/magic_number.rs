@@ -10,17 +10,13 @@ use esa_grammars::Node;
 use crate::analyze::Document;
 use crate::number::literal_value;
 use crate::test_file::is_test_file;
-use crate::traversal::{Step, children, walk};
+use crate::traversal::{Step, children, has_kind, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 const MINUS: &str = "-";
 
 fn is_callable(document: &Document, node: Node) -> bool {
     !(document.language.callable_views)(node, document.parsed).is_empty()
-}
-
-fn has_kind(node: Node, kind: Option<&str>) -> bool {
-    kind == Some(node.kind())
 }
 
 /// Whether an assignment binds a name at module level: directly in the module, or directly in an

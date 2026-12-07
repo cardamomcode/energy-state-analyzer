@@ -3,7 +3,7 @@
 // Configuration gives the CLI and editor one set of detector defaults. Optional project-file values
 // overlay those defaults after explicit-path or nearest-parent discovery; missing automatic configuration
 // uses defaults, while selected-file read or parse failures remain typed errors. Hosts apply their own
-// permitted overrides after this boundary. See ../Cli.fs and ../Extension/ConfigurationValues.fs for
+// permitted overrides after this boundary. See ../Extension/ConfigurationValues.fs for
 // precedence.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).

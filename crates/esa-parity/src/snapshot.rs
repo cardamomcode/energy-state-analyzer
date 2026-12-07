@@ -35,9 +35,9 @@ const VERSION_PLACEHOLDER: &str = "<version>";
 /// A JSON report becomes one document per reported file, named `<filePath>.json`, plus the run
 /// document. The other formats become a single report document plus the run document.
 ///
-/// decision: JSON reports are split per file rather than stored whole — a port that supports one
-/// language can then match that language's documents while the others still differ, and a change
-/// to one fixture touches one golden file.
+/// decision: JSON reports are split per file rather than stored whole — a build that holds one
+/// language can then match that language's documents, and a change to one fixture touches one
+/// golden file.
 /// decision: JSON documents are re-serialized with key order preserved rather than stored as raw
 /// bytes — key order and values are part of the pinned contract, string escaping and number
 /// spelling are not.
