@@ -16,7 +16,7 @@
 | cpp/coherence/doc_comment_boundary.cpp | 108 | 0 | 0 | 108 |
 | cpp/coherence/entropy_dump.cpp | 4 | 0 | 1 | 0 |
 | cpp/coherence/exception_family.cpp | 0 | 0 | 0 | 0 |
-| cpp/coherence/god_class.cpp | 8 | 0 | 2 | 0 |
+| cpp/coherence/god_class.cpp | 12 | 0 | 3 | 0 |
 | cpp/coherence/many_imports.cpp | 4 | 0 | 1 | 0 |
 | cpp/coherence/many_large_functions.cpp | 118 | 0 | 1 | 114 |
 | cpp/coherence/narrow_imports.cpp | 0 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@
 | cpp/parameter_count.cpp | 69 | 1 | 15 | 0 |
 | cpp/parameter_list_declarator.cpp | 48 | 0 | 12 | 0 |
 | cpp/parse_dont_validate.cpp | 52 | 0 | 10 | 12 |
-| cpp/primitive_obsession.cpp | 14 | 0 | 3 | 2 |
+| cpp/primitive_obsession.cpp | 22 | 0 | 5 | 2 |
 | cpp/recovery_comments.cpp | 9 | 1 | 0 | 0 |
 | cpp/recovery_rules.cpp | 39 | 3 | 3 | 0 |
 | cpp/suppressions.cpp | 0 | 0 | 0 | 0 |
@@ -63,7 +63,7 @@
 | csharp/ParameterCount.cs | 69 | 1 | 15 | 0 |
 | csharp/ParameterModifiers.cs | 8 | 0 | 2 | 0 |
 | csharp/ParseDontValidate.cs | 61 | 0 | 12 | 13 |
-| csharp/PrimitiveObsession.cs | 6 | 0 | 1 | 2 |
+| csharp/PrimitiveObsession.cs | 19 | 1 | 2 | 2 |
 | csharp/RecoveryComments.cs | 9 | 1 | 0 | 0 |
 | csharp/RecoveryRules.cs | 43 | 3 | 4 | 0 |
 | csharp/SwitchFallback.cs | 1 | 0 | 0 | 1 |
@@ -295,4 +295,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6773** (163 high, 754 medium, 2290 low)
+**Total score: 6798** (164 high, 758 medium, 2290 low)

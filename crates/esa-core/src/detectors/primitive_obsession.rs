@@ -28,11 +28,15 @@ struct TypedParameterNode<'tree> {
     node: Node<'tree>,
     /// Whether it follows a keyword-only boundary, so no call can pass it by position.
     keyword_only: bool,
+    /// Whether a call writes it in front of the callee, so it is never one of the arguments.
+    is_receiver: bool,
 }
 
 impl TypedParameterNode<'_> {
     fn is_positional_boolean(&self) -> bool {
-        BOOLEAN_TYPE_NAMES.contains(&self.type_name.as_str()) && !self.keyword_only
+        BOOLEAN_TYPE_NAMES.contains(&self.type_name.as_str())
+            && !self.keyword_only
+            && !self.is_receiver
     }
 }
 
@@ -72,6 +76,7 @@ fn typed_parameters<'tree>(
                 type_name: parameter.type_name,
                 node,
                 keyword_only,
+                is_receiver: parameter.is_receiver,
             });
         }
     }
@@ -86,12 +91,18 @@ fn typed_parameters<'tree>(
 /// decision: a pair is exempt only when both are keyword-only. Optional named-argument syntax does
 /// not stop a later positional call from swapping the values.
 /// decision: booleans are left to `boolean_blindness`, which does not depend on adjacency.
+/// invariant: a receiver is in no pair, and neither separates the parameters after it nor counts
+/// as a positional boolean: no call writes it among the arguments.
 fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violation> {
     let language = document.language;
-    typed
+    let arguments: Vec<&TypedParameterNode> = typed
+        .iter()
+        .filter(|parameter| !parameter.is_receiver)
+        .collect();
+    arguments
         .windows(2)
         .filter_map(|pair| {
-            let (first, second) = (&pair[0], &pair[1]);
+            let (first, second) = (pair[0], pair[1]);
             let swappable = first.type_name == second.type_name
                 && language
                     .primitive_type_names
@@ -247,7 +258,7 @@ pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::{python_findings, rust_findings};
+    use crate::detectors::test_support::{csharp_findings, python_findings, rust_findings};
     use crate::options::Options;
 
     /// The findings as `(line, column, severity, start of the message)`.
@@ -266,6 +277,34 @@ mod tests {
             .into_iter()
             .map(|finding| finding.message)
             .collect()
+    }
+
+    #[test]
+    fn an_extension_receiver_is_in_no_pair_and_is_no_positional_boolean() {
+        let lines = |members: &str| -> Vec<usize> {
+            let source = format!("static class C {{\n{members}\n}}");
+            csharp_findings(primitive_obsession, &source, &Options::default())
+                .into_iter()
+                .map(|finding| finding.line)
+                .collect()
+        };
+
+        assert_eq!(
+            lines("static string F(this string text, string suffix) => text;"),
+            Vec::<usize>::new()
+        );
+        assert_eq!(
+            lines("static string F(this string text, string a, string b) => text;"),
+            [1]
+        );
+        assert_eq!(
+            lines("static bool F(this bool on, bool forced) => on;"),
+            Vec::<usize>::new()
+        );
+        assert_eq!(
+            lines("static string F(string text, string suffix) => text;"),
+            [1]
+        );
     }
 
     #[test]

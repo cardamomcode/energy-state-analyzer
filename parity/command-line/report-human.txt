@@ -92,6 +92,12 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
 
+## csharp/PrimitiveObsession.cs — High (score 7.5)
+
+- **Primitive obsession**: 3 findings (2 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
 ## csharp/RecoveryComments.cs — High (score 7.5)
 
 - **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
@@ -385,7 +391,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/coherence/god_class.cpp — Medium (score 5.0)
 
-- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## cpp/coherence/many_imports.cpp — Medium (score 5.0)
@@ -433,7 +439,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/primitive_obsession.cpp — Medium (score 5.0)
 
-- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 6 findings (5 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
 ## csharp/CognitiveRules.cs — Medium (score 5.0)
@@ -459,11 +465,6 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
-
-## csharp/PrimitiveObsession.cs — Medium (score 5.0)
-
-- **Primitive obsession**: 2 findings (1 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
 ## erlang/Adapter.erl — Medium (score 5.0)
 
@@ -1141,8 +1142,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 74 |
 | Low | 65 |
-| Medium | 102 |
-| High | 48 |
+| Medium | 101 |
+| High | 49 |
 | Critical | 1 |
 
-**3207 total findings** (163 high, 754 medium, 2290 low) — breadth of issues across the scan, independent of peak severity.
+**3212 total findings** (164 high, 758 medium, 2290 low) — breadth of issues across the scan, independent of peak severity.
