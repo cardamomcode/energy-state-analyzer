@@ -61,6 +61,8 @@ fn contribution(document: &Document, node: Node) -> i64 {
 /// callable — though the nested callable's own node still counts if it is a decision.
 /// invariant: a hotspot's weight is its contribution times one more than the number of decisions
 /// enclosing it, and hotspots are in source order.
+/// invariant: a decision that adds nothing, such as a `match` whose only arm catches everything,
+/// has no hotspot. It still counts as enclosing the decisions inside it.
 pub fn measure(document: &Document, body: Node) -> Measure {
     let language = document.language;
     let is_nested_callable =
@@ -77,10 +79,10 @@ pub fn measure(document: &Document, body: Node) -> Measure {
                 if decision {
                     let added = contribution(document, node);
                     value += added;
-                    hotspots.push(Hotspot {
+                    hotspots.extend((added > 0).then(|| Hotspot {
                         line: document.parsed.start_of(node).line,
                         weight: added * (1 + depth),
-                    });
+                    }));
                 }
                 if is_nested_callable(node) {
                     steps.skip_children();
@@ -203,6 +205,14 @@ mod tests {
         let found = reported(source);
 
         assert_eq!(found[0].hotspots, [(1, 1), (2, 2), (4, 1)]);
+    }
+
+    #[test]
+    fn a_decision_that_adds_nothing_has_no_hotspot() {
+        let source = "def f(a, b):\n    match a:\n        case _:\n            if b:\n                pass\n    if b:\n        pass\n";
+        let found = reported(source);
+
+        assert_eq!(found[0].hotspots, [(3, 2), (5, 1)]);
     }
 
     #[test]
