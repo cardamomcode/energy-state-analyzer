@@ -23,7 +23,7 @@ open Energy.Extension.Vscode.Host
 let private logError (message: string) (analysisError: AnalysisError) : unit =
     console.error (message, analysisErrorMessage analysisError)
 
-/// A standalone document has no workspace root from which an .esaignore can be read, so it is
+/// A standalone document has no project root from which an .esaignore can be read, so it is
 /// intentionally never ignored. includeFixtures is an editor-only override; scans always honor it.
 /// The `.esaignore` is read from the document's project root, the same folder its configuration comes from.
 let isDocumentIgnored (document: obj) =

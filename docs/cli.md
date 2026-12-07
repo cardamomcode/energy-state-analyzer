@@ -143,6 +143,8 @@ generated             # a bare name with no '/' matches at any depth
 *.generated.ts        # a basename glob: '*' stands for any run of characters in the file name
 ```
 
+In the editor, a document under a nested `.esaconfig.json` reads only the `.esaignore` beside that file, with patterns relative to it; the one in the workspace folder no longer applies to that document. **Export SARIF Report** scans from the workspace folder, so it honors the workspace folder's `.esaignore` everywhere and a nested project's `.esaignore` for that project's files.
+
 This isn't a full `.gitignore` engine: no negation, no `**`, no brace expansion — just literal path/prefix matches and single-segment basename globs. A richer, TOML-based config file (`.esaconfig.toml`) covering ignore patterns plus other project-wide settings is a likely follow-up.
 
 ### A report for humans: `--report human`

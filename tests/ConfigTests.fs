@@ -371,7 +371,8 @@ let allowlistUnioningTests =
 
 /// Create a unique temporary directory with a `packages/app/src` subtree for project-root discovery.
 let private tempProjectTree () =
-    let root = resolvePath (Path(osTmpDir () + "/esa-project-root-test-" + Guid.NewGuid().ToString("N")))
+    let root =
+        resolvePath (Path(osTmpDir () + "/esa-project-root-test-" + Guid.NewGuid().ToString("N")))
 
     ensureDirectory (joinPath root (Path "packages/app/src"))
     root
@@ -387,6 +388,16 @@ let projectRootTests =
                 writeTextFile (joinPath app (Path configFileName)) "{}"
 
                 assertThat (projectRootFor root (joinPath app (Path "src/main.ts"))) (isEqualTo app)
+        )
+        test (
+            "a .esaconfig.json beside the file makes that folder the project root",
+            fun _ ->
+                let root = tempProjectTree ()
+                let source = joinPath root (Path "packages/app/src")
+                writeTextFile (joinPath source (Path configFileName)) "{}"
+                writeTextFile (joinPath root (Path "packages/app/.esaconfig.json")) "{}"
+
+                assertThat (projectRootFor root (joinPath source (Path "main.ts"))) (isEqualTo source)
         )
         test (
             "without a nested .esaconfig.json the workspace folder stays the project root",

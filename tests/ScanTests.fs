@@ -8,12 +8,76 @@
 
 module Energy.Tests.ScanTests
 
+open Fable.Core
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
 open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Core.Scan
+
+/// Read the operating system's temporary directory for the project fixtures below.
+[<Import("tmpdir", "node:os")>]
+let private osTmpDir () : string = nativeOnly
+
+/// A unique temporary workspace with a package `packages/app` that has its own configuration, a source
+/// file in it, and a source file outside it.
+let private workspaceWithPackage () =
+    let root =
+        resolvePath (Path(osTmpDir () + "/esa-scan-project-test-" + System.Guid.NewGuid().ToString("N")))
+
+    let app = joinPath root (Path "packages/app")
+    ensureDirectory (joinPath app (Path "generated"))
+    writeTextFile (joinPath app (Path ".esaconfig.json")) "{}"
+    writeTextFile (joinPath app (Path "main.py")) "x = 1\n"
+    writeTextFile (joinPath app (Path "generated/api.py")) "x = 1\n"
+    writeTextFile (joinPath root (Path "tool.py")) "x = 1\n"
+    root, app
+
+/// Pin how a workspace export pairs scanned files with their projects.
+let private projectTests =
+    [
+        test (
+            "pairs each scanned file with its nearest project",
+            fun _ ->
+                let (Path rootDir as root), app = workspaceWithPackage ()
+
+                let files = resolveSupportedFiles [ rootDir ] rootDir |> withProjects root
+
+                assertThat
+                    (files |> List.map (fun file -> relativePath root file.File, file.Project))
+                    (isEqualTo
+                        [
+                            "packages/app/generated/api.py", app
+                            "packages/app/main.py", app
+                            "tool.py", root
+                        ])
+        )
+        test (
+            "a nested project's .esaignore excludes its files, relative to that project",
+            fun _ ->
+                let (Path rootDir as root), app = workspaceWithPackage ()
+                writeTextFile (joinPath app (Path ".esaignore")) "generated/\n"
+
+                let files = resolveSupportedFiles [ rootDir ] rootDir |> withProjects root
+
+                assertThat
+                    (files |> List.map (fun file -> relativePath root file.File))
+                    (isEqualTo [ "packages/app/main.py"; "tool.py" ])
+        )
+        test (
+            "the workspace folder's .esaignore still excludes files of a nested project",
+            fun _ ->
+                let (Path rootDir as root), _ = workspaceWithPackage ()
+                writeTextFile (joinPath root (Path ".esaignore")) "packages/app/generated/\n"
+
+                let files = resolveSupportedFiles [ rootDir ] rootDir |> withProjects root
+
+                assertThat
+                    (files |> List.map (fun file -> relativePath root file.File))
+                    (isEqualTo [ "packages/app/main.py"; "tool.py" ])
+        )
+    ]
 
 /// Resolve scan inputs against the fixture tree and check which files are selected.
 let tests =
@@ -42,4 +106,5 @@ let tests =
                     assertThat ((List.head paths).EndsWith("source.py", System.StringComparison.Ordinal)) isTrue
             )
         ]
+        @ projectTests
     )

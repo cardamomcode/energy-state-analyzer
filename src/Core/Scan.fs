@@ -179,3 +179,38 @@ let resolveSupportedFiles (inputs: string list) (rootDir: string) : Path list =
     |> Set.ofList
     |> Set.toList
     |> List.sort
+
+/// A scanned file together with the project it belongs to (`Config.projectRootFor`).
+type ProjectFile = { File: Path; Project: Path }
+
+/// Pair each file of a scan from `boundary` with its project, and drop the files that a nested
+/// project's own `.esaignore` excludes.
+///
+/// decision: the editor's workspace export uses this so that a file is analyzed with the same
+/// configuration and under the same name as when it is open in the editor.
+/// decision: the boundary's `.esaignore` has already pruned the scan and a nested project's file applies
+/// on top of it, so an export leaves out whatever a scan from the workspace folder leaves out. The open
+/// editor reads only the project's own file.
+/// invariant: every file lies below `boundary`; the order of `files` is kept.
+let withProjects (boundary: Path) (files: Path list) : ProjectFile list =
+    let located =
+        files
+        |> List.map (fun file ->
+            {
+                File = file
+                Project = Energy.Core.Config.projectRootFor boundary file
+            })
+
+    let nestedPatterns =
+        located
+        |> List.map (fun file -> file.Project)
+        |> List.distinct
+        |> List.filter (fun project -> project <> boundary)
+        |> List.map (fun (Path directory as project) -> project, loadIgnorePatterns directory)
+        |> Map.ofList
+
+    located
+    |> List.filter (fun file ->
+        nestedPatterns
+        |> Map.tryFind file.Project
+        |> Option.forall (fun patterns -> not (isIgnored file.File file.Project patterns)))

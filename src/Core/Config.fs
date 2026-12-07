@@ -534,6 +534,8 @@ let findConfigFile (startDir: Path) : Path option =
 /// decision: the editor passes the workspace folder as the boundary, so a package with its own
 /// `.esaconfig.json` inside a monorepo is analyzed the way a scan run from that package analyzes it,
 /// while a project without a nested file keeps resolving from the workspace folder as before.
+/// invariant: `filePath` is the boundary or lies below it. For a file elsewhere the walk never meets the
+/// boundary and would stop at an unrelated `.esaconfig.json` above the file.
 let projectRootFor (boundary: Path) (filePath: Path) : Path =
     /// Stop at the boundary, at the first directory with a config file, or at the filesystem root.
     let rec walkUp (dir: Path) : Path =
