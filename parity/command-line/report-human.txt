@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**290 files scanned** — 74 with no findings, 216 flagged
+**291 files scanned** — 74 with no findings, 217 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -439,7 +439,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/primitive_obsession.cpp — Medium (score 5.0)
 
-- **Primitive obsession**: 6 findings (5 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 7 findings (6 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
 ## csharp/CognitiveRules.cs — Medium (score 5.0)
@@ -746,6 +746,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 2 findings (1 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parse, don't validate**: 5 findings (5 low) — a checked property that is not preserved in the returned type.
+
+## rust/primitive_obsession.rs — Medium (score 5.0)
+
+- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## typescript/cognitiveRules.ts — Medium (score 5.0)
 
@@ -1143,8 +1147,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 74 |
 | Low | 65 |
-| Medium | 101 |
+| Medium | 102 |
 | High | 49 |
 | Critical | 1 |
 
-**3221 total findings** (164 high, 759 medium, 2298 low) — breadth of issues across the scan, independent of peak severity.
+**3225 total findings** (164 high, 763 medium, 2298 low) — breadth of issues across the scan, independent of peak severity.

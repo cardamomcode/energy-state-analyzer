@@ -54,3 +54,8 @@ void cleanInputAndOutput(const std::string& source, std::string& target) {
 int flaggedConstValue(const int width, int height) {
     return width * height;
 }
+
+// flagged — primitive obsession (boolean blindness): a reference to a boolean is a boolean, not a swap risk
+bool flaggedBooleanReferences(const bool& compress, const bool& notify) {
+    return compress && notify;
+}
