@@ -80,6 +80,8 @@ fn typed_parameters<'tree>(
 /// A medium finding for each pair of adjacent parameters with the same non-boolean primitive
 /// type, at the first of the pair.
 ///
+/// invariant: the two stated types must be the same text, and the type behind a borrow is what
+/// is looked up as a primitive: `(a: &str, b: &str)` is a pair, `(a: &str, b: String)` is not.
 /// decision: a pair is exempt only when both are keyword-only. Optional named-argument syntax does
 /// not stop a later positional call from swapping the values.
 /// decision: booleans are left to `boolean_blindness`, which does not depend on adjacency.
@@ -90,7 +92,9 @@ fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violatio
         .filter_map(|pair| {
             let (first, second) = (&pair[0], &pair[1]);
             let swappable = first.type_name == second.type_name
-                && language.primitive_type_names.contains(&first.type_name.as_str())
+                && language
+                    .primitive_type_names
+                    .contains(&(language.value_type)(&first.type_name))
                 && !BOOLEAN_TYPE_NAMES.contains(&first.type_name.as_str())
                 && !(first.keyword_only && second.keyword_only);
             swappable.then(|| {
@@ -217,7 +221,7 @@ pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::python_findings;
+    use crate::detectors::test_support::{python_findings, rust_findings};
     use crate::options::Options;
 
     /// The findings as `(line, column, severity, start of the message)`.
@@ -247,6 +251,20 @@ mod tests {
                 "Primitive obsession: consecutive parameters 'amount: int' and 'fee: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
             ]
         );
+    }
+
+    #[test]
+    fn a_borrowed_primitive_is_still_a_primitive() {
+        let found = |parameters: &str| {
+            let source = format!("fn f({parameters}) {{}}\n");
+            rust_findings(primitive_obsession, &source, &Options::default()).len()
+        };
+        assert_eq!(found("a: &str, b: &str"), 1);
+        assert_eq!(found("a: &mut String, b: &mut String"), 1);
+        assert_eq!(found("a: &'a u8, b: &'a u8"), 1);
+        assert_eq!(found("a: String, b: String"), 1);
+        assert_eq!(found("a: &str, b: String"), 0, "two different types");
+        assert_eq!(found("a: &Path, b: &Path"), 0, "not a primitive");
     }
 
     #[test]

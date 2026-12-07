@@ -83,9 +83,14 @@ impl Grammar {
     /// invariant: the longest matching suffix wins and letter case is ignored, so `config.hpp.in`
     /// and `MAIN.PY` resolve as they do in the reference CLI.
     pub fn for_file_name(file_name: &str) -> Option<Grammar> {
+        let name = file_name.as_bytes();
+        let ends_with = |suffix: &str| {
+            name.len() >= suffix.len()
+                && name[name.len() - suffix.len()..].eq_ignore_ascii_case(suffix.as_bytes())
+        };
         SUFFIXES
             .iter()
-            .filter(|(suffix, _)| ends_with_ignoring_ascii_case(file_name, suffix))
+            .filter(|(suffix, _)| ends_with(suffix))
             .max_by_key(|(suffix, _)| suffix.len())
             .map(|(_, grammar)| *grammar)
     }
@@ -146,11 +151,6 @@ impl Grammar {
         self.compiled()
             .expect("the grammar is compiled into this build")
     }
-}
-
-fn ends_with_ignoring_ascii_case(text: &str, suffix: &str) -> bool {
-    let (text, suffix) = (text.as_bytes(), suffix.as_bytes());
-    text.len() >= suffix.len() && text[text.len() - suffix.len()..].eq_ignore_ascii_case(suffix)
 }
 
 #[cfg(test)]

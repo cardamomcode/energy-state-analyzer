@@ -13,7 +13,7 @@ use esa_grammars::Grammar;
 
 use self::callables::{
     FUNCTION_ITEM, SOURCE_FILE, body_items, callable_views, function_heads, has_self_parameter,
-    typed_parameter,
+    referenced_type, typed_parameter,
 };
 use self::control_flow::{
     FOR_EXPRESSION, IF_EXPRESSION, LOOP_EXPRESSION, MATCH_EXPRESSION, WHILE_EXPRESSION,
@@ -127,8 +127,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     else_if_branches: |_| Vec::new(),
     primitive_type_names: &[
         "bool", "char", "i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32", "u64",
-        "u128", "usize", "f32", "f64", "String",
+        "u128", "usize", "f32", "f64", "String", "str",
     ],
+    value_type: referenced_type,
     distinct_type_advice: "a newtype struct or enum",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {

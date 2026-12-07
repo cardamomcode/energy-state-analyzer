@@ -25,8 +25,8 @@ use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_kotlin;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
-    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
-    KeyLookupSyntax, LanguageAdapter, NodeKinds, field_pattern_slot,
+    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
+    KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, named_children};
 
@@ -137,7 +137,11 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     case_patterns: CasePatternSyntax {
         wrappers: &[],
         is_pattern_slot: |parent, child, _| {
-            field_pattern_slot(WHEN_ENTRY, "condition", parent, child)
+            FieldSlot {
+                parent_kind: WHEN_ENTRY,
+                field: "condition",
+            }
+            .holds(parent, child)
         },
     },
     // The grammar has no callee field: a method call's first named child is a navigation
@@ -163,6 +167,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     ],
     // decision: a value class and not a typealias. A typealias is a synonym the compiler sees
     // through, so it would not catch the swapped arguments the finding is about.
+    value_type: |stated| stated,
     distinct_type_advice: "a value class (@JvmInline value class)",
     // Named arguments are optional at every call site; no syntax forces them.
     keyword_only_boundary_kinds: &[],
@@ -199,11 +204,16 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     boolean_label_advice: "Name it at the call site with a named argument",
 };
 
-/// The children of the kind `item` in the first direct child of `node` with the kind `container`.
-fn items_of<'tree>(node: Node<'tree>, container: &str, item: &str) -> Vec<Node<'tree>> {
+/// The first direct child of `node` with the kind `kind`.
+fn first_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
     children(node)
         .into_iter()
-        .find(|child| child.kind() == container)
+        .find(|child| child.kind() == kind)
+}
+
+/// The children of the kind `item` in `container`; none without a container.
+fn items_of<'tree>(container: Option<Node<'tree>>, item: &str) -> Vec<Node<'tree>> {
+    container
         .map(children)
         .unwrap_or_default()
         .into_iter()
@@ -220,11 +230,14 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
             CallableRole::NamedDefinition,
             node.child_by_field_name("name")
                 .map(|name| parsed.text_of(name)),
-            items_of(node, FUNCTION_VALUE_PARAMETERS, PARAMETER),
+            items_of(first_of_kind(node, FUNCTION_VALUE_PARAMETERS), PARAMETER),
         ),
         LAMBDA_LITERAL => {
             let (role, name) = anonymous_binding(node, parsed);
-            let parameters = items_of(node, "lambda_parameters", "variable_declaration");
+            let parameters = items_of(
+                first_of_kind(node, "lambda_parameters"),
+                "variable_declaration",
+            );
             (role, name, parameters)
         }
         _ => return Vec::new(),

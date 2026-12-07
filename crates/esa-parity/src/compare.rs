@@ -46,7 +46,7 @@ pub fn compare(expected: &Snapshot, actual: &Snapshot) -> Vec<Mismatch> {
             (Some(golden), Some(fresh)) if golden == fresh => None,
             (Some(golden), Some(fresh)) => Some(Mismatch::Different {
                 document: name.clone(),
-                diff: unified_diff(golden, fresh),
+                diff: unified_diff(&Versions { golden, fresh }),
             }),
             (Some(_), None) => Some(Mismatch::Missing(name.clone())),
             (None, Some(_)) => Some(Mismatch::Unexpected(name.clone())),
@@ -126,8 +126,14 @@ fn document_names<'a>(expected: &'a Snapshot, actual: &'a Snapshot) -> BTreeSet<
     expected.keys().chain(actual.keys()).collect()
 }
 
-fn unified_diff(golden: &str, fresh: &str) -> String {
-    let diff = TextDiff::from_lines(golden, fresh)
+/// The recorded text of a document and the text a run produced for it.
+struct Versions<'a> {
+    golden: &'a str,
+    fresh: &'a str,
+}
+
+fn unified_diff(versions: &Versions) -> String {
+    let diff = TextDiff::from_lines(versions.golden, versions.fresh)
         .unified_diff()
         .context_radius(2)
         .header("golden", "run")
@@ -246,7 +252,10 @@ mod tests {
         let golden: String = (0..500).map(|n| format!("line {n}\n")).collect();
         let fresh: String = (0..500).map(|n| format!("changed {n}\n")).collect();
 
-        let diff = unified_diff(&golden, &fresh);
+        let diff = unified_diff(&Versions {
+            golden: &golden,
+            fresh: &fresh,
+        });
 
         assert_eq!(diff.lines().count(), MAX_DIFF_LINES + 1);
         assert!(diff.ends_with("more diff lines"));

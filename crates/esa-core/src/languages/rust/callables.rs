@@ -113,3 +113,44 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
         type_name: parsed.text_of(stated),
     })
 }
+
+const REFERENCE: char = '&';
+const LIFETIME: char = '\'';
+const MUTABLE: &str = "mut";
+
+/// The type a reference refers to: `&str`, `&mut str`, and `&'a str` all give `str`. A type that
+/// is not a reference is returned as it is.
+///
+/// decision: one level is removed. A reference to a reference is rare in a signature and is not
+/// treated as the type at its end.
+pub fn referenced_type(stated: &str) -> &str {
+    let Some(borrowed) = stated.strip_prefix(REFERENCE) else {
+        return stated;
+    };
+    let borrowed = borrowed.trim_start();
+    let unnamed = match borrowed.strip_prefix(LIFETIME) {
+        Some(lifetime) => lifetime
+            .find(char::is_whitespace)
+            .map_or("", |end| lifetime[end..].trim_start()),
+        None => borrowed,
+    };
+    match unnamed.strip_prefix(MUTABLE) {
+        Some(rest) if rest.starts_with(char::is_whitespace) => rest.trim_start(),
+        _ => unnamed,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reference_gives_the_type_it_refers_to() {
+        for stated in ["&str", "&mut str", "&'a str", "&'a mut str", "& str"] {
+            assert_eq!(referenced_type(stated), "str", "{stated}");
+        }
+        assert_eq!(referenced_type("String"), "String");
+        assert_eq!(referenced_type("&&str"), "&str");
+        assert_eq!(referenced_type("&mutable::T"), "mutable::T");
+    }
+}

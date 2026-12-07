@@ -149,6 +149,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     // Python has no merged definitions: one definition node is one function.
     primitive_type_names: &["str", "int", "float", "bool", "bytes"],
+    value_type: |stated| stated,
     distinct_type_advice: "NewType or a dataclass",
     keyword_only_boundary_kinds: &["keyword_separator", "list_splat_pattern"],
     branch_condition,

@@ -20,8 +20,8 @@ use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_node;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
-    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
-    KeyLookupSyntax, LanguageAdapter, NodeKinds, field_pattern_slot,
+    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
+    KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, named_children};
 
@@ -132,7 +132,13 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     membership_comparisons: |_, _| Vec::new(),
     case_patterns: CasePatternSyntax {
         wrappers: &[],
-        is_pattern_slot: |parent, child, _| field_pattern_slot(SWITCH_CASE, "value", parent, child),
+        is_pattern_slot: |parent, child, _| {
+            FieldSlot {
+                parent_kind: SWITCH_CASE,
+                field: "value",
+            }
+            .holds(parent, child)
+        },
     },
     key_lookups: Some(KeyLookupSyntax {
         call: CALL_EXPRESSION,
@@ -150,6 +156,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     // `else if` is an `if` statement nested in an else clause; there is no flat branch node.
     else_if_branches: |_| Vec::new(),
     primitive_type_names: &["string", "number", "boolean"],
+    value_type: |stated| stated,
     distinct_type_advice: "a branded type (a nominal/opaque type with zero runtime overhead)",
     // No syntax forces an argument to be passed by name.
     keyword_only_boundary_kinds: &[],

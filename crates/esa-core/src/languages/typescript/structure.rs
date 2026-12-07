@@ -377,9 +377,8 @@ mod tests {
         assert!(!re_exported("import './m';\nexport * from './n';\n"));
     }
 
-    fn binding(source: &str, kind: &str) -> (CallableRole, Option<String>) {
-        let parsed = parse(source);
-        anonymous_binding(first(&parsed, kind), &parsed)
+    fn binding(parsed: &ParsedSource, kind: &str) -> (CallableRole, Option<String>) {
+        anonymous_binding(first(parsed, kind), parsed)
     }
 
     #[test]
@@ -388,15 +387,18 @@ mod tests {
         let member = CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember);
 
         assert_eq!(
-            binding("const f = () => 1;", "arrow_function"),
+            binding(&parse("const f = () => 1;"), "arrow_function"),
             (module, Some("f".to_owned()))
         );
         assert_eq!(
-            binding("export const g = function () {};", "function_expression"),
+            binding(
+                &parse("export const g = function () {};"),
+                "function_expression"
+            ),
             (module, Some("g".to_owned()))
         );
         assert_eq!(
-            binding("class C { h = () => 1; }", "arrow_function"),
+            binding(&parse("class C { h = () => 1; }"), "arrow_function"),
             (member, Some("h".to_owned()))
         );
     }
@@ -404,27 +406,29 @@ mod tests {
     #[test]
     fn a_function_bound_elsewhere_is_inline_but_keeps_a_variable_name() {
         assert_eq!(
-            binding("function o() { const f = () => 1; }", "arrow_function"),
+            binding(
+                &parse("function o() { const f = () => 1; }"),
+                "arrow_function"
+            ),
             (CallableRole::InlineAnonymous, Some("f".to_owned()))
         );
         assert_eq!(
-            binding("run(() => 1);", "arrow_function"),
+            binding(&parse("run(() => 1);"), "arrow_function"),
             (CallableRole::InlineAnonymous, None)
         );
     }
 
-    fn class_facts(source: &str, kind: &str) -> (Option<String>, Vec<String>) {
-        let parsed = parse(source);
-        let class = first(&parsed, kind);
+    fn class_facts(parsed: &ParsedSource, kind: &str) -> (Option<String>, Vec<String>) {
+        let class = first(parsed, kind);
         assert!(is_class_definition(class));
-        (class_name(class, &parsed), base_class_names(class, &parsed))
+        (class_name(class, parsed), base_class_names(class, parsed))
     }
 
     #[test]
     fn a_class_names_what_it_extends_then_the_plain_types_it_implements() {
         assert_eq!(
             class_facts(
-                "class A extends ns.B implements C, D<T>, E {}",
+                &parse("class A extends ns.B implements C, D<T>, E {}"),
                 "class_declaration"
             ),
             (
@@ -433,7 +437,7 @@ mod tests {
             )
         );
         assert_eq!(
-            class_facts("abstract class F {}", "abstract_class_declaration"),
+            class_facts(&parse("abstract class F {}"), "abstract_class_declaration"),
             (Some("F".to_owned()), Vec::new())
         );
     }

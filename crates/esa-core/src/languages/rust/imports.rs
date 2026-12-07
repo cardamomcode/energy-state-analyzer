@@ -23,12 +23,18 @@ fn field_text(node: Node, field: &str, parsed: &ParsedSource) -> Option<String> 
         .map(|part| parsed.text_of(part))
 }
 
-/// A nested path joined onto the path of the group that contains it.
-fn qualify(prefix: &str, path: &str) -> String {
-    if prefix.is_empty() {
-        path.to_owned()
-    } else {
-        format!("{prefix}{PATH_SEPARATOR}{path}")
+/// The path of a `use` group, which the paths nested in it continue; empty at the top level.
+struct GroupPath<'a>(&'a str);
+
+impl GroupPath<'_> {
+    /// A nested path joined onto this group's path.
+    fn qualify(&self, path: &str) -> String {
+        let Self(prefix) = self;
+        if prefix.is_empty() {
+            path.to_owned()
+        } else {
+            format!("{prefix}{PATH_SEPARATOR}{path}")
+        }
     }
 }
 
@@ -71,7 +77,7 @@ fn leaf_import(prefix: &str, item: Node, parsed: &ParsedSource) -> Option<Import
             let name = field_text(item, "name", parsed)?;
             Some(ImportInfo {
                 kind: ImportKind::Members,
-                source: qualify(prefix, &path),
+                source: GroupPath(prefix).qualify(&path),
                 bindings: vec![unaliased(name)],
             })
         }
@@ -80,7 +86,7 @@ fn leaf_import(prefix: &str, item: Node, parsed: &ParsedSource) -> Option<Import
             kind: ImportKind::Wildcard,
             source: named_children(item).first().map_or_else(
                 || prefix.to_owned(),
-                |path| qualify(prefix, &parsed.text_of(*path)),
+                |path| GroupPath(prefix).qualify(&parsed.text_of(*path)),
             ),
             bindings: Vec::new(),
         }),
@@ -109,7 +115,7 @@ fn relative_bindings(source: &str, member: ImportInfo) -> Vec<ImportBinding> {
             .bindings
             .into_iter()
             .map(|bound| ImportBinding {
-                imported_name: qualify(path, &bound.imported_name),
+                imported_name: GroupPath(path).qualify(&bound.imported_name),
                 local_name: bound.local_name,
             })
             .collect(),
@@ -166,8 +172,10 @@ fn read_use_tree<'tree>(root: Node<'tree>, parsed: &ParsedSource) -> Vec<ImportI
             Task::Read(prefix, item) => {
                 let members = match item.kind() {
                     "scoped_use_list" => {
-                        let source = field_text(item, "path", parsed)
-                            .map_or_else(|| prefix.clone(), |path| qualify(&prefix, &path));
+                        let source = field_text(item, "path", parsed).map_or_else(
+                            || prefix.clone(),
+                            |path| GroupPath(&prefix).qualify(&path),
+                        );
                         open.push(Vec::new());
                         tasks.push(Task::Close(source.clone()));
                         let list = item.child_by_field_name("list");

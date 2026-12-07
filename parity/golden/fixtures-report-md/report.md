@@ -219,7 +219,7 @@
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
-| rust/magic_string.rs | 7 | 0 | 0 | 7 |
+| rust/magic_string.rs | 19 | 0 | 3 | 7 |
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
@@ -268,4 +268,4 @@
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6512** (156 high, 723 medium, 2216 low)
+**Total score: 6524** (156 high, 726 medium, 2216 low)
