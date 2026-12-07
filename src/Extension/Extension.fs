@@ -101,10 +101,18 @@ let private analyzeActiveEditor () : Task<unit> =
         | Some current, editor ->
             let document = editorDocument editor
 
-            if isDocumentIgnored document then
+            match isDocumentIgnored document with
+            | Error analysisError ->
+                // decision: an `.esaignore` that cannot be read is told to the user like any failed
+                // analysis, and the document shows nothing until the file is corrected.
+                violationsOrNotify current (Error analysisError)
+                |> ignore<Energy.Core.Violation.EnergyViolation list>
+
+                clearIgnored editor current
+            | Ok true ->
                 console.log ("🚫 Ignored by .esaignore: " + documentFileName document)
                 clearIgnored editor current
-            else
+            | Ok false ->
                 let! loaded = getOrLoadLanguage (documentLanguageId document) current.Grammar
 
                 match loaded with

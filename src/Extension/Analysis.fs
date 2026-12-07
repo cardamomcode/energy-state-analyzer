@@ -26,13 +26,17 @@ let private logError (message: string) (analysisError: AnalysisError) : unit =
 /// A standalone document has no project root from which an .esaignore can be read, so it is
 /// intentionally never ignored. includeFixtures is an editor-only override; scans always honor it.
 /// The `.esaignore` is read from the document's project root, the same folder its configuration comes from.
-let isDocumentIgnored (document: obj) =
+///
+/// invariant: an `.esaignore` with a line the matcher does not read is a failure, as it is on the
+/// command line, and not a file that ignores nothing.
+let isDocumentIgnored (document: obj) : Result<bool, AnalysisError> =
     match projectRoot (documentUri document) with
-    | None -> false
-    | Some _ when includeFixtures (documentUri document) -> false
+    | None -> Ok false
+    | Some _ when includeFixtures (documentUri document) -> Ok false
     | Some(Path rootDir) ->
         loadIgnorePatterns rootDir
-        |> isIgnored (Path(documentFileName document)) (Path rootDir)
+        |> Result.map (isIgnored (Path(documentFileName document)) (Path rootDir))
+        |> Result.mapError ConfigurationFailed
 
 /// The name the analysis knows a document by: its path from its project root.
 ///

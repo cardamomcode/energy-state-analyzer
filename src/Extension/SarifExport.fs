@@ -106,8 +106,8 @@ let private writeReport rootDir results =
 let private resolveFiles (Path root as workspaceDir) =
     try
         Energy.Core.Scan.resolveSupportedFiles [ root ] root
-        |> Energy.Core.Scan.withProjects workspaceDir
-        |> Ok
+        |> Result.bind (Energy.Core.Scan.withProjects workspaceDir)
+        |> Result.mapError ConfigurationFailed
     with error ->
         Error(SourceReadFailed(root, string<exn> error))
 

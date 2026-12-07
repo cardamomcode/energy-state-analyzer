@@ -92,8 +92,8 @@
       "hotspots": []
     },
     {
-      "line": 46,
-      "column": 4,
+      "line": 45,
+      "column": 61,
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"leftward\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",

@@ -147,13 +147,7 @@ let private expandGlobLike (pattern: string) ignore =
 /// Expand files, directories, and limited wildcard inputs using the root's ignore patterns, then return
 /// distinct sorted absolute paths. Missing and unsupported inputs contribute nothing; directory-read
 /// failures propagate.
-let resolveSupportedFiles (inputs: string list) (rootDir: string) : Path list =
-    let ignore =
-        {
-            RootDir = Path rootDir
-            Patterns = loadIgnorePatterns rootDir
-        }
-
+let private resolveWith (ignore: IgnoreContext) (inputs: string list) : Path list =
     inputs
     |> List.collect (fun input ->
         match input with
@@ -180,6 +174,18 @@ let resolveSupportedFiles (inputs: string list) (rootDir: string) : Path list =
     |> Set.toList
     |> List.sort
 
+/// Resolve scan inputs under the root's `.esaignore`. An `.esaignore` that cannot be read as patterns
+/// is the error, and nothing is resolved.
+let resolveSupportedFiles (inputs: string list) (rootDir: string) : Result<Path list, string> =
+    loadIgnorePatterns rootDir
+    |> Result.map (fun patterns ->
+        resolveWith
+            {
+                RootDir = Path rootDir
+                Patterns = patterns
+            }
+            inputs)
+
 /// A scanned file together with the project it belongs to (`Config.projectRootFor`).
 type ProjectFile = { File: Path; Project: Path }
 
@@ -192,7 +198,8 @@ type ProjectFile = { File: Path; Project: Path }
 /// on top of it, so an export leaves out whatever a scan from the workspace folder leaves out. The open
 /// editor reads only the project's own file.
 /// invariant: every file lies below `boundary`; the order of `files` is kept.
-let withProjects (boundary: Path) (files: Path list) : ProjectFile list =
+/// invariant: a nested project's `.esaignore` that cannot be read as patterns is the error.
+let withProjects (boundary: Path) (files: Path list) : Result<ProjectFile list, string> =
     let located =
         files
         |> List.map (fun file ->
@@ -206,11 +213,18 @@ let withProjects (boundary: Path) (files: Path list) : ProjectFile list =
         |> List.map (fun file -> file.Project)
         |> List.distinct
         |> List.filter (fun project -> project <> boundary)
-        |> List.map (fun (Path directory as project) -> project, loadIgnorePatterns directory)
-        |> Map.ofList
+        |> List.fold
+            (fun loaded (Path directory as project) ->
+                loaded
+                |> Result.bind (fun earlier ->
+                    loadIgnorePatterns directory
+                    |> Result.map (fun patterns -> Map.add project patterns earlier)))
+            (Ok Map.empty)
 
-    located
-    |> List.filter (fun file ->
-        nestedPatterns
-        |> Map.tryFind file.Project
-        |> Option.forall (fun patterns -> not (isIgnored file.File file.Project patterns)))
+    nestedPatterns
+    |> Result.map (fun nested ->
+        located
+        |> List.filter (fun file ->
+            nested
+            |> Map.tryFind file.Project
+            |> Option.forall (fun patterns -> not (isIgnored file.File file.Project patterns))))
