@@ -11,6 +11,7 @@ use std::path::{MAIN_SEPARATOR, MAIN_SEPARATOR_STR, Path, PathBuf};
 
 use esa_core::Grammar;
 
+use crate::NAME;
 use crate::ignore::{NamePattern, WILDCARD, is_ignored};
 use crate::paths::{relative, resolve, slash_separated};
 
@@ -201,7 +202,7 @@ impl ScanRoot<'_> {
         };
         if self.ignores(&path) {
             eprintln!(
-                "energy-state-cli: {input} is excluded by {} and is not analyzed",
+                "{NAME}: {input} is excluded by {} and is not analyzed",
                 crate::ignore::FILE_NAME
             );
             Ok(())

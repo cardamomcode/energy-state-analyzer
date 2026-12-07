@@ -41,8 +41,8 @@ use scan::ScanRoot;
 use source::FileNames;
 
 const USAGE: &str = "\
-Usage: energy-state-cli <path...> [--report json|md|human|sarif] [options]        (scan files, directories, or dir/**/*.ext)
-       energy-state-cli --base-ref <ref> [<path...>] [--report json|md] [options]  (diff HEAD against a base ref)
+Usage: energy-state-analyzer <path...> [--report json|md|human|sarif] [options]              (scan files, directories, or dir/**/*.ext)
+       energy-state-analyzer --base-ref <ref> [<path...>] [--report md|human|json] [options]  (diff HEAD against a base ref; md and human print the table)
 Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N
 Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)
          --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)
@@ -50,6 +50,10 @@ Options: --config <path> (read this .esaconfig.json instead of searching upward 
          --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)
          --help, --version
 Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened file, 2 usage or configuration error";
+
+/// The name messages call the program by: the command the documentation teaches. The binary
+/// itself is `esa`, and the package also installs it as `energy-state-cli`.
+pub const NAME: &str = "energy-state-analyzer";
 
 /// The product's version: the workspace version, which equals the one in `package.json`.
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -173,11 +177,11 @@ fn render_diff(format: DiffFormat, entries: &[DiffEntry], base_ref: &str) -> Str
 fn fail(failure: Failure) -> ExitCode {
     match failure {
         Failure::Usage(problem) => {
-            eprintln!("energy-state-cli: {problem}");
+            eprintln!("{NAME}: {problem}");
             ExitCode::from(EXIT_USAGE)
         }
         Failure::Analysis(problem) => {
-            eprintln!("energy-state-cli failed: {problem}");
+            eprintln!("{NAME} failed: {problem}");
             ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
         }
     }

@@ -10,6 +10,7 @@ use esa_core::report::SeverityCounts;
 use esa_core::report::diff::{DiffEntry, FileScore, diff_entries};
 use esa_core::violation::Violation;
 
+use crate::NAME;
 use crate::host::GIT;
 use crate::project::Projects;
 use crate::scan::{self, ScanRoot};
@@ -124,7 +125,7 @@ fn read_at(base_ref: &str, file: &Candidate, directory: &Path) -> Result<Option<
     let output = run_git(&["show", &object], directory)?;
     if !output.success {
         eprintln!(
-            "energy-state-cli: could not read {} at {base_ref} (new file or rename) — treating as new",
+            "{NAME}: could not read {} at {base_ref} (new file or rename) — treating as new",
             file.reported
         );
     }
