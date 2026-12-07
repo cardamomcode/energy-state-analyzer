@@ -86,6 +86,10 @@ const INTEGER_FLAGS: [&str; 8] = [
 ];
 
 const BOOLEAN_FLAG: &str = "include-test-files";
+/// Flags whose value is a list of rule names.
+const LIST_FLAGS: [&str; 2] = ["only", "disable"];
+/// What separates the names of a list.
+const LIST_SEPARATOR: &str = ",";
 const FLAG_PREFIX: &str = "--";
 const DEFAULT_FAIL_ON: Severity = Severity::Medium;
 
@@ -182,7 +186,11 @@ impl Report {
     }
 }
 
-/// Separate positional paths from flags; a repeated flag keeps its last value.
+/// Separate positional paths from flags.
+///
+/// invariant: a repeated flag keeps its last value, except a list of rules (`--only`,
+/// `--disable`), whose repeats add up. `--disable nesting --disable magic` switches both off;
+/// keeping the last would switch `nesting` back on without a word.
 fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
     let (mut paths, mut flags) = (Vec::new(), Flags::new());
     let mut remaining = arguments.iter();
@@ -197,7 +205,13 @@ fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
                     .filter(|value| !value.starts_with(FLAG_PREFIX));
                 let value = value.ok_or_else(|| format!("Missing value for --{name}"))?;
                 remaining.next();
-                flags.insert(name.to_owned(), value.clone());
+                let value = match flags.get(name) {
+                    Some(earlier) if LIST_FLAGS.contains(&name) => {
+                        format!("{earlier}{LIST_SEPARATOR}{value}")
+                    }
+                    _ => value.clone(),
+                };
+                flags.insert(name.to_owned(), value);
             }
             Some(_) => return Err(format!("Unknown option: {argument}")),
         }
@@ -309,6 +323,26 @@ mod tests {
         assert_eq!(
             request("src --disable magic").rules,
             RuleSelection::AllExcept(BTreeSet::from([Rule::Magic]))
+        );
+    }
+
+    #[test]
+    fn a_repeated_rule_list_adds_up() {
+        assert_eq!(
+            request("src --disable nesting --disable magic,coherence").rules,
+            RuleSelection::AllExcept(BTreeSet::from([
+                Rule::Nesting,
+                Rule::Magic,
+                Rule::Coherence
+            ]))
+        );
+        assert_eq!(
+            request("--only magic src --only nesting").rules,
+            RuleSelection::Only(BTreeSet::from([Rule::Nesting, Rule::Magic]))
+        );
+        assert_eq!(
+            parse_words("src --disable nesting --disable wat"),
+            Err("--disable: unknown rule wat (expected one of: nesting, complexity, cognitive, coherence, magic, parameters, inversion, primitive-obsession, match-opportunity, logical-control-flow, opaque-boolean, parse-dont-validate, error-shadowing, recovery-dominance, oversized-recovery-block)".to_owned())
         );
     }
 

@@ -70,6 +70,7 @@ Rules are named by the `type` string of the JSON report, the same word used afte
 - `magic` covers both magic numbers and magic strings, which share one report type.
 - `suppression` and [`syntax-error`](detectors/syntax-errors.md) cannot be switched off: they report on the trustworthiness of the run itself.
 - The two flags cannot be combined, and an unknown or empty rule list exits `2`.
+- A flag given more than once adds its lists together: `--disable magic --disable coherence` is `--disable magic,coherence`.
 - Thresholds are unaffected, and the flags work in both scan and diff mode.
 
 In a partial run, an `esa-ignore` directive that names a switched-off rule is not reported as unused, because the finding it suppresses was never produced. A bare `esa-ignore` is likewise not reported while any rule is off.

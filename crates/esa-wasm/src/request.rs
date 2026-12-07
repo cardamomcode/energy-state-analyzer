@@ -28,6 +28,15 @@ const CONFIG_KEY: &str = "config";
 const INCLUDE_TEST_FILES_KEY: &str = "includeTestFiles";
 const DISABLED_KEY: &str = "disabled";
 
+/// Every key a request may hold.
+const REQUEST_KEYS: [&str; 5] = [
+    FILE_NAME_KEY,
+    SOURCE_KEY,
+    CONFIG_KEY,
+    INCLUDE_TEST_FILES_KEY,
+    DISABLED_KEY,
+];
+
 const ERROR_BOUNDARY_RULES: [Rule; 3] = [
     Rule::ErrorShadowing,
     Rule::RecoveryDominance,
@@ -142,9 +151,31 @@ fn text_of<'a>(request: &'a Value, key: &str) -> Result<&'a str, String> {
         .ok_or_else(|| format!("{key} must be a string"))
 }
 
+/// Refuse a request that is not an object or holds a key no request has.
+///
+/// invariant: an unknown key is an error, as an unknown switch and an unknown configuration key
+/// are. A host that spells `disabled` as `disable` is told, and is not answered with a report
+/// under the defaults.
+fn check_shape(request: &Value) -> Result<(), String> {
+    let Some(members) = request.as_object() else {
+        return Err("The request must be a JSON object".to_owned());
+    };
+    match members
+        .keys()
+        .find(|key| !REQUEST_KEYS.contains(&key.as_str()))
+    {
+        Some(unknown) => Err(format!(
+            "Unknown request key \"{unknown}\" (expected one of: {})",
+            REQUEST_KEYS.join(", ")
+        )),
+        None => Ok(()),
+    }
+}
+
 fn report_for(request_text: &str) -> Result<Value, String> {
     let request: Value = serde_json::from_str(request_text)
         .map_err(|error| format!("The request is not JSON: {error}"))?;
+    check_shape(&request)?;
     let file_name = text_of(&request, FILE_NAME_KEY)?;
     let source = text_of(&request, SOURCE_KEY)?;
     let grammar =
@@ -293,6 +324,23 @@ mod tests {
                 .starts_with("Invalid configuration: unknown key \"nestin\"")
         );
         assert!(respond("{").contains("The request is not JSON"));
+    }
+
+    #[test]
+    fn a_request_with_an_unknown_key_or_of_another_shape_is_an_error() {
+        let error = |request: Value| response(request)["error"].as_str().unwrap().to_owned();
+        assert_eq!(
+            error(json!({ "fileName": "a.py", "source": SOURCE, "disable": ["nesting"] })),
+            "Unknown request key \"disable\" (expected one of: fileName, source, config, includeTestFiles, disabled)"
+        );
+        assert!(
+            error(json!({ "fileName": "a.py", "source": SOURCE, "configuration": {} }))
+                .starts_with("Unknown request key \"configuration\"")
+        );
+        assert_eq!(
+            error(json!(["a.py", SOURCE])),
+            "The request must be a JSON object"
+        );
     }
 
     #[test]
