@@ -1,14 +1,14 @@
 {
   "filePath": "erlang/MagicString.erl",
-  "score": 38,
+  "score": 30,
   "counts": {
     "low": 2,
-    "medium": 9,
+    "medium": 7,
     "high": 0
   },
   "byType": {
     "cognitive": 3,
-    "complexity": 3,
+    "complexity": 1,
     "magic": 2,
     "parameters": 3
   },
@@ -88,32 +88,6 @@
       "hotspots": [
         {
           "line": 16,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 2,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 3,
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 9,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 10,
           "weight": 1
         }
       ]

@@ -7,6 +7,7 @@ pub mod cognitive_syntax;
 pub mod comparison_syntax;
 mod cpp;
 mod csharp;
+pub mod dispatch_syntax;
 mod erlang;
 mod fsharp;
 mod kotlin;
@@ -20,6 +21,7 @@ pub mod validation_syntax;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
+pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
 pub use structure::{
     AnonymousBindingScope, CallableRole, GenericBrackets, ImportBinding, ImportInfo, ImportKind,
 };
@@ -284,11 +286,14 @@ pub struct LanguageAdapter {
     pub boolean_operator: fn(Node, &ParsedSource) -> Option<BooleanOperator>,
     /// Whether this node is the `else` of a `try`, which is a decision where other `else`s are not.
     pub is_try_else_clause: fn(Node) -> bool,
-    /// The number of mutually exclusive outcomes of a multi-way decision, counting an implicit
-    /// unmatched path when it has no fallback arm. `None` for an ordinary two-way decision.
+    /// The arms of a multi-way decision, and whether an input can match none of them. `None` for
+    /// an ordinary two-way decision.
     ///
-    /// invariant: at least 1 — a decision always has a path through it.
-    pub cyclomatic_branch_count: fn(Node, &ParsedSource) -> Option<usize>,
+    /// decision: the adapter describes the arms and the cyclomatic rule counts them, so the
+    /// rule for which arms count is written once and not once per language.
+    pub dispatch: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<Dispatch<'tree>>,
+    /// The kinds that decide whether the body of an arm is one step.
+    pub arm_syntax: ArmSyntax,
     /// The node's cognitive role, when it has one.
     pub cognitive_structure:
         for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CognitiveStructure<'tree>>,

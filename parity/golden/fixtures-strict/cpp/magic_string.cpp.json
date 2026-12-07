@@ -1,14 +1,14 @@
 {
   "filePath": "cpp/magic_string.cpp",
-  "score": 84,
+  "score": 80,
   "counts": {
     "low": 4,
-    "medium": 20,
+    "medium": 19,
     "high": 0
   },
   "byType": {
     "cognitive": 5,
-    "complexity": 5,
+    "complexity": 4,
     "magic": 4,
     "parameters": 8,
     "primitive-obsession": 2
@@ -208,19 +208,6 @@
         },
         {
           "line": 12,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 24,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 25,
           "weight": 1
         }
       ]

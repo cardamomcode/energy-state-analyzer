@@ -1,14 +1,14 @@
 {
   "filePath": "kotlin/MagicString.kt",
-  "score": 128,
+  "score": 120,
   "counts": {
     "low": 7,
-    "medium": 28,
+    "medium": 26,
     "high": 1
   },
   "byType": {
     "cognitive": 6,
-    "complexity": 6,
+    "complexity": 4,
     "magic": 7,
     "parameters": 12,
     "primitive-obsession": 5
@@ -305,36 +305,6 @@
         },
         {
           "line": 17,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 29,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 30,
-          "weight": 1
-        },
-        {
-          "line": 34,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 41,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 41,
           "weight": 1
         }
       ]

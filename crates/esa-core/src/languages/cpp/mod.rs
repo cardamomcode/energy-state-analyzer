@@ -2,6 +2,7 @@
 //!
 //! Adapter for the `tree-sitter-cpp` grammar.
 
+mod arms;
 mod declarators;
 mod recovery;
 mod structure;
@@ -22,7 +23,7 @@ use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_cpp;
 use super::structure::GenericBrackets;
 use super::{BooleanOperator, CasePatternSyntax, CognitiveStructure, LanguageAdapter, NodeKinds};
-use crate::traversal::{children, named_children};
+use crate::traversal::children;
 
 const FUNCTION_DEFINITION: &str = "function_definition";
 const COMPOUND_STATEMENT: &str = "compound_statement";
@@ -105,7 +106,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_function_definition: |node| node.kind() == FUNCTION_DEFINITION,
     boolean_operator,
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count,
+    dispatch: arms::dispatch,
+    arm_syntax: arms::ARM_SYNTAX,
     cognitive_structure,
     // decision: C++ has no string that interpolates. A prefixed literal (`u8"…"`, `L"…"`) names
     // an encoding and decides like a plain one, so `s == L"on"` twice is one repeated string.
@@ -204,24 +206,6 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
     BOOLEANS.operator_of(node)
 }
 
-/// A `switch` has one outcome per case, plus the unmatched path unless one case is the default.
-fn cyclomatic_branch_count(node: Node, _parsed: &ParsedSource) -> Option<usize> {
-    if node.kind() != SWITCH_STATEMENT {
-        return None;
-    }
-    let cases: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| child.kind() == "case_statement")
-        .collect();
-    let has_default = cases.iter().any(|case| {
-        children(*case)
-            .into_iter()
-            .any(|child| child.kind() == "default")
-    });
-    Some(cases.len() + usize::from(!has_default))
-}
-
 fn cognitive_structure<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
@@ -306,10 +290,10 @@ mod tests {
     }
 
     #[test]
-    fn a_switch_counts_its_cases_and_the_unmatched_path_unless_one_is_the_default() {
-        let cases = "case 1: return 1; case 2: return 2;";
+    fn a_switch_counts_its_working_cases_and_the_unmatched_path_unless_one_is_the_default() {
+        let cases = "case 1: g(); return 1; case 2: g(); return 2;";
         let open = format!("int f(int x) {{ switch (x) {{ {cases} }} return 0; }}");
-        let closed = format!("int f(int x) {{ switch (x) {{ {cases} default: return 0; }} }}");
+        let closed = format!("int f(int x) {{ switch (x) {{ {cases} default: g(); return 0; }} }}");
 
         assert_eq!(complexities(&open), [3]);
         assert_eq!(complexities(&closed), [3]);

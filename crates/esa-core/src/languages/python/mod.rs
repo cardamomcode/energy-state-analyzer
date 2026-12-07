@@ -2,6 +2,7 @@
 //!
 //! Adapter for the `tree-sitter-python` grammar.
 
+mod arms;
 mod literals;
 mod recovery;
 mod structure;
@@ -104,7 +105,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_function_definition: |node| node.kind() == FUNCTION_DEFINITION,
     boolean_operator,
     is_try_else_clause,
-    cyclomatic_branch_count,
+    dispatch: arms::dispatch,
+    arm_syntax: arms::ARM_SYNTAX,
     cognitive_structure,
     is_formatted_or_interpolated_string,
     equality_comparisons,
@@ -276,24 +278,6 @@ fn is_fallback_case(case: Node, parsed: &ParsedSource) -> bool {
         .collect();
     case.child_by_field_name("guard").is_none()
         && matches!(patterns.as_slice(), [only] if is_irrefutable(*only, parsed))
-}
-
-/// A `match` has one outcome per `case`, plus the unmatched path unless a fallback clause
-/// catches it.
-///
-/// invariant: the fallback is read from each clause's pattern, so a `case _` in a string, a
-/// comment, or a nested `match` in a clause's body does not count.
-fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
-    if node.kind() != MATCH_STATEMENT {
-        return None;
-    }
-    let cases: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| child.kind() == CASE_CLAUSE)
-        .collect();
-    let has_fallback = cases.iter().any(|case| is_fallback_case(*case, parsed));
-    Some(cases.len() + usize::from(!has_fallback))
 }
 
 fn cognitive_structure<'tree>(

@@ -14,7 +14,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**72 files scanned** — 25 with no findings, 47 flagged
+**73 files scanned** — 25 with no findings, 48 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -188,6 +188,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
 
+## python/flat_arms.py — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
 ## python/coherence/doc_comment_boundary.py — Low (score 2.0)
 
 - **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
@@ -257,8 +261,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 25 |
 | Low | 13 |
-| Medium | 26 |
+| Medium | 27 |
 | High | 7 |
 | Critical | 1 |
 
-**638 total findings** (19 high, 103 medium, 516 low) — breadth of issues across the scan, independent of peak severity.
+**639 total findings** (19 high, 104 medium, 516 low) — breadth of issues across the scan, independent of peak severity.

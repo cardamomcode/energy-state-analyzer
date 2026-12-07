@@ -1,14 +1,14 @@
 {
   "filePath": "typescript/magicString.ts",
-  "score": 124,
+  "score": 120,
   "counts": {
     "low": 7,
-    "medium": 27,
+    "medium": 26,
     "high": 1
   },
   "byType": {
     "cognitive": 6,
-    "complexity": 6,
+    "complexity": 5,
     "magic": 7,
     "parameters": 11,
     "primitive-obsession": 5
@@ -314,19 +314,6 @@
         },
         {
           "line": 29,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 37,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 38,
           "weight": 1
         }
       ]

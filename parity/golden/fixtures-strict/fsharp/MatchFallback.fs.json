@@ -1,14 +1,14 @@
 {
   "filePath": "fsharp/MatchFallback.fs",
-  "score": 49,
+  "score": 41,
   "counts": {
     "low": 1,
-    "medium": 12,
+    "medium": 10,
     "high": 0
   },
   "byType": {
     "cognitive": 4,
-    "complexity": 4,
+    "complexity": 2,
     "magic": 1,
     "parameters": 4
   },
@@ -128,32 +128,6 @@
         {
           "line": 8,
           "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 12,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 13,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 17,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 18,
-          "weight": 1
         }
       ]
     }

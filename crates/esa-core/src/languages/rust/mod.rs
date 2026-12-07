@@ -16,8 +16,8 @@ use self::callables::{
     referenced_type, typed_parameter,
 };
 use self::control_flow::{
-    FOR_EXPRESSION, IF_EXPRESSION, LOOP_EXPRESSION, MATCH_EXPRESSION, WHILE_EXPRESSION,
-    boolean_operator, cognitive_structure, cyclomatic_branch_count,
+    ARM_SYNTAX, FOR_EXPRESSION, IF_EXPRESSION, LOOP_EXPRESSION, MATCH_EXPRESSION, WHILE_EXPRESSION,
+    boolean_operator, cognitive_structure, dispatch,
 };
 use self::imports::{import_info, is_re_export};
 use self::literals::{
@@ -102,7 +102,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_function_definition: |node| node.kind() == FUNCTION_ITEM,
     boolean_operator,
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count,
+    dispatch,
+    arm_syntax: ARM_SYNTAX,
     cognitive_structure,
     is_formatted_or_interpolated_string: |_, _| false,
     equality_comparisons,
@@ -307,9 +308,11 @@ mod tests {
     }
 
     #[test]
-    fn a_match_has_one_outcome_per_arm_and_a_closure_is_measured_on_its_own() {
+    fn a_match_has_one_outcome_per_working_arm_and_a_closure_is_measured_on_its_own() {
         assert_eq!(
-            complexities("fn f(n: u8) -> u8 {\n    match n { 0 => 1, 1 => 2, _ => 3 }\n}\n"),
+            complexities(
+                "fn f(n: u8) -> u8 {\n    match n { 0 => { g(); 1 }, 1 => { g(); 2 }, _ => { g(); 3 } }\n}\n"
+            ),
             [(3, vec![(1, 2)])]
         );
         assert_eq!(

@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**292 files scanned** — 74 with no findings, 218 flagged
+**300 files scanned** — 74 with no findings, 226 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -844,12 +844,44 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
+## cpp/flat_arms.cpp — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## csharp/FlatArms.cs — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## erlang/FlatArms.erl — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## fsharp/FlatArms.fs — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## kotlin/FlatArms.kt — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 2 functions score 12, 12 (worst: 12) — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## python/flat_arms.py — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## rust/flat_arms.rs — Medium (score 4.5)
+
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
 ## tsx/components.tsx — Medium (score 4.5)
 
 - **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
 - **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
+- **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
+
+## typescript/flatArms.ts — Medium (score 4.5)
+
 - **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
 
 ## cpp/coherence/doc_comment_boundary.cpp — Low (score 2.0)
@@ -1151,8 +1183,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 74 |
 | Low | 66 |
-| Medium | 102 |
+| Medium | 110 |
 | High | 49 |
 | Critical | 1 |
 
-**3248 total findings** (164 high, 773 medium, 2311 low) — breadth of issues across the scan, independent of peak severity.
+**3257 total findings** (164 high, 782 medium, 2311 low) — breadth of issues across the scan, independent of peak severity.

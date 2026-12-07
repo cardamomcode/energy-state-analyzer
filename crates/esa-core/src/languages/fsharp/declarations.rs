@@ -246,9 +246,10 @@ mod tests {
             .into_iter()
             .map(|finding| (finding.line, finding.number()))
             .collect();
-        // The two heads, a match without a fallback rule (two rules and the unmatched path),
-        // and the function expression.
-        assert_eq!(measured, [(2, 3), (5, 3), (11, 3), (16, 3)]);
+        // The two heads, a match without a fallback rule, and the function expression. The
+        // rules of both matches are flat: `isOdd` has one outcome, and `pick` has that and
+        // the unmatched path.
+        assert_eq!(measured, [(2, 3), (5, 1), (11, 2), (16, 3)]);
     }
 
     #[test]

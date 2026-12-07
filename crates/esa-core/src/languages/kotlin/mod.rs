@@ -5,6 +5,7 @@
 //! The grammar has no node for `else`: the next `if_expression` of an `else if` chain is a direct
 //! child of the previous one. The detectors that follow such chains handle that shape themselves.
 
+mod arms;
 mod recovery;
 mod structure;
 mod validation;
@@ -28,7 +29,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, has_token, named_children, nearest_child_of_kind};
+use crate::traversal::{children, named_children, nearest_child_of_kind};
 
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
@@ -122,7 +123,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     boolean_operator,
     // A `try` expression has no `else` in this language.
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count,
+    dispatch: arms::dispatch,
+    arm_syntax: arms::ARM_SYNTAX,
     cognitive_structure,
     is_formatted_or_interpolated_string: |node, _| {
         children(node)
@@ -268,22 +270,6 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
     BOOLEANS.operator_of(node)
 }
 
-/// A `when` has one outcome per entry, plus the unmatched path unless an `else` entry catches it.
-///
-/// invariant: the `else` entry is the one that starts with the `else` keyword, so the word in a
-/// string, a comment, or a nested `when` in an entry's body does not count.
-fn cyclomatic_branch_count(node: Node, _: &ParsedSource) -> Option<usize> {
-    if node.kind() != WHEN_EXPRESSION {
-        return None;
-    }
-    let entries: Vec<Node> = named_children(node)
-        .into_iter()
-        .filter(|child| child.kind() == WHEN_ENTRY)
-        .collect();
-    let has_fallback = entries.iter().any(|entry| has_token(*entry, ELSE));
-    Some(entries.len() + usize::from(!has_fallback))
-}
-
 fn cognitive_structure<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
@@ -401,9 +387,9 @@ mod tests {
     }
 
     #[test]
-    fn a_when_counts_its_entries_and_the_unmatched_path_unless_it_has_an_else() {
-        let open = "fun f(x: Int): Int {\n    when (x) {\n        1 -> return 1\n        2 -> return 2\n    }\n    return 0\n}\n";
-        let closed = "fun f(x: Int): Int {\n    return when (x) {\n        1 -> 1\n        2 -> 2\n        else -> 0\n    }\n}\n";
+    fn a_when_counts_its_working_entries_and_the_unmatched_path_unless_it_has_an_else() {
+        let open = "fun f(x: Int): Int {\n    when (x) {\n        1 -> { g(); return 1 }\n        2 -> { g(); return 2 }\n    }\n    return 0\n}\n";
+        let closed = "fun f(x: Int): Int {\n    return when (x) {\n        1 -> { g(); 1 }\n        2 -> { g(); 2 }\n        else -> { g(); 0 }\n    }\n}\n";
 
         assert_eq!(complexities(open), [3]);
         assert_eq!(complexities(closed), [3]);

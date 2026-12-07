@@ -2,6 +2,7 @@
 //!
 //! Adapter for the `tree-sitter-c-sharp` grammar.
 
+mod arms;
 mod recovery;
 mod structure;
 mod validation;
@@ -24,7 +25,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
     LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, has_token, named_children, nearest_child_of_kind};
+use crate::traversal::{children, named_children, nearest_child_of_kind};
 
 /// The node that holds a function's parameters.
 const PARAMETER_LIST_KIND: &str = "parameter_list";
@@ -141,7 +142,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_function_definition: |node| NAMED_FUNCTION_KINDS.contains(&node.kind()),
     boolean_operator,
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count,
+    dispatch: arms::dispatch,
+    arm_syntax: arms::ARM_SYNTAX,
     cognitive_structure,
     is_formatted_or_interpolated_string: |_, _| false,
     equality_comparisons: |node, parsed| {
@@ -236,23 +238,6 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
     BOOLEANS.operator_of(node)
 }
 
-/// A `switch` statement has one outcome per section, plus the unmatched path unless a section
-/// has the `default` label.
-///
-/// invariant: the grammar gives every label a section of its own, so `case 1: case 2:` are two.
-fn cyclomatic_branch_count(node: Node, _: &ParsedSource) -> Option<usize> {
-    if node.kind() != SWITCH_STATEMENT {
-        return None;
-    }
-    let sections: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| child.kind() == SWITCH_SECTION)
-        .collect();
-    let has_fallback = sections.iter().any(|section| has_token(*section, DEFAULT));
-    Some(sections.len() + usize::from(!has_fallback))
-}
-
 fn cognitive_structure<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
@@ -319,12 +304,12 @@ mod tests {
     }
 
     #[test]
-    fn a_switch_counts_its_sections_and_the_unmatched_path_unless_one_is_the_default() {
-        let sections = "case 1: return 1; case 2: return 2;";
+    fn a_switch_counts_its_working_sections_and_the_unmatched_path_unless_one_is_the_default() {
+        let sections = "case 1: G(); return 1; case 2: G(); return 2;";
         let open =
             format!("class C {{ int M(int x) {{ switch (x) {{ {sections} }} return 0; }} }}");
         let closed = format!(
-            "class C {{ int M(int x) {{ switch (x) {{ {sections} default: return 0; }} }} }}"
+            "class C {{ int M(int x) {{ switch (x) {{ {sections} default: G(); return 0; }} }} }}"
         );
 
         assert_eq!(complexities(&open), [3]);

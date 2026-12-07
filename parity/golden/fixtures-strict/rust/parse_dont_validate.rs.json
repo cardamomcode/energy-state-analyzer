@@ -1,14 +1,14 @@
 {
   "filePath": "rust/parse_dont_validate.rs",
-  "score": 190,
+  "score": 182,
   "counts": {
     "low": 6,
-    "medium": 46,
+    "medium": 44,
     "high": 0
   },
   "byType": {
     "cognitive": 14,
-    "complexity": 14,
+    "complexity": 12,
     "nesting": 1,
     "parameters": 16,
     "parse-dont-validate": 5,
@@ -425,32 +425,6 @@
       ]
     },
     {
-      "line": 24,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 25,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 31,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 32,
-          "weight": 1
-        }
-      ]
-    },
-    {
       "line": 38,
       "column": 0,
       "type": "complexity",
@@ -550,7 +524,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are branches of a match expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
       "hotspots": [
         {
           "line": 99,
@@ -563,7 +537,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are branches of a match expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
       "hotspots": [
         {
           "line": 106,

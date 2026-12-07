@@ -1,14 +1,14 @@
 {
   "filePath": "fsharp/MagicString.fs",
-  "score": 134,
+  "score": 126,
   "counts": {
     "low": 6,
-    "medium": 32,
+    "medium": 30,
     "high": 0
   },
   "byType": {
     "cognitive": 8,
-    "complexity": 8,
+    "complexity": 6,
     "magic": 6,
     "nesting": 1,
     "parameters": 10,
@@ -309,32 +309,6 @@
         {
           "line": 8,
           "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 12,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 13,
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 19,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 20,
-          "weight": 1
         }
       ]
     },

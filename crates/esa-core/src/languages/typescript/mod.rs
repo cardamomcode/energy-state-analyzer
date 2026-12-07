@@ -3,6 +3,7 @@
 //! Adapter for the `tree-sitter-typescript` grammars: TypeScript and TSX. The two grammars name
 //! their nodes alike, so one adapter serves both and only the grammar differs.
 
+mod arms;
 mod recovery;
 mod structure;
 mod validation;
@@ -129,7 +130,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     boolean_operator,
     // A `try` statement has no `else` in this language.
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count,
+    dispatch: arms::dispatch,
+    arm_syntax: arms::ARM_SYNTAX,
     cognitive_structure,
     // A template literal has its own node kind, so no string literal is interpolated.
     // invariant: a template without a substitution is a string like a quoted one.
@@ -276,20 +278,6 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
     BOOLEANS.operator_of(node)
 }
 
-/// A `switch` has one outcome per `case`, plus either its `default` or the unmatched path.
-fn cyclomatic_branch_count(node: Node, _parsed: &ParsedSource) -> Option<usize> {
-    if node.kind() != SWITCH_STATEMENT {
-        return None;
-    }
-    let cases: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| matches!(child.kind(), SWITCH_CASE | SWITCH_DEFAULT))
-        .collect();
-    let has_default = cases.iter().any(|case| case.kind() == SWITCH_DEFAULT);
-    Some(cases.len() + usize::from(!has_default))
-}
-
 fn cognitive_structure<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
@@ -390,7 +378,7 @@ mod tests {
 
     #[test]
     fn a_switch_counts_its_cases_and_either_its_default_or_the_unmatched_path() {
-        let cases = "case 1: return 1; case 2: return 2;";
+        let cases = "case 1: g(); return 1; case 2: g(); return 2;";
         assert_eq!(
             complexities(&format!("function f(x) {{ switch (x) {{ {cases} }} }}")),
             [3]

@@ -1,14 +1,14 @@
 {
   "filePath": "rust/cognitive_rules.rs",
-  "score": 75,
+  "score": 71,
   "counts": {
     "low": 2,
-    "medium": 16,
+    "medium": 15,
     "high": 1
   },
   "byType": {
     "cognitive": 6,
-    "complexity": 4,
+    "complexity": 3,
     "nesting": 2,
     "parameters": 5,
     "primitive-obsession": 2
@@ -174,19 +174,6 @@
         {
           "line": 3,
           "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 10,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 11,
-          "weight": 1
         }
       ]
     },

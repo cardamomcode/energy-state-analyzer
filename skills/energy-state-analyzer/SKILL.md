@@ -19,6 +19,9 @@ are authoritative; do not weaken them to pass.
   parameter limits. Use guards only when they preserve control flow.
 - Use `match`/`switch` for repeated dispatch on one value. Do not disguise statement control flow
   with standalone boolean operators.
+- Keep each arm of a dispatch to one step that names its case and hands over. When a `match` is
+  flagged for complexity, keep the `match` and move the work of its arms into named functions; do
+  not replace it with a map or split it.
 - Model finite states and validated values with types. Group parameters only when they form a named
   concept; avoid adjacent same-primitive parameters and positional boolean literals.
 - Name decision-driving numbers and repeated decision strings; leave obvious structural and

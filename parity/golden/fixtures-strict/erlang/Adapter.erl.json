@@ -1,14 +1,14 @@
 {
   "filePath": "erlang/Adapter.erl",
-  "score": 72,
+  "score": 55,
   "counts": {
     "low": 6,
-    "medium": 12,
-    "high": 2
+    "medium": 10,
+    "high": 1
   },
   "byType": {
     "cognitive": 5,
-    "complexity": 4,
+    "complexity": 1,
     "magic": 5,
     "opaque-boolean": 1,
     "parameters": 5
@@ -168,32 +168,6 @@
       ]
     },
     {
-      "line": 3,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 4,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 16,
-      "column": 0,
-      "type": "complexity",
-      "severity": "high",
-      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 17,
-          "weight": 3
-        }
-      ]
-    },
-    {
       "line": 24,
       "column": 0,
       "type": "complexity",
@@ -202,19 +176,6 @@
       "hotspots": [
         {
           "line": 28,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 34,
-      "column": 19,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 35,
           "weight": 1
         }
       ]

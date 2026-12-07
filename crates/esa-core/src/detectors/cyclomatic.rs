@@ -9,17 +9,24 @@ use esa_grammars::Node;
 
 use super::callables::{Measure, MeasuredRule, callables, finding_above};
 use crate::analyze::Document;
-use crate::traversal::{Step, walk};
+use crate::languages::dispatch_syntax::{Arm, Dispatch};
+use crate::languages::{CognitiveStructure, LanguageAdapter};
+use crate::traversal::{Step, is_comment, named_children, walk};
 use crate::violation::{Hotspot, Rule, Violation};
 
 /// The complexity of a callable without any decision: one path from entry to exit.
 const STRAIGHT_LINE_COMPLEXITY: i64 = 1;
-/// The outcomes of a decision the adapter gives no branch count for, and of a boolean operator.
+/// The outcomes of a decision that is not a multi-way one, and of a boolean operator.
 const BINARY_OUTCOMES: usize = 2;
 /// The straight path a decision stands on, which its outcomes replace.
 const REPLACED_PATHS: i64 = 1;
 /// Every decision has at least this many outcomes.
 const MINIMUM_OUTCOMES: usize = 1;
+/// The advice is about the working arms of a dispatch when they are at least one in this many
+/// of the callable's paths.
+const DOMINANT_SHARE: i64 = 2;
+/// A flat arm has at most this many steps.
+const MOST_FLAT_STEPS: usize = 1;
 
 /// Whether a node is a decision: an adapter decision kind, a boolean operator, or a `try`'s else.
 ///
@@ -31,10 +38,134 @@ fn is_decision(document: &Document, node: Node) -> bool {
         || (language.is_try_else_clause)(node)
 }
 
+/// The steps of an arm's body: its nodes without comments, without what only ends the arm, and
+/// with a wrapper around one thing read as that thing.
+///
+/// invariant: `X => f(a)` and `X => { f(a) }` have the same steps, so a formatter that adds or
+/// removes the braces does not change what the arm counts as.
+fn steps<'tree>(language: &LanguageAdapter, body: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
+    let syntax = &language.arm_syntax;
+    let mut steps = body;
+    loop {
+        steps.retain(|step| !is_comment(*step) && !syntax.terminators.contains(&step.kind()));
+        match steps[..] {
+            [only] if syntax.wrappers.contains(&only.kind()) => steps = named_children(only),
+            _ => return steps,
+        }
+    }
+}
+
+/// Whether a node keeps an arm from being flat: a decision, an anonymous function, a binding
+/// or sequence, or a block of several steps anywhere inside the arm's one step.
+fn is_work(document: &Document, node: Node) -> bool {
+    let language = document.language;
+    let syntax = &language.arm_syntax;
+    is_decision(document, node)
+        || syntax.steps.contains(&node.kind())
+        || (language.cognitive_structure)(node, document.parsed)
+            == Some(CognitiveStructure::Closure)
+        || !(language.callable_views)(node, document.parsed).is_empty()
+        || (syntax.wrappers.contains(&node.kind())
+            && steps(language, named_children(node)).len() > MOST_FLAT_STEPS)
+}
+
+/// Whether an arm is flat: it names its case and hands over. The pattern alone selects it, and
+/// its body is at most one step with no work inside.
+///
+/// decision: calls, constructions, operators, and pipelines are allowed in the one step. What
+/// is not allowed is what makes an arm worth a test of its own: a guard, a decision, several
+/// steps, or an anonymous function.
+/// decision: a block of several steps is not flat even when it holds no decision. Extracting it
+/// gives the steps a name and makes them a unit that can be tested by itself.
+/// invariant: line breaks do not matter. An expression is one step however it is formatted.
+/// invariant: an arm without a body is flat. A `case` label that falls through to the next
+/// shares that one's body.
+fn is_flat(document: &Document, arm: &Arm) -> bool {
+    let steps = steps(document.language, arm.body.clone());
+    !arm.guarded
+        && steps.len() <= MOST_FLAT_STEPS
+        && !steps.iter().any(|step| {
+            walk(*step).any(|visit| matches!(visit, Step::Enter(node) if is_work(document, node)))
+        })
+}
+
+/// The outcomes of a multi-way decision.
+///
+/// A dispatch whose arms each name a case and hand over is a table written as syntax. A reader
+/// checks it at a glance, and where the language requires the arms to be exhaustive the compiler
+/// checks that no case is forgotten.
+///
+/// decision: all the flat arms are one outcome together, "look the case up". Every other arm
+/// is an outcome of its own, and so is the unmatched path. McCabe's own paper allowed a large
+/// `case` statement to exceed his limit; this counts the arms that do work and not the table.
+/// tradeoff: one outcome per arm scores a 30-entry dispatcher like 30 nested decisions, and the
+/// ways to lower that score make the code worse: a map loses the exhaustiveness check, and
+/// splitting the table scatters it. With this count, moving an arm's work into a named
+/// function lowers the score, which is the change the finding should ask for.
+/// invariant: a flat arm holds no decision, so merging the flat arms never hides one.
+/// invariant: a dispatch without a flat arm counts one outcome per arm, as McCabe counts it.
+fn dispatch_outcomes(document: &Document, dispatch: &Dispatch) -> usize {
+    let working = working_arms(document, dispatch);
+    let flat = dispatch.arms.len() - working;
+    usize::from(flat > 0) + working + usize::from(dispatch.has_unmatched_path)
+}
+
+/// The number of arms of a dispatch that are not flat.
+fn working_arms(document: &Document, dispatch: &Dispatch) -> usize {
+    dispatch
+        .arms
+        .iter()
+        .filter(|arm| !is_flat(document, arm))
+        .count()
+}
+
+/// The number of working arms in the dispatches of a callable, for the advice of its finding.
+///
+/// decision: a dispatch whose arms are all guarded is left out. A Kotlin `when` without a
+/// subject and an Erlang `if` are chains of conditions, and "keep the dispatch and extract the
+/// arms" is not the advice for a chain.
+/// invariant: a callable nested in `body` is not descended into, as in `measure`.
+fn extractable_arms(document: &Document, body: Node) -> usize {
+    let language = document.language;
+    let mut total = 0;
+    let mut steps = walk(body);
+    while let Some(step) = steps.next() {
+        let Step::Enter(node) = step else { continue };
+        if node != body && !(language.callable_views)(node, document.parsed).is_empty() {
+            steps.skip_children();
+            continue;
+        }
+        total += (language.dispatch)(node, document.parsed)
+            .filter(|dispatch| dispatch.arms.iter().any(|arm| !arm.guarded))
+            .map_or(0, |dispatch| working_arms(document, &dispatch));
+    }
+    total
+}
+
+/// The message of a finding: the complexity, and what to do about it.
+///
+/// decision: when at least half of the paths are arms of a dispatch that do their own work, the
+/// advice names them and says to keep the dispatch. "Break down this function" alone invites
+/// replacing the `match` with a map or splitting it, which removes the paths from the count
+/// and makes the code worse. Moving each arm's work into a named function is the change that
+/// both lowers the count and gives the work a name and a test.
+fn message(document: &Document, complexity: i64, extractable_arms: usize) -> String {
+    let arms = extractable_arms as i64;
+    if arms * DOMINANT_SHARE < complexity {
+        return format!(
+            "High cyclomatic complexity: {complexity}. Consider breaking down this function."
+        );
+    }
+    format!(
+        "High cyclomatic complexity: {complexity}. {arms} of its paths are branches of {} that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+        document.language.dispatch_advice
+    )
+}
+
 /// What one decision adds to the complexity: its outcomes minus the one path it replaces.
 ///
-/// decision: a boolean operator always has two outcomes; any other decision has the adapter's
-/// branch count, or two when the adapter gives none.
+/// decision: a boolean operator always has two outcomes; a multi-way decision has the outcomes
+/// of its arms; any other decision has two.
 /// decision: a decision has at least one outcome. A dispatch without arms, such as Rust's
 /// `match never {}`, would otherwise count none and lower the callable's complexity.
 /// invariant: the result is never negative.
@@ -45,8 +176,10 @@ fn contribution(document: &Document, node: Node) -> i64 {
     let outcomes = if (language.boolean_operator)(node, document.parsed).is_some() {
         BINARY_OUTCOMES
     } else {
-        (language.cyclomatic_branch_count)(node, document.parsed)
-            .unwrap_or(BINARY_OUTCOMES)
+        (language.dispatch)(node, document.parsed)
+            .map_or(BINARY_OUTCOMES, |dispatch| {
+                dispatch_outcomes(document, &dispatch)
+            })
             .max(MINIMUM_OUTCOMES)
     };
     outcomes as i64 - REPLACED_PATHS
@@ -114,12 +247,17 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
     callables(document)
         .into_iter()
         .filter_map(|callable| {
-            finding_above(
-                document,
-                &rule,
-                callable.anchor,
-                measure(document, callable.body),
-            )
+            let measured = measure(document, callable.body);
+            let complexity = measured.value;
+            let found = finding_above(document, &rule, callable.anchor, measured)?;
+            Some(Violation {
+                message: message(
+                    document,
+                    complexity,
+                    extractable_arms(document, callable.body),
+                ),
+                ..found
+            })
         })
         .collect()
 }
@@ -127,7 +265,10 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::{Reported, python_findings};
+    use crate::detectors::test_support::{
+        Reported, cpp_findings, csharp_findings, erlang_findings, fsharp_findings, kotlin_findings,
+        python_findings, rust_findings, typescript_findings,
+    };
     use crate::options::{Options, Thresholds};
     use crate::violation::Severity;
 
@@ -140,6 +281,14 @@ mod tests {
 
     fn reported(source: &str) -> Vec<Reported> {
         python_findings(cyclomatic, source, &every_callable())
+    }
+
+    /// One language's findings of a detector for a source.
+    type Findings = fn(fn(&Document) -> Vec<Violation>, &str, &Options) -> Vec<Reported>;
+
+    /// The complexity of the first callable a language's findings report.
+    fn first_complexity(findings: Findings, source: &str) -> i64 {
+        findings(cyclomatic, source, &every_callable())[0].number()
     }
 
     fn complexities(source: &str) -> Vec<i64> {
@@ -158,12 +307,191 @@ mod tests {
     }
 
     #[test]
-    fn a_match_adds_its_cases_and_an_unmatched_path_only_without_a_fallback() {
-        let open = "def f(x):\n    match x:\n        case 1:\n            pass\n        case 2:\n            pass\n";
-        let closed = format!("{open}        case _:\n            pass\n");
+    fn arms_that_do_work_are_an_outcome_each_and_an_unmatched_path_one_more() {
+        let open = "def f(x):\n    match x:\n        case 1:\n            a = g()\n            h(a)\n        case 2:\n            a = h()\n            g(a)\n";
+        let closed = format!("{open}        case _:\n            a = g()\n            g(a)\n");
 
         assert_eq!(complexities(open), [3]);
         assert_eq!(complexities(&closed), [3]);
+    }
+
+    #[test]
+    fn flat_arms_are_one_outcome_together() {
+        let table = "def f(x):\n    match x:\n        case 1:\n            return 'a'\n        case 2:\n            return g(x, 1)\n        case 3:\n            return P(h(x)).name\n        case _:\n            return None\n";
+        let open = "def f(x):\n    match x:\n        case 1:\n            return 'a'\n        case 2:\n            return 'b'\n";
+
+        assert_eq!(complexities(table), [1]);
+        assert_eq!(complexities(open), [2]);
+    }
+
+    #[test]
+    fn a_guard_a_decision_a_lambda_or_a_second_step_keeps_an_arm_from_being_flat() {
+        let arm = |body: &str| {
+            format!(
+                "def f(x):\n    match x:\n        case 1:\n            return 'a'\n        case 2:\n            return 'b'\n        {body}\n        case _:\n            return None\n"
+            )
+        };
+
+        assert_eq!(complexities(&arm("case 3:\n            return 'c'")), [1]);
+        assert_eq!(
+            complexities(&arm("case 3 if x:\n            return 'c'")),
+            [2]
+        );
+        // The conditional expression is a decision of its own, on top of the arm.
+        assert_eq!(
+            complexities(&arm("case 3:\n            return 'c' if x else 'd'")),
+            [3]
+        );
+        assert_eq!(
+            complexities(&arm("case 3:\n            return map(lambda y: y, x)"))[0],
+            2
+        );
+        assert_eq!(
+            complexities(&arm("case 3:\n            log(x)\n            return 'c'")),
+            [2]
+        );
+    }
+
+    #[test]
+    fn formatting_and_wrappers_do_not_change_whether_an_arm_is_flat() {
+        let one_line = "fn f(x: K) -> u8 { match x { K::A => g(1, 2), K::B => 2, K::C => 3 } }";
+        let wrapped = "fn f(x: K) -> u8 {\n    match x {\n        K::A => {\n            // why\n            (g(\n                1,\n                2,\n            ))\n        }\n        K::B => { 2 }\n        K::C => 3,\n    }\n}";
+        let two_steps =
+            "fn f(x: K) -> u8 { match x { K::A => { let y = g(1, 2); y }, K::B => 2, K::C => 3 } }";
+        let nested_block = "fn f(x: K) -> u8 { match x { K::A => h(unsafe { g(1); g(2) }), K::B => 2, K::C => 3 } }";
+        let rust = |source: &str| first_complexity(rust_findings, source);
+
+        assert_eq!(rust(one_line), 1);
+        assert_eq!(rust(wrapped), 1);
+        assert_eq!(rust(two_steps), 2);
+        assert_eq!(rust(nested_block), 2);
+    }
+
+    #[test]
+    fn every_language_counts_flat_arms_once_and_working_arms_each() {
+        // Each source has three flat arms and one arm of two steps, and is exhaustive: 2 outcomes.
+        assert_eq!(
+            first_complexity(
+                rust_findings,
+                "fn f(x: K) -> u8 { match x { K::A => 1, K::B => g(2), K::C => K::D(3), _ => { h(); 4 } } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                fsharp_findings,
+                "let f x =\n    match x with\n    | A -> 1\n    | B -> g 2 |> Some\n    | C -> (D 3)\n    | _ ->\n        let y = h ()\n        y + 4\n"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                typescript_findings,
+                "function f(x: K) { switch (x) { case 1: return 1; case 2: case 3: { return g(2); } case 4: h(); break; default: h(); return 4; } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                kotlin_findings,
+                "fun f(x: Int): Int { return when (x) { 1 -> 1; 2 -> g(2); 3 -> { D(3) }; else -> { h(); 4 } } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                csharp_findings,
+                "class C { int F(int x) { switch (x) { case 1: return 1; case 2: case 3: { return G(2); } case 4: H(); break; default: H(); return 4; } } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                cpp_findings,
+                "int f(int x) { switch (x) { case 1: return 1; case 2: case 3: { return g(2); } case 4: h(); break; default: h(); return 4; } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                erlang_findings,
+                "f(X) -> case X of a -> 1; b -> g(2); c -> {d, 3}; _ -> h(), 4 end."
+            ),
+            2
+        );
+    }
+
+    #[test]
+    fn a_guard_keeps_an_arm_from_being_flat_in_every_language_that_has_one() {
+        assert_eq!(
+            first_complexity(
+                rust_findings,
+                "fn f(x: K) -> u8 { match x { K::A => 1, K::B(n) if n > 1 => 2, _ => 3 } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                fsharp_findings,
+                "let f x =\n    match x with\n    | A -> 1\n    | B n when n > 1 -> 2\n    | _ -> 3\n"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                csharp_findings,
+                "class C { int F(object x) { switch (x) { case 1: return 1; case int n when n > 1: return 2; default: return 3; } } }"
+            ),
+            2
+        );
+        assert_eq!(
+            first_complexity(
+                erlang_findings,
+                "f(X) -> case X of a -> 1; N when N > 1 -> 2; _ -> 3 end."
+            ),
+            2
+        );
+    }
+
+    #[test]
+    fn a_when_without_a_subject_is_a_chain_of_conditions_and_none_of_its_entries_is_flat() {
+        let with_subject = "fun f(x: Int): Int { return when (x) { 1 -> 1; 2 -> 2; else -> 3 } }";
+        let without = "fun f(x: Int): Int { return when { x > 1 -> 1; x < 0 -> 2; else -> 3 } }";
+
+        assert_eq!(first_complexity(kotlin_findings, with_subject), 1);
+        assert_eq!(first_complexity(kotlin_findings, without), 3);
+    }
+
+    #[test]
+    fn the_advice_is_to_extract_the_arms_when_working_arms_are_half_of_the_paths() {
+        let arm = "            a = g()\n            h(a)\n";
+        let dispatcher = format!(
+            "def f(x):\n    match x:\n        case 1:\n{arm}        case 2:\n{arm}        case _:\n{arm}"
+        );
+        let found = reported(&dispatcher);
+
+        assert_eq!(
+            found[0].message,
+            "High cyclomatic complexity: 3. 3 of its paths are branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over."
+        );
+    }
+
+    #[test]
+    fn the_advice_stays_general_when_the_paths_come_from_elsewhere() {
+        let arm = "            a = g()\n            h(a)\n";
+        let mixed = format!(
+            "def f(x):\n    if x:\n        pass\n    if x:\n        pass\n    if x:\n        pass\n    match x:\n        case 1:\n{arm}        case _:\n            return 1\n"
+        );
+        let chain = "fun f(x: Int): Int { return when { x > 1 -> 1; x < 0 -> 2; else -> 3 } }";
+
+        assert_eq!(
+            reported(&mixed)[0].message,
+            "High cyclomatic complexity: 5. Consider breaking down this function."
+        );
+        assert_eq!(
+            kotlin_findings(cyclomatic, chain, &every_callable())[0].message,
+            "High cyclomatic complexity: 3. Consider breaking down this function."
+        );
     }
 
     #[test]

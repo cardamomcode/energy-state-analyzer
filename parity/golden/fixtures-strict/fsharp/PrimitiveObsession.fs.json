@@ -1,14 +1,14 @@
 {
   "filePath": "fsharp/PrimitiveObsession.fs",
-  "score": 208,
+  "score": 199,
   "counts": {
     "low": 14,
     "medium": 35,
-    "high": 6
+    "high": 5
   },
   "byType": {
     "cognitive": 9,
-    "complexity": 9,
+    "complexity": 8,
     "magic": 9,
     "match-opportunity": 2,
     "nesting": 4,
@@ -557,19 +557,6 @@
         {
           "line": 47,
           "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 67,
-      "column": 0,
-      "type": "complexity",
-      "severity": "high",
-      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 68,
-          "weight": 3
         }
       ]
     },

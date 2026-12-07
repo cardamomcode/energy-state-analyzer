@@ -6,7 +6,10 @@
 use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::cognitive_syntax::{BooleanSyntax, classify};
-use crate::languages::{BooleanOperator, CognitiveIncrement, CognitiveStructure};
+
+use crate::languages::{
+    Arm, ArmSyntax, BooleanOperator, CognitiveIncrement, CognitiveStructure, Dispatch,
+};
 use crate::traversal::named_children;
 
 pub const IF_EXPRESSION: &str = "if_expression";
@@ -16,10 +19,18 @@ pub const LOOP_EXPRESSION: &str = "loop_expression";
 pub const MATCH_EXPRESSION: &str = "match_expression";
 const BODY: &str = "body";
 
-/// A `match` has one outcome per arm.
+/// What makes the body of a `match` arm one step or several.
+pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
+    wrappers: &["block", "parenthesized_expression", "expression_statement"],
+    terminators: &[],
+    steps: &["let_declaration"],
+};
+
+/// The arms of a `match`: an arm is guarded when its pattern has an `if`, and its body is its
+/// value.
 ///
-/// invariant: a `match` that compiles is exhaustive, so there is no unmatched path to add.
-pub fn cyclomatic_branch_count(node: Node, _parsed: &ParsedSource) -> Option<usize> {
+/// invariant: a `match` that compiles is exhaustive, so there is no unmatched path.
+pub fn dispatch<'tree>(node: Node<'tree>, _parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
     if node.kind() != MATCH_EXPRESSION {
         return None;
     }
@@ -29,8 +40,17 @@ pub fn cyclomatic_branch_count(node: Node, _parsed: &ParsedSource) -> Option<usi
         .unwrap_or_default()
         .into_iter()
         .filter(|child| child.kind() == "match_arm")
-        .count();
-    Some(arms)
+        .map(|arm| Arm {
+            guarded: arm
+                .child_by_field_name("pattern")
+                .is_some_and(|pattern| pattern.child_by_field_name("condition").is_some()),
+            body: arm.child_by_field_name("value").into_iter().collect(),
+        })
+        .collect();
+    Some(Dispatch {
+        arms,
+        has_unmatched_path: false,
+    })
 }
 
 /// A `match` is one structure whose arms are a level deeper; the rest is shared syntax.

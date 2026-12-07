@@ -7,7 +7,10 @@ use esa_grammars::{Node, ParsedSource};
 
 use super::clauses::ANONYMOUS_FUN;
 use crate::languages::cognitive_syntax::BooleanSyntax;
-use crate::languages::{BooleanOperator, CognitiveIncrement, CognitiveStructure};
+
+use crate::languages::{
+    Arm, ArmSyntax, BooleanOperator, CognitiveIncrement, CognitiveStructure, Dispatch,
+};
 use crate::traversal::named_children;
 
 pub const CASE_EXPR: &str = "case_expr";
@@ -37,22 +40,57 @@ fn is_unconditional_if(clause: &Node, parsed: &ParsedSource) -> bool {
     })
 }
 
-/// The outcomes of a dispatch form. A `case` or `if` has one per clause, plus the unmatched path
-/// unless a clause catches everything. A `receive` has one per clause, plus its `after`.
-pub fn branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
+/// What makes the body of a clause one step or several. A clause body lists its expressions,
+/// so several steps are several nodes and no kind needs naming.
+pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
+    wrappers: &["paren_expr", "block_expr"],
+    terminators: &[],
+    steps: &[],
+};
+
+/// The expressions of a clause's body.
+fn clause_expressions(clause: Node) -> Vec<Node> {
+    clause
+        .child_by_field_name("body")
+        .map(named_children)
+        .unwrap_or_default()
+}
+
+/// The clauses of a dispatch form. In a `case` or `if` an input can match none unless a clause
+/// catches everything. A `receive` has its `after` as one more arm.
+///
+/// decision: every clause of an `if` is guarded: it has no pattern, only a condition.
+/// decision: the `after` of a `receive` is an arm that is never flat. It is what happens when
+/// no message arrives in time, which no clause's pattern selects.
+pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
     let clauses: Vec<Node> = named_children(node)
         .into_iter()
         .filter(|child| DISPATCH_CLAUSES.contains(&child.kind()))
         .collect();
-    let extra = match node.kind() {
+    let has_unmatched_path = match node.kind() {
         CASE_EXPR => !clauses.iter().any(is_catch_all_case),
         IF_EXPR => !clauses
             .iter()
             .any(|clause| is_unconditional_if(clause, parsed)),
-        RECEIVE_EXPR => node.child_by_field_name("after").is_some(),
+        RECEIVE_EXPR => false,
         _ => return None,
     };
-    Some(clauses.len() + usize::from(extra))
+    let timeout = node.child_by_field_name("after").map(|_| Arm {
+        guarded: true,
+        body: Vec::new(),
+    });
+    let arms = clauses
+        .into_iter()
+        .map(|clause| Arm {
+            guarded: clause.kind() == IF_CLAUSE || clause.child_by_field_name("guard").is_some(),
+            body: clause_expressions(clause),
+        })
+        .chain(timeout)
+        .collect();
+    Some(Dispatch {
+        arms,
+        has_unmatched_path,
+    })
 }
 
 /// The cognitive role of a node. A dispatch form is one structure whose clauses are a level
@@ -114,53 +152,63 @@ mod tests {
         panic!("no {kind} in the source");
     }
 
-    fn outcomes(parsed: &ParsedSource, kind: &str) -> Option<usize> {
-        branch_count(first(parsed, kind), parsed)
+    /// The first dispatch in the source, as whether each arm is guarded with the number of
+    /// expressions in its body, and whether an input can match none.
+    fn arms(source: &str) -> (Vec<(bool, usize)>, bool) {
+        let parsed = parse(source);
+        let found = walk(parsed.tree().root_node())
+            .find_map(|step| match step {
+                Step::Enter(node) => dispatch(node, &parsed),
+                Step::Leave(_) => None,
+            })
+            .expect("a dispatch in the source");
+        (
+            found
+                .arms
+                .iter()
+                .map(|arm| (arm.guarded, arm.body.len()))
+                .collect(),
+            found.has_unmatched_path,
+        )
     }
 
     #[test]
-    fn a_case_counts_its_clauses_and_the_unmatched_path_unless_a_variable_catches_all() {
+    fn a_case_has_its_clauses_and_an_unmatched_path_unless_a_variable_catches_all() {
         assert_eq!(
-            outcomes(&parse("f(X) -> case X of a -> 1; b -> 2 end."), CASE_EXPR),
-            Some(3)
+            arms("f(X) -> case X of a -> 1; b -> g(), 2 end."),
+            (vec![(false, 1), (false, 2)], true)
         );
         assert_eq!(
-            outcomes(&parse("f(X) -> case X of a -> 1; _ -> 2 end."), CASE_EXPR),
-            Some(2)
+            arms("f(X) -> case X of a -> 1; _ -> 2 end."),
+            (vec![(false, 1), (false, 1)], false)
         );
         assert_eq!(
-            outcomes(
-                &parse("f(X) -> case X of a -> 1; Y when Y > 1 -> 2 end."),
-                CASE_EXPR
-            ),
-            Some(3)
+            arms("f(X) -> case X of a -> 1; Y when Y > 1 -> 2 end."),
+            (vec![(false, 1), (true, 1)], true)
         );
     }
 
     #[test]
-    fn an_if_counts_its_clauses_and_the_unmatched_path_unless_one_is_true() {
+    fn every_clause_of_an_if_is_guarded_and_true_catches_all() {
         assert_eq!(
-            outcomes(&parse("f(X) -> if X > 1 -> a; X < 0 -> b end."), IF_EXPR),
-            Some(3)
+            arms("f(X) -> if X > 1 -> a; X < 0 -> b end."),
+            (vec![(true, 1), (true, 1)], true)
         );
         assert_eq!(
-            outcomes(&parse("f(X) -> if X > 1 -> a; true -> b end."), IF_EXPR),
-            Some(2)
+            arms("f(X) -> if X > 1 -> a; true -> b end."),
+            (vec![(true, 1), (true, 1)], false)
         );
     }
 
     #[test]
-    fn a_receive_counts_its_clauses_and_its_after() {
+    fn a_receive_has_its_clauses_and_its_after_as_one_more_guarded_arm() {
         assert_eq!(
-            outcomes(&parse("f() -> receive a -> 1; b -> 2 end."), RECEIVE_EXPR),
-            Some(2)
+            arms("f() -> receive a -> 1; b -> 2 end."),
+            (vec![(false, 1), (false, 1)], false)
         );
         assert_eq!(
-            outcomes(
-                &parse("f() -> receive a -> 1 after 10 -> 2 end."),
-                RECEIVE_EXPR
-            ),
-            Some(2)
+            arms("f() -> receive a -> 1 after 10 -> 2 end."),
+            (vec![(false, 1), (true, 0)], false)
         );
     }
 
