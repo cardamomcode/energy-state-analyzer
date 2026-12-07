@@ -54,7 +54,7 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
 
 /// What an import brings in. `import a.b.C` imports the member `C` from `a.b`, and `import a.b.*`
 /// is a wildcard import of `a.b`. A name without a dot, and an import without a qualified name,
-/// import members from the whole text and bind nothing.
+/// import members from the whole text and bind nothing. `import a.b.C as D` binds `C` as `D`.
 ///
 /// decision: the declaration is kept apart from its package, so coherence can see one API
 /// feeding many names into a file.
@@ -67,6 +67,9 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
     let qualified = child_of_kind(node, "qualified_identifier")
         .map(|name| parsed.text_of(name))
         .filter(|text| !text.is_empty());
+    // invariant: the alias of `import a.b.C as D` is the identifier that stands directly in the
+    // import, beside the qualified name; it is the name the file knows `C` by.
+    let alias = child_of_kind(node, "identifier").map(|alias| parsed.text_of(alias));
     let info = match qualified {
         None => members(parsed.text_of(node), Vec::new()),
         Some(text) if child_of_kind(node, "*").is_some() => ImportInfo {
@@ -80,7 +83,7 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
                 package.to_owned(),
                 vec![ImportBinding {
                     imported_name: name.to_owned(),
-                    local_name: name.to_owned(),
+                    local_name: alias.unwrap_or_else(|| name.to_owned()),
                 }],
             ),
         },
@@ -188,6 +191,23 @@ mod tests {
             .map(|binding| binding.local_name)
             .collect();
         (info.kind, info.source, names)
+    }
+
+    #[test]
+    fn an_aliased_import_binds_the_alias_and_imports_the_member() {
+        let parsed = parse("import a.b.C as D\n");
+        let info = import_info(first(&parsed, "import"), &parsed).remove(0);
+        assert_eq!(
+            (info.kind, info.source.as_str(), info.bindings),
+            (
+                ImportKind::Members,
+                "a.b",
+                vec![ImportBinding {
+                    imported_name: "C".to_owned(),
+                    local_name: "D".to_owned(),
+                }]
+            )
+        );
     }
 
     #[test]

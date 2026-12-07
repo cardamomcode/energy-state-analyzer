@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**289 files scanned** — 74 with no findings, 215 flagged
+**290 files scanned** — 74 with no findings, 216 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -168,6 +168,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **File coherence**: 2 findings (1 high, 1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## rust/coherence/flat_module.rs — High (score 7.5)
+
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/coherence/module_closures.rs — High (score 7.5)
 
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
@@ -1138,7 +1142,7 @@ This is the _maximum_ file score, not an average across files — see the note a
 | None | 74 |
 | Low | 65 |
 | Medium | 102 |
-| High | 47 |
+| High | 48 |
 | Critical | 1 |
 
-**3178 total findings** (162 high, 741 medium, 2275 low) — breadth of issues across the scan, independent of peak severity.
+**3179 total findings** (163 high, 741 medium, 2275 low) — breadth of issues across the scan, independent of peak severity.

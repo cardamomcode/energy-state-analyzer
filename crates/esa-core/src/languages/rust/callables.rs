@@ -59,27 +59,41 @@ pub fn has_self_parameter(node: Node) -> bool {
     })
 }
 
-/// The role and name of a closure: named after the pattern of the `let` it is directly in, and
-/// bound only when that `let` stands directly in the file.
+/// The items whose value a module-level closure can be.
+const VALUE_ITEMS: [&str; 2] = ["const_item", "static_item"];
+
+/// Whether an item stands in a module: directly in the file, or in the body of a `mod`.
+fn is_in_module(item: Node) -> bool {
+    item.parent().is_some_and(|owner| {
+        owner.kind() == SOURCE_FILE
+            || owner
+                .parent()
+                .is_some_and(|module| module.kind() == "mod_item")
+    })
+}
+
+/// The role and name of a closure. One that is the value of a `const` or `static` in a module
+/// is bound there under the item's name, and is one of the module's functions. One that is the
+/// value of a `let` is named after its pattern and is still a detail of the function it is in.
+///
+/// invariant: a module holds items, never a `let`, so a `let` is never a module-level binding.
 fn closure_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
-    let Some(binding) = node
-        .parent()
-        .filter(|parent| parent.kind() == "let_declaration")
-    else {
+    let Some(binding) = node.parent() else {
         return (CallableRole::InlineAnonymous, None);
     };
-    let name = binding
-        .child_by_field_name("pattern")
-        .map(|pattern| parsed.text_of(pattern));
-    let at_file_level = binding
-        .parent()
-        .is_some_and(|owner| owner.kind() == SOURCE_FILE);
-    let role = if at_file_level {
-        CallableRole::BoundAnonymous(AnonymousBindingScope::Module)
-    } else {
-        CallableRole::InlineAnonymous
+    let name = |field: &str| {
+        binding
+            .child_by_field_name(field)
+            .map(|name| parsed.text_of(name))
     };
-    (role, name)
+    match binding.kind() {
+        "let_declaration" => (CallableRole::InlineAnonymous, name("pattern")),
+        kind if VALUE_ITEMS.contains(&kind) && is_in_module(binding) => (
+            CallableRole::BoundAnonymous(AnonymousBindingScope::Module),
+            name("name"),
+        ),
+        _ => (CallableRole::InlineAnonymous, None),
+    }
 }
 
 /// Functions and closures, each measured over its `body` field.
@@ -145,7 +159,45 @@ pub fn referenced_type(stated: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
+    use esa_grammars::Grammar;
+
     use super::*;
+    use crate::traversal::{Step, walk};
+
+    /// The role and name of every closure in the source, in order.
+    fn closures(source: &str) -> Vec<(CallableRole, Option<String>)> {
+        let parsed = ParsedSource::parse(Grammar::Rust, source).unwrap();
+        walk(parsed.tree().root_node())
+            .filter_map(|step| match step {
+                Step::Enter(node) if node.kind() == "closure_expression" => {
+                    Some(closure_binding(node, &parsed))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_closure_is_bound_in_a_module_by_a_const_or_static_and_never_by_a_let() {
+        let module = CallableRole::BoundAnonymous(AnonymousBindingScope::Module);
+        let named = |name: &str| Some(name.to_owned());
+        assert_eq!(
+            closures(
+                "const DOUBLE: fn(i32) -> i32 = |x| x * 2;\nmod inner { static HALVE: fn(i32) -> i32 = |x| x / 2; }\n"
+            ),
+            [(module, named("DOUBLE")), (module, named("HALVE"))]
+        );
+        assert_eq!(
+            closures(
+                "fn f() { let add = |x: i32| x + 1; const LOCAL: fn(i32) -> i32 = |x| x; run(|| 1); }\n"
+            ),
+            [
+                (CallableRole::InlineAnonymous, named("add")),
+                (CallableRole::InlineAnonymous, None),
+                (CallableRole::InlineAnonymous, None),
+            ]
+        );
+    }
 
     #[test]
     fn a_reference_gives_the_type_it_refers_to() {

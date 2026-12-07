@@ -1,6 +1,6 @@
 # Energy State Report
 
-**289 files scanned** — 74 with no findings, 215 with findings
+**290 files scanned** — 74 with no findings, 216 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -231,6 +231,7 @@
 | rust/coherence/inline_modules.rs | 0 | 0 | 0 | 0 |
 | rust/coherence/inline_test_imports.rs | 4 | 0 | 1 | 0 |
 | rust/coherence/inline_test_module.rs | 0 | 0 | 0 | 0 |
+| rust/coherence/module_closures.rs | 9 | 1 | 0 | 0 |
 | rust/coherence/private/mod.rs | 4 | 0 | 1 | 0 |
 | rust/constants.rs | 4 | 0 | 0 | 4 |
 | rust/cyclomatic_branches.rs | 1 | 0 | 0 | 1 |
@@ -294,4 +295,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6697** (162 high, 741 medium, 2275 low)
+**Total score: 6706** (163 high, 741 medium, 2275 low)

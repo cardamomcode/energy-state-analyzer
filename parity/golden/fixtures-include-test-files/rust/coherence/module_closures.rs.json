@@ -1,0 +1,22 @@
+{
+  "filePath": "rust/coherence/module_closures.rs",
+  "score": 9,
+  "counts": {
+    "low": 0,
+    "medium": 0,
+    "high": 1
+  },
+  "byType": {
+    "coherence": 1
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 41,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 17 functions in one file spanning 16 unrelated types (most used: Invoice ×2, Badge ×1, Batch ×1). None of them reference one another. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "hotspots": []
+    }
+  ]
+}
