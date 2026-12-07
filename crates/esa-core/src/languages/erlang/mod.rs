@@ -89,6 +89,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch,
     arm_syntax: ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     is_formatted_or_interpolated_string: |_, _| false,
     equality_comparisons,

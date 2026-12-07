@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 # Energy State Report
 
-**73 files scanned** — 50 with no findings, 23 with findings
+**74 files scanned** — 51 with no findings, 23 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -71,6 +71,7 @@ exit code 0
 | python/match_opportunity.py | 7 | 0 | 0 | 7 |
 | python/nesting.py | 7 | 0 | 0 | 7 |
 | python/opaque_boolean.py | 0 | 0 | 0 | 0 |
+| python/oversized_branch.py | 0 | 0 | 0 | 0 |
 | python/parameter_count.py | 0 | 0 | 0 | 0 |
 | python/parse_dont_validate.py | 1 | 0 | 0 | 1 |
 | python/primitive_obsession.py | 4 | 0 | 0 | 4 |

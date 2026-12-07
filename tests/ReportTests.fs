@@ -136,6 +136,7 @@ let tests =
                             RecoveryDominance
                             OversizedRecoveryBlock
                             SyntaxError
+                            OversizedBranch
                         ]
                         |> List.map violationRuleId
 
@@ -161,6 +162,7 @@ let tests =
                                 "ESA016"
                                 "ESA017"
                                 "ESA018"
+                                "ESA019"
                             ])
 
                     assertThat (ids |> Set.ofList |> Set.count) (isEqualTo ids.Length)
@@ -185,6 +187,7 @@ let tests =
                             ErrorShadowing, "error-shadowing.md"
                             RecoveryDominance, "recovery-dominance.md"
                             OversizedRecoveryBlock, "oversized-recovery-block.md"
+                            OversizedBranch, "oversized-branch.md"
                             Suppression, "suppression.md"
                             ParseDontValidate, "parse-dont-validate.md"
                             SyntaxError, "syntax-errors.md"

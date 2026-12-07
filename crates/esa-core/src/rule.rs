@@ -21,6 +21,7 @@ pub enum Rule {
     ErrorShadowing,
     RecoveryDominance,
     OversizedRecoveryBlock,
+    OversizedBranch,
     Suppression,
     ParseDontValidate,
     SyntaxError,
@@ -28,7 +29,7 @@ pub enum Rule {
 
 impl Rule {
     /// Every rule.
-    pub const ALL: [Rule; 18] = [
+    pub const ALL: [Rule; 19] = [
         Rule::Nesting,
         Rule::Complexity,
         Rule::Cognitive,
@@ -44,6 +45,7 @@ impl Rule {
         Rule::ErrorShadowing,
         Rule::RecoveryDominance,
         Rule::OversizedRecoveryBlock,
+        Rule::OversizedBranch,
         Rule::Suppression,
         Rule::ParseDontValidate,
         Rule::SyntaxError,
@@ -71,6 +73,7 @@ impl Rule {
             Self::ErrorShadowing => "error-shadowing",
             Self::RecoveryDominance => "recovery-dominance",
             Self::OversizedRecoveryBlock => "oversized-recovery-block",
+            Self::OversizedBranch => "oversized-branch",
             Self::Suppression => "suppression",
             Self::ParseDontValidate => "parse-dont-validate",
             Self::SyntaxError => "syntax-error",
@@ -101,7 +104,7 @@ const DOCUMENTATION_ROOT: &str =
 /// names, so renaming a rule never breaks a stored SARIF baseline, an editor link, or a
 /// documentation reference.
 /// invariant: every rule has exactly one row; a test checks it.
-const PUBLISHED: [Published; 18] = [
+const PUBLISHED: [Published; 19] = [
     Published {
         rule: Rule::Nesting,
         id: "ESA001",
@@ -193,6 +196,12 @@ const PUBLISHED: [Published; 18] = [
         page: "oversized-recovery-block",
     },
     Published {
+        rule: Rule::OversizedBranch,
+        id: "ESA019",
+        type_name: "OversizedBranch",
+        page: "oversized-branch",
+    },
+    Published {
         rule: Rule::Suppression,
         id: "ESA014",
         type_name: "Suppression",
@@ -237,6 +246,7 @@ impl Rule {
             Self::ErrorShadowing => "Broad Protected Scope",
             Self::RecoveryDominance => "Recovery Dominance",
             Self::OversizedRecoveryBlock => "Oversized Recovery Block",
+            Self::OversizedBranch => "Oversized Branch",
             other => other.name(),
         }
     }

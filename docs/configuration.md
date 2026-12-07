@@ -79,6 +79,7 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
     "godClassMethodCountHigh": 25
   },
   "matchOpportunity": { "minBranches": 3 },
+  "oversizedBranch": { "lowThreshold": 10, "mediumThreshold": 15, "highThreshold": 25 },
   "errorShadowing": {
     "protectedScope": { "threshold": 0.5, "highThreshold": 0.7, "minItems": 8 },
     "recovery": { "threshold": 0.5, "highThreshold": 0.7, "minItems": 5 },
@@ -131,6 +132,9 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `coherence` | `godClassMethodCountMedium` | `15` | Method count a class must exceed before it is measured as a possible [god class](detectors/god-class.md). |
 | `coherence` | `godClassMethodCountHigh` | `25` | Method count above which a god-class finding is high energy instead of medium. |
 | `matchOpportunity` | `minBranches` | `3` | Branches (if + elif/else-if) keyed on the same variable an chain must have before it's flagged as a match/switch opportunity. |
+| `oversizedBranch` | `lowThreshold` | `10` | Steps a match arm, `if`/`else` branch, or anonymous function must exceed before it is flagged as an [oversized branch](detectors/oversized-branch.md), at low energy. |
+| `oversizedBranch` | `mediumThreshold` | `15` | Steps above which an oversized branch is medium energy. |
+| `oversizedBranch` | `highThreshold` | `25` | Steps above which an oversized branch is high energy. |
 | `errorShadowing.protectedScope` | `threshold` | `0.5` | Share of a function's logical items inside one protected try region at which it is flagged as medium energy. |
 | `errorShadowing.protectedScope` | `highThreshold` | `0.7` | Share at which protected scope is high energy. |
 | `errorShadowing.protectedScope` | `minItems` | `8` | Minimum logical items in a protected try region before it is evaluated. |

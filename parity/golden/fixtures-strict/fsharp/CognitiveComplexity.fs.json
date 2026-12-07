@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/CognitiveComplexity.fs",
-  "score": 142,
+  "score": 143,
   "counts": {
-    "low": 6,
+    "low": 7,
     "medium": 7,
     "high": 12
   },
@@ -11,9 +11,18 @@
     "complexity": 3,
     "magic": 6,
     "nesting": 10,
+    "oversized-branch": 1,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 23,
+      "column": 4,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this branch of an if/elif has 13 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

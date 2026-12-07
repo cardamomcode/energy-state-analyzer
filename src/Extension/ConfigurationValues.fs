@@ -44,6 +44,7 @@ let switchNames =
         "errorShadowing"
         "recoveryDominance"
         "oversizedRecoveryBlock"
+        "oversizedBranch"
         "magicNumber"
         "magicString"
     ]

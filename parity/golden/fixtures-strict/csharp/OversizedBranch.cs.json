@@ -1,0 +1,206 @@
+{
+  "filePath": "csharp/OversizedBranch.cs",
+  "score": 66,
+  "counts": {
+    "low": 2,
+    "medium": 16,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 4,
+    "complexity": 4,
+    "inversion": 1,
+    "oversized-branch": 3,
+    "parameters": 6
+  },
+  "violations": [
+    {
+      "line": 82,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 12,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this branch of a switch statement or expression has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": []
+    },
+    {
+      "line": 59,
+      "column": 8,
+      "type": "oversized-branch",
+      "severity": "medium",
+      "message": "Oversized branch: this branch of an if/else if has 16 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together.",
+      "hotspots": []
+    },
+    {
+      "line": 103,
+      "column": 23,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this anonymous function has 11 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 52,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 80,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 101,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 103,
+      "column": 23,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 7,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 29,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 31,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 52,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 2. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 54,
+          "weight": 1
+        },
+        {
+          "line": 58,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 80,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 82,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a switch statement or expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 7,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 29,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a switch statement or expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 31,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 52,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 54,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 80,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 82,
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

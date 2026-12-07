@@ -14,6 +14,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     wrappers: &["block", "parenthesized_expression"],
     terminators: &[],
     steps: &["property_declaration"],
+    chains: &[],
 };
 
 /// The entries of a `when`: the body of an entry is what follows its conditions. An input can

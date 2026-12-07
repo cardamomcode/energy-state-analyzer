@@ -60,7 +60,7 @@ enum Switch {
 /// map one to one: the `magic` rule has a switch for numbers and one for strings.
 /// decision: `errorShadowing` switches off all three error-boundary rules, as the editor setting
 /// always has; `recoveryDominance` and `oversizedRecoveryBlock` switch off one each.
-const SWITCHES: [(&str, Switch); 16] = [
+const SWITCHES: [(&str, Switch); 17] = [
     ("nesting", Switch::Rule(Rule::Nesting)),
     ("cyclomaticComplexity", Switch::Rule(Rule::Complexity)),
     ("cognitiveComplexity", Switch::Rule(Rule::Cognitive)),
@@ -78,6 +78,7 @@ const SWITCHES: [(&str, Switch); 16] = [
         "oversizedRecoveryBlock",
         Switch::Rule(Rule::OversizedRecoveryBlock),
     ),
+    ("oversizedBranch", Switch::Rule(Rule::OversizedBranch)),
     ("magicNumber", Switch::MagicNumbers),
     ("magicString", Switch::MagicStrings),
 ];

@@ -25,6 +25,7 @@ rules do not yet classify Rust `Result`/`Option` propagation.
 - [ESA013: Error shadowing](error-shadowing.md), error handling that overwhelms a function's happy path.
 - [ESA016: Recovery dominance](recovery-dominance.md), recovery policy that dominates a function.
 - [ESA017: Oversized recovery block](oversized-recovery-block.md), individual handlers or cleanup bodies exceeding their line limit.
+- [ESA019: Oversized branch](oversized-branch.md), a match arm, `if`/`else` branch, or anonymous function that holds too many steps of its own.
 
 ## Naming and literals
 

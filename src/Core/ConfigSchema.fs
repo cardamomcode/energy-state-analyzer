@@ -99,6 +99,13 @@ let private rootSchema =
                     "largeFunctionSeverityMultiplier", Value Number
                 ]
             "matchOpportunity", Section [ "minBranches", Value Integer ]
+            "oversizedBranch",
+            Section
+                [
+                    "lowThreshold", Value Integer
+                    "mediumThreshold", Value Integer
+                    "highThreshold", Value Integer
+                ]
             "errorShadowing",
             Section
                 [

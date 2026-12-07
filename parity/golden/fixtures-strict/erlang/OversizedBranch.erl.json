@@ -1,0 +1,159 @@
+{
+  "filePath": "erlang/OversizedBranch.erl",
+  "score": 50,
+  "counts": {
+    "low": 2,
+    "medium": 12,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 3,
+    "complexity": 3,
+    "oversized-branch": 3,
+    "parameters": 5
+  },
+  "violations": [
+    {
+      "line": 9,
+      "column": 8,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this branch of a case expression has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 8,
+      "type": "oversized-branch",
+      "severity": "medium",
+      "message": "Oversized branch: this branch of a case expression has 16 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": []
+    },
+    {
+      "line": 68,
+      "column": 8,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this anonymous function has 11 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 68,
+      "column": 11,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 7,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 26,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 43,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 44,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 6,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a case expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 7,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a case expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 26,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 43,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a case expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 44,
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

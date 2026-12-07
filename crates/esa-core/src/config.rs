@@ -6,8 +6,8 @@
 use serde_json::Value;
 
 use crate::options::{
-    CoherenceOptions, ErrorShadowingOptions, MagicStringOptions, Options, ShareThresholds,
-    Thresholds,
+    BranchThresholds, CoherenceOptions, ErrorShadowingOptions, MagicStringOptions, Options,
+    ShareThresholds, Thresholds,
 };
 
 const SCHEMA_KEY: &str = "$schema";
@@ -33,6 +33,12 @@ enum Entry {
 }
 
 const THRESHOLD_PAIR: Entry = Entry::Section(&[
+    ("mediumThreshold", Entry::Value(Kind::Integer)),
+    ("highThreshold", Entry::Value(Kind::Integer)),
+]);
+
+const THRESHOLD_TRIPLE: Entry = Entry::Section(&[
+    ("lowThreshold", Entry::Value(Kind::Integer)),
     ("mediumThreshold", Entry::Value(Kind::Integer)),
     ("highThreshold", Entry::Value(Kind::Integer)),
 ]);
@@ -82,6 +88,7 @@ const ROOT: Entry = Entry::Section(&[
         MATCH_OPPORTUNITY_KEY,
         Entry::Section(&[("minBranches", Entry::Value(Kind::Integer))]),
     ),
+    (OVERSIZED_BRANCH_KEY, THRESHOLD_TRIPLE),
     (
         ERROR_SHADOWING_KEY,
         Entry::Section(&[
@@ -113,6 +120,7 @@ const PARAMETER_COUNT_KEY: &str = "parameterCount";
 const MAGIC_NUMBER_KEY: &str = "magicNumber";
 const MAGIC_STRING_KEY: &str = "magicString";
 const MATCH_OPPORTUNITY_KEY: &str = "matchOpportunity";
+const OVERSIZED_BRANCH_KEY: &str = "oversizedBranch";
 const ERROR_SHADOWING_KEY: &str = "errorShadowing";
 const COHERENCE_KEY: &str = "coherence";
 
@@ -273,6 +281,10 @@ pub fn options_from(document: &Value) -> Result<Options, Vec<String>> {
             .and_then(|section| section.get("minBranches"))
             .and_then(integer)
             .unwrap_or(defaults.match_min_branches),
+        oversized_branch: oversized_branch(
+            sections.get(OVERSIZED_BRANCH_KEY),
+            defaults.oversized_branch,
+        ),
         magic_string: MagicStringOptions {
             min_duplicates: magic_string("minDuplicates")
                 .and_then(integer)
@@ -281,6 +293,21 @@ pub fn options_from(document: &Value) -> Result<Options, Vec<String>> {
         },
         ..defaults
     })
+}
+
+/// The thresholds of the `oversizedBranch` section laid over the defaults.
+fn oversized_branch(section: Option<&Value>, defaults: BranchThresholds) -> BranchThresholds {
+    let boundary = |key: &str, default: i64| {
+        section
+            .and_then(|section| section.get(key))
+            .and_then(integer)
+            .unwrap_or(default)
+    };
+    BranchThresholds {
+        low: boundary("lowThreshold", defaults.low),
+        medium: boundary("mediumThreshold", defaults.medium),
+        high: boundary("highThreshold", defaults.high),
+    }
 }
 
 /// The coherence thresholds of the `coherence` section laid over the defaults.
@@ -411,6 +438,22 @@ mod tests {
 
     /// invariant: a key the schema accepts is a key the readers read. A key added to `ROOT` and
     /// to no reader would be accepted in a project's file and change nothing, without a word.
+    #[test]
+    fn the_oversized_branch_section_sets_its_three_thresholds_over_the_defaults() {
+        let options =
+            options_from(&json!({"oversizedBranch": {"lowThreshold": 4, "highThreshold": 40}}))
+                .unwrap();
+
+        assert_eq!(
+            options.oversized_branch,
+            BranchThresholds {
+                low: 4,
+                medium: 15,
+                high: 40
+            }
+        );
+    }
+
     #[test]
     fn every_value_the_schema_accepts_changes_the_options() {
         let unread: Vec<String> = leaves("", &ROOT)
@@ -550,7 +593,7 @@ mod tests {
                 "\"nesting.mediumThreshold\" must be an integer",
                 "\"nesting.highThreshold\" must be an integer",
                 "unknown key \"nesting.depth\" (expected one of: mediumThreshold, highThreshold)",
-                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, errorShadowing, magicNumber, magicString)",
+                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, oversizedBranch, errorShadowing, magicNumber, magicString)",
                 "\"magicNumber.allowlist\" must be an array of numbers",
                 "\"errorShadowing.recovery\" must be an object",
             ]

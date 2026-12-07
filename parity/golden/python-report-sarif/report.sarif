@@ -90,6 +90,14 @@
               "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/opaque-boolean-literal.md"
             },
             {
+              "id": "ESA019",
+              "name": "OversizedBranch",
+              "shortDescription": {
+                "text": "Energy State Analyzer Oversized Branch finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-branch.md"
+            },
+            {
               "id": "ESA017",
               "name": "OversizedRecoveryBlock",
               "shortDescription": {
@@ -14021,6 +14029,102 @@
                 "region": {
                   "startLine": 15,
                   "startColumn": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_branch.py"
+                },
+                "region": {
+                  "startLine": 71,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized branch: this branch of a match statement has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_branch.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "warning",
+          "message": {
+            "text": "Oversized branch: this branch of an if/elif has 16 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_branch.py"
+                },
+                "region": {
+                  "startLine": 50,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized branch: this branch of a match statement has 14 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_branch.py"
+                },
+                "region": {
+                  "startLine": 90,
+                  "startColumn": 9
                 }
               }
             }

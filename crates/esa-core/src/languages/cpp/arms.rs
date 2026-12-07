@@ -18,6 +18,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     ],
     terminators: &["break_statement"],
     steps: &["declaration"],
+    chains: &[],
 };
 
 /// The cases of a `switch`: the body of a case is what follows its value. No case is guarded.

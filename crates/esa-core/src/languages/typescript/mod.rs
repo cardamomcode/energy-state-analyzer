@@ -132,6 +132,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch: arms::dispatch,
     arm_syntax: arms::ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     // A template literal has its own node kind, so no string literal is interpolated.
     // invariant: a template without a substitution is a string like a quoted one.

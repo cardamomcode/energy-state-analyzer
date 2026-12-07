@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**300 files scanned** — 74 with no findings, 226 flagged
+**308 files scanned** — 74 with no findings, 234 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -30,6 +30,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## fsharp/AnonymousCallableAnalysis.fs — High (score 7.9)
 
 - **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Oversized branches**: 4 findings (1 medium, 3 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 48 findings (48 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 3 functions score 35, 20, 17 (worst: 35) — score 7.9 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
@@ -38,12 +39,14 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## fsharp/CognitiveComplexity.fs — High (score 7.9)
 
+- **Oversized branches**: 1 finding (1 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 2 functions score 35, 20 (worst: 35) — score 7.9 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
 - **Nesting depth**: 4 findings (1 high, 3 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
 
 ## fsharp/Nesting.fs — High (score 7.9)
 
+- **Oversized branches**: 1 finding (1 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 2 functions score 35, 20 (worst: 35) — score 7.9 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
 - **Nesting depth**: 5 findings (1 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
@@ -181,6 +184,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
+## rust/oversized_branch.rs — High (score 7.5)
+
+- **Oversized branches**: 4 findings (1 high, 1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
+
 ## typescript/parameterCount.ts — High (score 7.5)
 
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -198,6 +205,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/anonymous_callable_analysis.cpp — High (score 7.4)
 
+- **Oversized branches**: 2 findings (1 high, 1 medium) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
@@ -220,6 +228,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## csharp/AnonymousCallableAnalysis.cs — High (score 7.4)
 
+- **Oversized branches**: 2 findings (1 high, 1 medium) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
@@ -243,6 +252,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## erlang/Anonymous.erl — High (score 7.4)
 
+- **Oversized branches**: 2 findings (1 medium, 1 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Cognitive complexity**: 2 functions score 27, 21 (worst: 27) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
 - **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
@@ -250,6 +260,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## kotlin/AnonymousCallableAnalysis.kt — High (score 7.4)
 
+- **Oversized branches**: 2 findings (1 high, 1 medium) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
@@ -286,6 +297,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## typescript/anonymousCallableAnalysis.ts — High (score 7.4)
 
+- **Oversized branches**: 2 findings (1 high, 1 medium) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 3 functions score 28, 21, 16 (worst: 28) — score 7.4 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
@@ -308,6 +320,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## erlang/ControlFlow.erl — High (score 7.0)
 
+- **Oversized branches**: 1 finding (1 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 - **Cognitive complexity**: 1 function scores 21 — score 7.0 (High): complex and difficult to verify; separate responsibilities and test decisions independently.
 - **Cyclomatic complexity**: 1 function scores 12 — score 4.5 (Medium): becoming harder to understand and test; simplify branching or nesting.
@@ -425,6 +438,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
+## cpp/oversized_branch.cpp — Medium (score 5.0)
+
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
+
 ## cpp/parameter_list_declarator.cpp — Medium (score 5.0)
 
 - **Primitive obsession**: 9 findings (9 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -454,6 +472,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
 - **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
 
+## csharp/OversizedBranch.cs — Medium (score 5.0)
+
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
+
 ## csharp/ParameterModifiers.cs — Medium (score 5.0)
 
 - **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -476,6 +499,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
 
+## erlang/OversizedBranch.erl — Medium (score 5.0)
+
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
+
 ## erlang/ParseDontValidate.erl — Medium (score 5.0)
 
 - **Parse, don't validate**: 10 findings (10 low) — a checked property that is not preserved in the returned type.
@@ -493,6 +520,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/OversizedBranch.fs — Medium (score 5.0)
+
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 
 ## fsharp/ParseDontValidate.fs — Medium (score 5.0)
 
@@ -552,6 +583,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## kotlin/OversizedBranch.kt — Medium (score 5.0)
+
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 
 ## kotlin/PrimitiveObsession.kt — Medium (score 5.0)
 
@@ -683,6 +719,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 - **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## python/oversized_branch.py — Medium (score 5.0)
+
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 
 ## python/parse_dont_validate.py — Medium (score 5.0)
 
@@ -829,6 +870,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+
+## typescript/oversizedBranch.ts — Medium (score 5.0)
+
+- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
 
 ## typescript/parseDontValidate.ts — Medium (score 5.0)
 
@@ -1183,8 +1229,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 74 |
 | Low | 66 |
-| Medium | 110 |
-| High | 49 |
+| Medium | 117 |
+| High | 50 |
 | Critical | 1 |
 
-**3257 total findings** (164 high, 782 medium, 2311 low) — breadth of issues across the scan, independent of peak severity.
+**3304 total findings** (169 high, 801 medium, 2334 low) — breadth of issues across the scan, independent of peak severity.

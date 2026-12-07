@@ -18,6 +18,27 @@ pub struct Thresholds {
     pub high: i64,
 }
 
+/// The three boundaries of a branch's size in steps. A finding needs the size to exceed `low`;
+/// it is medium severity above `medium` and high severity above `high`.
+///
+/// decision: three boundaries where the other counted measures have two. A branch a little over
+/// the limit is worth a hint and not worth failing a build, and `--fail-on` starts at medium.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BranchThresholds {
+    pub low: i64,
+    pub medium: i64,
+    pub high: i64,
+}
+
+/// decision: 10, 15, and 25 steps. Measured on large code bases, the densest branches of
+/// well-kept code have 7 or 8 steps, and 15 steps is about what the oversized recovery block
+/// rule allows a handler in lines.
+pub const DEFAULT_OVERSIZED_BRANCH: BranchThresholds = BranchThresholds {
+    low: 10,
+    medium: 15,
+    high: 25,
+};
+
 /// Which rules a run reports.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum RuleSelection {
@@ -31,7 +52,7 @@ pub enum RuleSelection {
 ///
 /// decision: `suppression` and `syntax-error` are absent — both describe how far the report itself
 /// can be trusted, so no selection may hide them. `naming` is absent because no detector emits it.
-pub const SELECTABLE_RULES: [Rule; 15] = [
+pub const SELECTABLE_RULES: [Rule; 16] = [
     Rule::Nesting,
     Rule::Complexity,
     Rule::Cognitive,
@@ -47,6 +68,7 @@ pub const SELECTABLE_RULES: [Rule; 15] = [
     Rule::ErrorShadowing,
     Rule::RecoveryDominance,
     Rule::OversizedRecoveryBlock,
+    Rule::OversizedBranch,
 ];
 
 impl RuleSelection {
@@ -328,6 +350,7 @@ pub struct Options {
     /// The fewest branches of an if/else-if chain that the match-opportunity rule reports.
     pub match_min_branches: i64,
     pub error_shadowing: ErrorShadowingOptions,
+    pub oversized_branch: BranchThresholds,
     pub coherence: CoherenceOptions,
 }
 
@@ -345,6 +368,7 @@ impl Default for Options {
             opaque_boolean: OpaqueBooleanOptions::default(),
             match_min_branches: DEFAULT_MATCH_MIN_BRANCHES,
             error_shadowing: ErrorShadowingOptions::default(),
+            oversized_branch: DEFAULT_OVERSIZED_BRANCH,
             coherence: CoherenceOptions::default(),
         }
     }

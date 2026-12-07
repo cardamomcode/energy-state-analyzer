@@ -145,6 +145,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch,
     arm_syntax: ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     // invariant: `$"…"` holds a format node, with or without a value to fill in.
     is_formatted_or_interpolated_string: |node, _| {

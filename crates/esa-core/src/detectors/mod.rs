@@ -14,6 +14,7 @@ pub mod magic_string;
 pub mod match_opportunity;
 pub mod nesting;
 pub mod opaque_boolean;
+pub mod oversized_branch;
 pub mod parameter_count;
 pub mod parse_dont_validate;
 pub mod primitive_obsession;
@@ -37,9 +38,9 @@ pub struct Detector {
 ///
 /// invariant: this order is part of the report contract: primitive obsession,
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
-/// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
+/// shadowing, oversized branch, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting. A new detector is placed where its findings should appear among these.
-pub const DETECTORS: [Detector; 14] = [
+pub const DETECTORS: [Detector; 15] = [
     Detector {
         rules: &[Rule::PrimitiveObsession],
         run: primitive_obsession::primitive_obsession,
@@ -71,6 +72,10 @@ pub const DETECTORS: [Detector; 14] = [
             Rule::OversizedRecoveryBlock,
         ],
         run: error_shadowing::error_shadowing,
+    },
+    Detector {
+        rules: &[Rule::OversizedBranch],
+        run: oversized_branch::oversized_branch,
     },
     Detector {
         rules: &[Rule::Parameters],

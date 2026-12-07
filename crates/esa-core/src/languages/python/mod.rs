@@ -107,6 +107,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause,
     dispatch: arms::dispatch,
     arm_syntax: arms::ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     is_formatted_or_interpolated_string,
     equality_comparisons,

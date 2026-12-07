@@ -39,6 +39,8 @@ type ViolationType =
     | ErrorShadowing
     | RecoveryDominance
     | OversizedRecoveryBlock
+    // A match arm, if/else branch, or anonymous function that holds too many steps of its own.
+    | OversizedBranch
     | Suppression
     | ParseDontValidate
     // The parser could not read part of the file, so the other rules saw an incomplete tree.
@@ -82,6 +84,7 @@ let violationTypeName =
     | OpaqueBoolean -> "opaque-boolean"
     | RecoveryDominance -> "recovery-dominance"
     | OversizedRecoveryBlock -> "oversized-recovery-block"
+    | OversizedBranch -> "oversized-branch"
     | ErrorShadowing -> "error-shadowing"
     | ParseDontValidate -> "parse-dont-validate"
     | Suppression -> "suppression"
@@ -104,6 +107,7 @@ let tryParseViolationType (name: string) : ViolationType option =
         OpaqueBoolean
         RecoveryDominance
         OversizedRecoveryBlock
+        OversizedBranch
         ErrorShadowing
         ParseDontValidate
         Suppression
@@ -130,6 +134,7 @@ let violationRuleName =
     | ErrorShadowing -> "ErrorShadowing"
     | RecoveryDominance -> "RecoveryDominance"
     | OversizedRecoveryBlock -> "OversizedRecoveryBlock"
+    | OversizedBranch -> "OversizedBranch"
     | ParseDontValidate -> "ParseDontValidate"
     | Suppression -> "Suppression"
     | SyntaxError -> "SyntaxError"
@@ -140,6 +145,7 @@ let violationDisplayName kind =
     | ErrorShadowing -> "Broad Protected Scope"
     | RecoveryDominance -> "Recovery Dominance"
     | OversizedRecoveryBlock -> "Oversized Recovery Block"
+    | OversizedBranch -> "Oversized Branch"
     | _ -> violationTypeName kind
 
 /// Stable, user-facing identifiers for analyzer rules.
@@ -166,6 +172,7 @@ let violationRuleId =
     | RecoveryDominance -> "ESA016"
     | OversizedRecoveryBlock -> "ESA017"
     | SyntaxError -> "ESA018"
+    | OversizedBranch -> "ESA019"
 
 /// Canonical documentation for each user-facing analyzer rule.
 ///
@@ -197,6 +204,8 @@ let violationHelpUri =
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/recovery-dominance.md"
     | OversizedRecoveryBlock ->
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-recovery-block.md"
+    | OversizedBranch ->
+        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-branch.md"
     | ErrorShadowing ->
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/error-shadowing.md"
     | ParseDontValidate ->

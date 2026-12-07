@@ -108,6 +108,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch: arms::dispatch,
     arm_syntax: arms::ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     // decision: C++ has no string that interpolates. A prefixed literal (`u8"…"`, `L"…"`) names
     // an encoding and decides like a plain one, so `s == L"on"` twice is one repeated string.

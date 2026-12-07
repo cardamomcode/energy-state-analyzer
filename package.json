@@ -190,6 +190,11 @@
           "type": "boolean",
           "default": true,
           "description": "Enable Oversized Recovery Block when the errorShadowing family is enabled."
+        },
+        "energyStateAnalyzer.oversizedBranch.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to flag match arms, if/else branches, and anonymous functions that hold too many steps of their own. Thresholds are set in .esaconfig.json."
         }
       }
     }

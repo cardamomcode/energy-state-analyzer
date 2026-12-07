@@ -1,0 +1,47 @@
+{
+  "filePath": "csharp/OversizedBranch.cs",
+  "score": 10,
+  "counts": {
+    "low": 2,
+    "medium": 2,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 1,
+    "oversized-branch": 3
+  },
+  "violations": [
+    {
+      "line": 82,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 11,
+      "column": 12,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this branch of a switch statement or expression has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": []
+    },
+    {
+      "line": 59,
+      "column": 8,
+      "type": "oversized-branch",
+      "severity": "medium",
+      "message": "Oversized branch: this branch of an if/else if has 16 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together.",
+      "hotspots": []
+    },
+    {
+      "line": 103,
+      "column": 23,
+      "type": "oversized-branch",
+      "severity": "low",
+      "message": "Oversized branch: this anonymous function has 11 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    }
+  ]
+}

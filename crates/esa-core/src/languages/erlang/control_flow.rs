@@ -46,6 +46,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     wrappers: &["paren_expr", "block_expr"],
     terminators: &[],
     steps: &[],
+    chains: &[],
 };
 
 /// The expressions of a clause's body.

@@ -3,6 +3,7 @@
 //! Per-grammar knowledge for the detectors. An adapter translates one grammar's node kinds into
 //! the facts the shared detectors ask for; it never infers meaning the syntax does not show.
 
+pub mod branch_syntax;
 pub mod cognitive_syntax;
 pub mod comparison_syntax;
 mod cpp;
@@ -294,6 +295,9 @@ pub struct LanguageAdapter {
     pub dispatch: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<Dispatch<'tree>>,
     /// The kinds that decide whether the body of an arm is one step.
     pub arm_syntax: ArmSyntax,
+    /// Whether an anonymous function is written as a block after a call, so that it reads as
+    /// the body of what is called and not as a value passed to it: a Kotlin trailing lambda.
+    pub is_trailing_block: fn(Node) -> bool,
     /// The node's cognitive role, when it has one.
     pub cognitive_structure:
         for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CognitiveStructure<'tree>>,

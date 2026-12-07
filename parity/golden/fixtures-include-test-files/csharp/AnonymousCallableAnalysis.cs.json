@@ -1,10 +1,10 @@
 {
   "filePath": "csharp/AnonymousCallableAnalysis.cs",
-  "score": 130,
+  "score": 143,
   "counts": {
     "low": 49,
-    "medium": 9,
-    "high": 5
+    "medium": 10,
+    "high": 6
   },
   "byType": {
     "cognitive": 3,
@@ -12,9 +12,26 @@
     "complexity": 2,
     "magic": 49,
     "nesting": 5,
+    "oversized-branch": 2,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 9,
+      "column": 55,
+      "type": "oversized-branch",
+      "severity": "medium",
+      "message": "Oversized branch: this anonymous function has 23 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 28,
+      "column": 61,
+      "type": "oversized-branch",
+      "severity": "high",
+      "message": "Oversized branch: this anonymous function has 33 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
     {
       "line": 93,
       "column": 54,
