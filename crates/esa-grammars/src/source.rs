@@ -32,6 +32,8 @@ pub enum ParseError {
     },
     /// The parser returned no tree, which it does only when cancelled or left without a language.
     NoTree(Grammar),
+    /// The build leaves this grammar out: a WebAssembly module is built with one language.
+    NotCompiled(Grammar),
 }
 
 impl fmt::Display for ParseError {
@@ -46,6 +48,13 @@ impl fmt::Display for ParseError {
             }
             Self::NoTree(grammar) => {
                 write!(f, "the {} parser returned no tree", grammar.language_id())
+            }
+            Self::NotCompiled(grammar) => {
+                write!(
+                    f,
+                    "the {} grammar is not part of this build",
+                    grammar.language_id()
+                )
             }
         }
     }
@@ -71,10 +80,13 @@ impl ParsedSource {
     /// recovers from syntax errors differently (44 of 1028 broken fixture variants, and
     /// `kotlin/coherence/CohesiveValueType.kt` as written).
     /// tradeoff: one transcoded copy of the text per parse, in exchange for unchanged findings.
+    /// invariant: a grammar the build leaves out is an error and never a panic, so a host that
+    /// asks a one-language module for another language gets an answer.
     pub fn parse(grammar: Grammar, text: &str) -> Result<Self, ParseError> {
+        let language = grammar.compiled().ok_or(ParseError::NotCompiled(grammar))?;
         let mut parser = Parser::new();
         parser
-            .set_language(&grammar.language())
+            .set_language(&language)
             .map_err(|reason| ParseError::IncompatibleGrammar { grammar, reason })?;
         let units: Vec<u16> = text.encode_utf16().collect();
         let tree = parser
@@ -123,22 +135,32 @@ fn position(point: Point) -> Position {
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
-    use std::path::Path;
-
     use super::*;
 
+    /// invariant: holds in a build with any set of languages, so it also covers the shape a
+    /// WebAssembly module is built in.
     #[test]
-    fn every_grammar_loads_and_parses() {
+    fn every_grammar_of_the_build_parses_and_any_other_is_an_error() {
         for grammar in Grammar::ALL {
-            let parsed = ParsedSource::parse(grammar, "").unwrap_or_else(|error| panic!("{error}"));
-            assert_eq!(
-                parsed.start_of(parsed.tree().root_node()),
-                Position { line: 0, column: 0 }
-            );
+            match (grammar.compiled(), ParsedSource::parse(grammar, "")) {
+                (Some(_), Ok(parsed)) => assert_eq!(
+                    parsed.start_of(parsed.tree().root_node()),
+                    Position { line: 0, column: 0 }
+                ),
+                (None, Err(error)) => assert_eq!(
+                    error.to_string(),
+                    format!(
+                        "the {} grammar is not part of this build",
+                        grammar.language_id()
+                    )
+                ),
+                (_, Ok(_)) => panic!("{} parsed without its grammar", grammar.language_id()),
+                (_, Err(error)) => panic!("{error}"),
+            }
         }
     }
 
+    #[cfg(feature = "python")]
     #[test]
     fn columns_count_utf16_code_units_and_text_survives_the_round_trip() {
         // "é" is one code unit and two UTF-8 bytes; "😀" is two code units and four UTF-8 bytes.
@@ -165,6 +187,7 @@ mod tests {
         assert_eq!(parsed.text_of(second), "total = 1");
     }
 
+    #[cfg(feature = "python")]
     #[test]
     fn a_syntax_error_yields_a_tree_with_error_nodes() {
         let parsed = ParsedSource::parse(Grammar::Python, "def f(:\n    return 1\n").unwrap();
@@ -174,8 +197,12 @@ mod tests {
     /// With UTF-8 input the native parser gives up on this file and returns a root `ERROR` node;
     /// the reference keeps `source_file` with local errors. It pins the UTF-16 decision without
     /// needing Node.
+    #[cfg(feature = "kotlin")]
     #[test]
     fn error_recovery_matches_the_reference_on_the_fixture_that_distinguishes_encodings() {
+        use std::fs;
+        use std::path::Path;
+
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../src/test/fixtures/kotlin/coherence/CohesiveValueType.kt");
         let parsed =

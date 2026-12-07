@@ -205,7 +205,49 @@ pub fn respond(request_text: &str) -> String {
     .to_string()
 }
 
+/// What holds in a module built with any set of languages, and so in each of the eight shipped.
 #[cfg(test)]
+mod tests_in_any_build {
+    use super::*;
+
+    /// One file of each language, by the name that selects its grammar.
+    const SAMPLES: [(&str, &str); 8] = [
+        ("a.py", "x = 1\n"),
+        ("A.fs", "module A\nlet x = 1\n"),
+        ("a.ts", "const x = 1;\n"),
+        ("A.kt", "val x = 1\n"),
+        ("a.cpp", "int x = 1;\n"),
+        ("A.cs", "class A { }\n"),
+        ("a.erl", "-module(a).\n"),
+        ("a.rs", "const X: i32 = 1;\n"),
+    ];
+
+    /// invariant: a language is either analyzed or refused by name; a module never answers for
+    /// a language it was built without, and never panics on one.
+    #[test]
+    fn each_language_is_analyzed_when_built_in_and_refused_when_not() {
+        let mut analyzed = 0;
+        for (file_name, source) in SAMPLES {
+            let response: Value = serde_json::from_str(&respond(
+                &json!({ "fileName": file_name, "source": source }).to_string(),
+            ))
+            .unwrap();
+            if handles(file_name) {
+                assert_eq!(response["report"]["filesScanned"], 1, "{file_name}");
+                analyzed += 1;
+            } else {
+                assert_eq!(
+                    response,
+                    json!({ "error": format!("Unsupported file type: {file_name}") })
+                );
+            }
+        }
+        assert!(analyzed > 0, "the build holds no language");
+    }
+}
+
+/// The requests are Python, so these run in a build that holds Python.
+#[cfg(all(test, feature = "python"))]
 mod tests {
     use super::*;
 

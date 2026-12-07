@@ -142,15 +142,6 @@ impl Grammar {
             _ => None,
         }
     }
-
-    /// The compiled grammar for the tree-sitter runtime.
-    ///
-    /// invariant: callers in a build that leaves languages out check `compiled` first; asking
-    /// for a grammar the build lacks is a programming error.
-    pub fn language(self) -> Language {
-        self.compiled()
-            .expect("the grammar is compiled into this build")
-    }
 }
 
 #[cfg(test)]

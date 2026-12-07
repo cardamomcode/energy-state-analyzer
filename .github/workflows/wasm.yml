@@ -59,6 +59,13 @@ jobs:
           rustup target add wasm32-unknown-unknown
           ./crates/esa-wasm/build-modules.sh
 
+      # `cargo test` builds every language; a module is built with one.
+      - name: Unit-test the one-language builds
+        run: |
+          for language in cpp csharp erlang fsharp kotlin python rust typescript; do
+            cargo test --quiet -p esa-grammars -p esa-wasm --no-default-features --features "$language"
+          done
+
       - name: Check the modules against the native analyzer
         run: |
           cargo build --quiet --release -p esa-cli
