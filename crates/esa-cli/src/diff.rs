@@ -282,10 +282,12 @@ mod tests {
             .collect())
     }
 
+    /// Each entry as its path and status. The path is spelled with `/`, so an expectation holds
+    /// on every platform; a report spells it with the platform's separator.
     fn names(entries: Vec<(String, Status)>) -> Vec<String> {
         entries
             .into_iter()
-            .map(|(file_path, status)| format!("{file_path} {status:?}"))
+            .map(|(file_path, status)| format!("{} {status:?}", paths::slash_separated(&file_path)))
             .collect()
     }
 
