@@ -1,16 +1,16 @@
 {
   "filePath": "typescript/cognitiveRules.ts",
-  "score": 598,
+  "score": 602,
   "counts": {
     "low": 0,
-    "medium": 82,
+    "medium": 83,
     "high": 30
   },
   "byType": {
     "cognitive": 25,
     "complexity": 23,
     "inversion": 1,
-    "nesting": 9,
+    "nesting": 10,
     "parameters": 27,
     "primitive-obsession": 27
   },
@@ -1250,6 +1250,14 @@
     {
       "line": 42,
       "column": 19,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 47,
+      "column": 32,
       "type": "nesting",
       "severity": "medium",
       "message": "Excessive nesting depth: 1. Consider extracting.",

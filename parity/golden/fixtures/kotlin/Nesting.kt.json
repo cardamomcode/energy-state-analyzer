@@ -1,16 +1,16 @@
 {
   "filePath": "kotlin/Nesting.kt",
-  "score": 63,
+  "score": 78,
   "counts": {
-    "low": 9,
-    "medium": 9,
+    "low": 12,
+    "medium": 12,
     "high": 2
   },
   "byType": {
     "cognitive": 1,
-    "inversion": 4,
-    "magic": 9,
-    "nesting": 6
+    "inversion": 6,
+    "magic": 12,
+    "nesting": 7
   },
   "violations": [
     {
@@ -43,6 +43,22 @@
       "type": "inversion",
       "severity": "medium",
       "message": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 24,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 4 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 113,
+      "column": 20,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 3 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
       "hotspots": []
     },
     {
@@ -115,6 +131,30 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 95,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 32,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 113,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
       "hotspots": []
     },
     {
@@ -197,6 +237,14 @@
     {
       "line": 78,
       "column": 20,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 24,
       "type": "nesting",
       "severity": "medium",
       "message": "Excessive nesting depth: 4. Consider extracting.",
