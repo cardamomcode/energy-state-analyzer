@@ -46,6 +46,8 @@ const PRUNED_NAMES: [&str; 24] = [
 ];
 
 const WILDCARD: char = '*';
+/// A separator accepted in a wildcard on every platform.
+const SLASH: char = '/';
 const CURRENT_DIRECTORY: &str = ".";
 
 /// Whether an input is a wildcard pattern and not the name of a file or directory.
@@ -100,14 +102,14 @@ impl ScanRoot<'_> {
     /// suffix is whatever follows the last `*`. Nothing between the two is read, so no glob
     /// engine with semantics of its own is involved, and a compound suffix such as `.hpp.in`
     /// stays exact.
-    /// decision: the separator looked for is the platform's own, as in the reference. On Windows
-    /// a pattern spelled with `/` therefore names the current directory.
+    /// invariant: the directory ends at the last `/` or platform separator, so on Windows a
+    /// pattern may be spelled either way: `src/**/*.py` and `src\**\*.py` both scan `src`.
     /// invariant: the suffix filters only when it starts with a dot; it is compared without
     /// regard to letter case. A directory that does not exist yields nothing, and the directory
     /// itself is not tested against the ignore patterns.
     fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
         let first_star = pattern.find(WILDCARD).unwrap_or(pattern.len());
-        let directory = match pattern[..first_star].rfind(MAIN_SEPARATOR) {
+        let directory = match pattern[..first_star].rfind([MAIN_SEPARATOR, SLASH]) {
             Some(end) => &pattern[..end],
             None => CURRENT_DIRECTORY,
         };
@@ -300,13 +302,9 @@ mod tests {
         );
     }
 
-    #[cfg(windows)]
     #[test]
-    fn a_wildcard_spelled_with_slashes_on_windows_names_the_current_directory() {
+    fn a_wildcard_spelled_with_slashes_names_its_directory_on_every_platform() {
         let directory = tree("scan-wildcard-slashes", &["src/a.py", "top.py"]);
-        assert_eq!(
-            scan(&directory, &["src/**/*.py"], &[]),
-            ["src/a.py", "top.py"]
-        );
+        assert_eq!(scan(&directory, &["src/**/*.py"], &[]), ["src/a.py"]);
     }
 }

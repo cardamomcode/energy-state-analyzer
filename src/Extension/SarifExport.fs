@@ -62,7 +62,9 @@ let private analyzeFile workspaceDir grammar (export: ExportFile) =
                     |> Result.map (fun violations ->
                         let fileResult: Energy.Core.Report.FileResult =
                             {
-                                FilePath = relativePath workspaceDir file
+                                // invariant: a SARIF location is a URI, so it is spelled with `/` on
+                                // every platform.
+                                FilePath = (relativePath workspaceDir file).Replace(pathSeparator, "/")
                                 Violations = violations
                             }
 

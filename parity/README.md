@@ -87,9 +87,9 @@ file on disk takes part. The runs in `parity/projects/` are the exception: that 
 project with a nested project, whose `.esaconfig.json` extends the outer one and which has its
 own `.esaignore`, and it is scanned from the outside and from the inside without `--config`.
 
-The files are recorded on Linux. On Windows the analyzer reports paths with `\`, so neither they
-nor the golden files describe it; CI there runs the unit tests and one scan (`native-windows` in
-`.github/workflows/ci.yml`).
+The files are recorded on Linux. On Windows the analyzer reports paths with `\`, except in SARIF
+locations, so neither they nor the golden files describe it; CI there runs the unit tests and two
+scans (`native-windows` in `.github/workflows/ci.yml`).
 
 `just wasi-parity` runs both checks against the command line built as WebAssembly.
 
