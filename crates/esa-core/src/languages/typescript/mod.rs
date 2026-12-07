@@ -79,8 +79,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_test_module: |_, _| false,
     kinds: NodeKinds {
         // The grammar has one kind for every number.
-        integer_literal: Some(NUMBER),
-        float_literal: None,
+        number_literals: &[NUMBER],
         assignment: Some("lexical_declaration"),
         expression_statement: Some("expression_statement"),
         module: Some(PROGRAM),

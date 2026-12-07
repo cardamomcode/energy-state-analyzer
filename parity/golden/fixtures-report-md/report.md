@@ -91,7 +91,7 @@
 | fsharp/FlagArgument.fs | 3 | 0 | 0 | 3 |
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
-| fsharp/MagicNumber.fs | 4 | 0 | 0 | 4 |
+| fsharp/MagicNumber.fs | 9 | 0 | 0 | 9 |
 | fsharp/MagicString.fs | 7 | 0 | 1 | 3 |
 | fsharp/MatchFallback.fs | 1 | 0 | 0 | 1 |
 | fsharp/MatchOpportunity.fs | 9 | 0 | 0 | 9 |
@@ -295,4 +295,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6706** (163 high, 741 medium, 2275 low)
+**Total score: 6711** (163 high, 741 medium, 2280 low)

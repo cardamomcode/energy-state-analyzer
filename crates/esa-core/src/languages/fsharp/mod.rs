@@ -35,6 +35,33 @@ use super::{BooleanLiteralPolarity, CasePatternSyntax, FieldSlot, LanguageAdapte
 
 const INT: &str = "int";
 const FLOAT: &str = "float";
+/// Every kind that is one number: the plain decimal ones, `xint` for `0xFF`, `0o17`, and `0b101`,
+/// and the node the grammar puts around a literal with a type suffix (`10L` is an `int64` holding
+/// an `int`).
+///
+/// invariant: a suffixed literal is reported once, as its whole text; the detector does not
+/// visit what is inside a literal.
+/// tradeoff: a float written as its bit pattern (`0x4045000000000000LF`) has no value the
+/// analyzer reads, so it is never reported.
+const NUMBER_LITERALS: [&str; 17] = [
+    INT,
+    "xint",
+    FLOAT,
+    "sbyte",
+    "byte",
+    "int16",
+    "uint16",
+    "int32",
+    "uint32",
+    "int64",
+    "uint64",
+    "nativeint",
+    "unativeint",
+    "ieee32",
+    "ieee64",
+    "bignum",
+    "decimal",
+];
 
 static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     containers: &["sequential_expression"],
@@ -85,8 +112,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_module: |_, _| false,
     kinds: NodeKinds {
-        integer_literal: Some(INT),
-        float_literal: Some(FLOAT),
+        number_literals: &NUMBER_LITERALS,
         // decision: a literal that is the value of any `let`, at any depth, is named: the
         // definition and the declaration around it look the same in every scope.
         assignment: Some(FUNCTION_DEFINITION),
@@ -193,6 +219,21 @@ mod tests {
     #[test]
     fn a_module_level_value_names_its_number_and_other_numbers_are_magic() {
         assert_eq!(lines(magic_number, CALLS), [5, 9, 9]);
+    }
+
+    #[test]
+    fn a_number_in_another_radix_or_with_a_suffix_is_one_magic_number() {
+        let source = "module M\n\nlet f x =\n    let a = x + 0xFF + 0o17 + 0b101\n    let b = int64 x + 10L + 0x10uy + 1L\n    a + int b + int (2.5f + 3.5m)\n";
+        let found = fsharp_findings(magic_number, source, &Options::default());
+        let subjects: Vec<&str> = found
+            .iter()
+            .filter_map(|finding| finding.message.strip_prefix("Magic number: "))
+            .filter_map(|rest| rest.split(". Consider").next())
+            .collect();
+        assert_eq!(
+            subjects,
+            ["0xFF", "0o17", "0b101", "10L", "0x10uy", "2.5f", "3.5m"]
+        );
     }
 
     #[test]

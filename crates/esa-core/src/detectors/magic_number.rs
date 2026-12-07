@@ -134,7 +134,7 @@ pub fn magic_number(document: &Document) -> Vec<Violation> {
         let Step::Enter(node) = step else { continue };
         if skips_test_modules && (document.language.is_test_module)(node, document.parsed) {
             steps.skip_children();
-        } else if has_kind(node, kinds.integer_literal) || has_kind(node, kinds.float_literal) {
+        } else if kinds.number_literals.contains(&node.kind()) {
             steps.skip_children();
             findings.extend(finding(document, node));
         }

@@ -74,8 +74,9 @@ pub struct CallableView<'tree> {
 /// The node kinds of constructs every grammar spells its own way. `None` where a grammar has no
 /// such construct.
 pub struct NodeKinds {
-    pub integer_literal: Option<&'static str>,
-    pub float_literal: Option<&'static str>,
+    /// Every kind that is one numeric literal. Where a grammar wraps a literal in a node for its
+    /// type suffix, the wrapper is listed too, and the outermost listed node is the literal.
+    pub number_literals: &'static [&'static str],
     pub assignment: Option<&'static str>,
     pub expression_statement: Option<&'static str>,
     /// The root of a file.

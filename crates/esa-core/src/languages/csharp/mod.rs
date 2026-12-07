@@ -95,8 +95,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_module: |_, _| false,
     kinds: NodeKinds {
-        integer_literal: Some(INTEGER_LITERAL),
-        float_literal: Some("real_literal"),
+        number_literals: &[INTEGER_LITERAL, "real_literal"],
         assignment: Some("variable_declaration"),
         expression_statement: Some("expression_statement"),
         module: Some("compilation_unit"),
