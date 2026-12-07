@@ -11,6 +11,9 @@ use crate::options::{
 };
 
 const SCHEMA_KEY: &str = "$schema";
+/// The key under which a configuration names the file it builds on. A host reads that file and
+/// lays this one over it with `layered`; `options_from` accepts the key and does not read it.
+pub const EXTENDS_KEY: &str = "extends";
 
 /// The type a configuration value must have.
 #[derive(Clone, Copy)]
@@ -46,6 +49,7 @@ const ERROR_SHADOWING_MODE: Entry = Entry::Section(&[
 /// the order is the order "expected one of" messages list them in.
 const ROOT: Entry = Entry::Section(&[
     (SCHEMA_KEY, Entry::Value(Kind::Text)),
+    (EXTENDS_KEY, Entry::Value(Kind::Text)),
     (NESTING_KEY, THRESHOLD_PAIR),
     (CYCLOMATIC_KEY, THRESHOLD_PAIR),
     (COGNITIVE_KEY, THRESHOLD_PAIR),
@@ -178,6 +182,35 @@ fn problems_at(path: &str, entry: &Entry, value: &Value) -> Vec<String> {
             })
             .collect(),
         (Entry::Section(_), _) => vec![format!("\"{path}\" must be an object")],
+    }
+}
+
+/// The document that results from laying `upper` over `lower`: a configuration over the one it
+/// extends.
+///
+/// invariant: sections are combined key by key. A list is the lower list followed by the upper
+/// entries it lacks, so an extending file adds to an allowlist and cannot shorten it, as a
+/// project's allowlist adds to the built-in one. Any other value in `upper` replaces the one in
+/// `lower`, and a `null` in `upper` leaves the lower value in force.
+pub fn layered(lower: &Value, upper: &Value) -> Value {
+    match (lower, upper) {
+        (lower, Value::Null) => lower.clone(),
+        (Value::Object(lower), Value::Object(upper)) => {
+            let mut combined = lower.clone();
+            for (key, value) in upper {
+                let value = match lower.get(key) {
+                    Some(beneath) => layered(beneath, value),
+                    None => value.clone(),
+                };
+                combined.insert(key.clone(), value);
+            }
+            Value::Object(combined)
+        }
+        (Value::Array(lower), Value::Array(upper)) => {
+            let added = upper.iter().filter(|item| !lower.contains(item));
+            Value::Array(lower.iter().chain(added).cloned().collect())
+        }
+        (_, upper) => upper.clone(),
     }
 }
 
@@ -399,7 +432,7 @@ mod tests {
                 "\"nesting.mediumThreshold\" must be an integer",
                 "\"nesting.highThreshold\" must be an integer",
                 "unknown key \"nesting.depth\" (expected one of: mediumThreshold, highThreshold)",
-                "unknown key \"nestng\" (expected one of: $schema, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, errorShadowing, magicNumber, magicString)",
+                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, errorShadowing, magicNumber, magicString)",
                 "\"magicNumber.allowlist\" must be an array of numbers",
                 "\"errorShadowing.recovery\" must be an object",
             ]
@@ -484,5 +517,39 @@ mod tests {
             }
         );
         assert_eq!(boundary.recovery_block_max_lines, 7);
+    }
+
+    #[test]
+    fn an_extending_document_is_laid_over_its_base_key_by_key() {
+        let base = json!({
+            "nesting": { "mediumThreshold": 2, "highThreshold": 6 },
+            "cyclomaticComplexity": { "highThreshold": 30 },
+            "magicNumber": { "allowlist": [1024, 3600] },
+        });
+        let extending = json!({
+            "extends": "../.esaconfig.json",
+            "nesting": { "highThreshold": 4, "mediumThreshold": null },
+            "magicNumber": { "allowlist": [3600, 42] },
+        });
+
+        assert_eq!(
+            layered(&base, &extending),
+            json!({
+                "extends": "../.esaconfig.json",
+                "nesting": { "mediumThreshold": 2, "highThreshold": 4 },
+                "cyclomaticComplexity": { "highThreshold": 30 },
+                "magicNumber": { "allowlist": [1024, 3600, 42] },
+            })
+        );
+    }
+
+    #[test]
+    fn the_extends_key_is_accepted_as_text_and_not_read() {
+        let options = options_from(&json!({ "extends": "../base.json" })).unwrap();
+        assert_eq!(options.nesting, Options::default().nesting);
+        assert_eq!(
+            options_from(&json!({ "extends": 3 })).unwrap_err(),
+            ["\"extends\" must be a string"]
+        );
     }
 }

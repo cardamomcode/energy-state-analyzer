@@ -4,3 +4,4 @@
 
 # Deliberately bad/deeply-nested code used only to exercise the detectors themselves.
 src/test/fixtures
+parity/projects

@@ -1,0 +1,5 @@
+$ esa tool.py --config missing-base.json
+exit code 2
+--- standard error ---
+energy-state-cli: Configuration file not found: absent.json (extended by missing-base.json)
+--- standard output ---

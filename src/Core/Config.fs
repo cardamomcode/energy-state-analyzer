@@ -568,6 +568,91 @@ let readConfigJson (Path filePath as path) : Result<obj, ConfigError> =
             Energy.Core.NodeInterop.jsonParseResult source
             |> Result.mapError (fun message -> ConfigInvalid(filePath, message)))
 
+/// The key under which a configuration names the file it builds on.
+let extendsKey = "extends"
+
+/// The most files one configuration may build on through `extends`, one after the other. It bounds a
+/// chain that never ends, such as one that runs through a directory link to itself.
+let private longestExtendsChain = 16
+
+/// Recognize a JSON object, as opposed to an array, a primitive, or null.
+[<Emit("typeof $0 === 'object' && $0 !== null && !Array.isArray($0)")>]
+let private isJsonObject (value: obj) : bool = nativeOnly
+
+/// Recognize a JSON array.
+[<Emit("Array.isArray($0)")>]
+let private isJsonArray (value: obj) : bool = nativeOnly
+
+/// List the keys a JSON object sets, in the order it sets them.
+[<Emit("Object.keys($0)")>]
+let private jsonKeys (value: obj) : string array = nativeOnly
+
+/// Build a JSON object from keys and values.
+[<Emit("Object.fromEntries($0)")>]
+let private jsonObject (entries: (string * obj) array) : obj = nativeOnly
+
+/// The document that results from laying `upper` over `lower`: a configuration over the one it extends.
+///
+/// invariant: sections are combined key by key. A list is the lower list followed by the upper entries
+/// it lacks, so an extending file adds to an allowlist and cannot shorten it, as a project's allowlist
+/// adds to the built-in one. Any other value in `upper` replaces the one in `lower`, and a null in
+/// `upper` leaves the lower value in force. `layered` in `crates/esa-core/src/config.rs` is the same rule.
+let rec layered (lower: obj) (upper: obj) : obj =
+    if isNullOrUndefined upper then
+        lower
+    elif isJsonObject lower && isJsonObject upper then
+        Array.append (jsonKeys lower) (jsonKeys upper)
+        |> Array.distinct
+        |> Array.map (fun key -> key, layered (getProp lower key) (getProp upper key))
+        |> jsonObject
+    elif isJsonArray lower && isJsonArray upper then
+        Array.append (unbox<obj array> lower) (unbox<obj array> upper)
+        |> Array.distinct
+        |> box
+    else
+        upper
+
+/// Name the extending file after a failure in a file it extends.
+let private extendedBy (Path extending) (error: ConfigError) : ConfigError =
+    let suffix = " (extended by " + extending + ")"
+
+    match error with
+    | ConfigNotFound path -> ConfigNotFound(path + suffix)
+    | ConfigReadFailed(path, message) -> ConfigReadFailed(path, message + suffix)
+    | ConfigInvalid(path, message) -> ConfigInvalid(path, message + suffix)
+
+/// Read a selected `.esaconfig.json` laid over the files it extends.
+///
+/// invariant: `extends` is a path read from the directory of the file that holds it. The file it names
+/// may extend another; each file is checked against the schema on its own, so a problem names the file
+/// it is in, followed by the file that extends it.
+/// invariant: a file that extends itself, directly or through others, is an error.
+let readConfigDocument (path: Path) : Result<obj, ConfigError> =
+    /// `chain` holds the resolved paths of the files being read, innermost first.
+    let rec read (chain: Path list) (Path filePath as path) : Result<obj, ConfigError> =
+        let resolved = resolvePath path
+
+        if List.contains resolved chain then
+            Error(ConfigInvalid(filePath, "\"extends\" leads back to this file"))
+        elif List.length chain = longestExtendsChain then
+            Error(ConfigInvalid(filePath, $"more than %i{longestExtendsChain} files extend one another"))
+        else
+            readConfigJson path
+            |> Result.bind (fun own ->
+                match Energy.Core.ConfigSchema.configProblems own with
+                | [] -> Ok own
+                | problems -> Error(ConfigInvalid(filePath, String.concat "; " problems)))
+            |> Result.bind (fun own ->
+                match field own extendsKey with
+                | None -> Ok own
+                | Some extended ->
+                    resolveFrom (dirname resolved) (Path(unbox<string> extended))
+                    |> read (resolved :: chain)
+                    |> Result.mapError (extendedBy path)
+                    |> Result.map (fun lower -> layered lower own))
+
+    read [] path
+
 /// Read supported project threshold fields from the parsed JSON object.
 let parseFileConfig (raw: obj) : FileConfig =
     let nesting = field raw "nesting"
@@ -837,11 +922,11 @@ let private optionsFromConfig (Path filePath) (raw: obj) : Result<AnalyzeOptions
 let loadAnalyzeOptions (startDir: Path) : Result<AnalyzeOptions, ConfigError> =
     match findConfigFile startDir with
     | None -> Ok defaultAnalyzeOptions
-    | Some path -> readConfigJson path |> Result.bind (optionsFromConfig path)
+    | Some path -> readConfigDocument path |> Result.bind (optionsFromConfig path)
 
 /// Load config from an explicit file path instead of searching upward for one.
 ///
 /// decision: an explicit file must exist and parse successfully, so a typo in --config cannot
 /// quietly switch a CI run to built-in thresholds.
 let loadAnalyzeOptionsFromConfigPath (path: Path) : Result<AnalyzeOptions, ConfigError> =
-    readConfigJson path |> Result.bind (optionsFromConfig path)
+    readConfigDocument path |> Result.bind (optionsFromConfig path)

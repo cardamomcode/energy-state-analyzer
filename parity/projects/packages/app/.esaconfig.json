@@ -1,0 +1,5 @@
+{
+  "extends": "../../.esaconfig.json",
+  "nesting": { "highThreshold": 1 },
+  "magicNumber": { "allowlist": [7] }
+}
