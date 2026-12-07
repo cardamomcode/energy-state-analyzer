@@ -99,12 +99,15 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_structural_number: |_, _| false,
     is_explicit_constant,
     is_default_parameter_value,
+    // invariant: a multi-way branch is a level, as it is in every other language: what is in
+    // one of its cases is indented under it.
     nesting_control_kinds: &[
         IF_EXPRESSION,
         FOR_STATEMENT,
         WHILE_STATEMENT,
         DO_WHILE_STATEMENT,
         "try_expression",
+        WHEN_EXPRESSION,
     ],
     decision_kinds: &[
         IF_EXPRESSION,
@@ -368,6 +371,20 @@ mod tests {
         options.nesting.medium = 0;
         let source =
             "fun f(n: Int) {\n    var m = n\n    do { if (m > 1) { m-- } } while (m > 0)\n}\n";
+        let depths: Vec<i64> = kotlin_findings(nesting, source, &options)
+            .iter()
+            .map(|finding| finding.number())
+            .collect();
+        assert_eq!(depths, [1]);
+    }
+
+    #[test]
+    fn a_when_is_a_nesting_level() {
+        use crate::detectors::nesting::nesting;
+
+        let mut options = Options::default();
+        options.nesting.medium = 0;
+        let source = "fun f(k: String, a: Boolean) {\n    when (k) {\n        \"x\" -> if (a) { go() }\n    }\n}\n";
         let depths: Vec<i64> = kotlin_findings(nesting, source, &options)
             .iter()
             .map(|finding| finding.number())

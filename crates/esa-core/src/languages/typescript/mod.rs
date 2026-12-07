@@ -103,6 +103,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     // `const` scopes a binding to its block; it does not mark a compile-time constant.
     is_explicit_constant: |_, _| false,
     is_default_parameter_value,
+    // invariant: a multi-way branch is a level, as it is in every other language: what is in
+    // one of its cases is indented under it.
     nesting_control_kinds: &[
         IF_STATEMENT,
         FOR_STATEMENT,
@@ -110,6 +112,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         WHILE_STATEMENT,
         DO_STATEMENT,
         "try_statement",
+        SWITCH_STATEMENT,
     ],
     decision_kinds: &[
         IF_STATEMENT,
@@ -353,6 +356,21 @@ mod tests {
         let mut options = Options::default();
         options.nesting.medium = 0;
         let source = "function f(n: number) { do { if (n > 1) { n--; } } while (n > 0); }";
+        let depths: Vec<i64> = typescript_findings(nesting, source, &options)
+            .iter()
+            .map(|finding| finding.number())
+            .collect();
+        assert_eq!(depths, [1]);
+    }
+
+    #[test]
+    fn a_switch_is_a_nesting_level() {
+        use crate::detectors::nesting::nesting;
+
+        let mut options = Options::default();
+        options.nesting.medium = 0;
+        let source =
+            "function f(k: string, a: boolean) { switch (k) { case \"x\": if (a) { go(); } } }";
         let depths: Vec<i64> = typescript_findings(nesting, source, &options)
             .iter()
             .map(|finding| finding.number())

@@ -86,3 +86,37 @@ fun flaggedDoWhileNesting(start: Int): Int {
     }
     return 0
 }
+
+// flagged — nesting (medium): a when is a level like an if
+fun flaggedWhenNesting(kind: String, x: Int): Int {
+    when (kind) {
+        "deep" -> {
+            if (x > 1) {
+                if (x > 2) {
+                    if (x > 3) {
+                        if (x > 4) {
+                            return x
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0
+}
+
+// clean — not flagged by nesting: three levels inside a when
+fun cleanWhenNesting(kind: String, x: Int): Int {
+    when (kind) {
+        "shallow" -> {
+            if (x > 1) {
+                if (x > 2) {
+                    if (x > 3) {
+                        return x
+                    }
+                }
+            }
+        }
+    }
+    return 0
+}
