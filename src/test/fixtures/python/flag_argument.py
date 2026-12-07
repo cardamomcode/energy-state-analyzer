@@ -33,3 +33,17 @@ def cleanKeywordOnlyFlag(report: str, *, verbose: bool):
     if verbose:
         return report + details(report)
     return report
+
+
+# flagged — a negation written as a call, with nested parentheses, still tests the flag
+def flaggedTightNegation(order: str, notify: bool):
+    if not(notify):
+        return order
+    return send(order)
+
+
+# clean — the condition calls something of the parameter's name; it does not test the parameter
+def cleanCalledName(report: str, verbose: bool):
+    if verbose():
+        return report + details(report)
+    return report

@@ -11,13 +11,13 @@ use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
 use crate::languages::FunctionHead;
 use crate::text::js_trim;
-use crate::traversal::{Step, children, walk};
+use crate::traversal::{Step, children, named_children, walk, without_comments};
 use crate::violation::{Rule, Severity, Violation};
 
 /// The boolean type as spelled across the supported languages.
 const BOOLEAN_TYPE_NAMES: [&str; 3] = ["bool", "boolean", "Boolean"];
 /// Prefix negation as spelled across the supported languages.
-const NEGATION_PREFIXES: [&str; 2] = ["!", "not "];
+const NEGATIONS: [&str; 2] = ["!", "not"];
 /// More booleans than the two the blindness message spells out are shown by this suffix.
 const SPELLED_OUT_BOOLEANS: usize = 2;
 
@@ -137,16 +137,46 @@ fn boolean_blindness(document: &Document, typed: &[TypedParameterNode]) -> Optio
     Some(finding(document, first.node, Severity::Medium, message))
 }
 
-/// The name a branch condition tests: its text without parentheses and without one leading
-/// negation.
+/// Whether the text in front of an expression and the text after it only wrap it: nothing but
+/// parentheses, blanks, and at most one negation in front.
+fn only_wraps((before, after): (&str, &str)) -> bool {
+    let bare = |text: &str| -> String {
+        text.chars()
+            .filter(|character| !character.is_whitespace() && !"()".contains(*character))
+            .collect()
+    };
+    let before = bare(before);
+    bare(after).is_empty() && (before.is_empty() || NEGATIONS.contains(&before.as_str()))
+}
+
+/// The children of an expression that are not its negation.
+///
+/// invariant: a negation that is a node of its own is left out. F# applies the function `not`,
+/// so `not verbose` is an application of two children, of which one is tested.
+fn operands<'tree>(document: &Document, expression: Node<'tree>) -> Vec<Node<'tree>> {
+    without_comments(named_children(expression))
+        .into_iter()
+        .filter(|child| !NEGATIONS.contains(&document.parsed.text_of(*child).as_str()))
+        .collect()
+}
+
+/// The text of what a branch condition tests, beneath any parentheses and negations around it.
+///
+/// decision: the condition is unwrapped node by node and not by deleting characters from its
+/// text. A node with one child is stepped into while it adds only parentheses or a negation, so
+/// `not(verbose)` tests `verbose` and the call `verbose()` does not: a call holds its callee
+/// and its arguments, which is two children.
 fn tested_name(document: &Document, condition: Node) -> String {
-    let text = document.parsed.text_of(condition).replace(['(', ')'], "");
-    let text = js_trim(&text);
-    let positive = NEGATION_PREFIXES
-        .iter()
-        .find_map(|prefix| text.strip_prefix(prefix))
-        .map_or(text, js_trim);
-    positive.to_owned()
+    let mut tested = condition;
+    while let [inner] = operands(document, tested)[..] {
+        let around = document.parsed.text_of(tested);
+        let around = around.split_once(document.parsed.text_of(inner).as_str());
+        if !around.is_some_and(only_wraps) {
+            break;
+        }
+        tested = inner;
+    }
+    js_trim(&document.parsed.text_of(tested)).to_owned()
 }
 
 /// A low finding when the signature's only positional boolean is tested directly by a branch in
@@ -310,6 +340,19 @@ mod tests {
         assert!(
             messages(flagged)[0].starts_with("Flag argument: boolean parameter 'verbose' selects")
         );
+    }
+
+    #[test]
+    fn a_flag_is_read_through_parentheses_and_negation_and_a_call_of_its_name_is_not_a_test() {
+        let tight = "def f(verbose: bool):\n    if not(verbose):\n        quiet()\n";
+        let nested = "def f(verbose: bool):\n    if (not (verbose)):\n        quiet()\n";
+        let called = "def f(verbose: bool):\n    if verbose():\n        quiet()\n";
+        let called_negated = "def f(verbose: bool):\n    if not verbose(1):\n        quiet()\n";
+
+        assert_eq!(reported(tight).len(), 1);
+        assert_eq!(reported(nested).len(), 1);
+        assert!(reported(called).is_empty());
+        assert!(reported(called_negated).is_empty());
     }
 
     #[test]
