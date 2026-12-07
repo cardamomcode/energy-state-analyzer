@@ -14,6 +14,11 @@ Starting from a base of **1**, every decision point adds **+1**, no matter how d
 - match/switch-like constructs, using their actual arm count rather than a flat `+1`; a switch with
   no fallback also includes its implicit unmatched path
 
+A fallback is an arm that cannot fail: Python's `case _:` or a capture such as `case other:`,
+Kotlin's `else ->`, C#'s `default:`, and F#'s `| _ ->` or a lowercase variable such as
+`| other ->`. An arm with a guard (`case _ if ready:`, `| _ when ready ->`) can fail and is not a
+fallback.
+
 A nested named or anonymous callable is scored separately, as its own violation, and is never
 folded into the enclosing callable's count. This includes Python lambdas, F# function expressions,
 TypeScript arrows and function expressions, Kotlin and C++ lambdas, C# lambdas and anonymous methods, and Rust closures.

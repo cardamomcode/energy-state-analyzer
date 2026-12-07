@@ -26,7 +26,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, has_token, named_children};
 
 const FUNCTION_DEFINITION: &str = "function_definition";
 const LAMBDA: &str = "lambda";
@@ -37,7 +37,8 @@ const ELIF_CLAUSE: &str = "elif_clause";
 const PARAMETERS: &str = "parameters";
 const ARGUMENT_LIST: &str = "argument_list";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
-const FALLBACK_CASE: &str = "case _";
+const WILDCARD: &str = "_";
+const CASE_PATTERN: &str = "case_pattern";
 const PARAMETER_KINDS: [&str; 4] = [
     "identifier",
     "default_parameter",
@@ -251,7 +252,39 @@ fn is_try_else_clause(node: Node) -> bool {
             .is_some_and(|parent| parent.kind() == "try_statement")
 }
 
-/// A `match` has one outcome per `case`, plus the unmatched path unless a `case _` catches it.
+/// Whether a pattern matches every value: the wildcard `_`, a capture such as `rest`, or an
+/// alternative of the two (`1 | _`).
+///
+/// invariant: a dotted name (`Color.RED`) is a value to compare with, not a capture.
+fn is_irrefutable(pattern: Node, parsed: &ParsedSource) -> bool {
+    match named_children(pattern).as_slice() {
+        [] => parsed.text_of(pattern) == WILDCARD,
+        [name] if name.kind() == "dotted_name" => named_children(*name).len() == 1,
+        [alternatives] if alternatives.kind() == "union_pattern" => {
+            has_token(*alternatives, WILDCARD)
+        }
+        _ => false,
+    }
+}
+
+/// Whether a `case` clause catches whatever the clauses before it did not: one irrefutable
+/// pattern and no guard.
+///
+/// decision: a guarded wildcard (`case _ if ready:`) can fail, so it is not a fallback.
+fn is_fallback_case(case: Node, parsed: &ParsedSource) -> bool {
+    let patterns: Vec<Node> = named_children(case)
+        .into_iter()
+        .filter(|part| part.kind() == CASE_PATTERN)
+        .collect();
+    case.child_by_field_name("guard").is_none()
+        && matches!(patterns.as_slice(), [only] if is_irrefutable(*only, parsed))
+}
+
+/// A `match` has one outcome per `case`, plus the unmatched path unless a fallback clause
+/// catches it.
+///
+/// invariant: the fallback is read from each clause's pattern, so a `case _` in a string, a
+/// comment, or a nested `match` in a clause's body does not count.
 fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
     if node.kind() != MATCH_STATEMENT {
         return None;
@@ -261,9 +294,7 @@ fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
         .flat_map(named_children)
         .filter(|child| child.kind() == CASE_CLAUSE)
         .collect();
-    let has_fallback = cases
-        .iter()
-        .any(|case| parsed.text_of(*case).contains(FALLBACK_CASE));
+    let has_fallback = cases.iter().any(|case| is_fallback_case(*case, parsed));
     Some(cases.len() + usize::from(!has_fallback))
 }
 

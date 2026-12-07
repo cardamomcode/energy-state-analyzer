@@ -1,0 +1,93 @@
+{
+  "filePath": "csharp/SwitchFallback.cs",
+  "score": 25,
+  "counts": {
+    "low": 1,
+    "medium": 6,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 2,
+    "complexity": 2,
+    "magic": 1,
+    "parameters": 2
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 13,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 17,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"go\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 4,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "column": 4,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 15,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 4,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 15,
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

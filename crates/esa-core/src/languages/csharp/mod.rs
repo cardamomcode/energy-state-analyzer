@@ -24,7 +24,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
     LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, has_token, named_children};
 
 const IF_STATEMENT: &str = "if_statement";
 const FOR_STATEMENT: &str = "for_statement";
@@ -39,7 +39,7 @@ const BINARY_EXPRESSION: &str = "binary_expression";
 const INTEGER_LITERAL: &str = "integer_literal";
 /// How a `switch` section that matches anything begins; with one, a `switch` has no unmatched
 /// path.
-const DEFAULT_LABEL: &str = "default:";
+const DEFAULT: &str = "default";
 
 /// decision: methods, constructors, and local functions are all function definitions: each has a
 /// parameter list and a body whose complexity a reader of the program has to follow.
@@ -233,10 +233,10 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
 }
 
 /// A `switch` statement has one outcome per section, plus the unmatched path unless a section
-/// begins with `default:`.
+/// has the `default` label.
 ///
-/// invariant: a section that lists `default:` after a `case` label is not seen as a fallback.
-fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
+/// invariant: the grammar gives every label a section of its own, so `case 1: case 2:` are two.
+fn cyclomatic_branch_count(node: Node, _: &ParsedSource) -> Option<usize> {
     if node.kind() != SWITCH_STATEMENT {
         return None;
     }
@@ -245,9 +245,7 @@ fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
         .flat_map(named_children)
         .filter(|child| child.kind() == SWITCH_SECTION)
         .collect();
-    let has_fallback = sections
-        .iter()
-        .any(|section| parsed.text_of(*section).starts_with(DEFAULT_LABEL));
+    let has_fallback = sections.iter().any(|section| has_token(*section, DEFAULT));
     Some(sections.len() + usize::from(!has_fallback))
 }
 

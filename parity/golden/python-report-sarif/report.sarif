@@ -13253,6 +13253,30 @@
           }
         },
         {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic string: \"go\" is compared/keyed against directly 4 time(s). Consider extracting to a named constant or enum."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/match_fallback.py"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA009",
           "level": "note",
           "message": {

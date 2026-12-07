@@ -1,0 +1,22 @@
+{
+  "filePath": "kotlin/WhenFallback.kt",
+  "score": 1,
+  "counts": {
+    "low": 1,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 1
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 8,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"go\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    }
+  ]
+}

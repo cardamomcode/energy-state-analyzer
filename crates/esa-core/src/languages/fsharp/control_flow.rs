@@ -17,7 +17,8 @@ pub const WHILE_EXPRESSION: &str = "while_expression";
 pub const TRY_EXPRESSION: &str = "try_expression";
 const RULE: &str = "rule";
 /// How a rule that matches anything is written; with one, a `match` has no unmatched path.
-const FALLBACK_RULE: &str = "_ ->";
+const WILDCARD_PATTERN: &str = "wildcard_pattern";
+const IDENTIFIER_PATTERN: &str = "identifier_pattern";
 
 /// Every construct that branches or nests. A `try` nests and is a decision for cyclomatic
 /// complexity.
@@ -56,8 +57,39 @@ pub fn cognitive_structure<'tree>(
     classify(&DECISIONS, node, parsed)
 }
 
-/// A `match` has one outcome per rule, plus the unmatched path unless some rule's text contains
-/// `_ ->`.
+/// Whether text is one identifier that starts with a lowercase letter or an underscore.
+fn is_variable_name(text: &str) -> bool {
+    let mut characters = text.chars();
+    characters
+        .next()
+        .is_some_and(|first| first.is_lowercase() || first == '_')
+        && characters
+            .all(|character| character.is_alphanumeric() || matches!(character, '_' | '\''))
+}
+
+/// Whether a rule catches whatever the rules before it did not: a wildcard or a variable as
+/// its whole pattern, and no guard.
+///
+/// decision: an identifier pattern is a variable when it starts with a lowercase letter, the
+/// convention the compiler itself warns by. `None` and other union cases are capitalized, and the
+/// grammar gives both the same node.
+/// decision: a guarded rule (`| _ when ready ->`) can fail, so it is not a fallback.
+fn is_fallback_rule(rule: Node, parsed: &ParsedSource) -> bool {
+    rule.child_by_field_name("guard").is_none()
+        && rule
+            .child_by_field_name("pattern")
+            .is_some_and(|pattern| match pattern.kind() {
+                WILDCARD_PATTERN => true,
+                IDENTIFIER_PATTERN => is_variable_name(&parsed.text_of(pattern)),
+                _ => false,
+            })
+}
+
+/// A `match` has one outcome per rule, plus the unmatched path unless a fallback rule catches
+/// it.
+///
+/// invariant: the fallback is read from each rule's pattern, so a `_ ->` in a nested lambda or
+/// a nested `match` in a rule's body does not count.
 pub fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
     if node.kind() != MATCH_EXPRESSION {
         return None;
@@ -67,9 +99,7 @@ pub fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usiz
         .flat_map(named_children)
         .filter(|child| child.kind() == RULE)
         .collect();
-    let has_fallback = rules
-        .iter()
-        .any(|rule| parsed.text_of(*rule).contains(FALLBACK_RULE));
+    let has_fallback = rules.iter().any(|rule| is_fallback_rule(*rule, parsed));
     Some(rules.len() + usize::from(!has_fallback))
 }
 

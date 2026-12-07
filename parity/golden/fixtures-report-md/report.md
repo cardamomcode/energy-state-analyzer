@@ -1,6 +1,6 @@
 # Energy State Report
 
-**273 files scanned** — 74 with no findings, 199 with findings
+**277 files scanned** — 74 with no findings, 203 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -62,6 +62,7 @@
 | csharp/ParseDontValidate.cs | 57 | 0 | 11 | 13 |
 | csharp/PrimitiveObsession.cs | 6 | 0 | 1 | 2 |
 | csharp/RecoveryRules.cs | 43 | 3 | 4 | 0 |
+| csharp/SwitchFallback.cs | 1 | 0 | 0 | 1 |
 | csharp/coherence/BoundCallables.cs | 0 | 0 | 0 | 0 |
 | csharp/coherence/StaticBoundCallables.cs | 0 | 0 | 0 | 0 |
 | erlang/Adapter.erl | 10 | 0 | 1 | 6 |
@@ -87,6 +88,7 @@
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
 | fsharp/MagicNumber.fs | 4 | 0 | 0 | 4 |
 | fsharp/MagicString.fs | 7 | 0 | 1 | 3 |
+| fsharp/MatchFallback.fs | 1 | 0 | 0 | 1 |
 | fsharp/MatchOpportunity.fs | 9 | 0 | 0 | 9 |
 | fsharp/Nesting.fs | 45 | 2 | 5 | 7 |
 | fsharp/OpaqueBoolean.fs | 3 | 0 | 0 | 3 |
@@ -124,6 +126,7 @@
 | kotlin/ParameterCount.kt | 69 | 1 | 15 | 0 |
 | kotlin/PrimitiveObsession.kt | 15 | 0 | 3 | 3 |
 | kotlin/RecoveryRules.kt | 43 | 3 | 4 | 0 |
+| kotlin/WhenFallback.kt | 1 | 0 | 0 | 1 |
 | kotlin/coherence/BoundCallables.kt | 0 | 0 | 0 | 0 |
 | kotlin/coherence/Clean.kt | 4 | 0 | 1 | 0 |
 | kotlin/coherence/CohesiveValueType.kt | 1 | 0 | 0 | 1 |
@@ -198,6 +201,7 @@
 | python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
 | python/magic_string.py | 9 | 0 | 0 | 9 |
 | python/magic_string_spellings.py | 6 | 0 | 0 | 6 |
+| python/match_fallback.py | 1 | 0 | 0 | 1 |
 | python/match_opportunity.py | 9 | 0 | 0 | 9 |
 | python/nesting.py | 53 | 2 | 7 | 7 |
 | python/opaque_boolean.py | 3 | 0 | 0 | 3 |
@@ -278,4 +282,4 @@
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6567** (156 high, 726 medium, 2259 low)
+**Total score: 6571** (156 high, 726 medium, 2263 low)

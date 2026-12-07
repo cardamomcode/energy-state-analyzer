@@ -28,7 +28,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, has_token, named_children};
 
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
@@ -47,7 +47,7 @@ const STRING_LITERAL: &str = "string_literal";
 const NUMBER_LITERAL: &str = "number_literal";
 const FLOAT_LITERAL: &str = "float_literal";
 /// How a `when` entry that matches anything is spelled; with one, a `when` has no unmatched path.
-const FALLBACK_ENTRY: &str = "else ->";
+const ELSE: &str = "else";
 /// How far before a default value its parameter stands among the parameter list's children: the
 /// parameter, then `=`, then the value.
 const DEFAULT_VALUE_OFFSET: usize = 2;
@@ -267,8 +267,9 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
 
 /// A `when` has one outcome per entry, plus the unmatched path unless an `else` entry catches it.
 ///
-/// invariant: the `else` entry is found by searching each entry's text for `else ->`.
-fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
+/// invariant: the `else` entry is the one that starts with the `else` keyword, so the word in a
+/// string, a comment, or a nested `when` in an entry's body does not count.
+fn cyclomatic_branch_count(node: Node, _: &ParsedSource) -> Option<usize> {
     if node.kind() != WHEN_EXPRESSION {
         return None;
     }
@@ -276,9 +277,7 @@ fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
         .into_iter()
         .filter(|child| child.kind() == WHEN_ENTRY)
         .collect();
-    let has_fallback = entries
-        .iter()
-        .any(|entry| parsed.text_of(*entry).contains(FALLBACK_ENTRY));
+    let has_fallback = entries.iter().any(|entry| has_token(*entry, ELSE));
     Some(entries.len() + usize::from(!has_fallback))
 }
 
