@@ -1,0 +1,47 @@
+{
+  "filePath": "erlang/magic_number_spellings.erl",
+  "score": 7,
+  "counts": {
+    "low": 3,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "magic": 3,
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 16#FF. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 20,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 2#101. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

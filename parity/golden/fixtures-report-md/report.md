@@ -1,6 +1,6 @@
 # Energy State Report
 
-**263 files scanned** — 72 with no findings, 191 with findings
+**269 files scanned** — 72 with no findings, 197 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@
 | cpp/logical_control_flow.cpp | 3 | 0 | 0 | 3 |
 | cpp/magic_number.cpp | 4 | 0 | 0 | 4 |
 | cpp/magic_string.cpp | 6 | 0 | 1 | 2 |
-| cpp/match_opportunity.cpp | 11 | 0 | 0 | 11 |
+| cpp/match_opportunity.cpp | 17 | 0 | 0 | 17 |
 | cpp/nesting.cpp | 53 | 2 | 7 | 7 |
 | cpp/opaque_boolean.cpp | 3 | 0 | 0 | 3 |
 | cpp/parameter_count.cpp | 69 | 1 | 15 | 0 |
@@ -53,6 +53,7 @@
 | csharp/InversionFeedback.cs | 91 | 0 | 22 | 3 |
 | csharp/LogicalControlFlow.cs | 1 | 0 | 0 | 1 |
 | csharp/MagicNumber.cs | 4 | 0 | 0 | 4 |
+| csharp/MagicNumberSpellings.cs | 6 | 0 | 0 | 6 |
 | csharp/MagicString.cs | 16 | 1 | 1 | 3 |
 | csharp/MatchOpportunity.cs | 20 | 1 | 0 | 11 |
 | csharp/Nesting.cs | 53 | 2 | 7 | 7 |
@@ -72,6 +73,7 @@
 | erlang/MagicString.erl | 2 | 0 | 0 | 2 |
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
 | erlang/Primitive.erl | 3 | 0 | 0 | 3 |
+| erlang/magic_number_spellings.erl | 3 | 0 | 0 | 3 |
 | fsharp/AnonymousCallableAnalysis.fs | 114 | 4 | 7 | 50 |
 | fsharp/AnonymousCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/CognitiveComplexity.fs | 40 | 2 | 4 | 6 |
@@ -114,6 +116,7 @@
 | kotlin/InversionFeedback.kt | 91 | 0 | 22 | 3 |
 | kotlin/LogicalControlFlow.kt | 1 | 0 | 0 | 1 |
 | kotlin/MagicNumber.kt | 4 | 0 | 0 | 4 |
+| kotlin/MagicNumberSpellings.kt | 5 | 0 | 0 | 5 |
 | kotlin/MagicString.kt | 14 | 0 | 2 | 6 |
 | kotlin/MatchOpportunity.kt | 9 | 0 | 0 | 9 |
 | kotlin/Nesting.kt | 53 | 2 | 7 | 7 |
@@ -191,6 +194,7 @@
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
 | python/logical_control_flow.py | 2 | 0 | 0 | 2 |
 | python/magic_number.py | 6 | 0 | 0 | 6 |
+| python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
 | python/magic_string.py | 9 | 0 | 0 | 9 |
 | python/match_opportunity.py | 9 | 0 | 0 | 9 |
 | python/nesting.py | 53 | 2 | 7 | 7 |
@@ -219,6 +223,7 @@
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
+| rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
@@ -260,6 +265,7 @@
 | typescript/logicalControlFlow.ts | 3 | 0 | 0 | 3 |
 | typescript/magicNumber.ts | 4 | 0 | 0 | 4 |
 | typescript/magicString.ts | 14 | 0 | 2 | 6 |
+| typescript/magic_number_spellings.ts | 5 | 0 | 0 | 5 |
 | typescript/matchOpportunity.ts | 9 | 0 | 0 | 9 |
 | typescript/nesting.ts | 53 | 2 | 7 | 7 |
 | typescript/opaqueBoolean.ts | 3 | 0 | 0 | 3 |
@@ -268,4 +274,4 @@
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6524** (156 high, 726 medium, 2216 low)
+**Total score: 6559** (156 high, 726 medium, 2251 low)

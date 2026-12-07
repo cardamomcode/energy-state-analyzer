@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**263 files scanned** — 72 with no findings, 191 flagged
+**269 files scanned** — 72 with no findings, 197 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -832,7 +832,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
-- **Magic values**: 9 findings (9 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 15 findings (15 low) — unnamed literals standing in for a value that deserves a name.
 
 ## cpp/opaque_boolean.cpp — Low (score 2.0)
 
@@ -852,6 +852,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
 
+## csharp/MagicNumberSpellings.cs — Low (score 2.0)
+
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+
 ## csharp/OpaqueBoolean.cs — Low (score 2.0)
 
 - **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
@@ -868,6 +872,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+
+## erlang/magic_number_spellings.erl — Low (score 2.0)
+
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/ErrorShadowing.fs — Low (score 2.0)
 
@@ -917,6 +925,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
 
+## kotlin/MagicNumberSpellings.kt — Low (score 2.0)
+
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
 ## kotlin/MatchOpportunity.kt — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -955,6 +967,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
 
+## python/magic_number_spellings.py — Low (score 2.0)
+
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
 ## python/magic_string.py — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -991,6 +1007,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
+## rust/magic_number_spellings.rs — Low (score 2.0)
+
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
 ## tsx/magicNumbers.tsx — Low (score 2.0)
 
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
@@ -1017,6 +1037,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
 
+## typescript/magic_number_spellings.ts — Low (score 2.0)
+
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
 ## typescript/matchOpportunity.ts — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -1036,9 +1060,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 72 |
-| Low | 49 |
+| Low | 55 |
 | Medium | 100 |
 | High | 41 |
 | Critical | 1 |
 
-**3098 total findings** (156 high, 726 medium, 2216 low) — breadth of issues across the scan, independent of peak severity.
+**3133 total findings** (156 high, 726 medium, 2251 low) — breadth of issues across the scan, independent of peak severity.

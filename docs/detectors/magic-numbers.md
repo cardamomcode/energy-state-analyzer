@@ -14,6 +14,8 @@ Numbers get no free pass for "looking like prose" the way strings do, so this st
 
 Negative literals are recognized by structural shape (a unary `-` immediately preceding the literal), so `-1` and `1` are both checked against the allowlist correctly.
 
+A literal is read by its value, whatever its spelling: other radixes (`0x2A`, `0b101`, `0o17`, Erlang's `16#FF`), digit separators (`1_000`, C++'s `1'000`), and type suffixes (`10L`, `2.5f`, `10n`, `3j`). So `0x01` is the allowlisted `1`, and `0xFF` is reported like `255`. F# hexadecimal, octal, and binary literals are not read yet.
+
 ### Default allowlist policy
 
 The default allowlist is `[0, 1, -1, 2]`. These are common structural idioms—such as an empty count, a first item, a not-found sentinel, a boolean-like increment, or a two-way choice—where replacing the literal with a named constant usually adds noise rather than clarifying intent.

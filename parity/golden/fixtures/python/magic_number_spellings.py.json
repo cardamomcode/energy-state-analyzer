@@ -1,0 +1,54 @@
+{
+  "filePath": "python/magic_number_spellings.py",
+  "score": 5,
+  "counts": {
+    "low": 5,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 5
+  },
+  "violations": [
+    {
+      "line": 1,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0x2A. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 30,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0o17. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 37,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 45,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3j. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}
