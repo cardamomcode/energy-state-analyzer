@@ -128,7 +128,7 @@
 | kotlin/MagicNumberSpellings.kt | 5 | 0 | 0 | 5 |
 | kotlin/MagicString.kt | 27 | 0 | 5 | 7 |
 | kotlin/MatchOpportunity.kt | 9 | 0 | 0 | 9 |
-| kotlin/Nesting.kt | 53 | 2 | 7 | 7 |
+| kotlin/Nesting.kt | 63 | 2 | 9 | 9 |
 | kotlin/OpaqueBoolean.kt | 3 | 0 | 0 | 3 |
 | kotlin/ParameterCount.kt | 69 | 1 | 15 | 0 |
 | kotlin/PrimitiveObsession.kt | 15 | 0 | 3 | 3 |
@@ -289,7 +289,7 @@
 | typescript/magicString.ts | 27 | 0 | 5 | 7 |
 | typescript/magic_number_spellings.ts | 5 | 0 | 0 | 5 |
 | typescript/matchOpportunity.ts | 9 | 0 | 0 | 9 |
-| typescript/nesting.ts | 53 | 2 | 7 | 7 |
+| typescript/nesting.ts | 63 | 2 | 9 | 9 |
 | typescript/opaqueBoolean.ts | 3 | 0 | 0 | 3 |
 | typescript/parameterCount.ts | 69 | 1 | 15 | 0 |
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
@@ -297,4 +297,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6828** (164 high, 763 medium, 2300 low)
+**Total score: 6848** (164 high, 767 medium, 2304 low)
