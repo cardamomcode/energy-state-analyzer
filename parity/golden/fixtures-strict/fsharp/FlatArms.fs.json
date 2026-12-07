@@ -89,7 +89,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 12. 12 of its paths are branches of a match expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "message": "High cyclomatic complexity: 12. 12 of its paths are in branches of a match expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
       "hotspots": [
         {
           "line": 20,
@@ -102,7 +102,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 4. 2 of its paths are branches of a match expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "message": "High cyclomatic complexity: 4. 3 of its paths are in branches of a match expression that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
       "hotspots": [
         {
           "line": 60,

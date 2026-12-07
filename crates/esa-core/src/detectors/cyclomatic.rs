@@ -22,8 +22,8 @@ const BINARY_OUTCOMES: usize = 2;
 const REPLACED_PATHS: i64 = 1;
 /// Every decision has at least this many outcomes.
 const MINIMUM_OUTCOMES: usize = 1;
-/// The advice is about the working arms of a dispatch when they are at least one in this many
-/// of the callable's paths.
+/// The advice is about the working arms of a dispatch when at least one in this many of the
+/// callable's paths is in them.
 const DOMINANT_SHARE: i64 = 2;
 /// A flat arm has at most this many steps.
 const MOST_FLAT_STEPS: usize = 1;
@@ -119,13 +119,17 @@ fn working_arms(document: &Document, dispatch: &Dispatch) -> usize {
         .count()
 }
 
-/// The number of working arms in the dispatches of a callable, for the advice of its finding.
+/// The paths of a callable that are in working arms of its dispatches, for the advice of its
+/// finding: one for each working arm, and what the decisions inside that arm add.
 ///
+/// decision: the paths inside the arms count, and not only the arms. One arm of two hundred
+/// lines holds most of a function's paths and is the first thing to extract.
 /// decision: a dispatch whose arms are all guarded is left out. A Kotlin `when` without a
 /// subject and an Erlang `if` are chains of conditions, and "keep the dispatch and extract the
 /// arms" is not the advice for a chain.
-/// invariant: a callable nested in `body` is not descended into, as in `measure`.
-fn extractable_arms(document: &Document, body: Node) -> usize {
+/// invariant: a dispatch is not descended into, so a dispatch nested in an arm is counted once,
+/// as part of that arm. A callable nested in `body` is not descended into either.
+fn paths_in_working_arms(document: &Document, body: Node) -> i64 {
     let language = document.language;
     let mut total = 0;
     let mut steps = walk(body);
@@ -135,29 +139,54 @@ fn extractable_arms(document: &Document, body: Node) -> usize {
             steps.skip_children();
             continue;
         }
-        total += (language.dispatch)(node, document.parsed)
-            .filter(|dispatch| dispatch.arms.iter().any(|arm| !arm.guarded))
-            .map_or(0, |dispatch| working_arms(document, &dispatch));
+        let dispatch = (language.dispatch)(node, document.parsed)
+            .filter(|dispatch| dispatch.arms.iter().any(|arm| !arm.guarded));
+        if let Some(dispatch) = dispatch {
+            total += dispatch
+                .arms
+                .iter()
+                .filter(|arm| !is_flat(document, arm))
+                .map(|arm| REPLACED_PATHS + paths_added_in(document, arm))
+                .sum::<i64>();
+            steps.skip_children();
+        }
     }
     total
 }
 
+/// What the decisions in the body of an arm add to the complexity.
+fn paths_added_in(document: &Document, arm: &Arm) -> i64 {
+    arm.body
+        .iter()
+        .map(|part| measure(document, *part).value - STRAIGHT_LINE_COMPLEXITY)
+        .sum()
+}
+
+/// The paths of one callable: all of them, and those in working arms of its dispatches.
+struct Paths {
+    complexity: i64,
+    in_working_arms: i64,
+}
+
 /// The message of a finding: the complexity, and what to do about it.
 ///
-/// decision: when at least half of the paths are arms of a dispatch that do their own work, the
-/// advice names them and says to keep the dispatch. "Break down this function" alone invites
-/// replacing the `match` with a map or splitting it, which removes the paths from the count
-/// and makes the code worse. Moving each arm's work into a named function is the change that
-/// both lowers the count and gives the work a name and a test.
-fn message(document: &Document, complexity: i64, extractable_arms: usize) -> String {
-    let arms = extractable_arms as i64;
-    if arms * DOMINANT_SHARE < complexity {
+/// decision: when at least half of the paths are in arms of a dispatch that do their own work,
+/// the advice names them and says to keep the dispatch. "Break down this function" alone
+/// invites replacing the `match` with a map or splitting it, which removes the paths from the
+/// count and makes the code worse. Moving each arm's work into a named function is the change
+/// that both lowers the count and gives the work a name and a test.
+fn message(document: &Document, paths: Paths) -> String {
+    let Paths {
+        complexity,
+        in_working_arms: paths_in_arms,
+    } = paths;
+    if paths_in_arms * DOMINANT_SHARE < complexity {
         return format!(
             "High cyclomatic complexity: {complexity}. Consider breaking down this function."
         );
     }
     format!(
-        "High cyclomatic complexity: {complexity}. {arms} of its paths are branches of {} that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+        "High cyclomatic complexity: {complexity}. {paths_in_arms} of its paths are in branches of {} that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
         document.language.dispatch_advice
     )
 }
@@ -253,8 +282,10 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
             Some(Violation {
                 message: message(
                     document,
-                    complexity,
-                    extractable_arms(document, callable.body),
+                    Paths {
+                        complexity,
+                        in_working_arms: paths_in_working_arms(document, callable.body),
+                    },
                 ),
                 ..found
             })
@@ -463,7 +494,7 @@ mod tests {
     }
 
     #[test]
-    fn the_advice_is_to_extract_the_arms_when_working_arms_are_half_of_the_paths() {
+    fn the_advice_is_to_extract_the_arms_when_half_of_the_paths_are_in_working_arms() {
         let arm = "            a = g()\n            h(a)\n";
         let dispatcher = format!(
             "def f(x):\n    match x:\n        case 1:\n{arm}        case 2:\n{arm}        case _:\n{arm}"
@@ -472,7 +503,18 @@ mod tests {
 
         assert_eq!(
             found[0].message,
-            "High cyclomatic complexity: 3. 3 of its paths are branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over."
+            "High cyclomatic complexity: 3. 3 of its paths are in branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over."
+        );
+    }
+
+    #[test]
+    fn the_decisions_inside_a_working_arm_count_toward_the_advice() {
+        let one_large_arm = "def f(x, a):\n    match x:\n        case 1:\n            if a:\n                pass\n            if a:\n                pass\n            if a:\n                pass\n        case _:\n            return 1\n";
+
+        assert!(
+            reported(one_large_arm)[0]
+                .message
+                .starts_with("High cyclomatic complexity: 5. 4 of its paths are in branches")
         );
     }
 
