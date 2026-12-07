@@ -20,7 +20,7 @@ use self::validation::{
     CALL_EXPRESSION, PARAMETER, boolean_literal_polarity, guarded_validation, return_type,
     typed_parameter,
 };
-use super::cognitive_syntax::classify;
+use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_kotlin;
 use super::structure::{CallableRole, GenericBrackets};
@@ -251,17 +251,14 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
     }]
 }
 
+const BOOLEANS: BooleanSyntax = BooleanSyntax {
+    expression: BINARY_EXPRESSION,
+    and: &["&&"],
+    or: &["||"],
+};
+
 fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != BINARY_EXPRESSION {
-        return None;
-    }
-    children(node)
-        .into_iter()
-        .find_map(|child| match child.kind() {
-            "&&" => Some(BooleanOperator::And),
-            "||" => Some(BooleanOperator::Or),
-            _ => None,
-        })
+    BOOLEANS.operator_of(node)
 }
 
 /// A `when` has one outcome per entry, plus the unmatched path unless an `else` entry catches it.

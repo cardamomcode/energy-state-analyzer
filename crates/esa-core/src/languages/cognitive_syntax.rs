@@ -6,12 +6,11 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::{CognitiveIncrement, CognitiveStructure};
-use crate::traversal::{children, named_children};
+use super::{BooleanOperator, CognitiveIncrement, CognitiveStructure};
+use crate::traversal::{children, is_comment, named_children};
 
 const CONDITIONAL_KINDS: [&str; 2] = ["if_statement", "if_expression"];
 const ELIF_KINDS: [&str; 2] = ["elif_clause", "elif_expression"];
-const COMMENT_KINDS: [&str; 3] = ["comment", "line_comment", "block_comment"];
 const CLOSURE_KINDS: [&str; 7] = [
     "arrow_function",
     "lambda",
@@ -34,6 +33,38 @@ const TERNARY_KINDS: [&str; 2] = ["ternary_expression", "conditional_expression"
 const ELSE_CLAUSE: &str = "else_clause";
 const ELSE_KEYWORD: &str = "else";
 
+/// How a grammar writes its short-circuit `and` and `or`: the expression that holds the
+/// operator, and the kinds of the operator tokens. A token's kind is its spelling.
+///
+/// decision: one description per grammar and one reading of it. Seven adapters differed only
+/// in these names.
+pub struct BooleanSyntax {
+    pub expression: &'static str,
+    pub and: &'static [&'static str],
+    pub or: &'static [&'static str],
+}
+
+impl BooleanSyntax {
+    /// The boolean operator a node applies, when it is this grammar's boolean expression.
+    ///
+    /// invariant: the operator is a direct child of the expression and is found by its kind,
+    /// so an operand that merely contains the spelling is not an operator.
+    pub fn operator_of(&self, node: Node) -> Option<BooleanOperator> {
+        if node.kind() != self.expression {
+            return None;
+        }
+        children(node).into_iter().find_map(|child| {
+            if self.and.contains(&child.kind()) {
+                Some(BooleanOperator::And)
+            } else if self.or.contains(&child.kind()) {
+                Some(BooleanOperator::Or)
+            } else {
+                None
+            }
+        })
+    }
+}
+
 fn is_conditional(node: Node) -> bool {
     CONDITIONAL_KINDS.contains(&node.kind())
 }
@@ -47,7 +78,7 @@ fn is_elif(node: Node) -> bool {
 fn after_else(node: Node<'_>) -> Option<Node<'_>> {
     children(node)
         .into_iter()
-        .filter(|child| !COMMENT_KINDS.contains(&child.kind()))
+        .filter(|child| !is_comment(*child))
         .skip_while(|child| child.kind() != ELSE_KEYWORD)
         .nth(1)
 }
