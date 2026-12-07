@@ -2,7 +2,7 @@
 //
 // Analyzes every file under the fixture corpus with the module for its language and compares
 // each file's report with the native analyzer's, for three sets of options. The native analyzer
-// is itself checked against the golden files (`just native-parity`), so agreement here means
+// is itself checked against the golden files (`just parity`), so agreement here means
 // the modules match them too.
 //
 // Run from the repository root after `crates/esa-wasm/build-modules.sh` and

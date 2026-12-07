@@ -22,13 +22,13 @@ just lint          # Fantomas check over F# source and tests
 just format        # Format F# source and tests
 just format-check  # CI formatting check
 just md-lint       # Check markdown formatting (CI check)
-just analyze       # Build, then run the F# CLI against src/ or supplied paths
+just analyze       # Build, then run the native analyzer against src/ or supplied paths
 just fsharp-analyze# fsharp-analyzers (G-Research rules) over .fsproj; emits SARIF
 just test          # Fable Scriptorium suite under Node (all suites; needs `npm run modules`)
-just parity        # Compare CLI output over all fixtures with parity/golden/
-just parity-bless  # Rebuild the CLI and rewrite parity/golden/ after an intended output change
+just parity        # Check the native analyzer against parity/golden/, over all fixtures
+just parity-bless  # Rebuild the native analyzer and rewrite parity/golden/ from it
 just tree-parity   # Compare native grammar parse trees with the bundled WebAssembly grammars
-just native-parity # Check the native analyzer against the golden files it should already match
+just fsharp-parity # Check the F# analyzer against the same golden files, while it exists
 just reference-parity # Compare the native analyzer with the reference run for run, on this platform
 just wasm-parity  # Build the WebAssembly modules and check them against the native analyzer
 just rust-check    # cargo fmt --check, clippy, and tests for the Rust workspace
@@ -119,8 +119,9 @@ the code works.
 
 ### Output parity
 
-`parity/golden/` pins what the CLI prints for every fixture, in every report format; CI fails when
-the built CLI prints anything else. The harness is the Rust crate `crates/esa-parity`, and
+`parity/golden/` pins what the analyzer prints for every fixture, in every report format. The
+files are recorded from the native analyzer (`crates/esa-cli`); CI fails when it, or the F# analyzer
+while that exists, prints anything else. The harness is the Rust crate `crates/esa-parity`, and
 [`parity/README.md`](parity/README.md) describes the cases and golden layout. A change that alters
 findings, messages, scores, or report layout must run `just parity-bless` and commit the updated
 golden files; review that diff, because it is the complete list of what the change does to output.
@@ -146,12 +147,12 @@ With UTF-8 input the native parser recovers from syntax errors differently from 
 ### Native analyzer
 
 `crates/esa-core` (analysis, no I/O) and `crates/esa-cli` (the `esa` binary) are a Rust port of
-`src/Core`, `src/Languages`, and the CLI: every rule, language, report format, and flag. It is not
-shipped yet. The F# implementation remains the product and the reference; the port is correct
-exactly when its output equals the golden files.
+`src/Core`, `src/Languages`, and the CLI: every rule, language, report format, and flag. It is the
+product: the extension runs it as WebAssembly modules and the npm command runs it natively or as
+WebAssembly. The F# analyzer is kept for now as a second implementation that must print the same.
 
 - **Port by reading the F# source's prose and directives**, then prove the result with
-  `just native-parity`. Carry each `decision:`/`invariant:` into the Rust doc comment it governs.
+  `just parity`. Carry each `decision:`/`invariant:` into the Rust doc comment it governs.
 - **Nothing is skipped silently.** If the reference gains a flag, configuration key, report format,
   rule, or language before the port has it, the port refuses it by name (exit code `2`), so a
   native run never reports a file as clean without having analyzed it.
@@ -177,9 +178,10 @@ exactly when its output equals the golden files.
   golden files and the reference, and CI installs the package on Alpine (`npm/check-musl.sh`). `npm/build-packages.mjs` builds the platform packages from the release archives,
   `npm/publish-packages.sh` publishes them, and `npm/check-packages.sh` installs and tries them.
   The platform packages are optional dependencies added at release, never committed
-  (`RELEASING.md`). Development and the parity harness keep calling `node dist/cli.js` directly.
-- A change to analyzer behavior is made in F# first, recorded with `just parity-bless`, and then
-  ported; the golden files are never edited to fit the port.
+  (`RELEASING.md`). Development and the parity harness call `target/release/esa` directly.
+- A change to analyzer behavior is made in both analyzers while the F# one exists, and recorded
+  with `just parity-bless`; `just fsharp-parity` and `just reference-parity` then show that the two
+  still agree. The golden files are never edited by hand.
 
 ### WebAssembly modules
 

@@ -10,10 +10,11 @@ purposes:
 ## Commands
 
 ```bash
-just parity                  # check the Node CLI in dist/ against the golden files
+just parity                  # build the native analyzer and check it against the golden files
 just parity --only python    # check only files under one corpus directory
 just parity --case fixtures  # run one case
-just parity-bless            # rebuild the CLI and rewrite the golden files from it
+just parity-bless            # rebuild the native analyzer and rewrite the golden files from it
+just fsharp-parity           # check the F# analyzer in dist/ against the same files
 just rust-check              # format check, clippy, and unit tests for the harness
 ```
 
@@ -60,15 +61,13 @@ change the golden files.
 documents. Run totals are left out, because a narrowed run has different totals by construction.
 This is how to measure progress one language at a time.
 
-## The native analyzer
+## The two analyzers
 
-`crates/esa-cli` builds `esa`, a Rust port of the analyzer: every rule, for every language, with
-the four report formats and diff mode. `just native-parity` checks it against every case,
-the same golden files the reference is checked against.
-
-No case pins what coherence reports about a production file's functions and classes: every fixture
-is under a `test` directory, where those checks do not run. The unit tests in
-`crates/esa-core/src/detectors/coherence/tests.rs` cover them.
+`crates/esa-cli` builds `esa`, the native analyzer: every rule, for every language, with the four
+report formats and diff mode. The golden files are recorded from it. The F# analyzer in `dist/` is
+checked against the same files for as long as it exists (`just fsharp-parity`), and
+`just reference-parity` compares what the two print where the golden files cannot: standard error,
+error exits, and Windows paths.
 
 The case `diff-against-head` runs diff mode (`--base-ref HEAD`) on three fixtures, so it needs a
 git checkout. It compares each file with its committed version: an uncommitted edit to one of those

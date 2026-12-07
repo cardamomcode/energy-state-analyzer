@@ -10,7 +10,7 @@ use std::process::Command;
 
 use crate::snapshot::Outcome;
 
-/// A program plus the leading arguments that select the analyzer, such as `node dist/cli.js`.
+/// A program plus the leading arguments that select the analyzer, such as `node dist/cli.js` for the F# build.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Analyzer {
     pub program: OsString,

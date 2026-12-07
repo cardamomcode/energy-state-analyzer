@@ -163,7 +163,14 @@ fn settle(name: &str, fresh: &Snapshot, mode: &Mode, root: &Path) -> Result<Verd
     }
 }
 
-/// The analyzer command to run: the one given after `--`, else the reference Node CLI of `root`.
+/// Where `cargo build --release -p esa-cli` puts the native analyzer, from the repository root.
+const NATIVE_ANALYZER: &str = "target/release/esa";
+
+/// The analyzer command to run: the one given after `--`, else the native analyzer built in
+/// `root` (`cargo build --release -p esa-cli`).
+///
+/// decision: the native analyzer is the default because the golden files are recorded from it.
+/// Another implementation, such as the F# build (`node <root>/dist/cli.js`), is named after `--`.
 fn analyzer_for(command: Option<&[String]>, root: &Path) -> Analyzer {
     match command.and_then(|words| words.split_first()) {
         Some((program, leading)) => Analyzer {
@@ -171,8 +178,11 @@ fn analyzer_for(command: Option<&[String]>, root: &Path) -> Analyzer {
             leading_arguments: leading.iter().map(OsString::from).collect(),
         },
         None => Analyzer {
-            program: "node".into(),
-            leading_arguments: vec![root.join("dist/cli.js").into_os_string()],
+            program: root
+                .join(NATIVE_ANALYZER)
+                .with_extension(std::env::consts::EXE_EXTENSION)
+                .into_os_string(),
+            leading_arguments: Vec::new(),
         },
     }
 }
@@ -317,11 +327,14 @@ mod tests {
     }
 
     #[test]
-    fn the_default_analyzer_is_the_node_cli_of_the_root() {
+    fn the_default_analyzer_is_the_native_one_built_in_the_root() {
         let default = analyzer_for(None, Path::new("/repo"));
+        let expected = Path::new("/repo/target/release/esa")
+            .with_extension(std::env::consts::EXE_EXTENSION)
+            .into_os_string();
         assert_eq!(
             (default.program, default.leading_arguments),
-            ("node".into(), vec!["/repo/dist/cli.js".into()])
+            (expected, Vec::new())
         );
 
         let custom = analyzer_for(
