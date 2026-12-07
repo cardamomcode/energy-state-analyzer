@@ -87,6 +87,34 @@ let private isCurrentDocument document =
     | null -> false
     | editor -> sameObject (editorDocument editor) document
 
+/// Show the outcome of loading a document's language and analyzing it, unless the editor moved on
+/// while the language was loading.
+///
+/// invariant: nothing is written when the document is no longer the active one, or when the
+/// extension state was replaced in the meantime.
+let private present (current: ExtensionState) editor loaded =
+    let document = editorDocument editor
+
+    match loaded with
+    | _ when
+        not (isCurrentDocument document)
+        || not (state |> Option.exists (fun active -> sameObject active current))
+        ->
+        ()
+    | Error analysisError ->
+        console.error ("Error loading analysis module:", analysisErrorMessage analysisError)
+        applyDecorations editor current.Decorations []
+        updateProblemsPanel current.Diagnostics document []
+    | Ok None ->
+        console.log ("⚠️ Unsupported language: " + documentLanguageId document)
+        clearIgnored editor current
+    | Ok(Some(loaded: Energy.Extension.LoadedLanguage.LoadedLanguage)) ->
+        console.log ("📄 Analyzing " + loaded.ModuleName + " file: " + documentFileName document)
+        let violations = analyzeDocument loaded document |> violationsOrNotify current
+        console.log ("🔍 Found " + string<int> violations.Length + " energy violations")
+        applyDecorations editor current.Decorations violations
+        updateProblemsPanel current.Diagnostics document violations
+
 /// Analyze the active editor, re-reading it after grammar loads to avoid writing onto a tab switched during the await.
 ///
 /// decision: re-reads the active editor after grammar loading because users can change tabs while
@@ -115,25 +143,7 @@ let private analyzeActiveEditor () : Task<unit> =
             | Ok false ->
                 let! loaded = getOrLoadLanguage (documentLanguageId document) current.Grammar
 
-                match loaded with
-                | _ when
-                    not (isCurrentDocument document)
-                    || not (state |> Option.exists (fun active -> sameObject active current))
-                    ->
-                    ()
-                | Error analysisError ->
-                    console.error ("Error loading analysis module:", analysisErrorMessage analysisError)
-                    applyDecorations editor current.Decorations []
-                    updateProblemsPanel current.Diagnostics document []
-                | Ok None ->
-                    console.log ("⚠️ Unsupported language: " + documentLanguageId document)
-                    clearIgnored editor current
-                | Ok(Some loaded) ->
-                    console.log ("📄 Analyzing " + loaded.ModuleName + " file: " + documentFileName document)
-                    let violations = analyzeDocument loaded document |> violationsOrNotify current
-                    console.log ("🔍 Found " + string<int> violations.Length + " energy violations")
-                    applyDecorations editor current.Decorations violations
-                    updateProblemsPanel current.Diagnostics document violations
+                present current editor loaded
     }
 
 /// How long the active document must be free of edits before it is re-analyzed.
