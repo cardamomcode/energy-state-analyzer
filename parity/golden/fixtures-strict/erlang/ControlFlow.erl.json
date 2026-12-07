@@ -1,14 +1,14 @@
 {
   "filePath": "erlang/ControlFlow.erl",
-  "score": 120,
+  "score": 116,
   "counts": {
     "low": 1,
-    "medium": 14,
+    "medium": 13,
     "high": 7
   },
   "byType": {
     "cognitive": 5,
-    "complexity": 5,
+    "complexity": 4,
     "magic": 1,
     "nesting": 5,
     "parameters": 6
@@ -156,19 +156,6 @@
       ]
     },
     {
-      "line": 2,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 3,
-          "weight": 1
-        }
-      ]
-    },
-    {
       "line": 8,
       "column": 0,
       "type": "complexity",
@@ -199,7 +186,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 7. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 30,
@@ -220,10 +207,6 @@
         {
           "line": 34,
           "weight": 5
-        },
-        {
-          "line": 35,
-          "weight": 6
         }
       ]
     },

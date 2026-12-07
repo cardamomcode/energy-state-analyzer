@@ -73,11 +73,11 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 9,
-          "weight": 2
+          "weight": 1
         }
       ]
     }

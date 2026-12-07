@@ -1,0 +1,27 @@
+{
+  "filePath": "typescript/flatArms.ts",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "complexity": 1
+  },
+  "violations": [
+    {
+      "line": 36,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 37,
+          "weight": 11
+        }
+      ]
+    }
+  ]
+}

@@ -9,18 +9,18 @@ many_args() ->
 branchy_anon() ->
     fun(X) ->
         case X of
-            a -> a;
-            b -> b;
-            c -> c;
-            d -> d;
-            e -> e;
-            f -> f;
-            g -> g;
-            h -> h;
-            i -> i;
-            j -> j;
-            k -> k;
-            _ -> unknown
+            a -> seen(a), a;
+            b -> seen(b), b;
+            c -> seen(c), c;
+            d -> seen(d), d;
+            e -> seen(e), e;
+            f -> seen(f), f;
+            g -> seen(g), g;
+            h -> seen(h), h;
+            i -> seen(i), i;
+            j -> seen(j), j;
+            k -> seen(k), k;
+            _ -> seen(X), unknown
         end
     end.
 

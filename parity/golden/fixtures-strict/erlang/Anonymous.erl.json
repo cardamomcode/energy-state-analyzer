@@ -155,7 +155,7 @@
       "column": 7,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 7. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 28,
@@ -176,10 +176,6 @@
         {
           "line": 32,
           "weight": 5
-        },
-        {
-          "line": 33,
-          "weight": 6
         }
       ]
     },

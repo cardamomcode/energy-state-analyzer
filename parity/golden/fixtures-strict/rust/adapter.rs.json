@@ -1,14 +1,14 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 339,
+  "score": 330,
   "counts": {
     "low": 29,
     "medium": 37,
-    "high": 18
+    "high": 17
   },
   "byType": {
     "cognitive": 11,
-    "complexity": 10,
+    "complexity": 9,
     "inversion": 1,
     "logical-control-flow": 1,
     "magic": 26,
@@ -725,7 +725,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 7. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 5. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 43,
@@ -742,10 +742,6 @@
         {
           "line": 45,
           "weight": 3
-        },
-        {
-          "line": 51,
-          "weight": 2
         }
       ]
     },
@@ -848,19 +844,6 @@
         },
         {
           "line": 92,
-          "weight": 3
-        }
-      ]
-    },
-    {
-      "line": 96,
-      "column": 0,
-      "type": "complexity",
-      "severity": "high",
-      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 97,
           "weight": 3
         }
       ]

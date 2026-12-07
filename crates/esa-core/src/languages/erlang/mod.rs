@@ -14,8 +14,8 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 
 use self::clauses::{CLAUSE_BODY, FUN_DECL, body_items, callable_views, declaration_clause};
 use self::control_flow::{
-    CASE_EXPR, CATCH_CLAUSE, CR_CLAUSE, IF_EXPR, RECEIVE_EXPR, boolean_operator, branch_count,
-    cognitive_structure,
+    ARM_SYNTAX, CASE_EXPR, CATCH_CLAUSE, CR_CLAUSE, IF_EXPR, RECEIVE_EXPR, boolean_operator,
+    cognitive_structure, dispatch,
 };
 use self::recovery::{TRY_EXPR, error_handling_region};
 use self::validation::guarded_validation;
@@ -87,7 +87,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_function_definition: |node| node.kind() == FUN_DECL,
     boolean_operator,
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count: branch_count,
+    dispatch,
+    arm_syntax: ARM_SYNTAX,
     cognitive_structure,
     is_formatted_or_interpolated_string: |_, _| false,
     equality_comparisons,

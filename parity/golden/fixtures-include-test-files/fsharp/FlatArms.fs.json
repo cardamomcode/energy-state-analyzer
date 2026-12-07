@@ -1,0 +1,27 @@
+{
+  "filePath": "fsharp/FlatArms.fs",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "complexity": 1
+  },
+  "violations": [
+    {
+      "line": 19,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 20,
+          "weight": 11
+        }
+      ]
+    }
+  ]
+}

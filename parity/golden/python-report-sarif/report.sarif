@@ -12221,6 +12221,35 @@
           }
         },
         {
+          "ruleId": "ESA002",
+          "level": "warning",
+          "message": {
+            "text": "High cyclomatic complexity: 12. Consider breaking down this function."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/flat_arms.py"
+                },
+                "region": {
+                  "startLine": 34,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": [
+              {
+                "line": 35,
+                "weight": 11
+              }
+            ]
+          }
+        },
+        {
           "ruleId": "ESA008",
           "level": "warning",
           "message": {

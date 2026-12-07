@@ -1,14 +1,14 @@
 {
   "filePath": "kotlin/WhenFallback.kt",
-  "score": 25,
+  "score": 21,
   "counts": {
     "low": 1,
-    "medium": 6,
+    "medium": 5,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 2,
+    "complexity": 1,
     "magic": 1,
     "parameters": 2
   },
@@ -68,23 +68,10 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 1,
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 7,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
       "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
-          "line": 8,
+          "line": 1,
           "weight": 1
         }
       ]

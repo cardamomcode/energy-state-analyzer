@@ -54,8 +54,6 @@ impl Rule {
     ///
     /// invariant: these strings are a published contract; a rename breaks stored reports and every
     /// suppression comment in users' code.
-    // An exhaustive name table, one arm per rule, whose completeness the compiler checks.
-    // esa-ignore: complexity
     pub fn name(self) -> &'static str {
         match self {
             Self::Nesting => "nesting",

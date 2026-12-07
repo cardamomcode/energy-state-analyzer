@@ -1,14 +1,14 @@
 {
   "filePath": "python/cyclomatic_branches.py",
-  "score": 24,
+  "score": 20,
   "counts": {
     "low": 0,
-    "medium": 6,
+    "medium": 5,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 2,
+    "complexity": 1,
     "parameters": 2
   },
   "violations": [
@@ -55,28 +55,15 @@
       ]
     },
     {
-      "line": 1,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 2,
-          "weight": 2
-        }
-      ]
-    },
-    {
       "line": 12,
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 13,
-          "weight": 2
+          "weight": 1
         }
       ]
     }

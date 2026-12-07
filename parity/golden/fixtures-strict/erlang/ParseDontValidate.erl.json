@@ -1,15 +1,15 @@
 {
   "filePath": "erlang/ParseDontValidate.erl",
-  "score": 262,
+  "score": 218,
   "counts": {
     "low": 10,
-    "medium": 63,
+    "medium": 52,
     "high": 0
   },
   "byType": {
     "cognitive": 20,
     "coherence": 1,
-    "complexity": 20,
+    "complexity": 9,
     "parameters": 22,
     "parse-dont-validate": 10
   },
@@ -539,19 +539,6 @@
       ]
     },
     {
-      "line": 2,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 3,
-          "weight": 1
-        }
-      ]
-    },
-    {
       "line": 8,
       "column": 0,
       "type": "complexity",
@@ -569,75 +556,10 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 15,
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 20,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 21,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 26,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 27,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 32,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 33,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 40,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 41,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 48,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 49,
           "weight": 1
         }
       ]
@@ -656,40 +578,14 @@
       ]
     },
     {
-      "line": 67,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 69,
-          "weight": 1
-        }
-      ]
-    },
-    {
       "line": 74,
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 75,
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 80,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
       "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
-          "line": 81,
+          "line": 75,
           "weight": 1
         }
       ]
@@ -699,11 +595,11 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
           "line": 87,
-          "weight": 2
+          "weight": 1
         }
       ]
     },
@@ -755,45 +651,6 @@
       "hotspots": [
         {
           "line": 111,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 119,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 120,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 125,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 126,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 131,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 132,
           "weight": 1
         }
       ]

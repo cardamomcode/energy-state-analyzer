@@ -7,7 +7,8 @@ use esa_grammars::{Node, ParsedSource};
 
 use super::expressions::{INFIX_EXPRESSION, MATCH_EXPRESSION, operator_of};
 use crate::languages::cognitive_syntax::classify;
-use crate::languages::{BooleanOperator, CognitiveStructure};
+
+use crate::languages::{Arm, ArmSyntax, BooleanOperator, CognitiveStructure, Dispatch};
 use crate::traversal::{children, named_children};
 
 pub const IF_EXPRESSION: &str = "if_expression";
@@ -85,12 +86,20 @@ fn is_fallback_rule(rule: Node, parsed: &ParsedSource) -> bool {
             })
 }
 
-/// A `match` has one outcome per rule, plus the unmatched path unless a fallback rule catches
-/// it.
+/// What makes the body of a rule one step or several: a `let` with what follows it and a
+/// sequence of expressions are several.
+pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
+    wrappers: &["paren_expression", "begin_end_expression"],
+    terminators: &[],
+    steps: &["declaration_expression", "sequential_expression"],
+};
+
+/// The rules of a `match`: a rule is guarded when it has a `when`, and its body is its block.
+/// An input can match none unless a fallback rule catches it.
 ///
 /// invariant: the fallback is read from each rule's pattern, so a `_ ->` in a nested lambda or
 /// a nested `match` in a rule's body does not count.
-pub fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usize> {
+pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
     if node.kind() != MATCH_EXPRESSION {
         return None;
     }
@@ -100,7 +109,17 @@ pub fn cyclomatic_branch_count(node: Node, parsed: &ParsedSource) -> Option<usiz
         .filter(|child| child.kind() == RULE)
         .collect();
     let has_fallback = rules.iter().any(|rule| is_fallback_rule(*rule, parsed));
-    Some(rules.len() + usize::from(!has_fallback))
+    let arms = rules
+        .into_iter()
+        .map(|rule| Arm {
+            guarded: rule.child_by_field_name("guard").is_some(),
+            body: rule.child_by_field_name("block").into_iter().collect(),
+        })
+        .collect();
+    Some(Dispatch {
+        arms,
+        has_unmatched_path: !has_fallback,
+    })
 }
 
 /// The `elif` branches of a conditional, which are its direct children.

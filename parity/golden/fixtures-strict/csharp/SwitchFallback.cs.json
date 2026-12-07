@@ -1,14 +1,14 @@
 {
   "filePath": "csharp/SwitchFallback.cs",
-  "score": 25,
+  "score": 21,
   "counts": {
     "low": 1,
-    "medium": 6,
+    "medium": 5,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
-    "complexity": 2,
+    "complexity": 1,
     "magic": 1,
     "parameters": 2
   },
@@ -64,28 +64,15 @@
       ]
     },
     {
-      "line": 2,
+      "line": 13,
       "column": 4,
       "type": "complexity",
       "severity": "medium",
       "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
-          "line": 4,
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "line": 13,
-      "column": 4,
-      "type": "complexity",
-      "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
           "line": 15,
-          "weight": 2
+          "weight": 1
         }
       ]
     }

@@ -1,6 +1,6 @@
 # Energy State Report
 
-**292 files scanned** — 74 with no findings, 218 with findings
+**300 files scanned** — 74 with no findings, 226 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -28,6 +28,7 @@
 | cpp/cyclomatic_complexity.cpp | 193 | 16 | 6 | 25 |
 | cpp/error_shadowing.cpp | 0 | 0 | 0 | 0 |
 | cpp/flag_argument.cpp | 3 | 0 | 0 | 3 |
+| cpp/flat_arms.cpp | 4 | 0 | 1 | 0 |
 | cpp/inversion.cpp | 19 | 0 | 4 | 3 |
 | cpp/inversion_feedback.cpp | 91 | 0 | 22 | 3 |
 | cpp/logical_control_flow.cpp | 3 | 0 | 0 | 3 |
@@ -51,6 +52,7 @@
 | csharp/CyclomaticComplexity.cs | 193 | 16 | 6 | 25 |
 | csharp/ErrorShadowing.cs | 0 | 0 | 0 | 0 |
 | csharp/FlagArgument.cs | 12 | 1 | 0 | 3 |
+| csharp/FlatArms.cs | 4 | 0 | 1 | 0 |
 | csharp/Inversion.cs | 31 | 1 | 4 | 6 |
 | csharp/InversionFeedback.cs | 91 | 0 | 22 | 3 |
 | csharp/LogicalControlFlow.cs | 1 | 0 | 0 | 1 |
@@ -74,6 +76,7 @@
 | erlang/Attributes.erl | 4 | 0 | 1 | 0 |
 | erlang/ControlFlow.erl | 17 | 0 | 4 | 1 |
 | erlang/ErrorBoundary.erl | 22 | 2 | 1 | 0 |
+| erlang/FlatArms.erl | 4 | 0 | 1 | 0 |
 | erlang/FlowForms.erl | 1 | 0 | 0 | 1 |
 | erlang/MagicString.erl | 2 | 0 | 0 | 2 |
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
@@ -89,6 +92,7 @@
 | fsharp/ErrorShadowing.fs | 1 | 0 | 0 | 1 |
 | fsharp/ErrorShadowingFinally.fs | 0 | 0 | 0 | 0 |
 | fsharp/FlagArgument.fs | 3 | 0 | 0 | 3 |
+| fsharp/FlatArms.fs | 4 | 0 | 1 | 0 |
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
 | fsharp/MagicNumber.fs | 10 | 0 | 0 | 10 |
@@ -121,6 +125,7 @@
 | kotlin/CyclomaticBranches.kt | 0 | 0 | 0 | 0 |
 | kotlin/CyclomaticComplexity.kt | 195 | 16 | 6 | 27 |
 | kotlin/FlagArgument.kt | 3 | 0 | 0 | 3 |
+| kotlin/FlatArms.kt | 8 | 0 | 2 | 0 |
 | kotlin/Inversion.kt | 27 | 0 | 6 | 3 |
 | kotlin/InversionFeedback.kt | 91 | 0 | 22 | 3 |
 | kotlin/LogicalControlFlow.kt | 1 | 0 | 0 | 1 |
@@ -201,6 +206,7 @@
 | python/error_shadowing_nested.py | 0 | 0 | 0 | 0 |
 | python/error_shadowing_recovery_heavy.py | 13 | 1 | 1 | 0 |
 | python/flag_argument.py | 4 | 0 | 0 | 4 |
+| python/flat_arms.py | 4 | 0 | 1 | 0 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
@@ -237,6 +243,7 @@
 | rust/cyclomatic_branches.rs | 1 | 0 | 0 | 1 |
 | rust/explicit_imports.rs | 4 | 0 | 1 | 0 |
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
+| rust/flat_arms.rs | 4 | 0 | 1 | 0 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_test_functions.rs | 2 | 0 | 0 | 2 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
@@ -281,6 +288,7 @@
 | typescript/cyclomaticComplexity.ts | 195 | 16 | 6 | 27 |
 | typescript/errorShadowing.ts | 0 | 0 | 0 | 0 |
 | typescript/flagArgument.ts | 3 | 0 | 0 | 3 |
+| typescript/flatArms.ts | 4 | 0 | 1 | 0 |
 | typescript/import_comment_in_list.ts | 0 | 0 | 0 | 0 |
 | typescript/inversion.ts | 19 | 0 | 4 | 3 |
 | typescript/inversionFeedback.ts | 91 | 0 | 22 | 3 |
@@ -297,4 +305,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6879** (164 high, 773 medium, 2311 low)
+**Total score: 6915** (164 high, 782 medium, 2311 low)

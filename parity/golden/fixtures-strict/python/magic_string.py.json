@@ -1,14 +1,14 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 89,
+  "score": 85,
   "counts": {
     "low": 9,
-    "medium": 20,
+    "medium": 19,
     "high": 0
   },
   "byType": {
     "cognitive": 5,
-    "complexity": 5,
+    "complexity": 4,
     "magic": 6,
     "opaque-boolean": 2,
     "parameters": 10,
@@ -279,23 +279,10 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
-      "hotspots": [
-        {
-          "line": 37,
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "line": 46,
-      "column": 0,
-      "type": "complexity",
-      "severity": "medium",
       "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
-          "line": 47,
+          "line": 37,
           "weight": 1
         }
       ]

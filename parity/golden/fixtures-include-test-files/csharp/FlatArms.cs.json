@@ -1,0 +1,27 @@
+{
+  "filePath": "csharp/FlatArms.cs",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "complexity": 1
+  },
+  "violations": [
+    {
+      "line": 39,
+      "column": 4,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 41,
+          "weight": 11
+        }
+      ]
+    }
+  ]
+}

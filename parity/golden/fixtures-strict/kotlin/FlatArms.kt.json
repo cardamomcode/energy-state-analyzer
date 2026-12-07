@@ -1,0 +1,105 @@
+{
+  "filePath": "kotlin/FlatArms.kt",
+  "score": 42,
+  "counts": {
+    "low": 0,
+    "medium": 6,
+    "high": 2
+  },
+  "byType": {
+    "cognitive": 3,
+    "complexity": 2,
+    "parameters": 3
+  },
+  "violations": [
+    {
+      "line": 3,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 4,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 24,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 77,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 78,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 24,
+          "weight": 11
+        }
+      ]
+    },
+    {
+      "line": 77,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 78,
+          "weight": 11
+        }
+      ]
+    }
+  ]
+}

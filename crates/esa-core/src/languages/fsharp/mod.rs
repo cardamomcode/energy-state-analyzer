@@ -17,7 +17,7 @@ use esa_grammars::Grammar;
 
 use self::arguments::{is_boolean_literal, is_positional_call_argument, is_sole_call_argument};
 use self::control_flow::{
-    CONTROL_KINDS, IF_EXPRESSION, boolean_operator, cognitive_structure, cyclomatic_branch_count,
+    ARM_SYNTAX, CONTROL_KINDS, IF_EXPRESSION, boolean_operator, cognitive_structure, dispatch,
     else_if_branches,
 };
 use self::declarations::{
@@ -143,7 +143,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_function_definition,
     boolean_operator,
     is_try_else_clause: |_| false,
-    cyclomatic_branch_count,
+    dispatch,
+    arm_syntax: ARM_SYNTAX,
     cognitive_structure,
     // invariant: `$"…"` holds a format node, with or without a value to fill in.
     is_formatted_or_interpolated_string: |node, _| {
