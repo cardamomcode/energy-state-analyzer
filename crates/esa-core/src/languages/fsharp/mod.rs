@@ -115,8 +115,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_test_module: |_, _| false,
     kinds: NodeKinds {
         number_literals: &NUMBER_LITERALS,
-        // decision: a literal that is the value of any `let`, at any depth, is named: the
-        // definition and the declaration around it look the same in every scope.
+        // invariant: a `let` is the same node in every scope, and the detector asks where it
+        // stands: a module-level `let` names its literal, and one inside a function does not,
+        // as a local variable does not in the other languages.
         assignment: Some(FUNCTION_DEFINITION),
         expression_statement: None,
         module: Some("declaration_expression"),
@@ -253,15 +254,22 @@ mod tests {
     }
 
     #[test]
-    fn only_a_literal_on_the_right_of_a_comparison_is_unwrapped() {
+    fn a_literal_on_either_side_of_a_comparison_is_unwrapped() {
         let chain = |last: &str| {
             format!("let f x =\n    if x = 1 then 1 elif x = 2 then 2 elif {last} then 3 else 4\n")
         };
         assert_eq!(lines(match_opportunity, &chain("x = 3")), [1]);
+        assert_eq!(lines(match_opportunity, &chain("3 = x")), [1]);
         assert_eq!(
-            lines(match_opportunity, &chain("3 = x")),
-            Vec::<usize>::new()
+            lines(magic_string, "let f x y = \"beta\" = x || \"beta\" = y\n"),
+            [0]
         );
+    }
+
+    #[test]
+    fn only_a_module_level_let_names_its_number() {
+        let source = "module M\n\nlet limit = 30\n\nlet f x =\n    let inner = 40\n    x + inner\n";
+        assert_eq!(lines(magic_number, source), [5]);
     }
 
     #[test]

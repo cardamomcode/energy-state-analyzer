@@ -20,3 +20,10 @@ let cleanInequalityChain status =
     elif status <> "closed" then 2
     elif status <> "pending" then 3
     else 0
+
+// flagged — match opportunity: a literal on the left does not break the chain
+let flaggedLiteralOnTheLeft status =
+    if status = "open" then 1
+    elif "closed" = status then 2
+    elif status = "pending" then 3
+    else 0

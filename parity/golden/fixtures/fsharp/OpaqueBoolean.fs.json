@@ -1,13 +1,14 @@
 {
   "filePath": "fsharp/OpaqueBoolean.fs",
-  "score": 3,
+  "score": 6,
   "counts": {
-    "low": 3,
+    "low": 6,
     "medium": 0,
     "high": 0
   },
   "byType": {
-    "opaque-boolean": 3
+    "magic": 2,
+    "opaque-boolean": 4
   },
   "violations": [
     {
@@ -32,6 +33,30 @@
       "type": "opaque-boolean",
       "severity": "low",
       "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 38,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 5. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

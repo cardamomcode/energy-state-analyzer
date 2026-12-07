@@ -1,18 +1,18 @@
 {
   "filePath": "fsharp/MagicString.fs",
-  "score": 117,
+  "score": 134,
   "counts": {
-    "low": 5,
-    "medium": 28,
+    "low": 6,
+    "medium": 32,
     "high": 0
   },
   "byType": {
-    "cognitive": 7,
-    "complexity": 7,
-    "magic": 5,
+    "cognitive": 8,
+    "complexity": 8,
+    "magic": 6,
     "nesting": 1,
-    "parameters": 9,
-    "primitive-obsession": 4
+    "parameters": 10,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -42,6 +42,14 @@
     {
       "line": 41,
       "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 29,
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
@@ -120,6 +128,14 @@
       "hotspots": []
     },
     {
+      "line": 45,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 7,
       "column": 16,
       "type": "magic",
@@ -157,6 +173,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 4,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"leftward\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -259,6 +283,19 @@
       ]
     },
     {
+      "line": 45,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 46,
+          "weight": 1
+        }
+      ]
+    },
+    {
       "line": 6,
       "column": 0,
       "type": "complexity",
@@ -349,6 +386,19 @@
       "hotspots": [
         {
           "line": 42,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 45,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 46,
           "weight": 1
         }
       ]

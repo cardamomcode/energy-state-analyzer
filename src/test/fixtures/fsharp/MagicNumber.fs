@@ -25,3 +25,8 @@ let flaggedSuffixed (count: int64) (ratio: float32) =
 
 // clean — a suffixed number on the allowlist
 let cleanSuffixedCommonValue (count: int64) = count + 1L
+
+// flagged — magic number: a let inside a function does not name its number
+let flaggedLocalLet (price: float) =
+    let rate = 0.25
+    price * rate

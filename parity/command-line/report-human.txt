@@ -491,8 +491,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## fsharp/MagicString.fs — Medium (score 5.0)
 
-- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/ParseDontValidate.fs — Medium (score 5.0)
 
@@ -934,7 +934,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## fsharp/MagicNumber.fs — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 9 findings (9 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/MatchFallback.fs — Low (score 2.0)
 
@@ -942,13 +942,14 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## fsharp/MatchOpportunity.fs — Low (score 2.0)
 
-- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
-- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
+- **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/OpaqueBoolean.fs — Low (score 2.0)
 
-- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Opaque boolean literals**: 4 findings (4 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/coherence/DocCommentBoundary.fs — Low (score 2.0)
 
@@ -1146,4 +1147,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 49 |
 | Critical | 1 |
 
-**3212 total findings** (164 high, 758 medium, 2290 low) — breadth of issues across the scan, independent of peak severity.
+**3221 total findings** (164 high, 759 medium, 2298 low) — breadth of issues across the scan, independent of peak severity.

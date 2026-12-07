@@ -1,14 +1,14 @@
 {
   "filePath": "fsharp/MagicString.fs",
-  "score": 21,
+  "score": 26,
   "counts": {
-    "low": 5,
-    "medium": 4,
+    "low": 6,
+    "medium": 5,
     "high": 0
   },
   "byType": {
-    "magic": 5,
-    "primitive-obsession": 4
+    "magic": 6,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -38,6 +38,14 @@
     {
       "line": 41,
       "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 29,
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
@@ -81,6 +89,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 4,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"leftward\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     }
   ]

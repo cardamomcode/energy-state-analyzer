@@ -6,7 +6,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::arguments::{APPLICATION, TUPLE, is_argument_of};
+use super::arguments::{APPLICATION, PAREN_EXPRESSION, TUPLE, is_argument_of};
 use crate::languages::EqualityComparison;
 use crate::languages::comparison_syntax::ComparisonOperators;
 use crate::traversal::{children, named_children};
@@ -40,7 +40,7 @@ fn is_named_argument_position(node: Node) -> bool {
     let mut current = node;
     while let Some(parent) = current.parent() {
         match parent.kind() {
-            "paren_expression" | TUPLE => current = parent,
+            PAREN_EXPRESSION | TUPLE => current = parent,
             APPLICATION => return is_argument_of(parent, current),
             _ => return false,
         }
@@ -58,7 +58,8 @@ fn unwrapped(node: Node) -> Node {
 
 /// The comparison an infix expression makes with `=` or `<>`, unless it is a named argument.
 ///
-/// invariant: only the right operand is unwrapped from its `const` node.
+/// invariant: a literal operand on either side is unwrapped from its `const` node, so
+/// `"a" = x` and `x = "a"` compare the same two things.
 pub fn equality_comparisons<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
@@ -78,7 +79,7 @@ pub fn equality_comparisons<'tree>(
         .collect();
     match operands.as_slice() {
         [left, right] => vec![EqualityComparison {
-            left: *left,
+            left: unwrapped(*left),
             right: unwrapped(*right),
             polarity,
         }],
