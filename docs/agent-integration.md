@@ -149,7 +149,7 @@ weighted finding score, so an agent can identify files that need review:
 npx energy-state-analyzer --base-ref origin/main --report md
 ```
 
-With no path arguments, changed files are discovered via `git diff --name-only <ref>...HEAD`. Diff
+With no path arguments, changed files are discovered via `git diff --name-only --relative <ref>...HEAD`. Diff
 mode exits `1` for a score regression in a changed file relative to its base revision, so
 pre-existing debt and new files are reported without blocking the PR. See
 [docs/cli.md](cli.md#diffing-a-pr-against-a-base-branch).

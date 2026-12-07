@@ -218,7 +218,7 @@ Both the per-file score and the repo-wide "Repo score" are the **maximum** found
 npx energy-state-analyzer --base-ref origin/main --report md
 ```
 
-With no path arguments, changed files are discovered via `git diff --name-only <ref>...HEAD`; pass explicit paths to override that. Each changed file's pre-PR content is read with `git show <ref>:<path>` and re-analyzed in memory, a file that doesn't exist at the base ref (new file, or a rename `git diff` didn't resolve) is reported as `new` rather than erroring out.
+With no path arguments, changed files are discovered via `git diff --name-only --relative <ref>...HEAD`; pass explicit paths to override that. Run inside a subdirectory of the repository, it compares the changed files beneath that directory, and paths are read and reported relative to it. Each changed file's pre-PR content is read with `git show <ref>:<path>` and re-analyzed in memory, a file that doesn't exist at the base ref (new file, or a rename `git diff` didn't resolve) is reported as `new` rather than erroring out.
 
 ```text
 # Energy State Diff vs `origin/main`

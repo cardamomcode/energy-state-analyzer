@@ -1,13 +1,12 @@
 $ esa --base-ref HEAD ./python/cognitive_rules.py rust/adapter.rs
 exit code 0
 --- standard error ---
-energy-state-cli: could not read rust/adapter.rs at HEAD (new file or rename) — treating as new
 --- standard output ---
 # Energy State Diff vs `HEAD`
 
 | File | Base | Head | Δ | Status |
 | --- | --- | --- | --- | --- |
 | ./python/cognitive_rules.py | 8 | 8 | 0 | ⚪ unchanged |
-| rust/adapter.rs | — | 97 | — | 🆕 new |
+| rust/adapter.rs | 97 | 97 | 0 | ⚪ unchanged |
 
-_2 files changed, 0 worsened, 0 improved, 1 new._
+_2 files changed, 0 worsened, 0 improved, 0 new._

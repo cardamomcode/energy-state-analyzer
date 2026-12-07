@@ -29,14 +29,23 @@ pub struct Comparison<'a> {
     pub root: &'a ScanRoot<'a>,
 }
 
-/// The paths changed between the merge base of `base_ref` and `HEAD`, without deleted files, as
-/// `git` prints them.
+/// The paths changed between the merge base of `base_ref` and `HEAD`, without deleted files.
 ///
+/// invariant: the paths are relative to `directory` and name only files beneath it
+/// (`--relative`), so a run inside a subdirectory of the repository compares that subdirectory,
+/// as a scan there covers it. Without the flag `git` names paths from the repository's root,
+/// which do not resolve from a subdirectory.
 /// invariant: a failing `git` fails the run. What it wrote to standard error is passed on, and
 /// the failure names the command, as the reference's does.
 fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failure> {
     let range = format!("{base_ref}...HEAD");
-    let arguments = ["diff", "--name-only", "--diff-filter=d", range.as_str()];
+    let arguments = [
+        "diff",
+        "--name-only",
+        "--relative",
+        "--diff-filter=d",
+        range.as_str(),
+    ];
     let output = host::git(&arguments, directory)
         .map_err(|error| Failure::Analysis(format!("could not run {GIT}: {error}")))?;
     if !output.success {
@@ -56,12 +65,27 @@ fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failur
         .collect())
 }
 
+/// What tells `git show` that a path is relative to the working directory. Without it the path
+/// is read from the repository's root.
+const FROM_WORKING_DIRECTORY: &str = "./";
+
+/// A file as a comparison knows it: the path it was named by and where that is on disk.
+struct Candidate<'a> {
+    named: &'a str,
+    path: &'a Path,
+}
+
 /// A file's content at a revision, or `None` when `git` cannot show it there.
 ///
+/// invariant: the file is looked up by its path from `directory`, whatever the spelling it was
+/// named by and wherever `directory` is in the repository.
 /// decision: a missing base version is the normal case of an added or renamed file, so git's
 /// own complaint is discarded and one line says how the file is treated.
-fn read_at(base_ref: &str, file_path: &str, directory: &Path) -> Option<Vec<u8>> {
-    let shown = host::git(&["show", &format!("{base_ref}:{file_path}")], directory)
+fn read_at(base_ref: &str, file: &Candidate, directory: &Path) -> Option<Vec<u8>> {
+    let file_path = file.named;
+    let from_directory = paths::slash_separated(&paths::relative(directory, file.path));
+    let object = format!("{base_ref}:{FROM_WORKING_DIRECTORY}{from_directory}");
+    let shown = host::git(&["show", &object], directory)
         .ok()
         .filter(|output| output.success && output.stdout.len() <= LARGEST_GIT_OUTPUT)
         .map(|output| output.stdout);
@@ -121,7 +145,11 @@ pub fn compare(
         };
         let head = read_and_analyze(names, &path, &project.options).map_err(Failure::Analysis)?;
         heads.push(score_of(file_path, &head));
-        if let Some(source) = read_at(comparison.base_ref, file_path, directory) {
+        let candidate = Candidate {
+            named: file_path,
+            path: &path,
+        };
+        if let Some(source) = read_at(comparison.base_ref, &candidate, directory) {
             let base =
                 analyze_named(names, &source, &project.options).map_err(Failure::Analysis)?;
             bases.push(score_of(file_path, &base));
@@ -245,6 +273,39 @@ mod tests {
         assert_eq!(found, ["./worse.py Worsened(0)", "added.py New"]);
     }
 
+    /// `repository` with a `pkg` directory holding the same kind of changes.
+    fn repository_with_package(name: &str) -> PathBuf {
+        let directory = scratch_directory(name);
+        let package = directory.join("pkg");
+        fs::create_dir_all(&package).unwrap();
+        git(&directory, &["init", "-q", "-b", "main"]);
+        write(&directory, "top.py", FLAT);
+        write(&package, "worse.py", FLAT);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        write(&directory, "top.py", DEEP);
+        write(&package, "worse.py", DEEP);
+        write(&package, "added.py", FLAT);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+        directory
+    }
+
+    #[test]
+    fn a_run_inside_a_subdirectory_compares_the_changed_files_beneath_it() {
+        let package = repository_with_package("diff-subdirectory").join("pkg");
+        let found = names(compared(&package, "main", &[], &[]).unwrap());
+        assert_eq!(found, ["added.py New", "worse.py Worsened(0)"]);
+    }
+
+    #[test]
+    fn a_path_named_inside_a_subdirectory_is_read_at_the_base_from_there() {
+        let package = repository_with_package("diff-subdirectory-named").join("pkg");
+        let found = names(compared(&package, "main", &["worse.py", "../top.py"], &[]).unwrap());
+        assert_eq!(found, ["worse.py Worsened(0)", "../top.py Worsened(0)"]);
+    }
+
     #[test]
     fn an_ignored_file_takes_no_part() {
         let directory = repository("diff-ignored");
@@ -260,7 +321,7 @@ mod tests {
         };
         assert!(
             problem.starts_with(
-                "Error: Command failed: git diff --name-only --diff-filter=d nosuch...HEAD\n"
+                "Error: Command failed: git diff --name-only --relative --diff-filter=d nosuch...HEAD\n"
             ),
             "{problem}"
         );

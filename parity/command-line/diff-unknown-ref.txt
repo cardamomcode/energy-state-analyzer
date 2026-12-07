@@ -4,7 +4,7 @@ exit code 1
 fatal: ambiguous argument 'no-such-ref...HEAD': unknown revision or path not in the working tree.
 Use '--' to separate paths from revisions, like this:
 'git <command> [<revision>...] -- [<file>...]'
-energy-state-cli failed: Error: Command failed: git diff --name-only --diff-filter=d no-such-ref...HEAD
+energy-state-cli failed: Error: Command failed: git diff --name-only --relative --diff-filter=d no-such-ref...HEAD
 fatal: ambiguous argument 'no-such-ref...HEAD': unknown revision or path not in the working tree.
 Use '--' to separate paths from revisions, like this:
 'git <command> [<revision>...] -- [<file>...]'
