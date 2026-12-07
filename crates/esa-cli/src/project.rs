@@ -53,6 +53,8 @@ pub struct Projects<'a> {
     /// nested projects are not looked for.
     flags: Option<&'a Request>,
     nested: HashMap<PathBuf, Rc<Project>>,
+    /// The project of the files directly in each directory asked about so far.
+    by_directory: HashMap<PathBuf, Rc<Project>>,
 }
 
 impl<'a> Projects<'a> {
@@ -70,6 +72,7 @@ impl<'a> Projects<'a> {
             }),
             flags,
             nested: HashMap::new(),
+            by_directory: HashMap::new(),
         }
     }
 
@@ -80,13 +83,28 @@ impl<'a> Projects<'a> {
     /// with no such directory, belongs to the working directory's project.
     /// invariant: a nested configuration that cannot be used is an error, as the working
     /// directory's is; the message names the file by its path from the working directory.
+    ///
+    /// decision: the answer is remembered per directory, because every file in a directory has
+    /// the same project. The file system is then asked once per directory and not once per file,
+    /// which matters in a deep tree of many small files.
     pub fn of(&mut self, file: &Path) -> Result<Rc<Project>, String> {
-        let Some(flags) = self.flags else {
+        let (Some(flags), Some(directory)) = (self.flags, file.parent()) else {
             return Ok(Rc::clone(&self.whole_run));
         };
-        let root = file
+        if let Some(known) = self.by_directory.get(directory) {
+            return Ok(Rc::clone(known));
+        }
+        let project = self.in_directory(directory, flags)?;
+        self.by_directory
+            .insert(directory.to_owned(), Rc::clone(&project));
+        Ok(project)
+    }
+
+    /// The project of the files directly in `directory`, read from disk when it is a nested
+    /// project not met before.
+    fn in_directory(&mut self, directory: &Path, flags: &Request) -> Result<Rc<Project>, String> {
+        let root = directory
             .ancestors()
-            .skip(1)
             .take_while(|ancestor| ancestor.starts_with(self.directory))
             .find(|ancestor| ancestor.join(config::FILE_NAME).is_file());
         let root = match root {
