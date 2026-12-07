@@ -23,7 +23,7 @@ Add a `.esaconfig.json` file to configure thresholds, ratios, and magic-number/s
 The file is found by walking up parent directories from the start location until `.esaconfig.json` is found or the filesystem root is reached, the same ".gitignore" discovery a linter expects, so one file configures every subtree:
 
 - **Extension:** from the document's folder. A `.esaconfig.json` between the document and its workspace folder makes its folder the document's project root, which also supplies `.esaignore` and the path the analysis sees, so a monorepo package with its own file is analyzed the way a scan run from that package is. Without one, the walk starts at the workspace folder. **Export SARIF Report** resolves each file the same way.
-- **CLI:** from the current working directory.
+- **CLI:** from the current working directory. A scanned file below a directory with its own `.esaconfig.json` is analyzed with that file, with that directory's `.esaignore`, and under its path from that directory, as a run started there analyzes it. The nearest such directory wins, command-line flags still apply on top, and the report keeps naming the file by its path from the working directory.
 
 When no file is found, the built-in defaults apply. A file that is found must be usable: malformed JSON, an unknown key, or a value of the wrong type is an error, not a fallback to defaults (see [Validation](#validation)).
 
@@ -31,7 +31,7 @@ When no file is found, the built-in defaults apply. A file that is found must be
 npx energy-state-analyzer src --config path/to/.esaconfig.json   # CLI: skip the walk-up, read this exact file
 ```
 
-`--config <path>` reads that exact path instead of searching upward. The file must exist and be valid; a missing, unreadable, or invalid file exits `2`.
+`--config <path>` reads that exact path instead of searching upward, and uses it for every file: a nested `.esaconfig.json` is then not looked for. The file must exist and be valid; a missing, unreadable, or invalid file exits `2`.
 
 ### Schema
 

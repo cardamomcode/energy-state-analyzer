@@ -17,15 +17,16 @@ pub fn is_supported(file_name: &str) -> bool {
 
 /// The two names a file goes by.
 ///
-/// decision: the analysis knows a file by its path from the working directory, the path the
-/// report shows, and not by its absolute path. Rules that read the path, such as the test-file
+/// decision: the analysis knows a file by its path from its project's root (`project`), which is
+/// the working directory unless a nested configuration governs the file, and not by its absolute
+/// path. Rules that read the path, such as the test-file
 /// check, then give the same answer wherever the project is checked out: a checkout under
 /// `~/tests/` is not a tree of test files.
 #[derive(Clone, Copy)]
 pub struct FileNames<'a> {
     /// The path as the caller gave it, which selects the grammar and names the file in a failure.
     pub given: &'a str,
-    /// The path from the working directory, which the rules see.
+    /// The path from the project's root, which the rules see.
     pub reported: &'a str,
 }
 

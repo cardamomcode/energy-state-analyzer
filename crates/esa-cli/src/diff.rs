@@ -6,12 +6,12 @@
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use esa_core::options::Options;
 use esa_core::report::SeverityCounts;
 use esa_core::report::diff::{DiffEntry, FileScore, diff_entries};
 use esa_core::text::js_trim;
 use esa_core::violation::Violation;
 
+use crate::project::Projects;
 use crate::scan::ScanRoot;
 use crate::source::{FileNames, analyze_named, is_supported, read_and_analyze};
 use crate::{Failure, host, paths};
@@ -27,7 +27,6 @@ pub struct Comparison<'a> {
     /// The files to compare; when empty, `git` names the changed files.
     pub paths: &'a [String],
     pub root: &'a ScanRoot<'a>,
-    pub options: &'a Options,
 }
 
 /// The paths changed between the merge base of `base_ref` and `HEAD`, without deleted files, as
@@ -92,10 +91,14 @@ fn participant(file_path: &str, root: &ScanRoot) -> Option<PathBuf> {
 /// files are named.
 ///
 /// invariant: a file is reported under the path it was named by, and analyzed at both revisions
-/// under its path from the working directory.
+/// with the options of its project (`project`) and under its path from that project's root. The
+/// project is read from the working tree, not from the base revision.
 /// invariant: the first file that cannot be analyzed fails the run; no partial comparison is
 /// returned.
-pub fn compare(comparison: &Comparison) -> Result<Vec<DiffEntry>, Failure> {
+pub fn compare(
+    comparison: &Comparison,
+    projects: &mut Projects,
+) -> Result<Vec<DiffEntry>, Failure> {
     let directory = comparison.root.directory;
     let candidates = if comparison.paths.is_empty() {
         changed_files(comparison.base_ref, directory)?
@@ -107,16 +110,20 @@ pub fn compare(comparison: &Comparison) -> Result<Vec<DiffEntry>, Failure> {
         let Some(path) = participant(file_path, comparison.root) else {
             continue;
         };
-        let reported = paths::relative(directory, &path);
+        let project = projects.of(&path).map_err(Failure::Usage)?;
+        if project.ignores(&path) {
+            continue;
+        }
+        let reported = project.name_of(&path);
         let names = FileNames {
             given: file_path,
             reported: &reported,
         };
-        let head = read_and_analyze(names, &path, comparison.options).map_err(Failure::Analysis)?;
+        let head = read_and_analyze(names, &path, &project.options).map_err(Failure::Analysis)?;
         heads.push(score_of(file_path, &head));
         if let Some(source) = read_at(comparison.base_ref, file_path, directory) {
             let base =
-                analyze_named(names, &source, comparison.options).map_err(Failure::Analysis)?;
+                analyze_named(names, &source, &project.options).map_err(Failure::Analysis)?;
             bases.push(score_of(file_path, &base));
         }
     }
@@ -128,6 +135,7 @@ mod tests {
     use std::fs;
     use std::process::{Command, Stdio};
 
+    use esa_core::options::Options;
     use esa_core::report::diff::Comparison as Status;
 
     use super::*;
@@ -186,12 +194,15 @@ mod tests {
             directory,
             ignore_patterns: &patterns,
         };
-        let entries = compare(&Comparison {
-            base_ref,
-            paths: &paths,
-            root: &root,
-            options: &Options::default(),
-        })?;
+        let mut projects = Projects::new(directory, Options::default(), None);
+        let entries = compare(
+            &Comparison {
+                base_ref,
+                paths: &paths,
+                root: &root,
+            },
+            &mut projects,
+        )?;
         Ok(entries
             .into_iter()
             .map(|entry| (entry.file_path, entry.comparison))

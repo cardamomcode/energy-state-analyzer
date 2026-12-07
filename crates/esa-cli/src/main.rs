@@ -9,8 +9,8 @@
 //! report formats, `--only`, `--disable`, `--fail-on`, `--include-test-files`, and every rule
 //! with its settings from flags and `.esaconfig.json`, for every language.
 //!
-//! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `scan` (which
-//! files) → `source` (reading and analyzing one file) → `diff` (comparing with a base
+//! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `project`
+//! (which of them govern a file) → `scan` (which files) → `source` (reading and analyzing one file) → `diff` (comparing with a base
 //! revision) → this file (the two modes, printing, and the exit code).
 
 mod args;
@@ -19,24 +19,25 @@ mod diff;
 mod host;
 mod ignore;
 mod paths;
+mod project;
 mod scan;
 mod source;
 #[cfg(test)]
 mod test_support;
 mod threshold_flags;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs};
 
 use args::{DiffFormat, Invocation, Mode, Report, Request};
 use esa_core::analyze::rules_without_detector;
-use esa_core::options::Options;
 use esa_core::report::diff::{DiffEntry, diff_report, render_diff_markdown};
 use esa_core::report::human::render_human;
 use esa_core::report::markdown::render_markdown;
 use esa_core::report::sarif::sarif_report;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
+use project::Projects;
 use scan::ScanRoot;
 use source::FileNames;
 
@@ -144,8 +145,8 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     let directory = host::working_directory()
         .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
     validate_paths(&request.paths, &directory).map_err(Failure::Usage)?;
-    let options = resolve_options(request, &directory).map_err(Failure::Usage)?;
-    let missing = rules_without_detector(&options.rules);
+    let mut projects = project::for_run(request, &directory).map_err(Failure::Usage)?;
+    let missing = rules_without_detector(&request.rules);
     if !missing.is_empty() {
         let names: Vec<&str> = missing.into_iter().map(|rule| rule.name()).collect();
         return Err(Failure::Usage(format!(
@@ -165,7 +166,7 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     };
     let outcome = match &request.mode {
         Mode::Scan { fail_on, report } => {
-            let results = scan_files(&request.paths, &root, &options)?;
+            let results = scan_files(&request.paths, &root, &mut projects)?;
             Outcome {
                 report: render(*report, &results),
                 blocking: SeverityCounts::total(&results).has_at_or_above(*fail_on),
@@ -174,12 +175,14 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
         // invariant: only a file that got worse fails a comparison. Existing debt and new
         // files are reported and do not fail it.
         Mode::Diff { base_ref, format } => {
-            let entries = diff::compare(&diff::Comparison {
-                base_ref,
-                paths: &request.paths,
-                root: &root,
-                options: &options,
-            })?;
+            let entries = diff::compare(
+                &diff::Comparison {
+                    base_ref,
+                    paths: &request.paths,
+                    root: &root,
+                },
+                &mut projects,
+            )?;
             Outcome {
                 report: render_diff(*format, &entries, base_ref),
                 blocking: entries.iter().any(DiffEntry::is_worsened),
@@ -191,29 +194,35 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
 
 /// Every supported file the inputs name, analyzed, in report order and under its path relative
 /// to the scan's directory.
+///
+/// invariant: a file is analyzed with the options of its project and under its path from that
+/// project's root, and left out when that project's `.esaignore` excludes it. The report still
+/// names it by its path from the scan's directory.
 fn scan_files(
     inputs: &[String],
     root: &ScanRoot,
-    options: &Options,
+    projects: &mut Projects,
 ) -> Result<Vec<FileResult>, Failure> {
     let files = scan::supported_files(inputs, root)
         .map_err(|error| Failure::Analysis(format!("{error}")))?;
-    files
-        .iter()
-        .map(|file| {
-            let file_path = paths::relative(root.directory, file);
-            let names = FileNames {
-                given: &file.to_string_lossy(),
-                reported: &file_path,
-            };
-            source::read_and_analyze(names, file, options)
-                .map(|violations| FileResult {
-                    file_path: file_path.clone(),
-                    violations,
-                })
-                .map_err(Failure::Analysis)
-        })
-        .collect()
+    let mut results = Vec::new();
+    for file in &files {
+        let project = projects.of(file).map_err(Failure::Usage)?;
+        if project.ignores(file) {
+            continue;
+        }
+        let names = FileNames {
+            given: &file.to_string_lossy(),
+            reported: &project.name_of(file),
+        };
+        let violations =
+            source::read_and_analyze(names, file, &project.options).map_err(Failure::Analysis)?;
+        results.push(FileResult {
+            file_path: paths::relative(root.directory, file),
+            violations,
+        });
+    }
+    Ok(results)
 }
 
 /// Reject a named path that cannot contribute a file: one that does not exist, or a file whose
@@ -233,28 +242,6 @@ fn validate_paths(inputs: &[String], directory: &Path) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-/// The options of a run: built-in defaults, then the configuration file, then command-line flags.
-fn resolve_options(request: &Request, directory: &Path) -> Result<Options, String> {
-    let config_file: Option<PathBuf> = match &request.config_file {
-        // Kept as given, so an error names the path the user typed.
-        Some(path) => Some(PathBuf::from(path)),
-        None => config::find(directory),
-    };
-    let mut options = match config_file {
-        Some(path) => config::load(&path, directory)?,
-        None => Options::default(),
-    };
-    options.rules = request.rules.clone();
-    options.nesting = request.nesting.over(options.nesting);
-    options.cyclomatic = request.cyclomatic.over(options.cyclomatic);
-    options.cognitive = request.cognitive.over(options.cognitive);
-    options.parameter_count = request.parameter_count.over(options.parameter_count);
-    options.magic_number.include_test_files = request.include_test_files;
-    options.magic_string.include_test_files = request.include_test_files;
-    options.opaque_boolean.include_test_files = request.include_test_files;
-    Ok(options)
 }
 
 #[cfg(test)]
