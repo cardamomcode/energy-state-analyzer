@@ -10,12 +10,12 @@ use esa_core::report::SeverityCounts;
 use esa_core::report::diff::{DiffEntry, FileScore, diff_entries};
 use esa_core::violation::Violation;
 
+use crate::host::GIT;
 use crate::project::Projects;
 use crate::scan::{self, ScanRoot};
 use crate::source::{FileNames, analyze_named, is_supported, read_and_analyze};
 use crate::{Failure, host, paths};
 
-const GIT: &str = "git";
 /// What separates and ends the paths `git` prints with `-z`.
 const NUL: char = '\0';
 /// What opens an option of `git`.

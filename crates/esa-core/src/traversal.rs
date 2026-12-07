@@ -134,6 +134,12 @@ pub fn nearest_child_of_kind<'tree>(root: Node<'tree>, kind: &str) -> Option<Nod
     })
 }
 
+/// Whether a node has the kind an adapter names; never, when the adapter names none because
+/// its grammar has no such node.
+pub fn has_kind(node: Node, kind: Option<&str>) -> bool {
+    kind == Some(node.kind())
+}
+
 /// The direct named children of a node in source order.
 pub fn named_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     let mut cursor = node.walk();

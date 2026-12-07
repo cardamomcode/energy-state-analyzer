@@ -6,7 +6,7 @@
 
 use esa_grammars::Node;
 
-use super::naming::{is_utils_file_name, looks_like_single_domain};
+use super::naming::{ANONYMOUS, is_utils_file_name, looks_like_single_domain};
 use super::reference_cohesion::{largest_group_share, reference_groups};
 use super::type_cohesion::{
     DiversityThresholds, FunctionCohesionThresholds, MeasuredTypeCohesion, TypeCohesion,
@@ -23,7 +23,6 @@ const MAX_GROUPS_SHOWN: usize = 2;
 const MAX_NAMES_SHOWN: usize = 4;
 /// Base types named in a type-diversity message.
 const MAX_TYPES_SHOWN: usize = 3;
-const ANONYMOUS: &str = "(anonymous)";
 
 /// The name a message uses for a callable.
 pub fn display_name<'a>(callable: &'a CallableView) -> &'a str {

@@ -10,10 +10,10 @@ use esa_grammars::{Grammar, ParseError, ParsedSource};
 
 use crate::detectors::DETECTORS;
 use crate::languages::{LanguageAdapter, adapter_for};
-use crate::options::{Options, RuleSelection, SELECTABLE_RULES};
+use crate::options::Options;
 use crate::suppressions::apply_suppressions;
 use crate::syntax_errors::syntax_error_findings;
-use crate::violation::{Rule, Violation};
+use crate::violation::Violation;
 
 /// Everything a detector reads: the source, its tree, the grammar's adapter, and the options.
 pub struct Document<'a> {
@@ -31,22 +31,6 @@ pub struct SourceFile<'a> {
     /// The file's path as the host knows it; only the test-file rules read it.
     pub name: &'a str,
     pub text: &'a str,
-}
-
-/// The rules a selection switches on that no detector implements yet, in their public order.
-///
-/// invariant: a host must refuse a run for which this is not empty. A rule that was not checked
-/// is never reported as a rule without findings.
-pub fn rules_without_detector(selection: &RuleSelection) -> Vec<Rule> {
-    let has_detector = |rule: &Rule| {
-        DETECTORS
-            .iter()
-            .any(|detector| detector.rules.contains(rule))
-    };
-    SELECTABLE_RULES
-        .into_iter()
-        .filter(|rule| selection.is_enabled(*rule) && !has_detector(rule))
-        .collect()
 }
 
 /// Why a document could not be analyzed. A failed analysis yields no findings at all.
@@ -109,7 +93,8 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
-    use crate::options::RuleSelection;
+    use crate::options::{RuleSelection, SELECTABLE_RULES};
+    use crate::violation::Rule;
 
     const DEEP: &str = "if a:\n if b:\n  if c:\n   if d:\n    if e:\n     pass\n";
 
@@ -163,7 +148,17 @@ mod tests {
     }
 
     #[test]
+    /// invariant: a rule that can be selected is a rule that is checked, so a host never has to
+    /// ask whether a selection can be served.
     fn every_selectable_rule_has_a_detector() {
-        assert!(rules_without_detector(&RuleSelection::All).is_empty());
+        let without: Vec<Rule> = SELECTABLE_RULES
+            .into_iter()
+            .filter(|rule| {
+                !DETECTORS
+                    .iter()
+                    .any(|detector| detector.rules.contains(rule))
+            })
+            .collect();
+        assert_eq!(without, []);
     }
 }

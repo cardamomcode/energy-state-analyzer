@@ -9,12 +9,8 @@ use esa_grammars::Node;
 
 use crate::analyze::Document;
 use crate::languages::{ComparisonPolarity, EqualityComparison, LanguageAdapter};
-use crate::traversal::{Step, children, walk};
+use crate::traversal::{Step, children, has_kind, walk};
 use crate::violation::{Rule, Severity, Violation};
-
-fn has_kind(node: Node, kind: Option<&str>) -> bool {
-    kind == Some(node.kind())
-}
 
 fn child_of_kind<'tree>(node: Node<'tree>, kind: Option<&str>) -> Option<Node<'tree>> {
     children(node)

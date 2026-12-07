@@ -13,7 +13,8 @@ use esa_core::text::js_trim;
 pub const FILE_NAME: &str = ".esaignore";
 
 const COMMENT_MARKER: char = '#';
-const WILDCARD: char = '*';
+/// What stands for any run of characters, in a pattern here and in a wildcard input.
+pub const WILDCARD: char = '*';
 /// What separates the components of a relative path and of a pattern.
 const SEPARATOR: char = '/';
 /// The separator of a Windows path, which no pattern uses.

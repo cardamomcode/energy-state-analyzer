@@ -31,7 +31,6 @@ use std::process::ExitCode;
 use std::{env, fs};
 
 use args::{DiffFormat, Invocation, Mode, Report, Request};
-use esa_core::analyze::rules_without_detector;
 use esa_core::report::diff::{DiffEntry, diff_report, render_diff_markdown};
 use esa_core::report::human::render_human;
 use esa_core::report::markdown::render_markdown;
@@ -195,14 +194,6 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
         .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
     validate_paths(&request.paths, &directory)?;
     let mut projects = project::for_run(request, &directory).map_err(Failure::Usage)?;
-    let missing = rules_without_detector(&request.rules);
-    if !missing.is_empty() {
-        let names: Vec<&str> = missing.into_iter().map(|rule| rule.name()).collect();
-        return Err(Failure::Usage(format!(
-            "these rules are not supported by the native analyzer yet: {} (leave them out with --disable or --only)",
-            names.join(", ")
-        )));
-    }
     if request.paths.is_empty() && matches!(request.mode, Mode::Scan { .. }) {
         return Ok(None);
     }

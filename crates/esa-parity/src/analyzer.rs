@@ -1,8 +1,8 @@
 //! # Analyzer
 //!
 //! The analyzer under test as an external command. Any implementation that accepts the published
-//! command line and prints the published reports can be checked: the reference Node CLI by default,
-//! a Rust binary once one exists.
+//! command line and prints the published reports can be checked: the native `esa` binary by default,
+//! or another build named on the command line, such as the WebAssembly one.
 
 use std::ffi::OsString;
 use std::path::Path;
