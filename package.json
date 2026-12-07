@@ -47,8 +47,8 @@
   ],
   "main": "./dist/extension.js",
   "bin": {
-    "energy-state-analyzer": "./npm/cli.js",
-    "energy-state-cli": "./npm/cli.js"
+    "energy-state-analyzer": "npm/cli.js",
+    "energy-state-cli": "npm/cli.js"
   },
   "contributes": {
     "languages": [
@@ -196,7 +196,7 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
-    "prepublishOnly": "npm run bundle",
+    "prepublishOnly": "./npm/build-wasm.sh && npm run bundle",
     "fable": "rm -rf fable-out && dotnet fable src/EnergyState.fsproj --lang javascript --outDir fable-out/extension --noCache && dotnet fable cli/EnergyState.Cli.fsproj --lang javascript --outDir fable-out/cli --noCache",
     "fable-tests": "rm -rf fable-tests && dotnet fable tests/EnergyState.Tests.fsproj --lang javascript --outDir fable-tests --noCache && echo '{\"type\":\"module\"}' > fable-tests/package.json",
     "compile": "npm run fable && webpack && chmod +x dist/cli.js",

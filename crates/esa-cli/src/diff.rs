@@ -5,7 +5,6 @@
 
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 
 use esa_core::options::Options;
 use esa_core::report::SeverityCounts;
@@ -15,7 +14,7 @@ use esa_core::violation::Violation;
 
 use crate::scan::ScanRoot;
 use crate::source::{FileNames, analyze_named, is_supported, read_and_analyze};
-use crate::{Failure, paths};
+use crate::{Failure, host, paths};
 
 const GIT: &str = "git";
 /// The most output the reference accepts from one `git` command; a base version larger than
@@ -39,13 +38,9 @@ pub struct Comparison<'a> {
 fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failure> {
     let range = format!("{base_ref}...HEAD");
     let arguments = ["diff", "--name-only", "--diff-filter=d", range.as_str()];
-    let output = Command::new(GIT)
-        .args(arguments)
-        .current_dir(directory)
-        .stdin(Stdio::null())
-        .output()
+    let output = host::git(&arguments, directory)
         .map_err(|error| Failure::Analysis(format!("could not run {GIT}: {error}")))?;
-    if !output.status.success() {
+    if !output.success {
         // Passing on what git said is best effort; the failure below is reported either way.
         let _ = io::stderr().write_all(&output.stderr);
         return Err(Failure::Analysis(format!(
@@ -67,14 +62,9 @@ fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failur
 /// decision: a missing base version is the normal case of an added or renamed file, so git's
 /// own complaint is discarded and one line says how the file is treated.
 fn read_at(base_ref: &str, file_path: &str, directory: &Path) -> Option<Vec<u8>> {
-    let shown = Command::new(GIT)
-        .args(["show", &format!("{base_ref}:{file_path}")])
-        .current_dir(directory)
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
+    let shown = host::git(&["show", &format!("{base_ref}:{file_path}")], directory)
         .ok()
-        .filter(|output| output.status.success() && output.stdout.len() <= LARGEST_GIT_OUTPUT)
+        .filter(|output| output.success && output.stdout.len() <= LARGEST_GIT_OUTPUT)
         .map(|output| output.stdout);
     if shown.is_none() {
         eprintln!(
@@ -136,6 +126,7 @@ pub fn compare(comparison: &Comparison) -> Result<Vec<DiffEntry>, Failure> {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::process::{Command, Stdio};
 
     use esa_core::report::diff::Comparison as Status;
 

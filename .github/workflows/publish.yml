@@ -165,6 +165,11 @@ jobs:
       - name: Build the platform packages
         run: node npm/build-packages.mjs archives "$RUNNER_TEMP/packages"
 
+      # Publishing the main package builds the command line as WebAssembly (npm/build-wasm.sh),
+      # which needs this Rust target. The runner image ships Rust and a clang that can emit it.
+      - name: Add the WASI Rust target
+        run: rustup target add wasm32-wasip1
+
       - name: Update npm (trusted publishing needs >=11.5.1)
         run: npm install -g npm@latest
 

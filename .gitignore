@@ -22,3 +22,6 @@ target/
 
 # Analysis modules built by `npm run modules` for the extension (crates/esa-wasm).
 /modules/
+
+# The command line built as WebAssembly by `npm/build-wasm.sh` for the npm package.
+/npm/esa.wasm

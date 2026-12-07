@@ -5,10 +5,13 @@
 # separator, so on Windows neither analyzer matches them; this script compares the two analyzers
 # with each other instead: standard output, standard error, and the exit code of each run.
 # Run from the repository root after `npm run compile` and `cargo build --release -p esa-cli`.
+# An argument names another program to check in the native analyzer's place, such as the
+# WebAssembly build's launcher.
 # Exits 0 when every run is identical, 1 otherwise.
 set -eu
 
 root=$(pwd)
+under_test="${1:-$root/target/release/esa}"
 work="$root/target/reference-parity"
 config="$root/parity/empty.esaconfig.json"
 rm -rf "$work"
@@ -33,7 +36,7 @@ compare() {
       set -- node "$root/dist/cli.js" "$@"
     else
       shift 2
-      set -- "$root/target/release/esa" "$@"
+      set -- "$under_test" "$@"
     fi
     status=0
     (cd "$root/$corpus" && "$@" --config "$config") \

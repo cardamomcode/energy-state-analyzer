@@ -16,6 +16,7 @@
 mod args;
 mod config;
 mod diff;
+mod host;
 mod ignore;
 mod paths;
 mod scan;
@@ -140,7 +141,7 @@ fn fail(failure: Failure) -> ExitCode {
 /// invariant: paths and configuration are checked in both modes, and before a scan without
 /// paths is turned away.
 fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
-    let directory = env::current_dir()
+    let directory = host::working_directory()
         .map_err(|error| Failure::Analysis(format!("no working directory: {error}")))?;
     validate_paths(&request.paths, &directory).map_err(Failure::Usage)?;
     let options = resolve_options(request, &directory).map_err(Failure::Usage)?;

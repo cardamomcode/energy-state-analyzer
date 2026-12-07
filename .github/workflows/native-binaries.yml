@@ -118,8 +118,40 @@ jobs:
           dotnet tool restore
           npm run compile
 
+      # The runner image ships clang, which compiles the grammars' C code for WebAssembly.
       - name: Check the installed commands
-        run: ./npm/check-packages.sh
+        run: |
+          rustup target add wasm32-wasip1
+          ./npm/check-packages.sh
+
+      - name: Keep the main package
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-main-package
+          path: target/npm-check/*.tgz
+          if-no-files-found: error
+
+  # The main package installed where no platform package fits: Alpine Linux, whose C library is
+  # musl. npm must leave the glibc package out, and the command must run the WebAssembly build.
+  npm-musl:
+    name: npm package on Alpine
+    needs: npm-packages
+    if: ${{ !inputs.tag }}
+    runs-on: ubuntu-latest
+    container: node:22-alpine
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Fetch the main package
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-main-package
+          path: package
+
+      - name: Check the installed command
+        run: ./npm/check-musl.sh package/*.tgz
 
   # decision: attaching is one job after the builds, so only it may write to the repository, and it
   # attaches what was built even when a platform failed.
