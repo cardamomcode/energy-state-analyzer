@@ -22,6 +22,9 @@ const BINARY_OUTCOMES: usize = 2;
 const REPLACED_PATHS: i64 = 1;
 /// Every decision has at least this many outcomes.
 const MINIMUM_OUTCOMES: usize = 1;
+/// The advice is about the working arms of a dispatch when they are at least one in this many
+/// of the callable's paths.
+const DOMINANT_SHARE: i64 = 2;
 /// A flat arm has at most this many steps.
 const MOST_FLAT_STEPS: usize = 1;
 
@@ -102,12 +105,61 @@ fn is_flat(document: &Document, arm: &Arm) -> bool {
 /// invariant: a flat arm holds no decision, so merging the flat arms never hides one.
 /// invariant: a dispatch without a flat arm counts one outcome per arm, as McCabe counts it.
 fn dispatch_outcomes(document: &Document, dispatch: &Dispatch) -> usize {
-    let flat = dispatch
+    let working = working_arms(document, dispatch);
+    let flat = dispatch.arms.len() - working;
+    usize::from(flat > 0) + working + usize::from(dispatch.has_unmatched_path)
+}
+
+/// The number of arms of a dispatch that are not flat.
+fn working_arms(document: &Document, dispatch: &Dispatch) -> usize {
+    dispatch
         .arms
         .iter()
-        .filter(|arm| is_flat(document, arm))
-        .count();
-    usize::from(flat > 0) + (dispatch.arms.len() - flat) + usize::from(dispatch.has_unmatched_path)
+        .filter(|arm| !is_flat(document, arm))
+        .count()
+}
+
+/// The number of working arms in the dispatches of a callable, for the advice of its finding.
+///
+/// decision: a dispatch whose arms are all guarded is left out. A Kotlin `when` without a
+/// subject and an Erlang `if` are chains of conditions, and "keep the dispatch and extract the
+/// arms" is not the advice for a chain.
+/// invariant: a callable nested in `body` is not descended into, as in `measure`.
+fn extractable_arms(document: &Document, body: Node) -> usize {
+    let language = document.language;
+    let mut total = 0;
+    let mut steps = walk(body);
+    while let Some(step) = steps.next() {
+        let Step::Enter(node) = step else { continue };
+        if node != body && !(language.callable_views)(node, document.parsed).is_empty() {
+            steps.skip_children();
+            continue;
+        }
+        total += (language.dispatch)(node, document.parsed)
+            .filter(|dispatch| dispatch.arms.iter().any(|arm| !arm.guarded))
+            .map_or(0, |dispatch| working_arms(document, &dispatch));
+    }
+    total
+}
+
+/// The message of a finding: the complexity, and what to do about it.
+///
+/// decision: when at least half of the paths are arms of a dispatch that do their own work, the
+/// advice names them and says to keep the dispatch. "Break down this function" alone invites
+/// replacing the `match` with a map or splitting it, which removes the paths from the count
+/// and makes the code worse. Moving each arm's work into a named function is the change that
+/// both lowers the count and gives the work a name and a test.
+fn message(document: &Document, complexity: i64, extractable_arms: usize) -> String {
+    let arms = extractable_arms as i64;
+    if arms * DOMINANT_SHARE < complexity {
+        return format!(
+            "High cyclomatic complexity: {complexity}. Consider breaking down this function."
+        );
+    }
+    format!(
+        "High cyclomatic complexity: {complexity}. {arms} of its paths are branches of {} that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+        document.language.dispatch_advice
+    )
 }
 
 /// What one decision adds to the complexity: its outcomes minus the one path it replaces.
@@ -195,12 +247,17 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
     callables(document)
         .into_iter()
         .filter_map(|callable| {
-            finding_above(
-                document,
-                &rule,
-                callable.anchor,
-                measure(document, callable.body),
-            )
+            let measured = measure(document, callable.body);
+            let complexity = measured.value;
+            let found = finding_above(document, &rule, callable.anchor, measured)?;
+            Some(Violation {
+                message: message(
+                    document,
+                    complexity,
+                    extractable_arms(document, callable.body),
+                ),
+                ..found
+            })
         })
         .collect()
 }
@@ -403,6 +460,38 @@ mod tests {
 
         assert_eq!(first_complexity(kotlin_findings, with_subject), 1);
         assert_eq!(first_complexity(kotlin_findings, without), 3);
+    }
+
+    #[test]
+    fn the_advice_is_to_extract_the_arms_when_working_arms_are_half_of_the_paths() {
+        let arm = "            a = g()\n            h(a)\n";
+        let dispatcher = format!(
+            "def f(x):\n    match x:\n        case 1:\n{arm}        case 2:\n{arm}        case _:\n{arm}"
+        );
+        let found = reported(&dispatcher);
+
+        assert_eq!(
+            found[0].message,
+            "High cyclomatic complexity: 3. 3 of its paths are branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over."
+        );
+    }
+
+    #[test]
+    fn the_advice_stays_general_when_the_paths_come_from_elsewhere() {
+        let arm = "            a = g()\n            h(a)\n";
+        let mixed = format!(
+            "def f(x):\n    if x:\n        pass\n    if x:\n        pass\n    if x:\n        pass\n    match x:\n        case 1:\n{arm}        case _:\n            return 1\n"
+        );
+        let chain = "fun f(x: Int): Int { return when { x > 1 -> 1; x < 0 -> 2; else -> 3 } }";
+
+        assert_eq!(
+            reported(&mixed)[0].message,
+            "High cyclomatic complexity: 5. Consider breaking down this function."
+        );
+        assert_eq!(
+            kotlin_findings(cyclomatic, chain, &every_callable())[0].message,
+            "High cyclomatic complexity: 3. Consider breaking down this function."
+        );
     }
 
     #[test]

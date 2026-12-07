@@ -113,7 +113,18 @@ It can guide structural testing, but does not supply a complete test count or es
 that all paths are feasible. A loop can produce many execution traces without increasing
 the metric for each iteration. Input values, contracts, and interactions still need review.
 
-When a function is flagged, simplify redundant conditions and separate independent
+When at least half of a flagged function's paths are arms of a dispatch that do their own work,
+the finding says so:
+
+> High cyclomatic complexity: 25. 17 of its paths are branches of a match expression that do
+> their own work. Keep the dispatch: move the work of each such branch into a named function, so
+> that the branch only names its case and hands over.
+
+The `match` is not the problem and removing it is not the goal. Replacing it with a map or
+splitting it would lower the count and make the code worse. Extracting the work of each arm
+lowers the count too, and it gives that work a name and a place to be tested.
+
+Otherwise, when a function is flagged, simplify redundant conditions and separate independent
 responsibilities into operations that can be understood and tested independently. Use the
 reported hotspots to locate contributing decisions, then verify the affected branches and
 boundary cases. Moving decisions into arbitrary helpers merely to lower the count leaves
