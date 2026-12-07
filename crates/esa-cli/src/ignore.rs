@@ -16,23 +16,88 @@ const COMMENT_MARKER: char = '#';
 const WILDCARD: char = '*';
 /// What separates the components of a relative path and of a pattern.
 const SEPARATOR: char = '/';
+/// The separator of a Windows path, which no pattern uses.
+const BACKSLASH: char = '\\';
+const NEGATION: char = '!';
+/// What would name the file's own directory.
+const CURRENT_DIRECTORY_PREFIX: &str = "./";
+/// What opens a comment after a pattern on the same line.
+const TRAILING_COMMENT: &str = " #";
 
-/// The patterns of ignore-file text: one per line, without blank lines, `#` comment lines, or
-/// trailing slashes.
-pub fn parse_patterns(text: &str) -> Vec<String> {
-    text.split('\n')
-        .map(js_trim)
-        .filter(|line| !line.is_empty() && !line.starts_with(COMMENT_MARKER))
-        .map(|line| line.trim_end_matches('/').to_owned())
-        .collect()
+/// Why a line can never exclude a file, or `None` when it is a pattern this matcher reads.
+///
+/// decision: such a line is an error and not a pattern that matches nothing. It is written to
+/// exclude something, and a scan that reads on would analyze what it was meant to leave out
+/// without saying so. Each is a form a `.gitignore` reads and this matcher does not.
+fn problem_with(pattern: &str) -> Option<&'static str> {
+    UNREADABLE_FORMS
+        .iter()
+        .find(|(has_form, _)| has_form(pattern))
+        .map(|(_, problem)| *problem)
 }
 
-/// The patterns of the ignore file in `directory`; none when the file does not exist.
-pub fn load_patterns(directory: &Path) -> io::Result<Vec<String>> {
+/// Whether a pattern has one unreadable form, and what to say about that form.
+type UnreadableForm = (fn(&str) -> bool, &'static str);
+
+/// The forms this matcher does not read. The first that a pattern has is the one reported.
+const UNREADABLE_FORMS: [UnreadableForm; 5] = [
+    (
+        |pattern| pattern.starts_with(NEGATION),
+        "a pattern cannot be negated with !",
+    ),
+    (
+        |pattern| pattern.starts_with(SEPARATOR) || pattern.starts_with(CURRENT_DIRECTORY_PREFIX),
+        "a pattern is a path from this file's directory and starts with neither / nor ./",
+    ),
+    (
+        |pattern| pattern.contains(TRAILING_COMMENT),
+        "a comment has a line of its own",
+    ),
+    (
+        |pattern| pattern.contains(BACKSLASH),
+        "a pattern separates directories with /",
+    ),
+    (
+        |pattern| pattern.contains(WILDCARD) && pattern.contains(SEPARATOR),
+        "a pattern with * names one file or directory and holds no /",
+    ),
+];
+
+/// The patterns of ignore-file text: one per line, without blank lines, `#` comment lines, or
+/// trailing slashes. Otherwise every line that can never exclude a file, each with its number
+/// and the reason.
+pub fn parse_patterns(text: &str) -> Result<Vec<String>, Vec<String>> {
+    let lines = text
+        .split('\n')
+        .map(js_trim)
+        .enumerate()
+        .filter(|(_, line)| !line.is_empty() && !line.starts_with(COMMENT_MARKER))
+        .map(|(index, line)| (index + 1, line.trim_end_matches(SEPARATOR)));
+    let (mut patterns, mut problems) = (Vec::new(), Vec::new());
+    for (number, pattern) in lines {
+        match problem_with(pattern) {
+            Some(problem) => problems.push(format!("line {number}: {problem}: {pattern}")),
+            None => patterns.push(pattern.to_owned()),
+        }
+    }
+    if problems.is_empty() {
+        Ok(patterns)
+    } else {
+        Err(problems)
+    }
+}
+
+/// The patterns of the ignore file in `directory`; none when the file does not exist. `shown`
+/// is the file's path as a message names it.
+///
+/// invariant: a file that cannot be read, or that holds a line that can never exclude a file,
+/// is an error that names the file.
+pub fn load_patterns(directory: &Path, shown: &str) -> Result<Vec<String>, String> {
     match fs::read(directory.join(FILE_NAME)) {
-        Ok(bytes) => Ok(parse_patterns(&String::from_utf8_lossy(&bytes))),
+        Ok(bytes) => parse_patterns(&String::from_utf8_lossy(&bytes))
+            .map_err(|problems| format!("Invalid {shown}: {}", problems.join("; "))),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Vec::new()),
-        Err(error) => Err(error),
+        Err(error) => Err(format!("Could not read {shown}: {error}")),
     }
 }
 
@@ -119,8 +184,39 @@ mod tests {
     fn ignore_text_drops_comments_blank_lines_and_trailing_slashes() {
         let text = "\u{FEFF}# comment\n\n  src/test/fixtures/  \r\ngenerated\n*.generated.ts\n";
         assert_eq!(
-            parse_patterns(text),
+            parse_patterns(text).unwrap(),
             ["src/test/fixtures", "generated", "*.generated.ts"]
+        );
+    }
+
+    #[test]
+    fn every_line_that_can_never_exclude_a_file_is_an_error_with_its_number() {
+        let text = "generated\n!keep.py\n/gen\n./secret.py\n\nsub/*.generated.py\n**/locked\nsrc\\gen\ndocs  # the manual\n";
+        assert_eq!(
+            parse_patterns(text).unwrap_err(),
+            [
+                "line 2: a pattern cannot be negated with !: !keep.py",
+                "line 3: a pattern is a path from this file's directory and starts with neither / nor ./: /gen",
+                "line 4: a pattern is a path from this file's directory and starts with neither / nor ./: ./secret.py",
+                "line 6: a pattern with * names one file or directory and holds no /: sub/*.generated.py",
+                "line 7: a pattern with * names one file or directory and holds no /: **/locked",
+                "line 8: a pattern separates directories with /: src\\gen",
+                "line 9: a comment has a line of its own: docs  # the manual",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_used_is_an_error_naming_it_and_a_missing_one_is_empty() {
+        let directory = crate::test_support::scratch_directory("ignore-load");
+        assert_eq!(load_patterns(&directory, FILE_NAME), Ok(Vec::new()));
+        fs::write(directory.join(FILE_NAME), "gen/\n!a.py\n").unwrap();
+        assert_eq!(
+            load_patterns(&directory, "app/.esaignore"),
+            Err(
+                "Invalid app/.esaignore: line 2: a pattern cannot be negated with !: !a.py"
+                    .to_owned()
+            )
         );
     }
 

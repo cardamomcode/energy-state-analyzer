@@ -137,17 +137,22 @@ A pattern has two wildcards: `*` stands for any run of characters inside one fil
 Add a `.esaignore` file next to where you run the CLI (or, for the extension, next to the document's `.esaconfig.json` or in its workspace folder) to exclude paths from both `--report`/scan mode and `--base-ref` diff mode. One pattern per line:
 
 ```text
-# comment
-src/test/fixtures     # a literal path — matches it and everything under it
-generated             # a bare name with no '/' matches at any depth
-*.generated.ts        # a basename glob: '*' stands for any run of characters in the file name
+# A comment has a line of its own.
+# A literal path matches it and everything under it:
+src/test/fixtures
+# A bare name with no '/' matches at any depth:
+generated
+# A basename glob: '*' stands for any run of characters in the file name:
+*.generated.ts
 ```
 
 The CLI always honors the `.esaignore` in the working directory. For a file below a nested `.esaconfig.json` (see [Discovery](configuration.md#discovery)) it also honors the `.esaignore` beside that file, with patterns relative to it.
 
 In the editor, a document under a nested `.esaconfig.json` reads only the `.esaignore` beside that file, with patterns relative to it; the one in the workspace folder no longer applies to that document. **Export SARIF Report** scans from the workspace folder, so it honors the workspace folder's `.esaignore` everywhere and a nested project's `.esaignore` for that project's files.
 
-This isn't a full `.gitignore` engine: no negation, no `**`, no brace expansion — just literal path/prefix matches and single-segment basename globs. A richer, TOML-based config file (`.esaconfig.toml`) covering ignore patterns plus other project-wide settings is a likely follow-up.
+This isn't a full `.gitignore` engine: no negation, no `**`, no brace expansion — just literal path/prefix matches and single-segment basename globs. A line this matcher cannot read is an error that names the file and the line, and the run exits `2`: a negation (`!keep.py`), a leading `/` or `./`, a `*` together with a `/` (`src/*.gen.py`, `**/locked`), a backslash, or a comment after a pattern on the same line.
+
+A file or directory that you name on the command line and that `.esaignore` excludes is left out, with a note on standard error. A richer, TOML-based config file (`.esaconfig.toml`) covering ignore patterns plus other project-wide settings is a likely follow-up.
 
 ### A report for humans: `--report human`
 

@@ -105,6 +105,10 @@ projects=parity/projects
 check_as_given nested-project-extends $projects . --fail-on low
 check_as_given nested-project-from-inside $projects/packages/app . --fail-on low
 check_as_given extends-missing-file $projects tool.py --config missing-base.json
+check_as_given ignored-named-file $projects/packages/app generated/api.py main.py --fail-on low
+
+# An .esaignore with lines that can never exclude a file.
+check_as_given ignore-invalid parity/ignore-invalid .
 
 if [ "$bless" = yes ]; then
   echo "command-line parity: recorded $runs runs in parity/command-line/"
