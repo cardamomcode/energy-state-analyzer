@@ -164,6 +164,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "Rust has no named arguments, so bind it to a named local or constant",
+    closed_set_advice: "an enum",
+    branch_chain_name: "if/else if",
+    dispatch_advice: "a match expression",
 };
 
 #[cfg(test)]

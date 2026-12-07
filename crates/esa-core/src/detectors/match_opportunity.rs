@@ -161,8 +161,10 @@ pub fn match_opportunity(document: &Document) -> Vec<Violation> {
                 rule: Rule::MatchOpportunity,
                 severity: Severity::Low,
                 message: format!(
-                    "This {}-way if/elif chain all branch on '{variable}'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
-                    chain.len()
+                    "This {}-way {} chain all branch on '{variable}'. Consider {} for clearer, exhaustiveness-checked dispatch.",
+                    chain.len(),
+                    document.language.branch_chain_name,
+                    document.language.dispatch_advice
                 ),
                 hotspots: Vec::new(),
                 measure: None,
@@ -202,6 +204,22 @@ mod tests {
     }
 
     #[test]
+    fn the_message_names_the_chain_and_the_dispatch_as_the_language_spells_them() {
+        use crate::detectors::test_support::{kotlin_findings, rust_findings};
+
+        let rust = "fn f(x: i32) -> i32 { if x == 1 { 1 } else if x == 2 { 2 } else if x == 3 { 3 } else { 4 } }";
+        let kotlin = "fun f(x: Int): Int {\n    if (x == 1) { return 1 } else if (x == 2) { return 2 } else if (x == 3) { return 3 }\n    return 4\n}\n";
+        assert_eq!(
+            rust_findings(match_opportunity, rust, &Options::default())[0].message,
+            "This 3-way if/else if chain all branch on 'x'. Consider a match expression for clearer, exhaustiveness-checked dispatch."
+        );
+        assert_eq!(
+            kotlin_findings(match_opportunity, kotlin, &Options::default())[0].message,
+            "This 3-way if/else if chain all branch on 'x'. Consider a when expression for clearer, exhaustiveness-checked dispatch."
+        );
+    }
+
+    #[test]
     fn three_branches_on_one_variable_are_reported_at_the_if() {
         let source = chain(&["x == 1", "x == 2", "x == 3"]);
         let found = python_findings(match_opportunity, &source, &Options::default());
@@ -212,7 +230,7 @@ mod tests {
         );
         assert_eq!(
             found[0].message,
-            "This 3-way if/elif chain all branch on 'x'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch."
+            "This 3-way if/elif chain all branch on 'x'. Consider a match statement for clearer, exhaustiveness-checked dispatch."
         );
     }
 

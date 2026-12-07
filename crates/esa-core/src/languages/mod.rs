@@ -348,6 +348,14 @@ pub struct LanguageAdapter {
     pub is_sole_call_argument: fn(Node) -> bool,
     /// How this language names a boolean at the call site, as a sentence fragment for a message.
     pub boolean_label_advice: &'static str,
+    /// How the language types a value that is one of a fixed set, as the stringly-typed message
+    /// advises: a phrase with its article.
+    pub closed_set_advice: &'static str,
+    /// What the language calls a chain of conditionals, by its keywords: `if/elif`.
+    pub branch_chain_name: &'static str,
+    /// The construct that dispatches on one value, as the match-opportunity message advises: a
+    /// phrase with its article.
+    pub dispatch_advice: &'static str,
 }
 
 /// A grammar field of one kind of node, such as the pattern of a match arm.

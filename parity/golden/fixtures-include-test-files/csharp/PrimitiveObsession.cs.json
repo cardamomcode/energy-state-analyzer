@@ -25,7 +25,7 @@
       "column": 12,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (active, closed, pending). Consider an enum to catch typos and get exhaustiveness checking.",
       "hotspots": []
     },
     {

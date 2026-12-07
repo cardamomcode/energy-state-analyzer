@@ -188,6 +188,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "C++ has no named arguments, so pass a named constant or a designated field of an aggregate",
+    closed_set_advice: "an enum class",
+    branch_chain_name: "if/else if",
+    dispatch_advice: "a switch statement",
 };
 
 /// C++ also spells the two operators as the words `and` and `or`.

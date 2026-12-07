@@ -285,6 +285,20 @@ mod tests {
     }
 
     #[test]
+    fn the_stringly_typed_message_advises_the_closed_type_of_the_language() {
+        let source = "fn f(kind: &str) -> u8 {\n    if kind == \"a\" { 1 } else if kind == \"b\" { 2 } else if kind == \"c\" { 3 } else { 0 }\n}\n";
+        let found = rust_findings(primitive_obsession, source, &Options::default());
+        let advice: Vec<&str> = found
+            .iter()
+            .filter_map(|finding| finding.message.split(". Consider ").nth(1))
+            .collect();
+        assert_eq!(
+            advice,
+            ["an enum to catch typos and get exhaustiveness checking."]
+        );
+    }
+
+    #[test]
     fn a_borrowed_boolean_is_a_boolean_and_not_a_swap_risk() {
         let kinds = |source: &str| -> Vec<String> {
             rust_findings(primitive_obsession, source, &Options::default())

@@ -21,7 +21,7 @@
       "column": 8,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider a union of string literals or an enum to catch typos and get exhaustiveness checking.",
       "hotspots": []
     },
     {
@@ -29,7 +29,7 @@
       "column": 4,
       "type": "match-opportunity",
       "severity": "low",
-      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "message": "This 3-way if/else if chain all branch on 'status'. Consider a switch statement for clearer, exhaustiveness-checked dispatch.",
       "hotspots": []
     },
     {

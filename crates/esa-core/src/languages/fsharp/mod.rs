@@ -200,6 +200,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_positional_call_argument,
     is_sole_call_argument,
     boolean_label_advice: "Name it at the call site with named-argument syntax (name = true)",
+    closed_set_advice: "a discriminated union",
+    branch_chain_name: "if/elif",
+    dispatch_advice: "a match expression",
 };
 
 #[cfg(test)]

@@ -5,6 +5,10 @@ understanding and changing software. The model asks three questions: which possi
 must a maintainer distinguish, what knowledge do they need to distinguish them, and how
 can relationships in the design make a change have unintended consequences?
 
+The model was first presented in the NDC Oslo 2026 talk
+[Does This PR Lower the Energy State?](https://www.youtube.com/watch?v=E2w9qOGNJtA) by Dag Brattli,
+which the analyzer grew out of.
+
 ## Possibilities, relationships, and stored work
 
 In this model, **entropy** concerns the possibilities that remain open given the information

@@ -181,6 +181,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|arguments| arguments.named_child_count() == 1)
     },
     boolean_label_advice: "Name it at the call site with a keyword argument",
+    closed_set_advice: "an Enum or Literal type",
+    branch_chain_name: "if/elif",
+    dispatch_advice: "a match statement",
 };
 
 /// The explicit parameters in the first direct child of `node` with the kind `container`.

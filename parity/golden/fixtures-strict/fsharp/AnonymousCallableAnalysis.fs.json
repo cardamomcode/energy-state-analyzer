@@ -20,7 +20,7 @@
       "column": 8,
       "type": "match-opportunity",
       "severity": "low",
-      "message": "This 11-way if/elif chain all branch on 'value'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "message": "This 11-way if/elif chain all branch on 'value'. Consider a match expression for clearer, exhaustiveness-checked dispatch.",
       "hotspots": []
     },
     {
@@ -28,7 +28,7 @@
       "column": 8,
       "type": "match-opportunity",
       "severity": "low",
-      "message": "This 16-way if/elif chain all branch on 'value'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "message": "This 16-way if/elif chain all branch on 'value'. Consider a match expression for clearer, exhaustiveness-checked dispatch.",
       "hotspots": []
     },
     {
