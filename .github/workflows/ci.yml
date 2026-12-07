@@ -102,6 +102,20 @@ jobs:
             if (!report.files.some((file) => file.filePath.includes("\\"))) process.exit(1);
           ' "$RUNNER_TEMP/report.json"
 
+      # A SARIF location is a URI, and a wildcard may be spelled with either separator.
+      - name: Scan the fixtures as SARIF with a wildcard
+        run: |
+          cd src/test/fixtures
+          status=0
+          ../../../target/release/esa.exe 'python/**/*.py' --report sarif > "$RUNNER_TEMP/report.sarif" || status=$?
+          [ "$status" -eq 1 ] || { echo "exit code $status, expected 1 for findings" >&2; exit 1; }
+          node -e '
+            const report = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const uris = report.runs[0].results.map((result) => result.locations[0].physicalLocation.artifactLocation.uri);
+            if (uris.length === 0) process.exit(1);
+            if (!uris.every((uri) => uri.startsWith("python/") && !uri.includes("\\"))) process.exit(1);
+          ' "$RUNNER_TEMP/report.sarif"
+
   # fsharp-analyzers (G-Research rules) over the project that holds the extension. Soft-gated: the
   # AnalyzeFSharpProject target ignores the CLI exit code, so findings never fail the build; a
   # real restore, build, or analysis error fails the verify step. SARIF goes to Code Scanning.

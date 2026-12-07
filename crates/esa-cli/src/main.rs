@@ -110,8 +110,22 @@ fn render(report: Report, results: &[FileResult]) -> String {
         Report::Json => render_json(&scan_report(results)),
         Report::Markdown => render_markdown(results),
         Report::Human => render_human(results),
-        Report::Sarif => render_json(&sarif_report(results, VERSION)),
+        Report::Sarif => render_json(&sarif_report(&with_uri_paths(results), VERSION)),
     }
+}
+
+/// The results with each file named as SARIF needs it.
+///
+/// invariant: a SARIF location is a URI, so its path is spelled with `/` on every platform. The
+/// other formats name a file as the platform spells it (`src\a.py` on Windows).
+fn with_uri_paths(results: &[FileResult]) -> Vec<FileResult> {
+    results
+        .iter()
+        .map(|result| FileResult {
+            file_path: paths::slash_separated(&result.file_path),
+            violations: result.violations.clone(),
+        })
+        .collect()
 }
 
 fn render_diff(format: DiffFormat, entries: &[DiffEntry], base_ref: &str) -> String {
