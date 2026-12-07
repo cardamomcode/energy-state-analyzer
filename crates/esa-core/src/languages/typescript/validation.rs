@@ -2,6 +2,7 @@
 //!
 //! What the TypeScript adapter knows about types in a signature and about check-only validators.
 
+use super::IDENTIFIER;
 use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::validation_syntax::{GuardSyntax, extract};
@@ -62,7 +63,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     }
     let name = children(node)
         .into_iter()
-        .find(|part| part.kind() == "identifier")?;
+        .find(|part| part.kind() == IDENTIFIER)?;
     Some(TypedParameter {
         name: parsed.text_of(name),
         type_name: annotated_type(node, parsed)?,

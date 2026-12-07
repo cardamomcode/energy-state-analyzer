@@ -45,6 +45,7 @@ const CALL_EXPRESSION: &str = "call_expression";
 const ARGUMENTS: &str = "arguments";
 const MEMBER_EXPRESSION: &str = "member_expression";
 const NUMBER: &str = "number";
+const IDENTIFIER: &str = "identifier";
 const IMPORT_STATEMENT: &str = "import_statement";
 const EXPORT_STATEMENT: &str = "export_statement";
 const PROGRAM: &str = "program";
@@ -185,7 +186,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     guarded_validation,
     typed_parameter,
     return_type,
-    variable_reference_kinds: &["identifier", MEMBER_EXPRESSION],
+    variable_reference_kinds: &[IDENTIFIER, MEMBER_EXPRESSION],
     is_match_case_literal: |node, _| matches!(node.kind(), STRING | NUMBER),
     is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
     // An object-literal field (`{ retries: true }`) wraps the literal in a `pair`, so a labelled

@@ -85,8 +85,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         module: Some(SOURCE_FILE),
         export_statement: None,
         string_literals: &[STRING_LITERAL, "multiline_string_literal"],
-        // tradeoff: the grammar has line and block comments and this names one kind, so a block
-        // comment is not recognized as a comment where a detector asks.
         block: Some("block"),
         if_statement: Some(IF_EXPRESSION),
         else_clause: None,
@@ -162,9 +160,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     primitive_type_names: &[
         "Int", "Long", "Short", "Byte", "Double", "Float", "Boolean", "String", "Char",
     ],
+    value_type: |stated| stated,
     // decision: a value class and not a typealias. A typealias is a synonym the compiler sees
     // through, so it would not catch the swapped arguments the finding is about.
-    value_type: |stated| stated,
     distinct_type_advice: "a value class (@JvmInline value class)",
     // Named arguments are optional at every call site; no syntax forces them.
     keyword_only_boundary_kinds: &[],

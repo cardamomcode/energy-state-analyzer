@@ -12,7 +12,10 @@ use crate::traversal::{named_children, without_comments};
 pub const TRY_EXPR: &str = "try_expr";
 const TRY_AFTER: &str = "try_after";
 /// The parts of a `try` that are not protected work.
-const TRY_CONTINUATIONS: [&str; 3] = [CR_CLAUSE, CATCH_CLAUSE, TRY_AFTER];
+///
+/// invariant: a `try … of` is turned away before these are asked about, so its clauses are not
+/// among them.
+const TRY_CONTINUATIONS: [&str; 2] = [CATCH_CLAUSE, TRY_AFTER];
 
 /// The error boundary a `try … catch` or `try … after` forms.
 ///

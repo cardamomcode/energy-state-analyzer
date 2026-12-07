@@ -14,19 +14,19 @@
 //! (findings as the published JSON).
 
 pub mod analyze;
-pub mod body_lines;
+pub(crate) mod body_lines;
 pub mod config;
-pub mod detectors;
-pub mod languages;
-pub mod number;
+pub(crate) mod detectors;
+pub(crate) mod languages;
+pub(crate) mod number;
 pub mod options;
 pub mod report;
 pub mod rule;
-pub mod suppressions;
-pub mod syntax_errors;
-pub mod test_file;
+pub(crate) mod suppressions;
+pub(crate) mod syntax_errors;
+pub(crate) mod test_file;
 pub mod text;
-pub mod traversal;
+pub(crate) mod traversal;
 pub mod violation;
 
 pub use esa_grammars::Grammar;

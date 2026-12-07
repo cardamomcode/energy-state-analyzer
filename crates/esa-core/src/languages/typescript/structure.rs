@@ -5,7 +5,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::{COMMENT, EXPORT_STATEMENT, IMPORT_STATEMENT, PROGRAM, STRING};
+use super::{COMMENT, EXPORT_STATEMENT, IDENTIFIER, IMPORT_STATEMENT, PROGRAM, STRING};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
@@ -135,7 +135,7 @@ pub fn is_type_only_import(node: Node) -> bool {
 /// The local names one part of an import clause introduces.
 fn names_from_import(item: Node, parsed: &ParsedSource) -> Vec<String> {
     match item.kind() {
-        "identifier" => vec![parsed.text_of(item)],
+        IDENTIFIER => vec![parsed.text_of(item)],
         "namespace_import" => named_children(item)
             .last()
             .map(|name| parsed.text_of(*name))

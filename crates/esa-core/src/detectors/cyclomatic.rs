@@ -38,7 +38,8 @@ fn is_decision(document: &Document, node: Node) -> bool {
 /// decision: a decision has at least one outcome. A dispatch without arms, such as Rust's
 /// `match never {}`, would otherwise count none and lower the callable's complexity.
 /// invariant: the result is never negative.
-/// lean: `def AddDecisionContract (outcomes : Nat) (before after : Int) : Prop := after = before + outcomes - 1`
+/// invariant: a decision with `outcomes` outcomes adds `outcomes - 1`: the complexity after it is
+/// the complexity before it plus that.
 fn contribution(document: &Document, node: Node) -> i64 {
     let language = document.language;
     let outcomes = if (language.boolean_operator)(node, document.parsed).is_some() {
