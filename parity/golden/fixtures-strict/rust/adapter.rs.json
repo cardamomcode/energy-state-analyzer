@@ -657,11 +657,11 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
       "hotspots": [
         {
           "line": 116,
-          "weight": 1
+          "weight": 2
         },
         {
           "line": 116,

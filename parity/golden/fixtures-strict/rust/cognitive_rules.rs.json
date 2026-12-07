@@ -1,17 +1,17 @@
 {
   "filePath": "rust/cognitive_rules.rs",
-  "score": 29,
+  "score": 75,
   "counts": {
-    "low": 1,
-    "medium": 7,
-    "high": 0
+    "low": 2,
+    "medium": 16,
+    "high": 1
   },
   "byType": {
-    "cognitive": 2,
-    "complexity": 2,
-    "nesting": 1,
-    "parameters": 2,
-    "primitive-obsession": 1
+    "cognitive": 6,
+    "complexity": 4,
+    "nesting": 2,
+    "parameters": 5,
+    "primitive-obsession": 2
   },
   "violations": [
     {
@@ -20,6 +20,14 @@
       "type": "primitive-obsession",
       "severity": "low",
       "message": "Flag argument: boolean parameter 'enabled' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 15,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Flag argument: boolean parameter 'ready' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
       "hotspots": []
     },
     {
@@ -33,6 +41,30 @@
     {
       "line": 10,
       "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 31,
+      "column": 26,
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
@@ -69,6 +101,66 @@
       ]
     },
     {
+      "line": 18,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 2. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 19,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "column": 17,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 19,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 30,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "high",
+      "message": "High cognitive complexity: 5. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 32,
+          "weight": 2
+        },
+        {
+          "line": 33,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "line": 31,
+      "column": 26,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 32,
+          "weight": 1
+        },
+        {
+          "line": 33,
+          "weight": 2
+        }
+      ]
+    },
+    {
       "line": 0,
       "column": 0,
       "type": "complexity",
@@ -99,7 +191,45 @@
       ]
     },
     {
+      "line": 19,
+      "column": 17,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 19,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 31,
+      "column": 26,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 32,
+          "weight": 1
+        },
+        {
+          "line": 33,
+          "weight": 2
+        }
+      ]
+    },
+    {
       "line": 3,
+      "column": 12,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 33,
       "column": 12,
       "type": "nesting",
       "severity": "medium",
