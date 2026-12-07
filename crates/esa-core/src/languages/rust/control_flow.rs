@@ -63,3 +63,32 @@ const BOOLEANS: BooleanSyntax = BooleanSyntax {
 pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperator> {
     BOOLEANS.operator_of(node)
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::detectors::cognitive::cognitive;
+    use crate::detectors::test_support::rust_findings;
+    use crate::options::Options;
+
+    /// The cognitive complexity of each callable of a source, in source order.
+    fn scores(source: &str) -> Vec<i64> {
+        let mut options = Options::default();
+        options.cognitive.medium = 0;
+        rust_findings(cognitive, source, &options)
+            .iter()
+            .map(|finding| finding.number())
+            .collect()
+    }
+
+    #[test]
+    fn what_is_inside_a_closure_is_a_level_deeper_for_the_function_around_it() {
+        let direct = "fn f(ready: bool) {\n    if ready { deliver(); }\n}\n";
+        let in_closure = "fn f(ready: bool) {\n    let action = || { if ready { deliver(); } };\n    action();\n}\n";
+        let nested = "fn f(items: &[i32]) {\n    items.iter().for_each(|item| {\n        if *item > 0 {\n            if *item > 1 { consume(item); }\n        }\n    });\n}\n";
+
+        assert_eq!(scores(direct), [1]);
+        // The function around the closure, then the closure measured alone.
+        assert_eq!(scores(in_closure), [2, 1]);
+        assert_eq!(scores(nested), [5, 3]);
+    }
+}

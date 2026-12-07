@@ -11,7 +11,12 @@ use crate::traversal::{children, is_comment, named_children};
 
 const CONDITIONAL_KINDS: [&str; 2] = ["if_statement", "if_expression"];
 const ELIF_KINDS: [&str; 2] = ["elif_clause", "elif_expression"];
-const CLOSURE_KINDS: [&str; 7] = [
+/// What every grammar calls an anonymous function written inside another callable.
+///
+/// invariant: whatever is inside one is a level deeper for the callable around it, in every
+/// language: a reader of the callback still holds the function around it.
+const CLOSURE_KINDS: [&str; 8] = [
+    "closure_expression",
     "arrow_function",
     "lambda",
     "lambda_expression",

@@ -224,7 +224,7 @@
 | python/syntax_error.py | 9 | 0 | 2 | 1 |
 | python/syntax_error_unrecovered.py | 1 | 0 | 0 | 1 |
 | rust/adapter.rs | 97 | 0 | 17 | 29 |
-| rust/cognitive_rules.rs | 1 | 0 | 0 | 1 |
+| rust/cognitive_rules.rs | 2 | 0 | 0 | 2 |
 | rust/coherence/active/mod.rs | 4 | 0 | 1 | 0 |
 | rust/coherence/facade/mod.rs | 0 | 0 | 0 | 0 |
 | rust/coherence/flat_module.rs | 9 | 1 | 0 | 0 |
@@ -297,4 +297,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6848** (164 high, 767 medium, 2304 low)
+**Total score: 6849** (164 high, 767 medium, 2305 low)
