@@ -95,7 +95,7 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
 The file is checked against the keys and value types the analyzer reads. Every problem is reported in one message, by dotted path:
 
 ```text
-energy-state-cli: Invalid configuration .esaconfig.json: unknown key "nestng" (expected one of: $schema, nesting, ...); "magicString.minDuplicates" must be an integer
+energy-state-analyzer: Invalid configuration .esaconfig.json: unknown key "nestng" (expected one of: $schema, nesting, ...); "magicString.minDuplicates" must be an integer
 ```
 
 - An **unknown key** at any level is an error, so a misspelled section cannot leave a default in force while the project believes its own value applies.

@@ -1,7 +1,7 @@
 $ esa generated/api.py main.py --fail-on low
 exit code 1
 --- standard error ---
-energy-state-cli: generated/api.py is excluded by .esaignore and is not analyzed
+energy-state-analyzer: generated/api.py is excluded by .esaignore and is not analyzed
 --- standard output ---
 {
   "files": [

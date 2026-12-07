@@ -1,5 +1,5 @@
 $ esa missing.py
 exit code 2
 --- standard error ---
-energy-state-cli: Input path not found: missing.py
+energy-state-analyzer: Input path not found: missing.py
 --- standard output ---
