@@ -69,12 +69,11 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
 ///
 /// invariant: the search goes outward from the callable and stops at the first class body, which
 /// is itself still tested.
-pub fn is_static_method(node: Node, parsed: &ParsedSource) -> bool {
+/// invariant: `static` is a storage-class specifier whose keyword token has the kind `static`.
+/// The tree is asked, and no text is compared.
+pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     for candidate in std::iter::successors(Some(node), |candidate| candidate.parent()) {
-        if children(candidate)
-            .into_iter()
-            .any(|child| parsed.text_of(child) == STATIC)
-        {
+        if has_keyword(candidate, "storage_class_specifier", &[STATIC]) {
             return true;
         }
         if candidate.kind() == FIELD_DECLARATION_LIST {
@@ -84,15 +83,25 @@ pub fn is_static_method(node: Node, parsed: &ParsedSource) -> bool {
     false
 }
 
+/// Whether a node has a direct child of the kind `specifier` that holds one of the keyword
+/// tokens `keywords`. A keyword token's kind is its spelling.
+fn has_keyword(node: Node, specifier: &str, keywords: &[&str]) -> bool {
+    children(node).into_iter().any(|child| {
+        child.kind() == specifier
+            && children(child)
+                .into_iter()
+                .any(|token| keywords.contains(&token.kind()))
+    })
+}
+
 /// Whether a node names a constant: an enumerator, or a declaration or field qualified `const`
 /// or `constexpr`.
-pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
+pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
     match node.kind() {
         "enumerator" => true,
-        DECLARATION | FIELD_DECLARATION => children(node).into_iter().any(|child| {
-            child.kind() == "type_qualifier"
-                && CONSTANT_QUALIFIERS.contains(&parsed.text_of(child).as_str())
-        }),
+        DECLARATION | FIELD_DECLARATION => {
+            has_keyword(node, "type_qualifier", &CONSTANT_QUALIFIERS)
+        }
         _ => false,
     }
 }
@@ -287,6 +296,12 @@ mod tests {
         };
 
         assert!(is_static("struct S { static int f() { return 1; } };"));
+        assert!(is_static(
+            "struct S { inline /* shared */ static int f() { return 1; } };"
+        ));
+        assert!(!is_static(
+            "struct S { int f() { const char* word = \"static\"; return 1; } };"
+        ));
         assert!(!is_static("struct S { int f() { return 1; } };"));
     }
 }
