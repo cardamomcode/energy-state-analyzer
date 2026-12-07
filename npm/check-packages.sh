@@ -67,7 +67,10 @@ fi
 printf '{"parameterCount":{"mediumThreshold":1,"highThreshold":2}}\n' > "$work/strict.json"
 native_status=0; fallback_status=0
 run "$work/with" "$sample" --config "$work/strict.json" > "$work/native.json" || native_status=$?
-run "$work/without" "$sample" --config "$work/strict.json" > "$work/fallback.json" || fallback_status=$?
+# The WebAssembly build is given the configuration by a relative path: it has no working
+# directory of its own, and must read the path from the one the launcher passes.
+cp "$work/strict.json" "$work/without/strict.json"
+run "$work/without" "$sample" --config strict.json > "$work/fallback.json" || fallback_status=$?
 [ -s "$work/native.json" ] || fail "the native command printed no report"
 cmp -s "$work/native.json" "$work/fallback.json" || fail "the native and WebAssembly reports differ"
 [ "$native_status" -eq 1 ] || fail "the native command exited $native_status, expected 1 for findings"

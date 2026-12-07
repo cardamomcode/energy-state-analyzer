@@ -243,7 +243,7 @@ fn resolve_options(request: &Request, directory: &Path) -> Result<Options, Strin
         None => config::find(directory),
     };
     let mut options = match config_file {
-        Some(path) => config::load(&path)?,
+        Some(path) => config::load(&path, directory)?,
         None => Options::default(),
     };
     options.rules = request.rules.clone();
