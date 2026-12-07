@@ -1,0 +1,16 @@
+$ esa */magic_number_spellings.* --only magic --report md
+exit code 0
+--- standard error ---
+--- standard output ---
+# Energy State Report
+
+**4 files scanned** — 0 with no findings, 4 with findings
+
+| File | Score | High | Medium | Low |
+| --- | --- | --- | --- | --- |
+| erlang/magic_number_spellings.erl | 3 | 0 | 0 | 3 |
+| python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
+| rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
+| typescript/magic_number_spellings.ts | 5 | 0 | 0 | 5 |
+
+**Total score: 18** (0 high, 0 medium, 18 low)

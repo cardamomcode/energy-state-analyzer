@@ -7,11 +7,11 @@
 use std::cmp::Ordering;
 use std::fs;
 use std::io;
-use std::path::{MAIN_SEPARATOR, Path, PathBuf};
+use std::path::{MAIN_SEPARATOR, MAIN_SEPARATOR_STR, Path, PathBuf};
 
 use esa_core::Grammar;
 
-use crate::ignore::is_ignored;
+use crate::ignore::{NamePattern, is_ignored};
 use crate::paths::{relative, resolve, slash_separated};
 
 /// Directory names never walked into: dependencies, build output, caches, and environments.
@@ -49,6 +49,54 @@ const WILDCARD: char = '*';
 /// A separator accepted in a wildcard on every platform.
 const SLASH: char = '/';
 const CURRENT_DIRECTORY: &str = ".";
+
+/// The component that stands for any number of directories, none included.
+const ANY_DEPTH: &str = "**";
+
+/// The part of a wildcard input that holds its wildcards, as lowercase components.
+///
+/// - `*` stands for any run of characters inside one file or directory name
+/// - `**` as a whole component stands for any number of directories, including none
+///
+/// decision: this is the whole language. There is no `?`, no character class, no brace
+/// expansion, and no negation; an input that needs them names its files or directories.
+/// decision: letter case is ignored, as it is when a file's suffix selects its grammar, so
+/// `**/*.py` names `MAIN.PY` too.
+struct Glob {
+    components: Vec<String>,
+}
+
+impl Glob {
+    fn new(components: &[&str]) -> Glob {
+        Glob {
+            components: components
+                .iter()
+                .map(|component| component.to_lowercase())
+                .collect(),
+        }
+    }
+
+    /// Whether a slash-separated path, relative to the directory the glob is applied in,
+    /// matches from its first component to its last.
+    fn matches(&self, path: &str) -> bool {
+        let names: Vec<String> = path.split(SLASH).map(str::to_lowercase).collect();
+        matches_from(&self.components, &names)
+    }
+}
+
+/// Whether the names match the pattern components, each consumed in order.
+fn matches_from(components: &[String], names: &[String]) -> bool {
+    match components {
+        [] => names.is_empty(),
+        [any, rest @ ..] if any == ANY_DEPTH => {
+            (0..=names.len()).any(|skipped| matches_from(rest, &names[skipped..]))
+        }
+        [component, rest @ ..] => match names {
+            [name, later @ ..] => NamePattern(component).matches(name) && matches_from(rest, later),
+            [] => false,
+        },
+    }
+}
 
 /// Whether an input is a wildcard pattern and not the name of a file or directory.
 pub fn is_wildcard(input: &str) -> bool {
@@ -90,43 +138,39 @@ impl ScanRoot<'_> {
         Ok(())
     }
 
-    /// The supported files a wildcard input names: everything beneath the directory in front of
-    /// its first `*`, kept when its path ends with the pattern's literal suffix.
+    /// The supported files a wildcard input names.
     ///
-    /// decision: only the form `dir/**/*.suffix` is meant. The directory is whatever precedes
-    /// the last separator in front of the first `*` (the current directory without one), and the
-    /// suffix is whatever follows the last `*`. Nothing between the two is read, so no glob
-    /// engine with semantics of its own is involved, and a compound suffix such as `.hpp.in`
-    /// stays exact.
-    /// invariant: the directory ends at the last `/` or platform separator, so on Windows a
-    /// pattern may be spelled either way: `src/**/*.py` and `src\**\*.py` both scan `src`.
-    /// invariant: the suffix filters only when it starts with a dot; it is compared without
-    /// regard to letter case. A directory that does not exist yields nothing, and the directory
-    /// itself is not tested against the ignore patterns.
+    /// The pattern is split into components. Those in front of the first one with a `*` name a
+    /// directory, which is walked; a file beneath it is kept when the rest of its path matches
+    /// the rest of the pattern (`Glob`).
+    ///
+    /// invariant: a component ends at `/` or the platform's separator, so on Windows a pattern
+    /// may be spelled either way: `src/**/*.py` and `src\**\*.py` name the same files.
+    /// invariant: a directory that does not exist, or that the ignore patterns exclude, yields
+    /// nothing. What the walk prunes (`node_modules`, `target`) is not matched either.
     fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> io::Result<()> {
-        let first_star = pattern.find(WILDCARD).unwrap_or(pattern.len());
-        let directory = match pattern[..first_star].rfind([MAIN_SEPARATOR, SLASH]) {
-            Some(end) => &pattern[..end],
-            None => CURRENT_DIRECTORY,
+        let components: Vec<&str> = pattern.split([MAIN_SEPARATOR, SLASH]).collect();
+        let literal = components
+            .iter()
+            .position(|component| is_wildcard(component))
+            .unwrap_or(components.len());
+        let directory = match literal {
+            0 => CURRENT_DIRECTORY.to_owned(),
+            count => components[..count].join(MAIN_SEPARATOR_STR),
         };
-        let suffix = pattern
-            .rfind(WILDCARD)
-            .map_or("", |last_star| &pattern[last_star + WILDCARD.len_utf8()..]);
-        let extension = suffix.starts_with('.').then(|| suffix.to_lowercase());
-
-        let path = resolve(self.directory, directory);
-        let is_directory =
-            !directory.is_empty() && fs::metadata(&path).is_ok_and(|found| found.is_dir());
-        if !is_directory {
+        let path = resolve(self.directory, &directory);
+        let is_directory = fs::metadata(&path).is_ok_and(|found| found.is_dir());
+        if !is_directory || self.ignores(&path) {
             return Ok(());
         }
+        let glob = Glob::new(&components[literal..]);
         let mut beneath = Vec::new();
         self.walk(&path, &mut beneath)?;
-        files.extend(beneath.into_iter().filter(|file| {
-            extension
-                .as_ref()
-                .is_none_or(|extension| file.to_string_lossy().to_lowercase().ends_with(extension))
-        }));
+        files.extend(
+            beneath
+                .into_iter()
+                .filter(|file| glob.matches(&slash_separated(&relative(&path, file)))),
+        );
         Ok(())
     }
 
@@ -263,7 +307,7 @@ mod tests {
     }
 
     #[test]
-    fn a_wildcard_names_every_file_with_its_suffix_beneath_its_directory() {
+    fn a_double_star_reaches_every_depth_and_a_star_stays_in_one_name() {
         let directory = tree(
             "scan-wildcard",
             &[
@@ -277,25 +321,48 @@ mod tests {
         );
         let found = |pattern: &str| scan(&directory, &[&native(pattern)], &["gen"]);
         assert_eq!(found("src/**/*.py"), ["src/a.py", "src/deep/b.PY"]);
-        assert_eq!(found("*.py"), ["src/a.py", "src/deep/b.PY", "top.py"]);
-        assert_eq!(found("src/*"), ["src/a.py", "src/c.ts", "src/deep/b.PY"]);
+        assert_eq!(found("**/*.py"), ["src/a.py", "src/deep/b.PY", "top.py"]);
+        assert_eq!(found("*.py"), ["top.py"]);
+        assert_eq!(found("src/*"), ["src/a.py", "src/c.ts"]);
+        assert_eq!(found("src/*/*.py"), ["src/deep/b.PY"]);
+        assert_eq!(found("*/a.py"), ["src/a.py"]);
         assert_eq!(found("missing/**/*.py"), [] as [&str; 0]);
+        assert_eq!(found("gen*/**/*.py"), [] as [&str; 0]);
     }
 
     #[test]
-    fn only_the_directory_before_the_first_star_and_the_suffix_after_the_last_are_read() {
+    fn every_component_of_a_wildcard_is_matched() {
         let directory = tree(
             "scan-wildcard-shape",
-            &["src/a/x.py", "src/b/y.py", "src/b/z.ts"],
+            &[
+                "src/a/x.py",
+                "src/b/y.py",
+                "src/b/z.ts",
+                "src/b/config.hpp.in",
+            ],
         );
         let found = |pattern: &str| scan(&directory, &[&native(pattern)], &[]);
-        // The part between the stars is not a filter.
-        assert_eq!(found("src/a*/*.py"), ["src/a/x.py", "src/b/y.py"]);
-        // A suffix that does not start with a dot is not a filter either.
+        assert_eq!(found("src/a*/*.py"), ["src/a/x.py"]);
+        assert_eq!(found("src/**/*y.py"), ["src/b/y.py"]);
+        assert_eq!(found("src/**/y.*"), ["src/b/y.py"]);
+        assert_eq!(found("**/*.hpp.in"), ["src/b/config.hpp.in"]);
         assert_eq!(
-            found("src/**/*y.py"),
-            ["src/a/x.py", "src/b/y.py", "src/b/z.ts"]
+            found("src/**"),
+            [
+                "src/a/x.py",
+                "src/b/config.hpp.in",
+                "src/b/y.py",
+                "src/b/z.ts"
+            ]
         );
+    }
+
+    #[test]
+    fn a_wildcard_in_an_ignored_directory_names_nothing() {
+        let directory = tree("scan-wildcard-ignored", &["build-out/a.py", "src/a.py"]);
+        let found = |pattern: &str| scan(&directory, &[&native(pattern)], &["build*"]);
+        assert_eq!(found("build-out/**/*.py"), [] as [&str; 0]);
+        assert_eq!(found("**/*.py"), ["src/a.py"]);
     }
 
     #[test]
