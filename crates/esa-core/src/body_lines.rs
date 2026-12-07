@@ -9,16 +9,15 @@ use std::ops::Range;
 use esa_grammars::{Node, ParsedSource};
 
 use crate::text::is_dotnet_whitespace;
-use crate::traversal::{Step, walk};
+use crate::traversal::{Step, is_comment, walk};
 
-const COMMENT_KINDS: [&str; 3] = ["comment", "line_comment", "block_comment"];
 const LINE_FEED: u16 = 0x0A;
 
 /// The spans, in UTF-16 units, of every comment at or below a node.
 fn comment_spans(item: Node, parsed: &ParsedSource) -> Vec<Range<usize>> {
     walk(item)
         .filter_map(|step| match step {
-            Step::Enter(node) if COMMENT_KINDS.contains(&node.kind()) => Some(parsed.span_of(node)),
+            Step::Enter(node) if is_comment(node) => Some(parsed.span_of(node)),
             _ => None,
         })
         .collect()

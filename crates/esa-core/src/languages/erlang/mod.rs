@@ -67,7 +67,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         module: Some("source_file"),
         export_statement: None,
         string_literal: Some(STRING),
-        comment: Some("comment"),
         block: Some(CLAUSE_BODY),
         // decision: an `if` is a clause dispatch, so the detectors that read an if/else tree do
         // not apply. Complexity and nesting see it through the control-flow hooks.

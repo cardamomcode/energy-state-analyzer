@@ -87,6 +87,20 @@ pub fn children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     node.children(&mut cursor).collect()
 }
 
+/// The node kinds the supported grammars give a comment.
+const COMMENT_KINDS: [&str; 5] = [
+    "comment",
+    "line_comment",
+    "block_comment",
+    "multiline_comment",
+    "xml_doc",
+];
+
+/// Whether a node is a comment, in any supported language and of either form (`//` or `/* */`).
+pub fn is_comment(node: Node) -> bool {
+    COMMENT_KINDS.contains(&node.kind())
+}
+
 /// Whether a node has the keyword or punctuation `token` as a direct child. A named node of the
 /// same kind does not count.
 pub fn has_token(node: Node, token: &str) -> bool {

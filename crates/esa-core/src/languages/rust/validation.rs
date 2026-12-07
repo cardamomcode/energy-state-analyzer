@@ -6,7 +6,7 @@
 use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::{FunctionHead, GuardedValidation, IdentityReturnPolicy, ValidationSuccess};
-use crate::traversal::named_children;
+use crate::traversal::{is_comment, named_children};
 
 const IDENTIFIER: &str = "identifier";
 const EXPRESSION_STATEMENT: &str = "expression_statement";
@@ -15,7 +15,6 @@ const RETURN_EXPRESSION: &str = "return_expression";
 const NONE: &str = "None";
 /// The pattern that matches anything.
 const WILDCARD: &str = "_";
-const COMMENT_KINDS: [&str; 2] = ["line_comment", "block_comment"];
 /// The pattern kinds that select specific values, so that an arm with one rejects selectively.
 const SELECTIVE_PATTERNS: [&str; 6] = [
     "integer_literal",
@@ -37,7 +36,7 @@ struct Carrier {
 fn expressions(node: Node) -> Vec<Node> {
     named_children(node)
         .into_iter()
-        .filter(|child| !COMMENT_KINDS.contains(&child.kind()))
+        .filter(|child| !is_comment(*child))
         .collect()
 }
 

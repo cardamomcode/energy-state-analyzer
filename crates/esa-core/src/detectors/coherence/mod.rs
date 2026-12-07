@@ -30,17 +30,9 @@ use self::collection::{ClassInfo, Collected, ImportSite, collect};
 use crate::analyze::Document;
 use crate::languages::{CallableView, ImportKind};
 use crate::test_file::is_test_file;
-use crate::traversal::{Step, named_children, walk};
+use crate::traversal::{Step, is_comment, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
-/// Node kinds that hold commentary in one grammar or another.
-const COMMENT_KINDS: [&str; 5] = [
-    "comment",
-    "line_comment",
-    "block_comment",
-    "multiline_comment",
-    "xml_doc",
-];
 /// The longest functions named in a large-function message.
 const MAX_FUNCTIONS_SHOWN: usize = 3;
 /// The source of the import a Rust inline test module opens its parent with.
@@ -79,9 +71,7 @@ fn is_documentation(document: &Document, node: Node) -> bool {
     let kind = Some(node.kind());
     let is_bare_string =
         || matches!(named_children(node)[..], [only] if kinds.string_literal == Some(only.kind()));
-    COMMENT_KINDS.contains(&node.kind())
-        || kind == kinds.comment
-        || (kind == kinds.expression_statement && is_bare_string())
+    is_comment(node) || (kind == kinds.expression_statement && is_bare_string())
 }
 
 /// The lines beneath a node that carry a token of code.

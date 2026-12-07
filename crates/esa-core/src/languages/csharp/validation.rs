@@ -84,21 +84,16 @@ fn carries_narrowing(function: Node, condition: Option<Node>, parsed: &ParsedSou
         })
 }
 
-/// The name and type of a parameter: its first two named children are the type and the name.
-///
-/// invariant: an attribute list or a modifier in front of the type shifts both, so such a
-/// parameter is read with the wrong parts.
+/// The name and type of a parameter, read from its `name` and `type` fields, so an attribute
+/// list (`[NotNull] string s`) or a modifier (`ref int x`, `this T self`) in front is neither.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
     if node.kind() != PARAMETER {
         return None;
     }
-    match named_children(node).as_slice() {
-        [stated, name, ..] => Some(TypedParameter {
-            name: parsed.text_of(*name),
-            type_name: parsed.text_of(*stated),
-        }),
-        _ => None,
-    }
+    Some(TypedParameter {
+        name: parsed.text_of(node.child_by_field_name("name")?),
+        type_name: parsed.text_of(node.child_by_field_name("type")?),
+    })
 }
 
 /// The return type of a method declaration: its first named child that is neither a modifier nor

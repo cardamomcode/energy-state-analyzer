@@ -1,6 +1,6 @@
 # Energy State Report
 
-**277 files scanned** — 74 with no findings, 203 with findings
+**279 files scanned** — 74 with no findings, 205 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,8 @@
 | csharp/Nesting.cs | 53 | 2 | 7 | 7 |
 | csharp/OpaqueBoolean.cs | 3 | 0 | 0 | 3 |
 | csharp/ParameterCount.cs | 69 | 1 | 15 | 0 |
-| csharp/ParseDontValidate.cs | 57 | 0 | 11 | 13 |
+| csharp/ParameterModifiers.cs | 8 | 0 | 2 | 0 |
+| csharp/ParseDontValidate.cs | 61 | 0 | 12 | 13 |
 | csharp/PrimitiveObsession.cs | 6 | 0 | 1 | 2 |
 | csharp/RecoveryRules.cs | 43 | 3 | 4 | 0 |
 | csharp/SwitchFallback.cs | 1 | 0 | 0 | 1 |
@@ -109,6 +110,7 @@
 | fsharp/coherence/TypeCohesive.fs | 0 | 0 | 0 | 0 |
 | kotlin/AnonymousCallableAnalysis.kt | 117 | 4 | 8 | 49 |
 | kotlin/AnonymousCallables.kt | 0 | 0 | 0 | 0 |
+| kotlin/BlockCommentArgument.kt | 1 | 0 | 0 | 1 |
 | kotlin/CognitiveComplexity.kt | 53 | 2 | 7 | 7 |
 | kotlin/CognitiveRules.kt | 104 | 0 | 26 | 0 |
 | kotlin/CyclomaticBranches.kt | 0 | 0 | 0 | 0 |
@@ -282,4 +284,4 @@
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6571** (156 high, 726 medium, 2263 low)
+**Total score: 6584** (156 high, 729 medium, 2264 low)

@@ -88,7 +88,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         string_literal: Some(STRING_LITERAL),
         // tradeoff: the grammar has line and block comments and this names one kind, so a block
         // comment is not recognized as a comment where a detector asks.
-        comment: Some("line_comment"),
         block: Some("block"),
         if_statement: Some(IF_EXPRESSION),
         else_clause: None,

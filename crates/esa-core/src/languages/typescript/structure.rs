@@ -9,7 +9,7 @@ use super::{COMMENT, EXPORT_STATEMENT, IMPORT_STATEMENT, PROGRAM, STRING};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, has_token, named_children};
 
 const PUBLIC_FIELD_DEFINITION: &str = "public_field_definition";
 const TYPE_IDENTIFIER: &str = "type_identifier";
@@ -264,14 +264,15 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
 }
 
 /// Whether a method, or the class field a function is the value of, is declared `static`.
-pub fn is_static_method(node: Node, parsed: &ParsedSource) -> bool {
+///
+/// invariant: the test is for the `static` keyword, so a method that is merely named `static`
+/// is not one.
+pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     let declaration = match node.parent() {
         Some(parent) if parent.kind() == PUBLIC_FIELD_DEFINITION => parent,
         _ => node,
     };
-    children(declaration)
-        .into_iter()
-        .any(|part| parsed.text_of(part) == STATIC)
+    has_token(declaration, STATIC)
 }
 
 #[cfg(test)]
@@ -457,5 +458,9 @@ mod tests {
             "arrow_function"
         ));
         assert!(!is_static("class C { m() {} }", "method_definition"));
+        assert!(
+            !is_static("class C { static() {} }", "method_definition"),
+            "a method named static"
+        );
     }
 }
