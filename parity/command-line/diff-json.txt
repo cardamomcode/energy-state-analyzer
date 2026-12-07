@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 [
   {
-    "filePath": "./python/cognitive_rules.py",
+    "filePath": "python/cognitive_rules.py",
     "baseScore": 8,
     "headScore": 8,
     "delta": 0,

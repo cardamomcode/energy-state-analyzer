@@ -1,0 +1,50 @@
+$ esa --base-ref HEAD python/coherence --report md
+exit code 0
+--- standard error ---
+--- standard output ---
+# Energy State Diff vs `HEAD`
+
+| File | Base | Head | Δ | Status |
+| --- | --- | --- | --- | --- |
+| python/coherence/absolute/__init__.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/active/__init__.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/aliases/__init__.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/body_reference.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/bound_callables.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/builtin_types.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/clean.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/cohesive_value_type.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/collaborating_functions.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/doc_comment_boundary.py | 108 | 108 | 0 | ⚪ unchanged |
+| python/coherence/documented_functions.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/dominant_type.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/entropy_dump.py | 17 | 17 | 0 | ⚪ unchanged |
+| python/coherence/exception_family.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/facade/__init__.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/god_class.py | 12 | 12 | 0 | ⚪ unchanged |
+| python/coherence/god_class_at_medium.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/implicit/__init__.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/import_anchor.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/many_imports.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/many_large_functions.py | 118 | 118 | 0 | ⚪ unchanged |
+| python/coherence/member_fan_out.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/narrow_imports.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/nested_class.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/nested_functions.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/overload_family.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/overloads.py | 12 | 12 | 0 | ⚪ unchanged |
+| python/coherence/pipeline_checks.py | 127 | 127 | 0 | ⚪ unchanged |
+| python/coherence/related_classes.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/repeated_local_import.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/static_god_class.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/stdlib_imports.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/tests/test_pipeline.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/two_groups.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/two_import_signals.py | 8 | 8 | 0 | ⚪ unchanged |
+| python/coherence/type_cohesive.py | 0 | 0 | 0 | ⚪ unchanged |
+| python/coherence/typed_grab_bag.py | 9 | 9 | 0 | ⚪ unchanged |
+| python/coherence/unrelated_classes.py | 4 | 4 | 0 | ⚪ unchanged |
+| python/coherence/wide_fan_out.py | 9 | 9 | 0 | ⚪ unchanged |
+| python/coherence/wildcard_import.py | 4 | 4 | 0 | ⚪ unchanged |
+
+_40 files changed, 0 worsened, 0 improved, 0 new._

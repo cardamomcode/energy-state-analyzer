@@ -1,0 +1,5 @@
+$ esa --base-ref -p python/nesting.py
+exit code 2
+--- standard error ---
+energy-state-cli: --base-ref must name a revision, not an option: -p
+--- standard output ---
