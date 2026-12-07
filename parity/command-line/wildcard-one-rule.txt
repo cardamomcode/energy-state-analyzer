@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 # Energy State Report
 
-**70 files scanned** — 49 with no findings, 21 with findings
+**71 files scanned** — 49 with no findings, 22 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -66,6 +66,7 @@ exit code 0
 | python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
 | python/magic_string.py | 6 | 0 | 0 | 6 |
 | python/magic_string_spellings.py | 4 | 0 | 0 | 4 |
+| python/match_fallback.py | 1 | 0 | 0 | 1 |
 | python/match_opportunity.py | 7 | 0 | 0 | 7 |
 | python/nesting.py | 7 | 0 | 0 | 7 |
 | python/opaque_boolean.py | 0 | 0 | 0 | 0 |
@@ -79,4 +80,4 @@ exit code 0
 | python/syntax_error.py | 1 | 0 | 0 | 1 |
 | python/syntax_error_unrecovered.py | 1 | 0 | 0 | 1 |
 
-**Total score: 472** (0 high, 0 medium, 472 low)
+**Total score: 473** (0 high, 0 medium, 473 low)

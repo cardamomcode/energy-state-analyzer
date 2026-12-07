@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**273 files scanned** — 74 with no findings, 199 flagged
+**277 files scanned** — 74 with no findings, 203 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -860,6 +860,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
 
+## csharp/SwitchFallback.cs — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
 ## erlang/FlowForms.erl — Low (score 2.0)
 
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
@@ -893,6 +897,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+
+## fsharp/MatchFallback.fs — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/MatchOpportunity.fs — Low (score 2.0)
 
@@ -939,6 +947,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
 
+## kotlin/WhenFallback.kt — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
 ## kotlin/coherence/CohesiveValueType.kt — Low (score 2.0)
 
 - **Syntax errors**: 1 finding (1 low) — a file the parser could not read completely, so its other findings may be incomplete.
@@ -981,6 +993,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
+
+## python/match_fallback.py — Low (score 2.0)
+
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
 ## python/match_opportunity.py — Low (score 2.0)
 
@@ -1069,9 +1085,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 74 |
-| Low | 57 |
+| Low | 61 |
 | Medium | 100 |
 | High | 41 |
 | Critical | 1 |
 
-**3141 total findings** (156 high, 726 medium, 2259 low) — breadth of issues across the scan, independent of peak severity.
+**3145 total findings** (156 high, 726 medium, 2263 low) — breadth of issues across the scan, independent of peak severity.

@@ -87,6 +87,14 @@ pub fn children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     node.children(&mut cursor).collect()
 }
 
+/// Whether a node has the keyword or punctuation `token` as a direct child. A named node of the
+/// same kind does not count.
+pub fn has_token(node: Node, token: &str) -> bool {
+    children(node)
+        .into_iter()
+        .any(|child| !child.is_named() && child.kind() == token)
+}
+
 /// The direct named children of a node in source order.
 pub fn named_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     let mut cursor = node.walk();
