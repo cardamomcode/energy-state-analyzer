@@ -33,6 +33,24 @@ npx energy-state-analyzer src --config path/to/.esaconfig.json   # CLI: skip the
 
 `--config <path>` reads that exact path instead of searching upward, and uses it for every file: a nested `.esaconfig.json` is then not looked for. The file must exist and be valid; a missing, unreadable, or invalid file exits `2`.
 
+### Building on another file: `extends`
+
+A nested `.esaconfig.json` replaces the one above it; it does not inherit from it. To inherit, name the file to build on:
+
+```json
+{
+  "extends": "../../.esaconfig.json",
+  "nesting": { "highThreshold": 4 }
+}
+```
+
+- The path is read from the directory of the file that holds it. The file it names may itself extend another.
+- Sections are combined key by key: a value this file sets replaces the one it extends, and everything it leaves out is inherited.
+- Allowlists are unioned: an extending file adds entries and cannot remove any, as with the built-in allowlists (see [Allowlists are unioned, not replaced](#allowlists-are-unioned-not-replaced)).
+- Every file in the chain is validated like any other. A problem names the file it is in, followed by `(extended by <file>)`. A missing file, or a file that extends itself directly or through others, is an error.
+
+`extends` works the same in the editor and the CLI, and in a file passed with `--config`.
+
 ### Schema
 
 Every section is optional; an absent key keeps its default. Numeric keys are camelCase.

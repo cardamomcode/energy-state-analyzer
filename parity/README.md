@@ -82,6 +82,11 @@ the native analyzer with them, and `just command-line-parity --bless` rewrites t
 intended change. The runs cover a missing path, an unsupported file, an unknown git ref, mixed
 file and directory arguments, wildcards, and diff mode.
 
+Every golden case and most of these runs pass `parity/empty.esaconfig.json`, so no configuration
+file on disk takes part. The runs in `parity/projects/` are the exception: that directory is a
+project with a nested project, whose `.esaconfig.json` extends the outer one and which has its
+own `.esaignore`, and it is scanned from the outside and from the inside without `--config`.
+
 The files are recorded on Linux. On Windows the analyzer reports paths with `\`, so neither they
 nor the golden files describe it; CI there runs the unit tests and one scan (`native-windows` in
 `.github/workflows/ci.yml`).

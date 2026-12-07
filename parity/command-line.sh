@@ -33,17 +33,18 @@ mkdir -p "$work" "$recorded"
 runs=0
 differing=0
 
-# Run the analyzer in a corpus directory and compare, or record, everything it prints.
-check() {
+# Run the analyzer in a corpus directory and compare, or record, everything it prints. `$shown`
+# is the command line the recorded file names.
+run() {
   name=$1
   corpus=$2
   shift 2
   runs=$((runs + 1))
   status=0
-  (cd "$root/$corpus" && "$under_test" "$@" --config "$config") \
+  (cd "$root/$corpus" && "$under_test" "$@") \
     > "$work/stdout" 2> "$work/stderr" || status=$?
   {
-    echo "\$ esa $*"
+    echo "\$ esa $shown"
     echo "exit code $status"
     echo "--- standard error ---"
     cat "$work/stderr"
@@ -59,6 +60,25 @@ check() {
   fi
 }
 
+# With the empty configuration, so that no configuration file on disk takes part. Its path is
+# left out of the recorded command line, so a recorded file holds no path of this checkout.
+check() {
+  name=$1
+  corpus=$2
+  shift 2
+  shown=$*
+  run "$name" "$corpus" "$@" --config "$config"
+}
+
+# With exactly the given arguments, so that the configuration files on disk take part.
+check_as_given() {
+  name=$1
+  corpus=$2
+  shift 2
+  shown=$*
+  run "$name" "$corpus" "$@"
+}
+
 fixtures=src/test/fixtures
 scans=tests/scan-fixtures
 
@@ -72,6 +92,13 @@ check diff-json $fixtures --base-ref HEAD ./python/cognitive_rules.py --report j
 check diff-unknown-ref $fixtures --base-ref no-such-ref
 check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'
 check scan-wildcard-md $scans 'ignored-directories/**/*.py' --report md
+
+# Configuration files found on disk: parity/projects/ holds a project with a nested project
+# whose file extends the outer one and which has its own .esaignore.
+projects=parity/projects
+check_as_given nested-project-extends $projects . --fail-on low
+check_as_given nested-project-from-inside $projects/packages/app . --fail-on low
+check_as_given extends-missing-file $projects tool.py --config missing-base.json
 
 if [ "$bless" = yes ]; then
   echo "command-line parity: recorded $runs runs in parity/command-line/"

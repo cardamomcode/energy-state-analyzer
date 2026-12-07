@@ -416,6 +416,93 @@ let projectRootTests =
         )
     ]
 
+/// A temporary tree whose root file is `baseJson` and whose `packages/app` file is `appJson`; returns the
+/// two file paths.
+let private extendingTree (baseJson: string) (appJson: string) =
+    let root = tempProjectTree ()
+    let baseFile = joinPath root (Path configFileName)
+    let appFile = joinPath root (Path("packages/app/" + configFileName))
+    writeTextFile baseFile baseJson
+    writeTextFile appFile appJson
+    baseFile, appFile
+
+/// Pin how a configuration builds on the file it names with `extends`.
+let extendsTests =
+    [
+        test (
+            "an extending file is laid over the file it names relative to itself",
+            fun _ ->
+                let _, appFile =
+                    extendingTree
+                        """{"nesting":{"mediumThreshold":2,"highThreshold":6},"magicNumber":{"allowlist":[1024,3600]}}"""
+                        """{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4},"magicNumber":{"allowlist":[3600,42]}}"""
+
+                match loadAnalyzeOptionsFromConfigPath appFile with
+                | Error error -> failwith (configErrorMessage error)
+                | Ok options ->
+                    assertThat options.Nesting.MediumThreshold (isEqualTo 2)
+                    assertThat options.Nesting.HighThreshold (isEqualTo 4)
+
+                    for number in [ 1024.0; 3600.0; 42.0 ] do
+                        assertThat (List.contains number options.MagicNumber.Allowlist) isTrue
+        )
+        test (
+            "the document handed to the analysis modules is the layered one",
+            fun _ ->
+                let _, appFile =
+                    extendingTree
+                        """{"nesting":{"mediumThreshold":2,"highThreshold":6}}"""
+                        """{"extends":"../../.esaconfig.json","nesting":{"highThreshold":4}}"""
+
+                match readConfigDocument appFile with
+                | Error error -> failwith (configErrorMessage error)
+                | Ok document ->
+                    assertThat
+                        (Fable.Core.JS.JSON.stringify document)
+                        (isEqualTo
+                            """{"nesting":{"mediumThreshold":2,"highThreshold":4},"extends":"../../.esaconfig.json"}""")
+        )
+        test (
+            "a problem in an extended file names it and the file that extends it",
+            fun _ ->
+                let (Path baseName), (Path appName as appFile) =
+                    extendingTree """{"nestng":{}}""" """{"extends":"../../.esaconfig.json"}"""
+
+                match loadAnalyzeOptionsFromConfigPath appFile with
+                | Ok _ -> failwith "expected an error"
+                | Error error ->
+                    let message = configErrorMessage error
+
+                    assertThat
+                        (message.StartsWith(
+                            "Invalid configuration " + baseName + ": unknown key \"nestng\"",
+                            StringComparison.Ordinal
+                        ))
+                        isTrue
+
+                    assertThat (message.EndsWith("(extended by " + appName + ")", StringComparison.Ordinal)) isTrue
+        )
+        test (
+            "a missing extended file and a file that extends itself are errors",
+            fun _ ->
+                let baseFile, appFile =
+                    extendingTree
+                        """{"extends":"packages/app/.esaconfig.json"}"""
+                        """{"extends":"../../.esaconfig.json"}"""
+
+                match readConfigDocument baseFile with
+                | Ok _ -> failwith "expected an error"
+                | Error error ->
+                    assertThat ((configErrorMessage error).Contains "\"extends\" leads back to this file") isTrue
+
+                writeTextFile appFile """{"extends":"absent.json"}"""
+
+                match readConfigDocument appFile with
+                | Error(ConfigNotFound _) -> ()
+                | other -> failwith $"expected a missing file, got %A{other}"
+        )
+    ]
+
 /// Run the named configuration defaults and merging scenarios below; each case describes the positive
 /// result, exemption, boundary, or failure contract it protects.
 let tests =
@@ -426,6 +513,7 @@ let tests =
         @ mergePrecedenceTests
         @ allowlistUnioningTests
         @ projectRootTests
+        @ extendsTests
         @ [
             test (
                 "malformed project config is an error instead of default thresholds",

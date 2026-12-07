@@ -72,6 +72,8 @@ let private rootSchema =
         [
             // Editors use this key to attach a JSON Schema; the analyzer does not read it.
             "$schema", Value Text
+            // The file this one builds on. Config.readConfigDocument reads it; the analyzer does not.
+            "extends", Value Text
             "nesting", thresholdPair
             "cyclomaticComplexity", thresholdPair
             "cognitiveComplexity", thresholdPair

@@ -83,6 +83,11 @@ let dirname (path: Path) : Path = nativeOnly
 [<Import("resolve", "node:path")>]
 let resolvePath (path: Path) : Path = nativeOnly
 
+/// Resolve a path against a directory and normalize it without checking existence; an absolute path is
+/// kept as it is.
+[<Import("resolve", "node:path")>]
+let resolveFrom (directory: Path) (path: Path) : Path = nativeOnly
+
 /// Host platform's path separator, used when normalizing report and ignore paths.
 [<Import("sep", "node:path")>]
 let pathSeparator: string = nativeOnly

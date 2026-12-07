@@ -1,0 +1,4 @@
+{
+  "nesting": { "mediumThreshold": 1, "highThreshold": 5 },
+  "magicNumber": { "allowlist": [42] }
+}

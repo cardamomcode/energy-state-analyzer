@@ -1,0 +1,86 @@
+$ esa . --fail-on low
+exit code 1
+--- standard error ---
+--- standard output ---
+{
+  "files": [
+    {
+      "filePath": "packages/app/main.py",
+      "score": 13,
+      "counts": {
+        "low": 0,
+        "medium": 1,
+        "high": 1
+      },
+      "byType": {
+        "inversion": 1,
+        "nesting": 1
+      },
+      "violations": [
+        {
+          "line": 1,
+          "column": 4,
+          "type": "inversion",
+          "severity": "medium",
+          "message": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+          "hotspots": []
+        },
+        {
+          "line": 3,
+          "column": 12,
+          "type": "nesting",
+          "severity": "high",
+          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "hotspots": []
+        }
+      ]
+    },
+    {
+      "filePath": "tool.py",
+      "score": 9,
+      "counts": {
+        "low": 1,
+        "medium": 2,
+        "high": 0
+      },
+      "byType": {
+        "inversion": 1,
+        "magic": 1,
+        "nesting": 1
+      },
+      "violations": [
+        {
+          "line": 1,
+          "column": 4,
+          "type": "inversion",
+          "severity": "medium",
+          "message": "These 3 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+          "hotspots": []
+        },
+        {
+          "line": 4,
+          "column": 32,
+          "type": "magic",
+          "severity": "low",
+          "message": "Magic number: 7. Consider extracting to a named constant.",
+          "hotspots": []
+        },
+        {
+          "line": 3,
+          "column": 12,
+          "type": "nesting",
+          "severity": "medium",
+          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "hotspots": []
+        }
+      ]
+    }
+  ],
+  "filesScanned": 2,
+  "totalScore": 22,
+  "totalCounts": {
+    "low": 1,
+    "medium": 3,
+    "high": 1
+  }
+}
