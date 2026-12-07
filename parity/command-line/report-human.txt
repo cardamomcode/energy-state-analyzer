@@ -77,8 +77,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## csharp/MagicString.cs — High (score 7.5)
 
-- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## csharp/MatchOpportunity.cs — High (score 7.5)
@@ -416,8 +416,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/magic_string.cpp — Medium (score 5.0)
 
-- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
 ## cpp/parameter_list_declarator.cpp — Medium (score 5.0)
 
@@ -490,8 +490,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## fsharp/MagicString.fs — Medium (score 5.0)
 
-- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
 
 ## fsharp/ParseDontValidate.fs — Medium (score 5.0)
 
@@ -549,8 +549,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## kotlin/MagicString.kt — Medium (score 5.0)
 
-- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
 
 ## kotlin/PrimitiveObsession.kt — Medium (score 5.0)
 
@@ -822,8 +822,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## typescript/magicString.ts — Medium (score 5.0)
 
-- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **Primitive obsession**: 5 findings (5 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 7 findings (7 low) — unnamed literals standing in for a value that deserves a name.
 
 ## typescript/parseDontValidate.ts — Medium (score 5.0)
 
@@ -1089,7 +1089,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## rust/magic_string_spellings.rs — Low (score 2.0)
 
-- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
 ## tsx/magicNumbers.tsx — Low (score 2.0)
 
@@ -1145,4 +1145,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 48 |
 | Critical | 1 |
 
-**3184 total findings** (163 high, 741 medium, 2280 low) — breadth of issues across the scan, independent of peak severity.
+**3207 total findings** (163 high, 754 medium, 2290 low) — breadth of issues across the scan, independent of peak severity.

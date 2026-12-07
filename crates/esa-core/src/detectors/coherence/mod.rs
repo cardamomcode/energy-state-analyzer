@@ -70,8 +70,7 @@ fn finding(
 fn is_documentation(document: &Document, node: Node) -> bool {
     let kinds = &document.language.kinds;
     let kind = Some(node.kind());
-    let is_bare_string =
-        || matches!(named_children(node)[..], [only] if kinds.string_literal == Some(only.kind()));
+    let is_bare_string = || matches!(named_children(node)[..], [only] if kinds.string_literals.contains(&only.kind()));
     is_comment(node) || (kind == kinds.expression_statement && is_bare_string())
 }
 

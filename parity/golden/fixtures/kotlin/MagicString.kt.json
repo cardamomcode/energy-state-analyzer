@@ -1,14 +1,14 @@
 {
   "filePath": "kotlin/MagicString.kt",
-  "score": 14,
+  "score": 27,
   "counts": {
-    "low": 6,
-    "medium": 2,
+    "low": 7,
+    "medium": 5,
     "high": 0
   },
   "byType": {
-    "magic": 6,
-    "primitive-obsession": 2
+    "magic": 7,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -25,6 +25,30 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'status: String' and 'other: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 70,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: String' and 'other: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: String' and 'other: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 41,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'other: String' and 'name: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -73,6 +97,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"tenant\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 71,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     }
   ]

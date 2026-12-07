@@ -1,15 +1,15 @@
 {
   "filePath": "rust/magic_string_spellings.rs",
-  "score": 24,
+  "score": 26,
   "counts": {
-    "low": 2,
+    "low": 4,
     "medium": 1,
     "high": 2
   },
   "byType": {
     "cognitive": 1,
     "complexity": 1,
-    "magic": 2,
+    "magic": 4,
     "parameters": 1
   },
   "violations": [
@@ -19,6 +19,22 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 4,
+      "column": 12,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"guard\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {

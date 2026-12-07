@@ -1,14 +1,14 @@
 {
   "filePath": "cpp/magic_string.cpp",
-  "score": 6,
+  "score": 12,
   "counts": {
-    "low": 2,
-    "medium": 1,
+    "low": 4,
+    "medium": 2,
     "high": 0
   },
   "byType": {
-    "magic": 2,
-    "primitive-obsession": 1
+    "magic": 4,
+    "primitive-obsession": 2
   },
   "violations": [
     {
@@ -17,6 +17,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'status: std::string' and 'other: std::string' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 49,
+      "column": 16,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: std::string' and 'other: std::string' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -33,6 +41,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 45,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"prefixed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
+      "line": 50,
+      "column": 19,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"rawtext\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     }
   ]

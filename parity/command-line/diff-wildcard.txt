@@ -9,6 +9,6 @@ exit code 0
 | rust/magic_number_hex_suffix.rs | 2 | 2 | 0 | ⚪ unchanged |
 | rust/magic_number_spellings.rs | 5 | 5 | 0 | ⚪ unchanged |
 | rust/magic_string.rs | 19 | 19 | 0 | ⚪ unchanged |
-| rust/magic_string_spellings.rs | 2 | 2 | 0 | ⚪ unchanged |
+| rust/magic_string_spellings.rs | 4 | 4 | 0 | ⚪ unchanged |
 
 _4 files changed, 0 worsened, 0 improved, 0 new._

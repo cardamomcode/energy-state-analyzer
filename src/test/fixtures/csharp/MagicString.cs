@@ -41,3 +41,15 @@ class KeyLookupLimitation
     static string CleanKeyLookupLimitation(Dictionary<string, string> config) =>
         config.GetValueOrDefault("region") + config.GetValueOrDefault("region");
 }
+
+class Spellings
+{
+    // flagged — magic string: a verbatim string is the same string as a plain one
+    static bool FlaggedVerbatim(string mode, string other) => mode == @"verbatim" || other == "verbatim";
+
+    // flagged — magic string: a raw string is the same string as a plain one
+    static bool FlaggedRaw(string mode, string other) => mode == """tripled""" || other == "tripled";
+
+    // clean — not flagged by magic string; an interpolated string is a template
+    static bool CleanInterpolated(string mode, string other) => mode == $"templated" || other == $"templated";
+}

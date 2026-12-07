@@ -65,7 +65,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         expression_statement: Some("expression_statement"),
         module: Some(SOURCE_FILE),
         export_statement: None,
-        string_literal: Some(STRING_LITERAL),
+        string_literals: &[STRING_LITERAL, "raw_string_literal"],
         block: Some("block"),
         if_statement: Some(IF_EXPRESSION),
         else_clause: Some("else_clause"),

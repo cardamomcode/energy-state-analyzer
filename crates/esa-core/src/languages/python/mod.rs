@@ -70,7 +70,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         expression_statement: Some("expression_statement"),
         module: Some("module"),
         export_statement: None,
-        string_literal: Some(STRING),
+        string_literals: &[STRING],
         block: Some("block"),
         if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),

@@ -1,17 +1,17 @@
 {
   "filePath": "typescript/magicString.ts",
-  "score": 82,
+  "score": 124,
   "counts": {
-    "low": 6,
-    "medium": 19,
-    "high": 0
+    "low": 7,
+    "medium": 27,
+    "high": 1
   },
   "byType": {
-    "cognitive": 4,
-    "complexity": 4,
-    "magic": 6,
-    "parameters": 9,
-    "primitive-obsession": 2
+    "cognitive": 6,
+    "complexity": 6,
+    "magic": 7,
+    "parameters": 11,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -28,6 +28,30 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'status: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 30,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 79,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'mode: string' and 'other: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 79,
+      "column": 37,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'other: string' and 'name: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -103,6 +127,22 @@
       "hotspots": []
     },
     {
+      "line": 74,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 79,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 9,
       "column": 19,
       "type": "magic",
@@ -151,6 +191,14 @@
       "hotspots": []
     },
     {
+      "line": 75,
+      "column": 20,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"backticked\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    },
+    {
       "line": 8,
       "column": 0,
       "type": "cognitive",
@@ -211,6 +259,32 @@
       ]
     },
     {
+      "line": 74,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 75,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 79,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 80,
+          "weight": 1
+        }
+      ]
+    },
+    {
       "line": 8,
       "column": 0,
       "type": "complexity",
@@ -266,6 +340,32 @@
       "hotspots": [
         {
           "line": 48,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 74,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 75,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 79,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 80,
           "weight": 1
         }
       ]

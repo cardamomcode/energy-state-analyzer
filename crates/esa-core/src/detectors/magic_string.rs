@@ -135,7 +135,7 @@ fn is_decision_point(document: &Document, literal: Node, content: &str) -> bool 
 /// when its content is on the allowlist, or when its content is at most one character.
 fn decision_string(document: &Document, node: Node) -> Option<String> {
     let language = document.language;
-    if Some(node.kind()) != language.kinds.string_literal {
+    if !language.kinds.string_literals.contains(&node.kind()) {
         return None;
     }
     let text = document.parsed.text_of(node);
@@ -207,7 +207,10 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::{python_findings, python_findings_in};
+    use crate::detectors::test_support::{
+        Reported, cpp_findings, csharp_findings, fsharp_findings, kotlin_findings, python_findings,
+        python_findings_in, rust_findings, typescript_findings,
+    };
     use crate::options::Options;
 
     /// The reported contents with their counts and the line of the first occurrence.
@@ -226,6 +229,69 @@ mod tests {
             .into_iter()
             .map(|(content, _, _)| content)
             .collect()
+    }
+
+    /// One language's findings for its source.
+    type Finder = fn(fn(&Document) -> Vec<Violation>, &str, &Options) -> Vec<Reported>;
+
+    #[test]
+    fn every_spelling_of_a_string_is_the_same_string_and_a_template_is_none() {
+        let sources: [(Finder, &str); 9] = [
+            (
+                rust_findings,
+                "fn f(s: &str) -> bool { s == r#\"on\"# || s == \"on\" }",
+            ),
+            (
+                csharp_findings,
+                "class C { bool F(string s) => s == @\"on\" || s == \"on\"; }",
+            ),
+            (
+                csharp_findings,
+                "class C { bool F(string s) => s == \"\"\"on\"\"\" || s == \"on\"; }",
+            ),
+            (fsharp_findings, "let f s = s = @\"on\" || s = \"on\"\n"),
+            (
+                fsharp_findings,
+                "let f s = s = \"\"\"on\"\"\" || s = \"on\"\n",
+            ),
+            (
+                kotlin_findings,
+                "fun f(s: String) = s == \"\"\"on\"\"\" || s == \"on\"\n",
+            ),
+            (
+                cpp_findings,
+                "bool f(S s) { return s == L\"on\" || s == \"on\"; }",
+            ),
+            (
+                cpp_findings,
+                "bool f(S s) { return s == R\"x(on)x\" || s == \"on\"; }",
+            ),
+            (
+                typescript_findings,
+                "const f = (s: string) => s === `on` || s === \"on\";",
+            ),
+        ];
+        for (findings, source) in sources {
+            let found = findings(magic_string, source, &Options::default());
+            let counts: Vec<i64> = found.iter().map(Reported::number).collect();
+            assert_eq!(counts, [2], "{source}");
+        }
+
+        let templates: [(Finder, &str); 3] = [
+            (fsharp_findings, "let f s = s = $\"on\" || s = $\"on\"\n"),
+            (
+                kotlin_findings,
+                "fun f(s: String, n: String) = s == \"\"\"on $n\"\"\" || s == \"\"\"on $n\"\"\"\n",
+            ),
+            (
+                typescript_findings,
+                "const f = (s: string, n: string) => s === `on ${n}` || s === `on ${n}`;",
+            ),
+        ];
+        for (findings, source) in templates {
+            let found = findings(magic_string, source, &Options::default());
+            assert!(found.is_empty(), "{source}");
+        }
     }
 
     #[test]

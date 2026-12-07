@@ -67,6 +67,17 @@ fn is_suffix(text: &str) -> bool {
         .all(|mark| mark.is_ascii_alphanumeric() || matches!(mark, '_' | RAW_GUARD))
 }
 
+/// What marks a C++ raw string in front of its quote: `R"x(…)x"`, also after an encoding (`u8R`).
+const CPP_RAW_MARK: char = 'R';
+
+/// The content of a C++ raw string between its inner delimiters, given what stands between the
+/// quotes: `x(raw)x` holds `raw`. `None` when the two delimiters differ or a parenthesis is
+/// missing.
+fn between_raw_delimiters(quoted: &str) -> Option<&str> {
+    let (delimiter, rest) = quoted.split_once('(')?;
+    rest.strip_suffix(delimiter)?.strip_suffix(')')
+}
+
 /// The content of a quoted literal with a prefix, a suffix, or tripled quotes, or `None` when
 /// `text` does not have that shape.
 fn quoted_content(text: &str) -> Option<&str> {
@@ -86,7 +97,13 @@ fn quoted_content(text: &str) -> Option<&str> {
     } else {
         quote.len_utf8()
     };
-    Some(&quoted[width..quoted.len() - width])
+    let content = &quoted[width..quoted.len() - width];
+    let raw = text[..open].ends_with(CPP_RAW_MARK);
+    Some(
+        raw.then(|| between_raw_delimiters(content))
+            .flatten()
+            .unwrap_or(content),
+    )
 }
 
 /// The content of a string literal: its text without the delimiters.
@@ -99,8 +116,9 @@ fn quoted_content(text: &str) -> Option<&str> {
 /// it has fewer than two.
 /// decision: escapes are not interpreted. `"a\n"` and a string holding a real line break stay
 /// different contents, which only matters to counting repeats of one value.
-/// invariant: a C++ raw string (`R"x(…)x"`) keeps its inner delimiter; no detector reads one as
-/// a string literal today.
+/// invariant: a C++ raw string (`R"x(…)x"`) loses its inner delimiters and parentheses too.
+/// tradeoff: the raw mark is read from the text, so a Python `R"x(a)x"` has the content `a`.
+/// Both spellings are rare, and the content only decides which literals count as repeats.
 pub fn without_delimiters(text: &str) -> Option<String> {
     if let Some(content) = quoted_content(text) {
         return Some(content.to_owned());
@@ -140,6 +158,11 @@ mod tests {
             ("\"it's\"", "it's"),
             ("\"a\\\"b\"", "a\\\"b"),
             ("<x>", "x"),
+            ("R\"(raw)\"", "raw"),
+            ("R\"x(a)b)x\"", "a)b"),
+            ("u8R\"x(raw)x\"", "raw"),
+            ("R\"x(raw)y\"", "x(raw)y"),
+            ("r\"x(raw)x\"", "x(raw)x"),
         ];
         for (text, content) in expected {
             assert_eq!(without_delimiters(text).as_deref(), Some(content), "{text}");

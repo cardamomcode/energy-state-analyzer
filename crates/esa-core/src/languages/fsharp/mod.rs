@@ -35,6 +35,8 @@ use super::{BooleanLiteralPolarity, CasePatternSyntax, FieldSlot, LanguageAdapte
 
 const INT: &str = "int";
 const FLOAT: &str = "float";
+/// What the grammar puts inside an interpolated string.
+const FORMAT_STRINGS: [&str; 2] = ["format_string", "format_triple_quoted_string"];
 /// Every kind that is one number: the plain decimal ones, `xint` for `0xFF`, `0o17`, and `0b101`,
 /// and the node the grammar puts around a literal with a type suffix (`10L` is an `int64` holding
 /// an `int`).
@@ -119,8 +121,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         expression_statement: None,
         module: Some("declaration_expression"),
         export_statement: None,
-        // tradeoff: an interpolated string is not told apart from a plain one.
-        string_literal: Some(STRING),
+        string_literals: &[STRING, "verbatim_string", "triple_quoted_string"],
         block: None,
         if_statement: Some(IF_EXPRESSION),
         else_clause: None,
@@ -143,7 +144,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     cyclomatic_branch_count,
     cognitive_structure,
-    is_formatted_or_interpolated_string: |_, _| false,
+    // invariant: `$"…"` holds a format node, with or without a value to fill in.
+    is_formatted_or_interpolated_string: |node, _| {
+        crate::traversal::named_children(node)
+            .into_iter()
+            .any(|part| FORMAT_STRINGS.contains(&part.kind()))
+    },
     equality_comparisons,
     membership_comparisons: |_, _| Vec::new(),
     case_patterns: CasePatternSyntax {

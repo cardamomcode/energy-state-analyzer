@@ -40,3 +40,13 @@ bool flaggedInequality(std::string status, std::string other) {
 std::string cleanKeyLookupLimitation(Config config) {
     return config.at("region") + config.at("region");
 }
+
+// flagged — magic string: a literal with an encoding prefix is the same string as a plain one
+bool flaggedPrefixed(std::u8string mode, std::u8string other) {
+    return mode == u8"prefixed" || other == u8"prefixed";
+}
+
+// flagged — magic string: a raw string is the same string as a plain one, whatever its delimiter
+bool flaggedRaw(std::string mode, std::string other) {
+    return mode == R"x(rawtext)x" || other == "rawtext";
+}

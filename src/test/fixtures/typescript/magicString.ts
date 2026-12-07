@@ -70,3 +70,13 @@ function cleanGetNonKey(client: Client, cache: Cache): void {
 function flaggedOptionalGetKey(params: URLSearchParams | undefined, headers: Headers | null): string | null {
     return params?.get("tenant-id") ?? headers!.get("tenant-id");
 }
+
+// flagged — magic string: a template without a substitution is the same string as a quoted one
+function flaggedPlainTemplate(mode: string, other: string): boolean {
+    return mode === `backticked` || other === "backticked";
+}
+
+// clean — not flagged by magic string; a template with a substitution is not one fixed value
+function cleanTemplate(mode: string, other: string, name: string): boolean {
+    return mode === `hello ${name}` || other === `hello ${name}`;
+}

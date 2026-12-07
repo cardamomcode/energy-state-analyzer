@@ -58,7 +58,7 @@ fn string_equality<'tree>(
 ) -> Option<(Node<'tree>, String)> {
     let language = document.language;
     let is_variable = |node: Node| language.variable_reference_kinds.contains(&node.kind());
-    let is_string = |node: Node| language.kinds.string_literal == Some(node.kind());
+    let is_string = |node: Node| language.kinds.string_literals.contains(&node.kind());
     let (variable, literal) = if is_variable(comparison.left) && is_string(comparison.right) {
         (comparison.left, comparison.right)
     } else if is_variable(comparison.right) && is_string(comparison.left) {

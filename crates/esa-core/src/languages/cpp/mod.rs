@@ -69,7 +69,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         expression_statement: Some("expression_statement"),
         module: Some("translation_unit"),
         export_statement: None,
-        string_literal: Some("string_literal"),
+        string_literals: &["string_literal", "raw_string_literal"],
         block: Some(COMPOUND_STATEMENT),
         if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),
@@ -107,9 +107,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     cyclomatic_branch_count,
     cognitive_structure,
-    // decision: a prefixed literal (`u8"…"`, `L"…"`) carries an encoding, so it is not a plain
-    // string. A raw string has its own node kind and is never asked about.
-    is_formatted_or_interpolated_string: |node, parsed| !parsed.text_of(node).starts_with('"'),
+    // decision: C++ has no string that interpolates. A prefixed literal (`u8"…"`, `L"…"`) names
+    // an encoding and decides like a plain one, so `s == L"on"` twice is one repeated string.
+    is_formatted_or_interpolated_string: |_, _| false,
     equality_comparisons: |node, parsed| {
         binary_comparisons(&EQUALITY_OPERATORS, BINARY_EXPRESSION, node, parsed)
     },
