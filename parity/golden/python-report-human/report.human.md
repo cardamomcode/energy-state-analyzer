@@ -14,7 +14,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**69 files scanned** — 24 with no findings, 45 flagged
+**70 files scanned** — 25 with no findings, 45 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -245,7 +245,7 @@ This is the _maximum_ file score, not an average across files — see the note a
 
 | Risk | Files |
 | --- | --- |
-| None | 24 |
+| None | 25 |
 | Low | 11 |
 | Medium | 26 |
 | High | 7 |
