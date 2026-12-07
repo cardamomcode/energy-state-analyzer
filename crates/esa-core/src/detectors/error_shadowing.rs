@@ -229,8 +229,11 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
-    use crate::detectors::test_support::python_findings;
-    use crate::options::{Options, RuleSelection};
+    use crate::detectors::test_support::{
+        Reported, cpp_findings, csharp_findings, erlang_findings, fsharp_findings, kotlin_findings,
+        python_findings, typescript_findings,
+    };
+    use crate::options::{ErrorShadowingOptions, Options, RuleSelection, ShareThresholds};
 
     /// `count` statements, each on its own line at the given indentation.
     fn statements(count: usize, indent: &str) -> String {
@@ -321,6 +324,89 @@ mod tests {
                 .map(|finding| (finding.rule, finding.message))
                 .collect::<Vec<_>>()
         );
+    }
+
+    /// A function of six statements and a boundary protecting two, with twelve comment lines
+    /// inside the protected body, in each language that has such a boundary.
+    #[test]
+    fn a_commented_protected_body_is_no_broader_in_any_language() {
+        type Findings = fn(fn(&Document) -> Vec<Violation>, &str, &Options) -> Vec<Reported>;
+        let notes = |mark: &str| format!("{mark} note\n").repeat(12);
+        let slashes = notes("//");
+        let sources: [(&str, Findings, String); 6] = [
+            (
+                "TypeScript",
+                typescript_findings,
+                format!(
+                    "function f() {{\n a(); b(); c(); d(); e(); g();\n try {{\n{slashes} h(); k();\n }} catch (x) {{ l(); }}\n}}\n"
+                ),
+            ),
+            (
+                "C#",
+                csharp_findings,
+                format!(
+                    "class C {{ void F() {{\n A(); B(); D(); E(); G(); H();\n try {{\n{slashes} I(); J();\n }} catch (System.Exception) {{ K(); }}\n}} }}\n"
+                ),
+            ),
+            (
+                "C++",
+                cpp_findings,
+                format!(
+                    "void f() {{\n a(); b(); c(); d(); e(); g();\n try {{\n{slashes} h(); k();\n }} catch (...) {{ l(); }}\n}}\n"
+                ),
+            ),
+            (
+                "Kotlin",
+                kotlin_findings,
+                format!(
+                    "fun f() {{\n a(); b(); c(); d(); e(); g()\n try {{\n{slashes} h()\n k()\n }} catch (x: Exception) {{ l() }}\n}}\n"
+                ),
+            ),
+            (
+                "Erlang",
+                erlang_findings,
+                format!(
+                    "f() ->\n a(), b(), c(), d(), e(), g(),\n try\n{} h(),\n k()\n catch\n _:_ -> l()\n end.\n",
+                    notes("%%")
+                ),
+            ),
+            (
+                "F#",
+                fsharp_findings,
+                format!(
+                    "let f () =\n    a ()\n    b ()\n    c ()\n    d ()\n    e ()\n    g ()\n    try\n{}        h ()\n        k ()\n    with _ -> l ()\n",
+                    notes("        //")
+                ),
+            ),
+        ];
+        let every_item = Options {
+            error_shadowing: ErrorShadowingOptions {
+                protected_scope: ShareThresholds {
+                    threshold: 0.0,
+                    high_threshold: 2.0,
+                    min_items: 1,
+                },
+                ..ErrorShadowingOptions::default()
+            },
+            ..Options::default()
+        };
+
+        for (language, findings, source) in sources {
+            assert!(
+                findings(error_shadowing, &source, &Options::default()).is_empty(),
+                "{language}: comments made the scope broad"
+            );
+            let measured: Vec<String> = findings(error_shadowing, &source, &every_item)
+                .into_iter()
+                .filter(|finding| finding.rule == Rule::ErrorShadowing)
+                .map(|finding| finding.message.chars().take(60).collect())
+                .collect();
+            assert_eq!(
+                measured,
+                ["Broad protected scope: 2 logical items (22%) of 9 function l"],
+                "{language}"
+            );
+        }
     }
 
     #[test]

@@ -101,6 +101,14 @@ pub fn is_comment(node: Node) -> bool {
     COMMENT_KINDS.contains(&node.kind())
 }
 
+/// The nodes of a list that are not comments, in their order.
+pub fn without_comments<'tree>(nodes: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
+    nodes
+        .into_iter()
+        .filter(|node| !is_comment(*node))
+        .collect()
+}
+
 /// Whether a node has the keyword or punctuation `token` as a direct child. A named node of the
 /// same kind does not count.
 pub fn has_token(node: Node, token: &str) -> bool {

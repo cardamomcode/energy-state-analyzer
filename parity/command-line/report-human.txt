@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**283 files scanned** — 74 with no findings, 209 flagged
+**289 files scanned** — 74 with no findings, 215 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -52,6 +52,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## cpp/recovery_comments.cpp — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
 
 ## cpp/recovery_rules.cpp — High (score 7.5)
 
@@ -88,6 +92,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
 
+## csharp/RecoveryComments.cs — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+
 ## csharp/RecoveryRules.cs — High (score 7.5)
 
 - **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
@@ -100,10 +108,18 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Recovery Dominance**: 1 finding (1 high) — recovery/cleanup policy that dominates a function.
 - **Oversized Recovery Block**: 1 finding (1 medium) — an individual handler or cleanup body exceeding the configured line limit.
 
+## erlang/recovery_comments.erl — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
+
 ## fsharp/ParameterCount.fs — High (score 7.5)
 
 - **Primitive obsession**: 19 findings (19 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## fsharp/RecoveryComments.fs — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
 
 ## fsharp/RecoveryRules.fs — High (score 7.5)
 
@@ -116,6 +132,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## kotlin/RecoveryComments.kt — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
 
 ## kotlin/RecoveryRules.kt — High (score 7.5)
 
@@ -155,6 +175,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
+
+## typescript/recovery_comments.ts — High (score 7.5)
+
+- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
 
 ## typescript/recovery_rules.ts — High (score 7.5)
 
@@ -1114,7 +1138,7 @@ This is the _maximum_ file score, not an average across files — see the note a
 | None | 74 |
 | Low | 65 |
 | Medium | 102 |
-| High | 41 |
+| High | 47 |
 | Critical | 1 |
 
-**3171 total findings** (156 high, 741 medium, 2274 low) — breadth of issues across the scan, independent of peak severity.
+**3177 total findings** (162 high, 741 medium, 2274 low) — breadth of issues across the scan, independent of peak severity.

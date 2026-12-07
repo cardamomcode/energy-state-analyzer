@@ -46,7 +46,7 @@
       "column": 4,
       "type": "recovery-dominance",
       "severity": "medium",
-      "message": "Recovery/cleanup dominance: 5 logical items (56%) of 9 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
+      "message": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear.",
       "hotspots": []
     },
     {

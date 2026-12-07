@@ -1,6 +1,6 @@
 # Energy State Report
 
-**283 files scanned** — 74 with no findings, 209 with findings
+**289 files scanned** — 74 with no findings, 215 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -40,6 +40,7 @@
 | cpp/parameter_list_declarator.cpp | 48 | 0 | 12 | 0 |
 | cpp/parse_dont_validate.cpp | 52 | 0 | 10 | 12 |
 | cpp/primitive_obsession.cpp | 14 | 0 | 3 | 2 |
+| cpp/recovery_comments.cpp | 9 | 1 | 0 | 0 |
 | cpp/recovery_rules.cpp | 39 | 3 | 3 | 0 |
 | cpp/suppressions.cpp | 0 | 0 | 0 | 0 |
 | csharp/Adapter.cs | 2 | 0 | 0 | 2 |
@@ -63,6 +64,7 @@
 | csharp/ParameterModifiers.cs | 8 | 0 | 2 | 0 |
 | csharp/ParseDontValidate.cs | 61 | 0 | 12 | 13 |
 | csharp/PrimitiveObsession.cs | 6 | 0 | 1 | 2 |
+| csharp/RecoveryComments.cs | 9 | 1 | 0 | 0 |
 | csharp/RecoveryRules.cs | 43 | 3 | 4 | 0 |
 | csharp/SwitchFallback.cs | 1 | 0 | 0 | 1 |
 | csharp/coherence/BoundCallables.cs | 0 | 0 | 0 | 0 |
@@ -77,6 +79,7 @@
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
 | erlang/Primitive.erl | 3 | 0 | 0 | 3 |
 | erlang/magic_number_spellings.erl | 3 | 0 | 0 | 3 |
+| erlang/recovery_comments.erl | 9 | 1 | 0 | 0 |
 | fsharp/AnonymousCallableAnalysis.fs | 114 | 4 | 7 | 50 |
 | fsharp/AnonymousCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/CognitiveComplexity.fs | 40 | 2 | 4 | 6 |
@@ -97,6 +100,7 @@
 | fsharp/ParameterCount.fs | 93 | 1 | 21 | 0 |
 | fsharp/ParseDontValidate.fs | 55 | 0 | 10 | 15 |
 | fsharp/PrimitiveObsession.fs | 30 | 0 | 4 | 14 |
+| fsharp/RecoveryComments.fs | 9 | 1 | 0 | 0 |
 | fsharp/RecoveryRules.fs | 74 | 6 | 5 | 0 |
 | fsharp/coherence/BoundCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/coherence/Clean.fs | 0 | 0 | 0 | 0 |
@@ -128,6 +132,7 @@
 | kotlin/OpaqueBoolean.kt | 3 | 0 | 0 | 3 |
 | kotlin/ParameterCount.kt | 69 | 1 | 15 | 0 |
 | kotlin/PrimitiveObsession.kt | 15 | 0 | 3 | 3 |
+| kotlin/RecoveryComments.kt | 9 | 1 | 0 | 0 |
 | kotlin/RecoveryRules.kt | 43 | 3 | 4 | 0 |
 | kotlin/WhenFallback.kt | 1 | 0 | 0 | 1 |
 | kotlin/coherence/BoundCallables.kt | 0 | 0 | 0 | 0 |
@@ -286,6 +291,7 @@
 | typescript/parameterCount.ts | 69 | 1 | 15 | 0 |
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
+| typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6642** (156 high, 741 medium, 2274 low)
+**Total score: 6696** (162 high, 741 medium, 2274 low)

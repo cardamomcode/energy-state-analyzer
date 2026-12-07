@@ -7,7 +7,7 @@ use esa_grammars::Node;
 use super::clauses::body_items;
 use super::control_flow::{CATCH_CLAUSE, CR_CLAUSE};
 use crate::languages::{ErrorHandlingRegion, RecoveryBody};
-use crate::traversal::named_children;
+use crate::traversal::{named_children, without_comments};
 
 pub const TRY_EXPR: &str = "try_expr";
 const TRY_AFTER: &str = "try_after";
@@ -18,7 +18,8 @@ const TRY_CONTINUATIONS: [&str; 3] = [CR_CLAUSE, CATCH_CLAUSE, TRY_AFTER];
 ///
 /// decision: a `try … of` forms none. Its success clauses are a continuation that the shares
 /// the error-boundary rules compute do not represent.
-/// invariant: the protected items are the named children before the first clause.
+/// invariant: the protected items are the named children before the first clause, comments left
+/// out.
 pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
     if node.kind() != TRY_EXPR {
         return None;
@@ -38,11 +39,13 @@ pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
     if recovery_bodies.is_empty() {
         return None;
     }
-    let protected: Vec<Node> = parts
-        .iter()
-        .take_while(|part| !TRY_CONTINUATIONS.contains(&part.kind()))
-        .copied()
-        .collect();
+    let protected = without_comments(
+        parts
+            .iter()
+            .take_while(|part| !TRY_CONTINUATIONS.contains(&part.kind()))
+            .copied()
+            .collect(),
+    );
     Some(ErrorHandlingRegion {
         anchor: node,
         protected_body: protected.clone(),
