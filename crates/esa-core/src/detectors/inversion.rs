@@ -9,7 +9,7 @@ use esa_grammars::Node;
 use crate::analyze::Document;
 use crate::languages::{CognitiveIncrement, CognitiveStructure, LanguageAdapter};
 use crate::text::is_js_blank;
-use crate::traversal::{Step, children, named_children, walk};
+use crate::traversal::{Step, children, is_comment, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 // decision: these limits are heuristics of this detector, not published or configurable metric
@@ -26,7 +26,6 @@ const DEEP_CONDITION_LEVELS: usize = 3;
 /// Statement kinds that end a function after a terminal conditional.
 const RETURN_KINDS: [&str; 2] = ["return_statement", "return_expression"];
 /// Comment kinds beyond the adapter's own, in grammars with two comment spellings.
-const OTHER_COMMENT_KINDS: [&str; 2] = ["line_comment", "block_comment"];
 /// A bare `else` keyword, in grammars without an else-clause node.
 const ELSE_KEYWORD: &str = "else";
 
@@ -53,10 +52,6 @@ fn function_body<'tree>(language: &LanguageAdapter, function: Node<'tree>) -> Op
 /// The executable statements of a block: its named children without comments and without nodes
 /// that have no text.
 fn statements<'tree>(document: &Document, block: Node<'tree>) -> Vec<Node<'tree>> {
-    let is_comment = |node: Node| {
-        has_kind(node, document.language.kinds.comment)
-            || OTHER_COMMENT_KINDS.contains(&node.kind())
-    };
     named_children(block)
         .into_iter()
         .filter(|child| !is_comment(*child) && !is_js_blank(&document.parsed.text_of(*child)))

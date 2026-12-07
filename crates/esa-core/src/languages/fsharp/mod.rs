@@ -95,7 +95,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         export_statement: None,
         // tradeoff: an interpolated string is not told apart from a plain one.
         string_literal: Some(STRING),
-        comment: Some("line_comment"),
         block: None,
         if_statement: Some(IF_EXPRESSION),
         else_clause: None,

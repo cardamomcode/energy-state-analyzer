@@ -101,7 +101,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         export_statement: None,
         // invariant: an interpolated string has its own node kind and is not a string literal.
         string_literal: Some("string_literal"),
-        comment: Some("comment"),
         block: Some("block"),
         if_statement: Some(IF_STATEMENT),
         else_clause: None,

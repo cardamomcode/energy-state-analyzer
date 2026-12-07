@@ -72,7 +72,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         module: Some("module"),
         export_statement: None,
         string_literal: Some(STRING),
-        comment: Some("comment"),
         block: Some("block"),
         if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),

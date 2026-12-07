@@ -1,0 +1,31 @@
+{
+  "filePath": "kotlin/BlockCommentArgument.kt",
+  "score": 5,
+  "counts": {
+    "low": 1,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "magic": 1,
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 0,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 29,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "hotspots": []
+    }
+  ]
+}

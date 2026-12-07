@@ -1,9 +1,9 @@
 {
   "filePath": "csharp/ParseDontValidate.cs",
-  "score": 365,
+  "score": 369,
   "counts": {
     "low": 13,
-    "medium": 88,
+    "medium": 89,
     "high": 0
   },
   "byType": {
@@ -15,7 +15,7 @@
     "nesting": 2,
     "parameters": 27,
     "parse-dont-validate": 12,
-    "primitive-obsession": 8
+    "primitive-obsession": 9
   },
   "violations": [
     {
@@ -80,6 +80,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 149,
+      "column": 40,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'narrowed: string' and 'value: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
       "hotspots": []
     },
     {

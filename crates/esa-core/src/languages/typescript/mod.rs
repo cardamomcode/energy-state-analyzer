@@ -84,7 +84,6 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         module: Some(PROGRAM),
         export_statement: Some(EXPORT_STATEMENT),
         string_literal: Some(STRING),
-        comment: Some(COMMENT),
         block: Some("statement_block"),
         if_statement: Some(IF_STATEMENT),
         else_clause: Some("else_clause"),

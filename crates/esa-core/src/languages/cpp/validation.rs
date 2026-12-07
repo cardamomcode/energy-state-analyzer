@@ -7,8 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 use super::declarators::{find_descendant, find_kind, is_declarator_node, is_type_node, name_node};
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
-use crate::text::is_js_whitespace;
-use crate::traversal::children;
+use crate::traversal::{Step, children, walk};
 
 /// No signature annotation carries a narrowing in this language, so nothing but the shared
 /// shapes preserves what a validator checked.
@@ -37,22 +36,24 @@ pub fn boolean_literal_polarity(node: Node) -> Option<BooleanLiteralPolarity> {
 ///
 /// decision: what the declarator adds around the name stays in the type, with whitespace
 /// removed, so `int` and `int*` are different types and are not reported as interchangeable.
-/// invariant: every occurrence of the name's text is removed from the declarator, not only the
-/// name itself.
+/// invariant: only the name itself is left out. The same text elsewhere in the declarator, as in
+/// the array size of `int n[n_max]`, stays.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
     let parts = children(node);
     let stated = parts.iter().find(|part| is_type_node(**part))?;
     let declarator = parts.iter().find(|part| is_declarator_node(part))?;
-    let name = parsed.text_of(name_node(*declarator)?);
-    let shape: String = parsed
-        .text_of(*declarator)
-        .replace(&name, "")
-        .chars()
-        .filter(|character| !is_js_whitespace(*character))
+    let name = name_node(*declarator)?;
+    let shape: String = walk(*declarator)
+        .filter_map(|step| match step {
+            Step::Enter(token) if token.child_count() == 0 && token.id() != name.id() => {
+                Some(parsed.text_of(token))
+            }
+            _ => None,
+        })
         .collect();
     Some(TypedParameter {
         type_name: parsed.text_of(*stated) + &shape,
-        name,
+        name: parsed.text_of(name),
     })
 }
 
@@ -84,7 +85,6 @@ mod tests {
     use esa_grammars::Grammar;
 
     use super::*;
-    use crate::traversal::{Step, walk};
 
     fn parse(source: &str) -> ParsedSource {
         ParsedSource::parse(Grammar::Cpp, source).unwrap()
@@ -126,6 +126,14 @@ mod tests {
                 "char[4] d",
                 "unsigned long e"
             ]
+        );
+    }
+
+    #[test]
+    fn only_the_name_itself_is_left_out_of_the_type() {
+        assert_eq!(
+            parameters("void f(int n[n_max], int *p[p]) {}"),
+            ["int[n_max] n", "int*[p] p"]
         );
     }
 
