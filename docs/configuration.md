@@ -22,7 +22,7 @@ Add a `.esaconfig.json` file to configure thresholds, ratios, and magic-number/s
 
 The file is found by walking up parent directories from the start location until `.esaconfig.json` is found or the filesystem root is reached, the same ".gitignore" discovery a linter expects, so one file configures every subtree:
 
-- **Extension:** from the workspace root.
+- **Extension:** from the document's folder. A `.esaconfig.json` between the document and its workspace folder makes its folder the document's project root, which also supplies `.esaignore` and the path the analysis sees, so a monorepo package with its own file is analyzed the way a scan run from that package is. Without one, the walk starts at the workspace folder.
 - **CLI:** from the current working directory.
 
 When no file is found, the built-in defaults apply. A file that is found must be usable: malformed JSON, an unknown key, or a value of the wrong type is an error, not a fallback to defaults (see [Validation](#validation)).
@@ -160,7 +160,7 @@ Recognized flags: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `
 `--include-test-files` enables magic-number, magic-string, and opaque-boolean findings in test files;
 all three exempt test files by default. A test file is one under a `test` or `tests` directory, or
 one whose name starts or ends with the word `test`. The path is read from the working directory
-(in the editor, from the workspace folder), so directories above the project do not count.
+(in the editor, from the project root described in [Discovery](#discovery)), so directories above the project do not count.
 For Rust, this includes files under `test/` or `tests/`, plus `test_*.rs`, `*_test.rs`,
 `tests.rs`, and `*_tests.rs`. In a production Rust file, inline modules named
 `test`/`tests` (including names such as `smoke_tests`) or directly marked
