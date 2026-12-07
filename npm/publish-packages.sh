@@ -9,7 +9,7 @@
 #
 # decision: the platform packages go first, so the main package never names a version of one
 # that is about to appear. A platform package that cannot be published does not stop the others
-# or the main package, whose command falls back to the JavaScript analyzer; the script then
+# or the main package, whose command falls back to the WebAssembly build; the script then
 # fails at the end, naming what is missing.
 # decision: a version already in the registry is skipped, so a re-run after a partial failure
 # publishes only what is missing.

@@ -169,8 +169,12 @@ exactly when its output equals the golden files.
   packs each. It runs after a release, and on pull requests that change either file. The Linux
   binaries are built in the manylinux_2_28 image and need glibc 2.28.
 - **npm packages.** The npm command is `npm/cli.js`: it runs the native analyzer from the
-  platform package (`energy-state-analyzer-<os>-<cpu>`) when one is installed, and `dist/cli.js`
-  otherwise. `npm/build-packages.mjs` builds the platform packages from the release archives,
+  platform package (`energy-state-analyzer-<os>-<cpu>`) when one is installed, and otherwise the
+  same command line built for WASI (`npm/esa.wasm`, built by `npm/build-wasm.sh`, run by
+  `npm/wasm.js`). WASI has no working directory and no processes, so the launcher passes the
+  directory in `PWD` and runs `git` for the module; `crates/esa-cli/src/host.rs` is the only
+  place the command line asks for either. `just wasi-parity` checks that build against the
+  golden files and the reference, and CI installs the package on Alpine (`npm/check-musl.sh`). `npm/build-packages.mjs` builds the platform packages from the release archives,
   `npm/publish-packages.sh` publishes them, and `npm/check-packages.sh` installs and tries them.
   The platform packages are optional dependencies added at release, never committed
   (`RELEASING.md`). Development and the parity harness keep calling `node dist/cli.js` directly.

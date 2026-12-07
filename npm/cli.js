@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // The command the npm package installs. It runs the native analyzer when the package for this
-// platform is installed, and the JavaScript analyzer in dist/cli.js otherwise. The two give the
-// same output for the same arguments.
+// platform is installed, and otherwise the same analyzer built as WebAssembly (npm/wasm.js). The
+// two are one program and print the same reports.
 //
 // npm installs at most one platform package beside this one: each is an optional dependency that
 // declares the operating system and processor it is for (npm/build-packages.mjs).
 //
 // decision: a missing platform package is not an error. npm skips optional dependencies that do
-// not fit the machine or cannot be fetched, and musl Linux has none, so the JavaScript analyzer
-// stays as the fallback until the native one is the only one.
-// decision: ENERGY_STATE_ANALYZER_ENGINE=javascript forces the fallback, so a suspected difference
-// between the two can be checked on the spot. `native` makes a missing binary an error.
+// not fit the machine or cannot be fetched, and musl Linux has none, so the WebAssembly build is
+// what runs there.
+// decision: ENERGY_STATE_ANALYZER_ENGINE names the build to run, so a suspected difference
+// between them can be checked on the spot: `native` (an error when its package is absent),
+// `wasm`, or `javascript`, the earlier analyzer in dist/cli.js, kept until it is removed.
 'use strict';
 
 const { spawnSync } = require('node:child_process');
@@ -46,12 +47,18 @@ function runNative(binary) {
 
 function main() {
   const engine = process.env[ENGINE_VARIABLE] ?? '';
-  if (!['', 'native', 'javascript'].includes(engine)) {
-    console.error(`energy-state-analyzer: ${ENGINE_VARIABLE} must be "native" or "javascript", not "${engine}"`);
+  if (!['', 'native', 'wasm', 'javascript'].includes(engine)) {
+    console.error(
+      `energy-state-analyzer: ${ENGINE_VARIABLE} must be "native", "wasm" or "javascript", not "${engine}"`
+    );
     process.exitCode = FAILURE;
     return;
   }
-  const binary = engine === 'javascript' ? null : nativeBinary();
+  if (engine === 'javascript') {
+    require('../dist/cli.js');
+    return;
+  }
+  const binary = engine === 'wasm' ? null : nativeBinary();
   if (binary) {
     process.exitCode = runNative(binary);
     return;
@@ -63,7 +70,17 @@ function main() {
     process.exitCode = FAILURE;
     return;
   }
-  require('../dist/cli.js');
+  process.exitCode = runWebAssembly();
+}
+
+/** Run the WebAssembly build with this process's arguments; return its exit code. */
+function runWebAssembly() {
+  try {
+    return require('./wasm.js').runWasm(process.argv.slice(2));
+  } catch (error) {
+    console.error(`energy-state-analyzer: cannot run the WebAssembly analyzer: ${error.message}`);
+    return FAILURE;
+  }
 }
 
 main();

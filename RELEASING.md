@@ -53,14 +53,15 @@ env var with repo access).
 ## Native npm packages
 
 The main package's command (`npm/cli.js`) runs the native analyzer when the package
-for the machine's platform is installed, and the JavaScript analyzer in
-`dist/cli.js` otherwise. npm installs a platform package only where its `os`, `cpu`
+for the machine's platform is installed, and otherwise the same analyzer built as
+WebAssembly (`npm/esa.wasm`, run by `npm/wasm.js`), which `prepublishOnly` builds
+into the main package. npm installs a platform package only where its `os`, `cpu`
 and `libc` fit, and carries on when one cannot be fetched.
 
 npm's trusted publishing works only for a package that already exists, so each of
 the six platform packages needs one manual publish. Until then the npm job
 publishes the main package, fails, and names the packages it could not publish;
-installs fall back to the JavaScript analyzer. To do the first publish, after a
+installs fall back to the WebAssembly build. To do the first publish, after a
 release whose native archives are attached:
 
 ```sh

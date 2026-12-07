@@ -92,6 +92,14 @@ reference-parity:
     cargo build --quiet --release -p esa-cli
     ./parity/reference-parity.sh
 
+# Check the command line built as WebAssembly (npm/esa.wasm, run by npm/cli.js) against every
+# golden file and against the reference. Needs `rustup target add wasm32-wasip1`.
+wasi-parity:
+    ./npm/build-wasm.sh
+    @if [ ! -d dist ]; then npm run compile; fi
+    ENERGY_STATE_ANALYZER_ENGINE=wasm cargo run --quiet --release -p esa-parity -- check -- "{{justfile_directory()}}/npm/cli.js"
+    ENERGY_STATE_ANALYZER_ENGINE=wasm ./parity/reference-parity.sh "{{justfile_directory()}}/npm/cli.js"
+
 # Build the analysis core as WebAssembly modules, one per language, into target/wasm-modules/.
 # Needs `rustup target add wasm32-unknown-unknown` and a clang that can emit WebAssembly.
 wasm:

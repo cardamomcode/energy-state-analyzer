@@ -14,10 +14,12 @@ npx energy-state-analyzer path/to/file.py
 ```
 
 On Linux (glibc), macOS, and Windows, on x86-64 and ARM64, npm also installs a package with a
-native build of the analyzer, and the command runs that. Elsewhere, or when that package could not
-be installed, the command runs the JavaScript build. Both give the same output. Set
-`ENERGY_STATE_ANALYZER_ENGINE=javascript` to run the JavaScript build regardless, or `native` to
-fail when the native build is absent.
+native build of the analyzer, and the command runs that. Elsewhere (Alpine Linux, for one), or
+when that package could not be installed, the command runs the same analyzer built as WebAssembly,
+which needs Node 20 or later and does not run on Windows. Both give the same output; the
+WebAssembly build is about half as fast. Set `ENERGY_STATE_ANALYZER_ENGINE` to `native`, `wasm`, or
+`javascript` (the earlier analyzer, kept for now) to choose one; `native` fails when the native
+build is absent.
 
 It prints violations as JSON to stdout and exits `1` if any medium/high-severity violation was found (`0` otherwise), so it can gate a loop:
 
