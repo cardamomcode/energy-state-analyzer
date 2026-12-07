@@ -1,6 +1,6 @@
 # Energy State Report
 
-**269 files scanned** — 72 with no findings, 197 with findings
+**271 files scanned** — 72 with no findings, 199 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -196,6 +196,7 @@
 | python/magic_number.py | 6 | 0 | 0 | 6 |
 | python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
 | python/magic_string.py | 9 | 0 | 0 | 9 |
+| python/magic_string_spellings.py | 6 | 0 | 0 | 6 |
 | python/match_opportunity.py | 9 | 0 | 0 | 9 |
 | python/nesting.py | 53 | 2 | 7 | 7 |
 | python/opaque_boolean.py | 3 | 0 | 0 | 3 |
@@ -225,6 +226,7 @@
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
 | rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
+| rust/magic_string_spellings.rs | 2 | 0 | 0 | 2 |
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
@@ -274,4 +276,4 @@
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6559** (156 high, 726 medium, 2251 low)
+**Total score: 6567** (156 high, 726 medium, 2259 low)

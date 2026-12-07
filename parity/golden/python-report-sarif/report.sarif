@@ -13112,6 +13112,150 @@
           "ruleId": "ESA009",
           "level": "note",
           "message": {
+            "text": "Stringly-typed control flow: 's' is compared against 3 distinct string literals (by, raw, tri). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
+            "text": "Stringly-typed control flow: 't' is compared against 3 distinct string literals (by, raw, tri). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic string: \"tri\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string_spellings.py"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic string: \"by\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string_spellings.py"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 3. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string_spellings.py"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "note",
+          "message": {
             "text": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
           },
           "locations": [
