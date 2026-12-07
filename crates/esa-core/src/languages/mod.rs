@@ -253,9 +253,9 @@ pub struct LanguageAdapter {
     /// Whether a node is test code written inside a production file, such as a Rust inline test
     /// module. Such code is judged as a test file is.
     pub is_inline_test_code: fn(Node, &ParsedSource) -> bool,
-    /// Whether a node is a module that holds only tests. The literal rules skip its whole
-    /// subtree, as they skip a test file.
-    pub is_test_module: fn(Node, &ParsedSource) -> bool,
+    /// Whether a node is itself a module of tests or a test function inside a production file.
+    /// The literal rules skip its whole subtree, as they skip a test file.
+    pub is_test_scope: fn(Node, &ParsedSource) -> bool,
     pub kinds: NodeKinds,
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.

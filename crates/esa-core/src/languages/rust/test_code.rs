@@ -69,7 +69,7 @@ fn has_attribute(node: Node, marks: impl Fn(Node) -> bool) -> bool {
 ///
 /// decision: only that module's subtree is test code. Production code beside it in the same file
 /// is judged as usual.
-pub fn is_test_module(node: Node, parsed: &ParsedSource) -> bool {
+fn is_test_module(node: Node, parsed: &ParsedSource) -> bool {
     node.kind() == "mod_item"
         && (node
             .child_by_field_name("name")
@@ -85,10 +85,19 @@ fn is_test_function(node: Node, parsed: &ParsedSource) -> bool {
         })
 }
 
+/// Whether a node is itself a test module or a test function.
+///
+/// decision: a test function beside production code is test code like a test module is. A test
+/// states the values it expects as literals on purpose: that is what catches a constant that
+/// was changed by mistake, so a literal there is not a number in need of a name.
+pub fn is_test_scope(node: Node, parsed: &ParsedSource) -> bool {
+    is_test_module(node, parsed) || is_test_function(node, parsed)
+}
+
 /// Whether a node is, or sits inside, a test module or a test function.
 pub fn is_inline_test_code(node: Node, parsed: &ParsedSource) -> bool {
     std::iter::successors(Some(node), |current| current.parent())
-        .any(|scope| is_test_module(scope, parsed) || is_test_function(scope, parsed))
+        .any(|scope| is_test_scope(scope, parsed))
 }
 
 #[cfg(test)]

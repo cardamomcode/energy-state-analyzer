@@ -167,11 +167,11 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
 
     // Each distinct content with its first node and its count, in order of first occurrence.
     let mut groups: Vec<(String, Node, i64)> = Vec::new();
-    let skips_test_modules = !options.include_test_files;
+    let skips_test_scopes = !options.include_test_files;
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
-        if skips_test_modules && (document.language.is_test_module)(node, document.parsed) {
+        if skips_test_scopes && (document.language.is_test_scope)(node, document.parsed) {
             steps.skip_children();
             continue;
         }

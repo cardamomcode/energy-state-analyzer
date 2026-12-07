@@ -1,6 +1,6 @@
 # Energy State Report
 
-**291 files scanned** — 74 with no findings, 217 with findings
+**292 files scanned** — 74 with no findings, 218 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -238,6 +238,7 @@
 | rust/explicit_imports.rs | 4 | 0 | 1 | 0 |
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
+| rust/inline_test_functions.rs | 2 | 0 | 0 | 2 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
 | rust/inline_tests_commented.rs | 2 | 0 | 0 | 2 |
 | rust/magic_number_hex_suffix.rs | 2 | 0 | 0 | 2 |
@@ -296,4 +297,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6826** (164 high, 763 medium, 2298 low)
+**Total score: 6828** (164 high, 763 medium, 2300 low)

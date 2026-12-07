@@ -78,7 +78,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     },
     // TypeScript has no test code inside production files.
     is_inline_test_code: |_, _| false,
-    is_test_module: |_, _| false,
+    is_test_scope: |_, _| false,
     kinds: NodeKinds {
         // The grammar has one kind for every number.
         number_literals: &[NUMBER],

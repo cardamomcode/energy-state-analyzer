@@ -1,0 +1,88 @@
+{
+  "filePath": "rust/inline_test_functions.rs",
+  "score": 21,
+  "counts": {
+    "low": 5,
+    "medium": 4,
+    "high": 0
+  },
+  "byType": {
+    "magic": 4,
+    "opaque-boolean": 1,
+    "parameters": 4
+  },
+  "violations": [
+    {
+      "line": 14,
+      "column": 14,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'true' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Rust has no named arguments, so bind it to a named local or constant — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 33,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4242. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4343. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4444. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}
