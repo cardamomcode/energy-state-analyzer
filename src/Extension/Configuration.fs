@@ -2,8 +2,9 @@
 //
 // Configuration is resolved for the document or export resource before editor-only settings are applied.
 // Folder ownership prevents one workspace folder from supplying another document's thresholds; unscoped
-// reads use the first folder. Core/Config.fs finds and validates the project file, ConfigurationValues.fs
-// reads the editor's switches, and the analysis module applies both.
+// reads use the first folder. Inside a folder, the nearest `.esaconfig.json` above the document owns it.
+// Core/Config.fs finds and validates the project file, ConfigurationValues.fs reads the editor's switches,
+// and the analysis module applies both.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
@@ -39,14 +40,25 @@ let private workspaceRoot () =
     |> Option.filter (fun folders -> folders.Length > 0)
     |> Option.map (fun folders -> workspaceFolderUri folders.[0] |> uriFsPath |> Path)
 
+/// The project a resource belongs to inside its workspace folder, or None for a standalone document.
+///
+/// decision: configuration, `.esaignore` and the path the analysis sees all come from this one root, so a
+/// monorepo package with its own `.esaconfig.json` gets the same findings in the editor as a scan run
+/// from that package.
+let projectRoot resource =
+    let filePath = uriFsPath resource |> Path
+
+    workspaceFolderFor workspace resource
+    |> Option.ofObj
+    |> Option.map (workspaceFolderUri >> uriFsPath >> Path)
+    |> Option.map (fun folder -> projectRootFor folder filePath)
+
 /// Resolve project configuration from the requested resource, avoiding cross-folder thresholds.
 let private rootFor resource =
     if isNull resource then
         workspaceRoot ()
     else
-        workspaceFolderFor workspace resource
-        |> Option.ofObj
-        |> Option.map (workspaceFolderUri >> uriFsPath >> Path)
+        projectRoot resource
 
 /// Bind every setting lookup to the same resource as the project configuration.
 let private reader resource =

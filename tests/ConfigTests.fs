@@ -369,6 +369,44 @@ let allowlistUnioningTests =
         )
     ]
 
+/// Create a unique temporary directory with a `packages/app/src` subtree for project-root discovery.
+let private tempProjectTree () =
+    let root = resolvePath (Path(osTmpDir () + "/esa-project-root-test-" + Guid.NewGuid().ToString("N")))
+
+    ensureDirectory (joinPath root (Path "packages/app/src"))
+    root
+
+/// Pin how the editor finds the project a document belongs to inside its workspace folder.
+let projectRootTests =
+    [
+        test (
+            "a nested .esaconfig.json makes its folder the project root of the files below it",
+            fun _ ->
+                let root = tempProjectTree ()
+                let app = joinPath root (Path "packages/app")
+                writeTextFile (joinPath app (Path configFileName)) "{}"
+
+                assertThat (projectRootFor root (joinPath app (Path "src/main.ts"))) (isEqualTo app)
+        )
+        test (
+            "without a nested .esaconfig.json the workspace folder stays the project root",
+            fun _ ->
+                let root = tempProjectTree ()
+
+                assertThat (projectRootFor root (joinPath root (Path "packages/app/src/main.ts"))) (isEqualTo root)
+        )
+        test (
+            "a .esaconfig.json above the workspace folder does not move the project root",
+            fun _ ->
+                let root = tempProjectTree ()
+                let packages = joinPath root (Path "packages")
+                writeTextFile (joinPath root (Path configFileName)) "{}"
+
+                assertThat (projectRootFor packages (joinPath packages (Path "app/src/main.ts"))) (isEqualTo packages)
+                assertThat (projectRootFor packages packages) (isEqualTo packages)
+        )
+    ]
+
 /// Run the named configuration defaults and merging scenarios below; each case describes the positive
 /// result, exemption, boundary, or failure contract it protects.
 let tests =
@@ -378,6 +416,7 @@ let tests =
         @ colorsTests
         @ mergePrecedenceTests
         @ allowlistUnioningTests
+        @ projectRootTests
         @ [
             test (
                 "malformed project config is an error instead of default thresholds",

@@ -528,6 +528,30 @@ let findConfigFile (startDir: Path) : Path option =
 
     walkUp startDir
 
+/// The project a file belongs to: the nearest directory from the file's own directory up to the boundary
+/// that holds a `.esaconfig.json`, or the boundary itself when none of them does.
+///
+/// decision: the editor passes the workspace folder as the boundary, so a package with its own
+/// `.esaconfig.json` inside a monorepo is analyzed the way a scan run from that package analyzes it,
+/// while a project without a nested file keeps resolving from the workspace folder as before.
+let projectRootFor (boundary: Path) (filePath: Path) : Path =
+    /// Stop at the boundary, at the first directory with a config file, or at the filesystem root.
+    let rec walkUp (dir: Path) : Path =
+        if dir = boundary || existsSync (joinPath dir (Path configFileName)) then
+            dir
+        else
+            let parent = dirname dir
+
+            if isNullOrUndefined parent || parent = dir then
+                boundary
+            else
+                walkUp parent
+
+    if filePath = boundary then
+        boundary
+    else
+        walkUp (dirname filePath)
+
 /// Read and parse a selected `.esaconfig.json` file, preserving read and syntax failures.
 ///
 /// decision: absence is handled only by upward discovery; once a file is selected, invalid content

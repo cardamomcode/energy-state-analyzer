@@ -134,7 +134,7 @@ Only one glob shape is supported: a trailing `**/*.ext` pattern on an otherwise 
 
 ### Excluding files and folders: `.esaignore`
 
-Add a `.esaignore` file next to where you run the CLI (or the extension's workspace root) to exclude paths from both `--report`/scan mode and `--base-ref` diff mode. One pattern per line:
+Add a `.esaignore` file next to where you run the CLI (or, for the extension, next to the document's `.esaconfig.json` or in its workspace folder) to exclude paths from both `--report`/scan mode and `--base-ref` diff mode. One pattern per line:
 
 ```text
 # comment
