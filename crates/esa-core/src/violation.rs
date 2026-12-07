@@ -48,6 +48,12 @@ pub struct Violation {
     pub severity: Severity,
     pub message: String,
     pub hotspots: Vec<Hotspot>,
+    /// What the rule measured, for a rule that compares one number with its thresholds: the
+    /// nesting depth, the complexity, the parameter count. `None` for every other rule.
+    ///
+    /// decision: a report that needs the number reads it here and not out of `message`, so a
+    /// reworded message cannot change a score. No report prints the field itself.
+    pub measure: Option<i64>,
 }
 
 #[cfg(test)]

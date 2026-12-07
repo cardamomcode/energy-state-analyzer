@@ -113,6 +113,7 @@ fn finding(document: &Document, literal: Node) -> Option<Violation> {
                 document.parsed.text_of(literal)
             ),
             hotspots: Vec::new(),
+            measure: None,
         }
     })
 }

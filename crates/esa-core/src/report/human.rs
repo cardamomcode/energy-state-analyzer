@@ -7,10 +7,6 @@
 //! JSON and compact Markdown reports: it ranks files by their worst function and proves nothing
 //! about testing effort.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
-
 use super::{FileResult, SeverityCounts};
 use crate::rule::Rule;
 use crate::violation::{Severity, Violation};
@@ -34,13 +30,6 @@ const SCORE_SCALE: f64 = 10.0;
 /// The anchors of the curve from a complexity value to a score; values between two anchors are
 /// interpolated on a straight line.
 const COMPLEXITY_CURVE: [(i64, f64); 5] = [(0, 0.0), (10, 3.9), (20, 6.9), (50, 8.9), (100, 10.0)];
-
-/// The value a complexity finding states in its message.
-///
-/// decision: the value is read from the detector's message, so a finding needs no extra field
-/// for a view that only this report has.
-static STATED_COMPLEXITY: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new("(?i)complexity: ([0-9]+)").expect("the pattern is valid"));
 
 const SCORE_LEGEND: &str = "## Score legend
 
@@ -278,17 +267,13 @@ fn complexity_score(value: i64) -> f64 {
         })
 }
 
-/// The complexity a cyclomatic or cognitive finding states, when its message has one.
+/// The complexity a cyclomatic or cognitive finding measured.
+///
+/// invariant: read from the finding's `measure`, never from its message.
 fn stated_complexity(violation: &Violation) -> Option<i64> {
-    if !matches!(violation.rule, Rule::Complexity | Rule::Cognitive) {
-        return None;
-    }
-    STATED_COMPLEXITY
-        .captures(&violation.message)?
-        .get(1)?
-        .as_str()
-        .parse()
-        .ok()
+    matches!(violation.rule, Rule::Complexity | Rule::Cognitive)
+        .then_some(violation.measure)
+        .flatten()
 }
 
 /// The complexities the findings state, highest first.
@@ -317,7 +302,7 @@ fn file_score(violations: &[Violation]) -> f64 {
 }
 
 /// The line for complexity findings: their values, and the band of the worst. `None` when no
-/// message states a value.
+/// finding measured one.
 fn complexity_line(label: &str, violations: &[&Violation]) -> Option<String> {
     let values = complexities(violations.iter().copied());
     let worst = *values.first()?;
@@ -502,12 +487,33 @@ mod tests {
     use super::*;
     use crate::report::test_support::{file, finding};
 
+    /// A cyclomatic finding that measured `value`. Its message states another number, so a
+    /// test that passes shows the report does not read the message.
     fn complexity(value: i64) -> Violation {
-        finding(
-            Rule::Complexity,
-            Severity::High,
-            &format!("High cyclomatic complexity: {value}. Consider breaking down this function."),
-        )
+        Violation {
+            measure: Some(value),
+            ..finding(
+                Rule::Complexity,
+                Severity::High,
+                "High cyclomatic complexity: 99. Consider breaking down this function.",
+            )
+        }
+    }
+
+    #[test]
+    fn a_complexity_is_the_measure_of_a_complexity_finding_and_never_its_message() {
+        let unmeasured = finding(Rule::Cognitive, Severity::High, "complexity: 40");
+        let nesting = Violation {
+            measure: Some(40),
+            ..finding(
+                Rule::Nesting,
+                Severity::High,
+                "Excessive nesting depth: 40.",
+            )
+        };
+        assert_eq!(stated_complexity(&complexity(12)), Some(12));
+        assert_eq!(stated_complexity(&unmeasured), None);
+        assert_eq!(stated_complexity(&nesting), None);
     }
 
     #[test]

@@ -152,6 +152,7 @@ fn finding(document: &Document, head: &FunctionHead) -> Option<Violation> {
             outcome(&validation.success)
         ),
         hotspots: Vec::new(),
+        measure: None,
     })
 }
 

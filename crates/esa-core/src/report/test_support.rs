@@ -12,6 +12,7 @@ pub fn finding(rule: Rule, severity: Severity, message: &str) -> Violation {
         severity,
         message: message.to_owned(),
         hotspots: Vec::new(),
+        measure: None,
     }
 }
 

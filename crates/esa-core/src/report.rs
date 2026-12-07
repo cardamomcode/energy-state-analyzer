@@ -163,6 +163,7 @@ mod tests {
             severity,
             message: "m".to_owned(),
             hotspots: vec![],
+            measure: None,
         }
     }
 

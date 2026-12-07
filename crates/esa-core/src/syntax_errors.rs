@@ -31,6 +31,7 @@ pub fn syntax_error_findings(parsed: &ParsedSource) -> Vec<Violation> {
         severity: Severity::Low,
         message: INCOMPLETE_ANALYSIS_MESSAGE.to_owned(),
         hotspots: Vec::new(),
+        measure: None,
     }]
 }
 

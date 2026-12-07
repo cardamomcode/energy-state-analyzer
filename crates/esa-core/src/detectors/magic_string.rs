@@ -198,6 +198,7 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
                     "Magic string: \"{content}\" is compared/keyed against directly {count} time(s). Consider extracting to a named constant or enum."
                 ),
                 hotspots: Vec::new(),
+                measure: None,
             }
         })
         .collect()

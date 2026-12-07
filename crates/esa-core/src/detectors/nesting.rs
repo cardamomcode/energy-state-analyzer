@@ -37,6 +37,7 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
                         severity,
                         message: format!("Excessive nesting depth: {depth}. Consider extracting."),
                         hotspots: Vec::new(),
+                        measure: Some(depth),
                     });
                 }
                 depth += 1;
