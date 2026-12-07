@@ -1,0 +1,54 @@
+{
+  "filePath": "typescript/magic_number_spellings.ts",
+  "score": 5,
+  "counts": {
+    "low": 5,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 5
+  },
+  "violations": [
+    {
+      "line": 1,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0xFF. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 20,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0o17. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 43,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10n. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

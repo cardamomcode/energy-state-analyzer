@@ -12773,6 +12773,126 @@
           }
         },
         {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 0x2A. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 0b101. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 0o17. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 1_000. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 3j. Consider extracting to a named constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number_spellings.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 46
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA009",
           "level": "note",
           "message": {

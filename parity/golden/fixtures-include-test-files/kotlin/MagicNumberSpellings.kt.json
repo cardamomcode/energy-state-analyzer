@@ -1,0 +1,54 @@
+{
+  "filePath": "kotlin/MagicNumberSpellings.kt",
+  "score": 5,
+  "counts": {
+    "low": 5,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 5
+  },
+  "violations": [
+    {
+      "line": 1,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0xFF. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 22,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 30,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 38,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10L. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 2.5f. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

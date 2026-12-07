@@ -14,7 +14,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**67 files scanned** — 24 with no findings, 43 flagged
+**68 files scanned** — 24 with no findings, 44 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -208,6 +208,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
 
+## python/magic_number_spellings.py — Low (score 2.0)
+
+- **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
 ## python/magic_string.py — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -237,9 +241,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 24 |
-| Low | 9 |
+| Low | 10 |
 | Medium | 26 |
 | High | 7 |
 | Critical | 1 |
 
-**619 total findings** (19 high, 103 medium, 497 low) — breadth of issues across the scan, independent of peak severity.
+**624 total findings** (19 high, 103 medium, 502 low) — breadth of issues across the scan, independent of peak severity.

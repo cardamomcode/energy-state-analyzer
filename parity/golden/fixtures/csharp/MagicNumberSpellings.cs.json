@@ -1,0 +1,62 @@
+{
+  "filePath": "csharp/MagicNumberSpellings.cs",
+  "score": 6,
+  "counts": {
+    "low": 6,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 6
+  },
+  "violations": [
+    {
+      "line": 0,
+      "column": 37,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0xFF. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 52,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 60,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10L. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 94,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 2.5f. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 0,
+      "column": 101,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3.5m. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

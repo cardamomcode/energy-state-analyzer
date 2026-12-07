@@ -8,7 +8,7 @@
 use esa_grammars::Node;
 
 use crate::analyze::Document;
-use crate::number::parse_decimal;
+use crate::number::literal_value;
 use crate::test_file::is_test_file;
 use crate::traversal::{Step, children, walk};
 use crate::violation::{Rule, Severity, Violation};
@@ -84,15 +84,15 @@ fn signed_value(document: &Document, literal: Node, value: f64) -> f64 {
     if negated { -value } else { value }
 }
 
-/// The finding for one numeric literal, or `None` when it is exempt or its text is not a decimal
-/// number.
+/// The finding for one numeric literal, or `None` when it is exempt or its text is not a number
+/// `literal_value` reads.
 ///
 /// decision: every literal is read as a float, because some grammars use one node kind for
 /// integers and floats; reading 1.08 as an integer would make it the allowlisted 1.
 fn finding(document: &Document, literal: Node) -> Option<Violation> {
     let language = document.language;
     let text = (language.numeric_literal_text)(literal, document.parsed);
-    let value = signed_value(document, literal, parse_decimal(&text)?);
+    let value = signed_value(document, literal, literal_value(&text)?);
 
     let exempt = document.options.magic_number.allowlist.contains(&value)
         || (language.is_structural_number)(literal, document.parsed)
@@ -227,10 +227,15 @@ mod tests {
     }
 
     #[test]
-    fn literals_that_are_not_plain_decimal_text_are_not_evaluated() {
+    fn a_literal_is_evaluated_in_any_radix_and_with_separators_or_a_suffix() {
         assert_eq!(
             reported("def f():\n    return 0x1F + 1_000 + 3j + 0b11 + 9\n"),
-            ["9"]
+            ["0x1F", "1_000", "3j", "0b11", "9"]
+        );
+        assert_eq!(
+            reported("def f():\n    return 0x00 + 0b1 + 0o2 + 1_0\n"),
+            ["1_0"],
+            "the allowlist holds values, not spellings"
         );
     }
 

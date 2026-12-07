@@ -1,15 +1,15 @@
 {
   "filePath": "cpp/match_opportunity.cpp",
-  "score": 166,
+  "score": 172,
   "counts": {
-    "low": 11,
+    "low": 17,
     "medium": 14,
     "high": 11
   },
   "byType": {
     "cognitive": 5,
     "complexity": 5,
-    "magic": 9,
+    "magic": 15,
     "match-opportunity": 1,
     "nesting": 10,
     "parameters": 5,
@@ -89,6 +89,30 @@
       "hotspots": []
     },
     {
+      "line": 14,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0xFE. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 25,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42ULL. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 25,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1'000. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
       "line": 19,
       "column": 15,
       "type": "magic",
@@ -134,6 +158,30 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 50,
+      "column": 18,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0xFE. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 52,
+      "column": 25,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 42ULL. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 54,
+      "column": 25,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 1'000. Consider extracting to a named constant.",
       "hotspots": []
     },
     {
