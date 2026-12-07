@@ -16,7 +16,7 @@ const SCHEMA_KEY: &str = "$schema";
 pub const EXTENDS_KEY: &str = "extends";
 
 /// The type a configuration value must have.
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 enum Kind {
     Integer,
     Number,
@@ -373,6 +373,124 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    /// The dotted path and type of every value the schema holds beneath `entry`.
+    fn leaves(path: &str, entry: &Entry) -> Vec<(String, Kind)> {
+        match entry {
+            Entry::Value(kind) => vec![(path.to_owned(), *kind)],
+            Entry::Section(entries) => entries
+                .iter()
+                .flat_map(|(name, child)| {
+                    let below = match path {
+                        "" => (*name).to_owned(),
+                        path => format!("{path}.{name}"),
+                    };
+                    leaves(&below, child)
+                })
+                .collect(),
+        }
+    }
+
+    /// A document that sets the one value at `path`.
+    fn document_setting(path: &str, value: Value) -> Value {
+        path.rsplit('.')
+            .fold(value, |inner, key| json!({ key: inner }))
+    }
+
+    /// Values of a type that no default is equal to.
+    fn unusual_values(kind: Kind) -> Vec<Value> {
+        match kind {
+            Kind::Integer => vec![json!(977)],
+            Kind::Number => vec![json!(0.123)],
+            Kind::Boolean => vec![json!(true), json!(false)],
+            Kind::Text => vec![json!("unusual")],
+            Kind::NumberList => vec![json!([977123])],
+            Kind::TextList => vec![json!(["an unusual string"])],
+        }
+    }
+
+    /// invariant: a key the schema accepts is a key the readers read. A key added to `ROOT` and
+    /// to no reader would be accepted in a project's file and change nothing, without a word.
+    #[test]
+    fn every_value_the_schema_accepts_changes_the_options() {
+        let unread: Vec<String> = leaves("", &ROOT)
+            .into_iter()
+            .filter(|(path, _)| ![SCHEMA_KEY, EXTENDS_KEY].contains(&path.as_str()))
+            .filter(|(path, kind)| {
+                unusual_values(*kind).into_iter().all(|value| {
+                    options_from(&document_setting(path, value)) == Ok(Options::default())
+                })
+            })
+            .map(|(path, _)| path)
+            .collect();
+        assert_eq!(unread, Vec::<String>::new());
+    }
+
+    /// The schema as a list of `name kind` lines, sections spelled as the F# source spells them.
+    fn spelled(entries: &[(&str, Entry)], lines: &mut Vec<String>) {
+        for (name, entry) in entries {
+            let children = match entry {
+                Entry::Value(kind) => {
+                    lines.push(format!("{name} Value {kind:?}"));
+                    continue;
+                }
+                Entry::Section(children) => children,
+            };
+            let names: Vec<&str> = children.iter().map(|(name, _)| *name).collect();
+            match names[..] {
+                ["mediumThreshold", "highThreshold"] => lines.push(format!("{name} thresholdPair")),
+                ["threshold", "highThreshold", "minItems"] => {
+                    lines.push(format!("{name} errorShadowingMode"));
+                }
+                _ => {
+                    lines.push(format!("{name} Section"));
+                    spelled(children, lines);
+                }
+            }
+        }
+    }
+
+    /// Every `"name", kind` pair of F# source text, in order.
+    fn pairs_in(source: &str) -> Vec<String> {
+        let mut pieces = source.split('"');
+        let mut lines = Vec::new();
+        while let (Some(_), Some(name), Some(after)) =
+            (pieces.next(), pieces.next(), pieces.clone().next())
+        {
+            let mut words = after.trim_start_matches(',').split_whitespace();
+            let kind = match words.next() {
+                Some("Value") => format!("Value {}", words.next().unwrap_or_default()),
+                Some(word) => word.to_owned(),
+                None => String::new(),
+            };
+            lines.push(format!("{name} {}", kind.trim_end_matches(';')));
+        }
+        lines
+    }
+
+    /// Guards the two schemas against drifting apart: the extension validates a project's file
+    /// with the F# one before the analysis core reads it with this one.
+    #[test]
+    fn the_schema_equals_the_reference_schema() {
+        use std::fs;
+        use std::path::Path;
+
+        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/Core/ConfigSchema.fs");
+        let source = fs::read_to_string(file).unwrap();
+        let (_, schemas) = source.split_once("let private thresholdPair =").unwrap();
+        let (schemas, _) = schemas.split_once("/// Name a value shape").unwrap();
+
+        let (Entry::Section(pair), Entry::Section(mode), Entry::Section(root)) =
+            (THRESHOLD_PAIR, ERROR_SHADOWING_MODE, ROOT)
+        else {
+            panic!("the three schemas are sections");
+        };
+        let mut expected = Vec::new();
+        spelled(pair, &mut expected);
+        spelled(mode, &mut expected);
+        spelled(root, &mut expected);
+        assert_eq!(pairs_in(schemas), expected);
+    }
 
     #[test]
     fn an_empty_document_keeps_the_defaults() {
