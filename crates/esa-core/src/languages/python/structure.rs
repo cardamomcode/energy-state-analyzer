@@ -3,6 +3,7 @@
 //! What the Python adapter knows about a file's structure: its imports, its classes, and the
 //! role of a lambda.
 
+use super::literals::{IDENTIFIER, STRING};
 use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::structure::{
@@ -16,8 +17,6 @@ const ASSIGNMENT: &str = "assignment";
 const MODULE: &str = "module";
 const BLOCK: &str = "block";
 const CLASS_DEFINITION: &str = "class_definition";
-const IDENTIFIER: &str = "identifier";
-const STRING: &str = "string";
 const ALIASED_IMPORT: &str = "aliased_import";
 const WILDCARD_IMPORT: &str = "wildcard_import";
 const NAME_FIELD: &str = "name";

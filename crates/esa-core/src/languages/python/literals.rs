@@ -13,7 +13,7 @@ use crate::traversal::{children, named_children};
 pub const STRING: &str = "string";
 pub const CALL: &str = "call";
 pub const ATTRIBUTE: &str = "attribute";
-const IDENTIFIER: &str = "identifier";
+pub const IDENTIFIER: &str = "identifier";
 /// A comparison's children alternate operand, operator, operand.
 const OPERAND_OPERATOR_OPERAND: usize = 3;
 
@@ -30,7 +30,7 @@ pub fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
     node.kind() == "generic_type"
         && node
             .named_child(0)
-            .is_some_and(|name| name.kind() == "identifier" && parsed.text_of(name) == "Literal")
+            .is_some_and(|name| name.kind() == IDENTIFIER && parsed.text_of(name) == "Literal")
         && std::iter::successors(node.parent(), Node::parent)
             .any(|above| above.kind() == "type_alias_statement")
 }

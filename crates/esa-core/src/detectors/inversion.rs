@@ -25,7 +25,6 @@ const SHORTEST_GUARD_CHAIN: usize = 2;
 const DEEP_CONDITION_LEVELS: usize = 3;
 /// Statement kinds that end a function after a terminal conditional.
 const RETURN_KINDS: [&str; 2] = ["return_statement", "return_expression"];
-/// Comment kinds beyond the adapter's own, in grammars with two comment spellings.
 /// A bare `else` keyword, in grammars without an else-clause node.
 const ELSE_KEYWORD: &str = "else";
 

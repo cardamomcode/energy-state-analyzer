@@ -3,6 +3,7 @@
 //! What the Python adapter knows about check-only validators: the statement kinds of a guard, and
 //! how parameter and return annotations are spelled.
 
+use super::literals::{IDENTIFIER, STRING};
 use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::validation_syntax::{GuardSyntax, extract};
@@ -37,7 +38,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
 /// a docstring.
 fn is_docstring(node: Node) -> bool {
     node.kind() == "expression_statement"
-        && matches!(named_children(node).as_slice(), [only] if only.kind() == "string")
+        && matches!(named_children(node).as_slice(), [only] if only.kind() == STRING)
 }
 
 /// decision: a `TypeGuard` or `TypeIs` return annotation carries the narrowing across the call, so
@@ -66,7 +67,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
         return None;
     }
     let parts = children(node);
-    let name = parts.iter().find(|part| part.kind() == "identifier")?;
+    let name = parts.iter().find(|part| part.kind() == IDENTIFIER)?;
     let annotation = parts.iter().find(|part| part.kind() == TYPE)?;
     Some(TypedParameter {
         name: parsed.text_of(*name),

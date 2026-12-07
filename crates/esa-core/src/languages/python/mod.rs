@@ -10,7 +10,7 @@ mod validation;
 use esa_grammars::{Grammar, Node, ParsedSource};
 
 use self::literals::{
-    ATTRIBUTE, CALL, STRING, equality_comparisons, is_aliased_literal_type,
+    ATTRIBUTE, CALL, IDENTIFIER, STRING, equality_comparisons, is_aliased_literal_type,
     is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
 };
 use self::recovery::{body_items, error_handling_region};
@@ -40,7 +40,7 @@ const ARGUMENT_LIST: &str = "argument_list";
 const WILDCARD: &str = "_";
 const CASE_PATTERN: &str = "case_pattern";
 const PARAMETER_KINDS: [&str; 4] = [
-    "identifier",
+    IDENTIFIER,
     "default_parameter",
     "typed_parameter",
     "typed_default_parameter",
@@ -145,7 +145,6 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .filter(|child| child.kind() == ELIF_CLAUSE)
             .collect()
     },
-    // Python has no merged definitions: one definition node is one function.
     primitive_type_names: &["str", "int", "float", "bool", "bytes"],
     value_type: |stated| stated,
     distinct_type_advice: "NewType or a dataclass",
@@ -155,6 +154,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     match_string_cases: |_| None,
     error_handling_region,
     function_logical_items: body_items,
+    // Python has no merged definitions: one definition node is one function.
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
@@ -165,7 +165,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     guarded_validation,
     typed_parameter,
     return_type,
-    variable_reference_kinds: &["identifier", ATTRIBUTE],
+    variable_reference_kinds: &[IDENTIFIER, ATTRIBUTE],
     is_match_case_literal: |node, _| matches!(node.kind(), STRING | "integer" | "float"),
     is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
     // A keyword argument (`retries=True`) wraps the literal in its own `keyword_argument` node, so
