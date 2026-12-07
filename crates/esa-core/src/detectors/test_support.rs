@@ -18,18 +18,26 @@ pub struct Reported {
     pub severity: Severity,
     pub message: String,
     pub hotspots: Vec<(usize, i64)>,
+    /// What the rule measured, when it compares one number with its thresholds.
+    pub measure: Option<i64>,
 }
 
 impl Reported {
-    /// The first number in the message: the measure the finding reports.
+    /// What the rule measured: the finding's `measure`, never a number read from its message.
     pub fn number(&self) -> i64 {
+        self.measure.expect("the rule measures one number")
+    }
+
+    /// The first number in the message, for a rule that states a count and measures nothing
+    /// against a threshold.
+    pub fn stated_count(&self) -> i64 {
         let digits: String = self
             .message
             .chars()
             .skip_while(|c| !c.is_ascii_digit())
             .take_while(char::is_ascii_digit)
             .collect();
-        digits.parse().expect("the message states its measure")
+        digits.parse().expect("the message states a count")
     }
 }
 
@@ -140,6 +148,7 @@ fn findings_in(
         line: finding.line,
         column: finding.column,
         severity: finding.severity,
+        measure: finding.measure,
         message: finding.message,
         hotspots: finding
             .hotspots
