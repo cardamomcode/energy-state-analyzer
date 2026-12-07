@@ -11,6 +11,7 @@ mod erlang;
 mod fsharp;
 mod kotlin;
 mod python;
+pub mod recovery_syntax;
 mod rust;
 pub mod standard_library;
 pub mod structure;

@@ -7,7 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::CallableView;
 use crate::languages::structure::CallableRole;
-use crate::traversal::named_children;
+use crate::traversal::{named_children, without_comments};
 
 pub const FUN_DECL: &str = "fun_decl";
 pub const ANONYMOUS_FUN: &str = "anonymous_fun";
@@ -32,18 +32,18 @@ fn name_of(clause: Node, parsed: &ParsedSource) -> Option<String> {
 
 /// The expressions of a body: those of a clause body itself, of a declaration's clause, or of a
 /// clause's `body` field. A node without a body yields its own named children.
+///
+/// invariant: a comment is not an expression of a body; see `recovery_syntax`.
 pub fn body_items(node: Node) -> Vec<Node> {
-    if node.kind() == CLAUSE_BODY {
-        return named_children(node);
-    }
-    let owner = if node.kind() == FUN_DECL {
-        declaration_clause(node)
-    } else {
-        Some(node)
+    let owner = match node.kind() {
+        CLAUSE_BODY => return without_comments(named_children(node)),
+        FUN_DECL => declaration_clause(node),
+        _ => Some(node),
     };
-    owner
+    let items = owner
         .and_then(|owner| field_items(owner, "body"))
-        .unwrap_or_else(|| named_children(node))
+        .unwrap_or_else(|| named_children(node));
+    without_comments(items)
 }
 
 fn clause_view<'tree>(

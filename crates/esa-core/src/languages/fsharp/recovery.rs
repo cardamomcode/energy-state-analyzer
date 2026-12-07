@@ -7,7 +7,7 @@ use esa_grammars::Node;
 
 use super::declarations::FUNCTION_DEFINITION;
 use crate::languages::{ErrorHandlingRegion, RecoveryBody};
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, is_comment, named_children};
 
 const RULES: &str = "rules";
 const RULE: &str = "rule";
@@ -43,12 +43,15 @@ fn expansion(node: Node) -> Option<Vec<Node>> {
 
 /// The logical items of work under each of `roots`, in source order. An application, a
 /// conditional, a loop, and a match rule are each one item.
+///
+/// invariant: a comment is not an item of work; see `recovery_syntax`.
 fn items_of<'tree>(roots: &[Node<'tree>]) -> Vec<Node<'tree>> {
     let mut found = Vec::new();
     let mut pending: Vec<Node> = roots.iter().rev().copied().collect();
     while let Some(next) = pending.pop() {
         match expansion(next) {
             Some(parts) => pending.extend(parts.into_iter().rev()),
+            None if is_comment(next) => {}
             None => found.push(next),
         }
     }
