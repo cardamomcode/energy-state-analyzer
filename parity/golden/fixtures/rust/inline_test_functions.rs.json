@@ -1,0 +1,30 @@
+{
+  "filePath": "rust/inline_test_functions.rs",
+  "score": 2,
+  "counts": {
+    "low": 2,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 2
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 37. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 13,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 4444. Consider extracting to a named constant.",
+      "hotspots": []
+    }
+  ]
+}

@@ -24,7 +24,7 @@ use self::literals::{
     BOOLEAN_LITERAL, CASE_PATTERNS, CHAR_LITERAL, FLOAT_LITERAL, INTEGER_LITERAL,
     SCOPED_IDENTIFIER, STRING_LITERAL, equality_comparisons, numeric_literal_text,
 };
-use self::test_code::{is_inline_test_code, is_test_module};
+use self::test_code::{is_inline_test_code, is_test_scope};
 use self::validation::guarded_validation;
 use super::standard_library::is_rust;
 use super::structure::GenericBrackets;
@@ -58,7 +58,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         close: ">",
     },
     is_inline_test_code,
-    is_test_module,
+    is_test_scope,
     kinds: NodeKinds {
         number_literals: &[INTEGER_LITERAL, FLOAT_LITERAL],
         assignment: Some("let_declaration"),
@@ -229,6 +229,25 @@ mod tests {
         };
         assert_eq!(booleans(&Options::default()), [2]);
         assert_eq!(booleans(&including_tests()), [2, 8]);
+    }
+
+    #[test]
+    fn literals_in_a_test_function_beside_production_code_count_only_when_test_files_are_included()
+    {
+        let source = "fn f(x: u64) -> u64 { x * 42 }\n#[test]\nfn t() { assert_eq!(f(1), 4242); check(9, false); }\n#[cfg(test)]\nfn helper() -> u64 { 4343 }\n#[inline]\nfn g() -> u64 { 4444 }\n";
+        let lines = |options: &Options| -> Vec<usize> {
+            rust_findings(magic_number, source, options)
+                .into_iter()
+                .map(|finding| finding.line)
+                .collect()
+        };
+        assert_eq!(lines(&Options::default()), [0, 6]);
+        assert_eq!(lines(&including_tests()), [0, 2, 2, 4, 6]);
+        assert!(rust_findings(opaque_boolean, source, &Options::default()).is_empty());
+        assert_eq!(
+            rust_findings(opaque_boolean, source, &including_tests()).len(),
+            1
+        );
     }
 
     fn strings(source: &str) -> Vec<(usize, String)> {

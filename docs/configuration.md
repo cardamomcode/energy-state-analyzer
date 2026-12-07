@@ -182,6 +182,7 @@ one whose name starts or ends with the word `test`. The path is read from the wo
 For Rust, this includes files under `test/` or `tests/`, plus `test_*.rs`, `*_test.rs`,
 `tests.rs`, and `*_tests.rs`. In a production Rust file, inline modules named
 `test`/`tests` (including names such as `smoke_tests`) or directly marked
-`#[cfg(test)]` receive the same exemption. Other code in that file stays analyzed.
+`#[cfg(test)]` receive the same exemption, and so does a function marked `#[test]` or
+`#[cfg(test)]` beside production code. Other code in that file stays analyzed.
 
 See [Command-Line Usage](cli.md) for scanning, reports, and diffing against a base branch.
