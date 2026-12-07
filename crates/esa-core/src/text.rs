@@ -46,17 +46,69 @@ pub fn is_js_blank(text: &str) -> bool {
     text.chars().all(is_js_whitespace)
 }
 
-/// `text` without its first and last UTF-16 code unit, as the reference strips the delimiters of
-/// a literal; `None` when the text has fewer than two units.
-///
-/// invariant: exactly one unit is removed at each end whatever it is, so a prefixed or
-/// triple-quoted string keeps part of its delimiters.
-pub fn without_delimiters(text: &str) -> Option<String> {
-    let units: Vec<u16> = text.encode_utf16().collect();
-    match units.as_slice() {
-        [_, inner @ .., _] => Some(String::from_utf16_lossy(inner)),
-        _ => None,
+/// The characters that open and close a string literal in the supported languages.
+const QUOTES: [char; 3] = ['"', '\'', '`'];
+/// How many quotes open a triple-quoted string.
+const TRIPLE: usize = 3;
+/// What surrounds the quotes of a Rust raw string: `r#"…"#`.
+const RAW_GUARD: char = '#';
+
+/// Whether `text` may stand in front of a literal's opening quote: the letters of a prefix
+/// (`r`, `b`, `u8`, `L`), a verbatim or interpolation mark (`@`, `$`), and raw-string guards.
+fn is_prefix(text: &str) -> bool {
+    text.chars()
+        .all(|mark| mark.is_ascii_alphanumeric() || matches!(mark, '@' | '$' | RAW_GUARD))
+}
+
+/// Whether `text` may follow a literal's closing quote: raw-string guards, or the letters of a
+/// suffix (F#'s `"…"B`, a C++ literal operator).
+fn is_suffix(text: &str) -> bool {
+    text.chars()
+        .all(|mark| mark.is_ascii_alphanumeric() || matches!(mark, '_' | RAW_GUARD))
+}
+
+/// The content of a quoted literal with a prefix, a suffix, or tripled quotes, or `None` when
+/// `text` does not have that shape.
+fn quoted_content(text: &str) -> Option<&str> {
+    let open = text.find(QUOTES)?;
+    let quote = text[open..].chars().next()?;
+    let close = text.rfind(quote).filter(|close| *close > open)?;
+    if !is_prefix(&text[..open]) || !is_suffix(&text[close + quote.len_utf8()..]) {
+        return None;
     }
+    let quoted = &text[open..close + quote.len_utf8()];
+    let tripled = quote.to_string().repeat(TRIPLE);
+    let width = if quoted.len() >= 2 * tripled.len()
+        && quoted.starts_with(&tripled)
+        && quoted.ends_with(&tripled)
+    {
+        tripled.len()
+    } else {
+        quote.len_utf8()
+    };
+    Some(&quoted[width..quoted.len() - width])
+}
+
+/// The content of a string literal: its text without the delimiters.
+///
+/// A prefix (`r"raw"`, `b"bytes"`, `@"verbatim"`, `u8"text"`), a suffix (`"bytes"B`), tripled
+/// quotes (`"""text"""`), and the guards of a Rust raw string (`r#"text"#`) are all delimiters,
+/// so two spellings of one string have the same content.
+///
+/// invariant: text that is not a quoted literal loses its first and last character; `None` when
+/// it has fewer than two.
+/// decision: escapes are not interpreted. `"a\n"` and a string holding a real line break stay
+/// different contents, which only matters to counting repeats of one value.
+/// invariant: a C++ raw string (`R"x(…)x"`) keeps its inner delimiter; no detector reads one as
+/// a string literal today.
+pub fn without_delimiters(text: &str) -> Option<String> {
+    if let Some(content) = quoted_content(text) {
+        return Some(content.to_owned());
+    }
+    let mut characters = text.chars();
+    characters.next()?;
+    characters.next_back()?;
+    Some(characters.as_str().to_owned())
 }
 
 /// The length of `text` in UTF-16 code units, which is what the reference's string length counts.
@@ -69,10 +121,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn delimiters_are_one_code_unit_at_each_end() {
-        assert_eq!(without_delimiters("\"key\"").as_deref(), Some("key"));
-        assert_eq!(without_delimiters("''").as_deref(), Some(""));
-        assert_eq!(without_delimiters("r'x'").as_deref(), Some("'x"));
+    fn a_literal_loses_its_quotes_prefix_suffix_and_guards() {
+        let expected = [
+            ("\"key\"", "key"),
+            ("''", ""),
+            ("`tpl`", "tpl"),
+            ("r'x'", "x"),
+            ("rb\"x\"", "x"),
+            ("\"\"\"tri\"\"\"", "tri"),
+            ("'\'\'tri\'\''", "tri"),
+            ("\"\"\"\"\"\"", ""),
+            ("\"\"", ""),
+            ("r#\"raw \"x\"\"#", "raw \"x\""),
+            ("@\"c:\\dir\"", "c:\\dir"),
+            ("$@\"x\"", "x"),
+            ("u8\"x\"", "x"),
+            ("\"x\"B", "x"),
+            ("\"it's\"", "it's"),
+            ("\"a\\\"b\"", "a\\\"b"),
+            ("<x>", "x"),
+        ];
+        for (text, content) in expected {
+            assert_eq!(without_delimiters(text).as_deref(), Some(content), "{text}");
+        }
         assert_eq!(without_delimiters("x"), None);
         assert_eq!(utf16_length("a\u{1F600}"), 3);
     }

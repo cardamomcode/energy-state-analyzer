@@ -27,7 +27,7 @@ opaque because their argument isn't the compared value.
 
 A message being logged, thrown, or returned isn't a decision point, so it's left alone entirely, as is a docstring. Any f-string, template literal, `.format()`, or `%`-formatted string is exempt too, since a placeholder is itself evidence the string isn't standing in for an enum value. A single-character string is also exempt (too short to plausibly carry hidden meaning).
 
-To cut single-use false positives further, a qualifying literal is only flagged once it recurs at a decision point at least `minDuplicates` times (default `2`) across the file, mirroring SonarSource's S1192 rule.
+To cut single-use false positives further, a qualifying literal is only flagged once it recurs at a decision point at least `minDuplicates` times (default `2`) across the file, mirroring SonarSource's S1192 rule. Occurrences are counted by content, not spelling: in Python `"raw"`, `r"raw"`, `'raw'`, and `"""raw"""` are the same string, and so are `b"by"` and `b'by'`.
 
 ## Example
 

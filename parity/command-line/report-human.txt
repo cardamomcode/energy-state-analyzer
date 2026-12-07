@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**269 files scanned** — 72 with no findings, 197 flagged
+**271 files scanned** — 72 with no findings, 199 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -977,6 +977,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Opaque boolean literals**: 2 findings (2 low) — a bare true/false at a call site that only makes sense by reading the callee.
 - **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
 
+## python/magic_string_spellings.py — Low (score 2.0)
+
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
+
 ## python/match_opportunity.py — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -1010,6 +1015,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## rust/magic_number_spellings.rs — Low (score 2.0)
 
 - **Magic values**: 5 findings (5 low) — unnamed literals standing in for a value that deserves a name.
+
+## rust/magic_string_spellings.rs — Low (score 2.0)
+
+- **Magic values**: 2 findings (2 low) — unnamed literals standing in for a value that deserves a name.
 
 ## tsx/magicNumbers.tsx — Low (score 2.0)
 
@@ -1060,9 +1069,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 72 |
-| Low | 55 |
+| Low | 57 |
 | Medium | 100 |
 | High | 41 |
 | Critical | 1 |
 
-**3133 total findings** (156 high, 726 medium, 2251 low) — breadth of issues across the scan, independent of peak severity.
+**3141 total findings** (156 high, 726 medium, 2259 low) — breadth of issues across the scan, independent of peak severity.
