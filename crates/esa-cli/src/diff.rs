@@ -8,25 +8,58 @@ use std::path::{Path, PathBuf};
 
 use esa_core::report::SeverityCounts;
 use esa_core::report::diff::{DiffEntry, FileScore, diff_entries};
-use esa_core::text::js_trim;
 use esa_core::violation::Violation;
 
 use crate::project::Projects;
-use crate::scan::ScanRoot;
+use crate::scan::{self, ScanRoot};
 use crate::source::{FileNames, analyze_named, is_supported, read_and_analyze};
 use crate::{Failure, host, paths};
 
 const GIT: &str = "git";
-/// The most output the reference accepts from one `git` command; a base version larger than
-/// this is treated as absent.
-const LARGEST_GIT_OUTPUT: usize = 1024 * 1024;
+/// What separates and ends the paths `git` prints with `-z`.
+const NUL: char = '\0';
+/// What opens an option of `git`.
+const OPTION_MARK: char = '-';
 
 /// What a comparison is run against.
 pub struct Comparison<'a> {
     pub base_ref: &'a str,
-    /// The files to compare; when empty, `git` names the changed files.
+    /// The files, directories, and wildcards to compare; when empty, `git` names the changed
+    /// files.
     pub paths: &'a [String],
     pub root: &'a ScanRoot<'a>,
+}
+
+/// Run `git`, or say that it could not be started.
+fn run_git(arguments: &[&str], directory: &Path) -> Result<host::GitOutput, Failure> {
+    host::git(arguments, directory)
+        .map_err(|error| Failure::Analysis(format!("could not run {GIT}: {error}")))
+}
+
+/// Refuse a base revision that cannot be compared with.
+///
+/// decision: the revision is checked once, before any file is read. Without the check a
+/// misspelled revision, a directory outside a repository, and a file that is new all look the
+/// same to `git show`, and every named file would be reported as new: a comparison that can
+/// never fail.
+/// invariant: a revision that starts with `-` is refused before `git` sees it, where it would
+/// be read as an option. No revision is spelled that way.
+fn verify_base(base_ref: &str, directory: &Path) -> Result<(), Failure> {
+    if base_ref.starts_with(OPTION_MARK) {
+        return Err(Failure::Usage(format!(
+            "--base-ref must name a revision, not an option: {base_ref}"
+        )));
+    }
+    let commit = format!("{base_ref}^{{commit}}");
+    let output = run_git(&["rev-parse", "--verify", "--quiet", &commit], directory)?;
+    if output.success {
+        return Ok(());
+    }
+    // Passing on what git said is best effort; the failure below is reported either way.
+    let _ = io::stderr().write_all(&output.stderr);
+    Err(Failure::Analysis(format!(
+        "cannot compare with {base_ref}: {GIT} finds no such commit from this directory"
+    )))
 }
 
 /// The paths changed between the merge base of `base_ref` and `HEAD`, without deleted files.
@@ -35,19 +68,21 @@ pub struct Comparison<'a> {
 /// (`--relative`), so a run inside a subdirectory of the repository compares that subdirectory,
 /// as a scan there covers it. Without the flag `git` names paths from the repository's root,
 /// which do not resolve from a subdirectory.
+/// invariant: the paths are read as `git` ends them with NUL (`-z`), byte for byte. Without the
+/// flag `git` quotes a name that is not ASCII, and the quoted name is no file.
 /// invariant: a failing `git` fails the run. What it wrote to standard error is passed on, and
-/// the failure names the command, as the reference's does.
+/// the failure names the command.
 fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failure> {
     let range = format!("{base_ref}...HEAD");
     let arguments = [
         "diff",
         "--name-only",
+        "-z",
         "--relative",
         "--diff-filter=d",
         range.as_str(),
     ];
-    let output = host::git(&arguments, directory)
-        .map_err(|error| Failure::Analysis(format!("could not run {GIT}: {error}")))?;
+    let output = run_git(&arguments, directory)?;
     if !output.success {
         // Passing on what git said is best effort; the failure below is reported either way.
         let _ = io::stderr().write_all(&output.stderr);
@@ -58,9 +93,8 @@ fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failur
         )));
     }
     Ok(String::from_utf8_lossy(&output.stdout)
-        .split('\n')
-        .map(js_trim)
-        .filter(|line| !line.is_empty())
+        .split(NUL)
+        .filter(|path| !path.is_empty())
         .map(str::to_owned)
         .collect())
 }
@@ -69,32 +103,32 @@ fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failur
 /// is read from the repository's root.
 const FROM_WORKING_DIRECTORY: &str = "./";
 
-/// A file as a comparison knows it: the path it was named by and where that is on disk.
-struct Candidate<'a> {
-    named: &'a str,
-    path: &'a Path,
+/// A file that takes part in a comparison: the path it is reported under, from the comparison's
+/// directory, and where it is on disk.
+struct Candidate {
+    reported: String,
+    path: PathBuf,
 }
 
-/// A file's content at a revision, or `None` when `git` cannot show it there.
+/// A file's content at the base revision, or `None` when the revision has no such file.
 ///
-/// invariant: the file is looked up by its path from `directory`, whatever the spelling it was
-/// named by and wherever `directory` is in the repository.
+/// invariant: the file is looked up by its path from `directory`, wherever `directory` is in
+/// the repository.
+/// invariant: the revision is known to exist (`verify_base`), so a `git show` that fails means
+/// the file is not in it.
 /// decision: a missing base version is the normal case of an added or renamed file, so git's
 /// own complaint is discarded and one line says how the file is treated.
-fn read_at(base_ref: &str, file: &Candidate, directory: &Path) -> Option<Vec<u8>> {
-    let file_path = file.named;
-    let from_directory = paths::slash_separated(&paths::relative(directory, file.path));
+fn read_at(base_ref: &str, file: &Candidate, directory: &Path) -> Result<Option<Vec<u8>>, Failure> {
+    let from_directory = paths::slash_separated(&paths::relative(directory, &file.path));
     let object = format!("{base_ref}:{FROM_WORKING_DIRECTORY}{from_directory}");
-    let shown = host::git(&["show", &object], directory)
-        .ok()
-        .filter(|output| output.success && output.stdout.len() <= LARGEST_GIT_OUTPUT)
-        .map(|output| output.stdout);
-    if shown.is_none() {
+    let output = run_git(&["show", &object], directory)?;
+    if !output.success {
         eprintln!(
-            "energy-state-cli: could not read {file_path} at {base_ref} (new file or rename) — treating as new"
+            "energy-state-cli: could not read {} at {base_ref} (new file or rename) — treating as new",
+            file.reported
         );
     }
-    shown
+    Ok(output.success.then_some(output.stdout))
 }
 
 fn score_of(file_path: &str, violations: &[Violation]) -> FileScore {
@@ -104,19 +138,41 @@ fn score_of(file_path: &str, violations: &[Violation]) -> FileScore {
     }
 }
 
-/// The absolute path of a candidate that takes part: a supported file that exists and is not
-/// ignored.
-fn participant(file_path: &str, root: &ScanRoot) -> Option<PathBuf> {
-    let path = paths::resolve(root.directory, file_path);
-    (is_supported(file_path) && path.exists() && !root.ignores(&path)).then_some(path)
+/// The files a comparison covers, each under its path from the comparison's directory.
+///
+/// invariant: named paths are read as a scan reads them: a directory stands for the supported
+/// files beneath it, a wildcard for those it matches, and the files are distinct and in report
+/// order however they were named. Without named paths the files are those `git` lists as
+/// changed, in its order, that are supported, exist, and are not ignored.
+fn candidates(comparison: &Comparison) -> Result<Vec<Candidate>, Failure> {
+    let root = comparison.root;
+    if comparison.paths.is_empty() {
+        return Ok(changed_files(comparison.base_ref, root.directory)?
+            .into_iter()
+            .filter(|file_path| is_supported(file_path))
+            .map(|file_path| Candidate {
+                path: paths::resolve(root.directory, &file_path),
+                reported: file_path,
+            })
+            .filter(|file| file.path.exists() && !root.ignores(&file.path))
+            .collect());
+    }
+    let files = scan::supported_files(comparison.paths, root)
+        .map_err(|error| Failure::Analysis(format!("{error}")))?;
+    Ok(files
+        .into_iter()
+        .map(|path| Candidate {
+            reported: paths::relative(root.directory, &path),
+            path,
+        })
+        .collect())
 }
 
-/// Compare each changed file's score with its score at the base revision, in the order the
-/// files are named.
+/// Compare each file's score with its score at the base revision.
 ///
-/// invariant: a file is reported under the path it was named by, and analyzed at both revisions
-/// with the options of its project (`project`) and under its path from that project's root. The
-/// project is read from the working tree, not from the base revision.
+/// invariant: a file is analyzed at both revisions with the options of its project (`project`)
+/// and under its path from that project's root. The project is read from the working tree, not
+/// from the base revision.
 /// invariant: the first file that cannot be analyzed fails the run; no partial comparison is
 /// returned.
 pub fn compare(
@@ -124,35 +180,24 @@ pub fn compare(
     projects: &mut Projects,
 ) -> Result<Vec<DiffEntry>, Failure> {
     let directory = comparison.root.directory;
-    let candidates = if comparison.paths.is_empty() {
-        changed_files(comparison.base_ref, directory)?
-    } else {
-        comparison.paths.to_vec()
-    };
+    verify_base(comparison.base_ref, directory)?;
     let (mut bases, mut heads) = (Vec::new(), Vec::new());
-    for file_path in &candidates {
-        let Some(path) = participant(file_path, comparison.root) else {
-            continue;
-        };
-        let project = projects.of(&path).map_err(Failure::Usage)?;
-        if project.ignores(&path) {
+    for file in candidates(comparison)? {
+        let project = projects.of(&file.path).map_err(Failure::Usage)?;
+        if project.ignores(&file.path) {
             continue;
         }
-        let reported = project.name_of(&path);
         let names = FileNames {
-            given: file_path,
-            reported: &reported,
+            given: &file.reported,
+            reported: &project.name_of(&file.path),
         };
-        let head = read_and_analyze(names, &path, &project.options).map_err(Failure::Analysis)?;
-        heads.push(score_of(file_path, &head));
-        let candidate = Candidate {
-            named: file_path,
-            path: &path,
-        };
-        if let Some(source) = read_at(comparison.base_ref, &candidate, directory) {
+        let head =
+            read_and_analyze(names, &file.path, &project.options).map_err(Failure::Analysis)?;
+        heads.push(score_of(&file.reported, &head));
+        if let Some(source) = read_at(comparison.base_ref, &file, directory)? {
             let base =
                 analyze_named(names, &source, &project.options).map_err(Failure::Analysis)?;
-            bases.push(score_of(file_path, &base));
+            bases.push(score_of(&file.reported, &base));
         }
     }
     Ok(diff_entries(&bases, &heads))
@@ -237,10 +282,12 @@ mod tests {
             .collect())
     }
 
+    /// Each entry as its path and status. The path is spelled with `/`, so an expectation holds
+    /// on every platform; a report spells it with the platform's separator.
     fn names(entries: Vec<(String, Status)>) -> Vec<String> {
         entries
             .into_iter()
-            .map(|(file_path, status)| format!("{file_path} {status:?}"))
+            .map(|(file_path, status)| format!("{} {status:?}", paths::slash_separated(&file_path)))
             .collect()
     }
 
@@ -259,18 +306,81 @@ mod tests {
     }
 
     #[test]
-    fn named_paths_replace_the_changed_files_and_keep_their_spelling_and_order() {
+    fn named_paths_replace_the_changed_files_and_are_reported_as_a_scan_reports_them() {
         let directory = repository("diff-named");
         let found = names(
             compared(
                 &directory,
                 "main",
-                &["./worse.py", "added.py", "missing.py"],
+                &["./worse.py", "added.py", "worse.py", "missing.py"],
                 &[],
             )
             .unwrap(),
         );
-        assert_eq!(found, ["./worse.py Worsened(0)", "added.py New"]);
+        assert_eq!(found, ["added.py New", "worse.py Worsened(0)"]);
+    }
+
+    #[test]
+    fn a_named_directory_or_wildcard_stands_for_its_supported_files() {
+        let directory = repository_with_package("diff-named-directory");
+        let whole = ["pkg/added.py New", "pkg/worse.py Worsened(0)"];
+        assert_eq!(
+            names(compared(&directory, "main", &["pkg"], &[]).unwrap()),
+            whole
+        );
+        assert_eq!(
+            names(compared(&directory, "main", &["pkg/*.py"], &[]).unwrap()),
+            whole
+        );
+        assert_eq!(
+            names(compared(&directory, "main", &["**/w*.py"], &[]).unwrap()),
+            ["pkg/worse.py Worsened(0)"]
+        );
+    }
+
+    #[test]
+    fn a_changed_file_is_found_under_a_name_git_would_quote() {
+        let directory = scratch_directory("diff-quoted-names");
+        git(&directory, &["init", "-q", "-b", "main"]);
+        for name in ["café.py", " lead.py", "two words.py"] {
+            write(&directory.join(name), FLAT);
+        }
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        for name in ["café.py", " lead.py", "two words.py"] {
+            write(&directory.join(name), DEEP);
+        }
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+
+        let found = names(compared(&directory, "main", &[], &[]).unwrap());
+        assert_eq!(
+            found,
+            [
+                " lead.py Worsened(0)",
+                "café.py Worsened(0)",
+                "two words.py Worsened(0)"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_base_version_of_any_size_is_compared() {
+        let directory = scratch_directory("diff-large-base");
+        let large = format!("{FLAT}# {}\n", "x".repeat(1_100_000));
+        assert!(large.len() > 1024 * 1024);
+        git(&directory, &["init", "-q", "-b", "main"]);
+        write(&directory.join("large.py"), &large);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        write(&directory.join("large.py"), DEEP);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+
+        let found = names(compared(&directory, "main", &[], &[]).unwrap());
+        assert_eq!(found, ["large.py Worsened(0)"]);
     }
 
     /// `repository` with a `pkg` directory holding the same kind of changes.
@@ -313,17 +423,55 @@ mod tests {
         assert_eq!(found, ["added.py New", "better.py Improved(4)"]);
     }
 
+    /// The problem a comparison fails with.
+    fn failure(directory: &Path, base_ref: &str, paths: &[&str]) -> Failure {
+        compared(directory, base_ref, paths, &[]).expect_err("expected a failed run")
+    }
+
     #[test]
-    fn an_unknown_base_ref_fails_the_run_and_names_the_command() {
+    fn an_unknown_base_ref_fails_the_run_with_and_without_named_paths() {
         let directory = repository("diff-unknown-ref");
-        let Err(Failure::Analysis(problem)) = compared(&directory, "nosuch", &[], &[]) else {
-            panic!("expected a failed run");
+        for paths in [&[][..], &["worse.py"][..]] {
+            let Failure::Analysis(problem) = failure(&directory, "nosuch", paths) else {
+                panic!("expected a failed analysis");
+            };
+            assert_eq!(
+                problem,
+                "cannot compare with nosuch: git finds no such commit from this directory"
+            );
+        }
+    }
+
+    #[test]
+    fn a_directory_outside_a_repository_fails_the_run() {
+        let directory = scratch_directory("diff-no-repository");
+        write(&directory.join("a.py"), FLAT);
+        // A repository above the scratch directory must not answer for it.
+        let ceiling = directory.parent().unwrap().to_owned();
+        let output = Command::new(GIT)
+            .args(["rev-parse", "--git-dir"])
+            .current_dir(&directory)
+            .env("GIT_CEILING_DIRECTORIES", &ceiling)
+            .output()
+            .unwrap();
+        if output.status.success() {
+            return;
+        }
+        assert!(matches!(
+            failure(&directory, "HEAD", &["a.py"]),
+            Failure::Analysis(_)
+        ));
+    }
+
+    #[test]
+    fn a_base_ref_spelled_as_an_option_is_refused_before_git_runs() {
+        let directory = repository("diff-option-ref");
+        let Failure::Usage(problem) = failure(&directory, "-p", &["worse.py"]) else {
+            panic!("expected a usage error");
         };
-        assert!(
-            problem.starts_with(
-                "Error: Command failed: git diff --name-only --relative --diff-filter=d nosuch...HEAD\n"
-            ),
-            "{problem}"
+        assert_eq!(
+            problem,
+            "--base-ref must name a revision, not an option: -p"
         );
     }
 }

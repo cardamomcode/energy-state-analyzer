@@ -91,6 +91,10 @@ check unsupported-file $fixtures python/notes.txt python/nesting.py
 check diff-two-files $fixtures --base-ref HEAD ./python/cognitive_rules.py rust/adapter.rs
 check diff-json $fixtures --base-ref HEAD ./python/cognitive_rules.py --report json
 check diff-unknown-ref $fixtures --base-ref no-such-ref
+check diff-unknown-ref-named $fixtures --base-ref no-such-ref python/nesting.py
+check diff-option-ref $fixtures --base-ref -p python/nesting.py
+check diff-directory $fixtures --base-ref HEAD python/coherence --report md
+check diff-wildcard $fixtures --base-ref HEAD 'rust/magic_*.rs' ./rust/magic_string.rs
 check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'
 check scan-wildcard-md $scans 'ignored-directories/**/*.py' --report md
 
