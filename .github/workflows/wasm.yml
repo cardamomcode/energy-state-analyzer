@@ -46,7 +46,7 @@ jobs:
 
       # The grammars' C code is the slow part and changes only with a pin in Cargo.lock.
       - name: Restore the cargo cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
