@@ -120,5 +120,30 @@ let tests =
                 "no patterns ignore nothing",
                 fun _ -> assertThat (ignored [] "src/card.stories.tsx") (isEqualTo false)
             )
+            test (
+                "ignore text drops comments, blank lines, and trailing slashes",
+                fun _ ->
+                    assertThat
+                        (parseIgnorePatterns "# comment\n\n  src/test/fixtures/  \r\ngenerated\n*.generated.ts\n")
+                        (isEqualTo (Ok [ "src/test/fixtures"; "generated"; "*.generated.ts" ]))
+            )
+            test (
+                "every line that can never exclude a file is an error with its number",
+                fun _ ->
+                    assertThat
+                        (parseIgnorePatterns
+                            "generated\n!keep.py\n/gen\n./secret.py\n\nsub/*.generated.py\nsrc\\gen\ndocs  # the manual\n")
+                        (isEqualTo (
+                            Error
+                                [
+                                    "line 2: a pattern cannot be negated with !: !keep.py"
+                                    "line 3: a pattern is a path from this file's directory and starts with neither / nor ./: /gen"
+                                    "line 4: a pattern is a path from this file's directory and starts with neither / nor ./: ./secret.py"
+                                    "line 6: a pattern with * names one file or directory and holds no /: sub/*.generated.py"
+                                    "line 7: a pattern separates directories with /: src\\gen"
+                                    "line 8: a comment has a line of its own: docs  # the manual"
+                                ]
+                        ))
+            )
         ]
     )

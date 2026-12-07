@@ -2,7 +2,8 @@
 //
 // Root-local ignore patterns control which files hosts include. Blank and hash-comment lines are
 // discarded; literal paths and basename star patterns use the small matcher below rather than full
-// gitignore semantics. Scan.fs and the editor Analysis.fs consume the same rules, with an explicit editor
+// gitignore semantics. A line in a form the matcher does not read is an error, with the same wording
+// as the command line (`crates/esa-cli/src/ignore.rs`), so one file is read the same way by both. Scan.fs and the editor Analysis.fs consume the same rules, with an explicit editor
 // fixture override at its boundary.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
@@ -23,21 +24,68 @@ type IgnorePattern = IgnorePattern of string
 /// Root-local filename containing scan and editor exclusion patterns.
 let esaignoreFileName = ".esaignore"
 
-/// Read `.esaignore` patterns from the project root into a list.
+/// The forms this matcher does not read, each with what to say about it. The first that a pattern has
+/// is the one reported.
+///
+/// decision: such a line is an error and not a pattern that matches nothing. It is written to exclude
+/// something, and a host that reads on would analyze what it was meant to leave out without saying so.
+/// Each is a form a `.gitignore` reads and this matcher does not.
+/// invariant: the forms, their order, and their wording are those of the command line.
+let private unreadableForms: ((string -> bool) * string) list =
+    [
+        (fun pattern -> pattern.StartsWith("!", System.StringComparison.Ordinal)), "a pattern cannot be negated with !"
+        (fun pattern ->
+            pattern.StartsWith("/", System.StringComparison.Ordinal)
+            || pattern.StartsWith("./", System.StringComparison.Ordinal)),
+        "a pattern is a path from this file's directory and starts with neither / nor ./"
+        (fun pattern -> pattern.Contains " #"), "a comment has a line of its own"
+        (fun pattern -> pattern.Contains "\\"), "a pattern separates directories with /"
+        (fun pattern -> pattern.Contains "*" && pattern.Contains "/"),
+        "a pattern with * names one file or directory and holds no /"
+    ]
+
+/// Why a line can never exclude a file, or None when it is a pattern this matcher reads.
+let private problemWith (pattern: string) =
+    unreadableForms
+    |> List.tryFind (fun (hasForm, _) -> hasForm pattern)
+    |> Option.map snd
+
+/// The patterns of ignore-file text: one per line, without blank lines, `#` comment lines, or trailing
+/// slashes. Otherwise every line that can never exclude a file, each with its number and the reason.
+let parseIgnorePatterns (text: string) : Result<string list, string list> =
+    let lines =
+        text.Split('\n')
+        |> Array.toList
+        |> List.mapi (fun index line -> index + 1, line.Trim())
+        |> List.filter (fun (_, line) -> line <> "" && not (line.StartsWith("#", System.StringComparison.Ordinal)))
+        |> List.map (fun (number, line) -> number, line.TrimEnd('/'))
+
+    let problems =
+        lines
+        |> List.choose (fun (number, pattern) ->
+            problemWith pattern
+            |> Option.map (fun problem -> "line " + string<int> number + ": " + problem + ": " + pattern))
+
+    if problems.IsEmpty then
+        Ok(lines |> List.map snd)
+    else
+        Error problems
+
+/// Read `.esaignore` patterns from the project root into a list; none when the file does not exist.
 ///
 /// decision: deliberately supports only literal paths and single-segment basename globs; matching
 /// scan's intentionally small glob surface avoids silently claiming full gitignore semantics.
-let loadIgnorePatterns (rootDir: string) : string list =
+/// invariant: a file that holds a line that can never exclude a file is an error that names the file.
+let loadIgnorePatterns (rootDir: string) : Result<string list, string> =
     let ignorePath = joinPath (Path rootDir) (Path esaignoreFileName)
 
     if not (existsSync ignorePath) then
-        []
+        Ok []
     else
-        (readFileSync ignorePath (Encoding "utf8")).Split('\n')
-        |> Array.map _.Trim()
-        |> Array.filter (fun line -> line <> "" && not (line.StartsWith("#", System.StringComparison.Ordinal)))
-        |> Array.map (fun line -> line.TrimEnd('/'))
-        |> Array.toList
+        let (Path shown) = ignorePath
+
+        parseIgnorePatterns (readFileSync ignorePath (Encoding "utf8"))
+        |> Result.mapError (fun problems -> "Invalid " + shown + ": " + String.concat "; " problems)
 
 /// Match a slash-containing pattern against a relative path or its descendants; a single segment matches
 /// any complete path segment.

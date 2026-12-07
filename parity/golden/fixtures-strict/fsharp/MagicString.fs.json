@@ -176,8 +176,8 @@
       "hotspots": []
     },
     {
-      "line": 46,
-      "column": 4,
+      "line": 45,
+      "column": 61,
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"leftward\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
@@ -290,7 +290,7 @@
       "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
       "hotspots": [
         {
-          "line": 46,
+          "line": 45,
           "weight": 1
         }
       ]
@@ -398,7 +398,7 @@
       "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
       "hotspots": [
         {
-          "line": 46,
+          "line": 45,
           "weight": 1
         }
       ]

@@ -16,12 +16,10 @@ let flaggedMagicNumbers (price: float) =
 let cleanNegativeValue (flag: bool) = if flag then -1 else 1
 
 // flagged — magic number written in another radix
-let flaggedOtherRadix (flags: int) =
-    (flags &&& 0xFF) + 0o17 + 0b101
+let flaggedOtherRadix (flags: int) = (flags &&& 0xFF) + 0o17 + 0b101
 
 // flagged — magic number with a type suffix, reported once with its suffix
-let flaggedSuffixed (count: int64) (ratio: float32) =
-    float32 (count + 10L) * ratio * 2.5f
+let flaggedSuffixed (count: int64) (ratio: float32) = float32 (count + 10L) * ratio * 2.5f
 
 // clean — a suffixed number on the allowlist
 let cleanSuffixedCommonValue (count: int64) = count + 1L

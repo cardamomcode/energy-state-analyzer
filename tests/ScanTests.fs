@@ -34,15 +34,51 @@ let private workspaceWithPackage () =
     writeTextFile (joinPath root (Path "tool.py")) "x = 1\n"
     root, app
 
+/// The files of a scan of `root`, each with its project, or the reason the scan was refused.
+let private scanned (Path rootDir as root) =
+    resolveSupportedFiles [ rootDir ] rootDir |> Result.bind (withProjects root)
+
+/// The files of a scan that is expected to succeed.
+let private resolved root = scanned root |> Result.defaultValue []
+
 /// Pin how a workspace export pairs scanned files with their projects.
 let private projectTests =
     [
+        test (
+            "an .esaignore with a line the matcher does not read refuses the scan, at either level",
+            fun _ ->
+                let (Path rootDir as root), (Path appDir as app) = workspaceWithPackage ()
+                writeTextFile (joinPath app (Path ".esaignore")) "!generated\n"
+
+                assertThat
+                    (scanned root)
+                    (isEqualTo (
+                        Error(
+                            "Invalid "
+                            + appDir
+                            + "/.esaignore: line 1: a pattern cannot be negated with !: !generated"
+                        )
+                    ))
+
+                writeTextFile (joinPath app (Path ".esaignore")) "generated\n"
+                writeTextFile (joinPath root (Path ".esaignore")) "src/*.py\n"
+
+                assertThat
+                    (scanned root)
+                    (isEqualTo (
+                        Error(
+                            "Invalid "
+                            + rootDir
+                            + "/.esaignore: line 1: a pattern with * names one file or directory and holds no /: src/*.py"
+                        )
+                    ))
+        )
         test (
             "pairs each scanned file with its nearest project",
             fun _ ->
                 let (Path rootDir as root), app = workspaceWithPackage ()
 
-                let files = resolveSupportedFiles [ rootDir ] rootDir |> withProjects root
+                let files = resolved root
 
                 assertThat
                     (files |> List.map (fun file -> relativePath root file.File, file.Project))
@@ -59,7 +95,7 @@ let private projectTests =
                 let (Path rootDir as root), app = workspaceWithPackage ()
                 writeTextFile (joinPath app (Path ".esaignore")) "generated/\n"
 
-                let files = resolveSupportedFiles [ rootDir ] rootDir |> withProjects root
+                let files = resolved root
 
                 assertThat
                     (files |> List.map (fun file -> relativePath root file.File))
@@ -71,7 +107,7 @@ let private projectTests =
                 let (Path rootDir as root), _ = workspaceWithPackage ()
                 writeTextFile (joinPath root (Path ".esaignore")) "packages/app/generated/\n"
 
-                let files = resolveSupportedFiles [ rootDir ] rootDir |> withProjects root
+                let files = resolved root
 
                 assertThat
                     (files |> List.map (fun file -> relativePath root file.File))
@@ -87,7 +123,9 @@ let tests =
             test (
                 "keeps compound glob suffixes exact",
                 fun _ ->
-                    let resolved = resolveSupportedFiles [ "tests/scan-fixtures/**/*.hpp.in" ] (cwd ())
+                    let resolved =
+                        resolveSupportedFiles [ "tests/scan-fixtures/**/*.hpp.in" ] (cwd ())
+                        |> Result.defaultValue []
 
                     let (Path file) = List.head resolved
 
@@ -99,6 +137,7 @@ let tests =
                 fun _ ->
                     let resolved =
                         resolveSupportedFiles [ "tests/scan-fixtures/ignored-directories" ] (cwd ())
+                        |> Result.defaultValue []
 
                     let paths = resolved |> List.map (fun (Path path) -> path)
 
