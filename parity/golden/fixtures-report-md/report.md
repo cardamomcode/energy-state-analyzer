@@ -91,12 +91,12 @@
 | fsharp/FlagArgument.fs | 3 | 0 | 0 | 3 |
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
-| fsharp/MagicNumber.fs | 9 | 0 | 0 | 9 |
-| fsharp/MagicString.fs | 21 | 0 | 4 | 5 |
+| fsharp/MagicNumber.fs | 10 | 0 | 0 | 10 |
+| fsharp/MagicString.fs | 26 | 0 | 5 | 6 |
 | fsharp/MatchFallback.fs | 1 | 0 | 0 | 1 |
-| fsharp/MatchOpportunity.fs | 9 | 0 | 0 | 9 |
+| fsharp/MatchOpportunity.fs | 12 | 0 | 0 | 12 |
 | fsharp/Nesting.fs | 45 | 2 | 5 | 7 |
-| fsharp/OpaqueBoolean.fs | 3 | 0 | 0 | 3 |
+| fsharp/OpaqueBoolean.fs | 6 | 0 | 0 | 6 |
 | fsharp/ParameterCount.fs | 93 | 1 | 21 | 0 |
 | fsharp/ParseDontValidate.fs | 55 | 0 | 10 | 15 |
 | fsharp/PrimitiveObsession.fs | 30 | 0 | 4 | 14 |
@@ -295,4 +295,4 @@
 | typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
 | typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 6798** (164 high, 758 medium, 2290 low)
+**Total score: 6810** (164 high, 759 medium, 2298 low)

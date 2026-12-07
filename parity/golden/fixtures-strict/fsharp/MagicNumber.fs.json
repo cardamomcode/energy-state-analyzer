@@ -1,16 +1,16 @@
 {
   "filePath": "fsharp/MagicNumber.fs",
-  "score": 49,
+  "score": 54,
   "counts": {
-    "low": 9,
-    "medium": 10,
+    "low": 10,
+    "medium": 11,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
-    "magic": 8,
-    "parameters": 6,
+    "magic": 9,
+    "parameters": 7,
     "primitive-obsession": 1
   },
   "violations": [
@@ -64,6 +64,14 @@
     },
     {
       "line": 26,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
       "column": 0,
       "type": "parameters",
       "severity": "medium",
@@ -132,6 +140,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 2.5f. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0.25. Consider extracting to a named constant.",
       "hotspots": []
     },
     {

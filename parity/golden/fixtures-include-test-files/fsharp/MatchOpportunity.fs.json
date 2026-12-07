@@ -1,19 +1,27 @@
 {
   "filePath": "fsharp/MatchOpportunity.fs",
-  "score": 9,
+  "score": 12,
   "counts": {
-    "low": 9,
+    "low": 12,
     "medium": 0,
     "high": 0
   },
   "byType": {
-    "magic": 7,
-    "match-opportunity": 1,
-    "primitive-obsession": 1
+    "magic": 8,
+    "match-opportunity": 2,
+    "primitive-obsession": 2
   },
   "violations": [
     {
       "line": 11,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
       "column": 7,
       "type": "primitive-obsession",
       "severity": "low",
@@ -29,11 +37,19 @@
       "hotspots": []
     },
     {
+      "line": 25,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
       "line": 11,
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"open\" is compared/keyed against directly 3 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -41,7 +57,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 3 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -49,7 +65,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 3 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -79,6 +95,14 @@
     {
       "line": 20,
       "column": 34,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 33,
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 3. Consider extracting to a named constant.",

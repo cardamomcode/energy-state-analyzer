@@ -10,6 +10,7 @@ use crate::traversal::children;
 
 pub const APPLICATION: &str = "application_expression";
 pub const TUPLE: &str = "tuple_expression";
+pub const PAREN_EXPRESSION: &str = "paren_expression";
 
 /// Whether a node is an argument of an application and not its callee, which is the first
 /// child.
@@ -22,8 +23,22 @@ pub fn is_boolean_literal(node: Node, _parsed: &ParsedSource) -> bool {
     node.kind() == CONST && matches!(children(node).as_slice(), [only] if only.kind() == "bool")
 }
 
+/// Whether a tuple is the argument of an application, with or without parentheses around it:
+/// `f (a, b)` puts a parenthesis node between the two.
+fn is_tuple_argument(tuple: Node) -> bool {
+    let mut current = tuple;
+    while let Some(parent) = current.parent() {
+        match parent.kind() {
+            PAREN_EXPRESSION => current = parent,
+            APPLICATION => return is_argument_of(parent, current),
+            _ => return false,
+        }
+    }
+    false
+}
+
 /// Whether a node is passed by position: the argument of an application, or an element of a
-/// tuple that is in an application.
+/// tuple that is the argument of one.
 ///
 /// invariant: a named argument's value sits one level deeper, inside an infix expression, and
 /// never counts.
@@ -33,9 +48,7 @@ pub fn is_positional_call_argument(node: Node) -> bool {
     };
     match parent.kind() {
         APPLICATION => is_argument_of(parent, node),
-        TUPLE => parent
-            .parent()
-            .is_some_and(|owner| owner.kind() == APPLICATION),
+        TUPLE => is_tuple_argument(parent),
         _ => false,
     }
 }
@@ -67,6 +80,25 @@ pub fn is_sole_call_argument(node: Node) -> bool {
 mod tests {
     use super::super::tests::{CALLS, lines};
     use crate::detectors::opaque_boolean::opaque_boolean;
+
+    #[test]
+    fn a_boolean_in_a_tuple_argument_is_opaque_with_or_without_parentheses() {
+        assert_eq!(
+            lines(opaque_boolean, "let g x =\n    setup (5, false)\n"),
+            [1]
+        );
+        assert_eq!(
+            lines(opaque_boolean, "let g x =\n    setup ((5, false))\n"),
+            [1]
+        );
+        assert_eq!(
+            lines(
+                opaque_boolean,
+                "let g x =\n    let pair = (5, false)\n    pair\n"
+            ),
+            Vec::<usize>::new()
+        );
+    }
 
     #[test]
     fn a_boolean_is_opaque_only_among_other_curried_arguments() {

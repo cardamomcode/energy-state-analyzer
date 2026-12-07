@@ -1,19 +1,19 @@
 {
   "filePath": "fsharp/MatchOpportunity.fs",
-  "score": 89,
+  "score": 117,
   "counts": {
-    "low": 9,
-    "medium": 11,
-    "high": 4
+    "low": 12,
+    "medium": 15,
+    "high": 5
   },
   "byType": {
-    "cognitive": 3,
-    "complexity": 3,
-    "magic": 7,
-    "match-opportunity": 1,
-    "nesting": 6,
-    "parameters": 3,
-    "primitive-obsession": 1
+    "cognitive": 4,
+    "complexity": 4,
+    "magic": 8,
+    "match-opportunity": 2,
+    "nesting": 8,
+    "parameters": 4,
+    "primitive-obsession": 2
   },
   "violations": [
     {
@@ -25,7 +25,23 @@
       "hotspots": []
     },
     {
+      "line": 25,
+      "column": 7,
+      "type": "primitive-obsession",
+      "severity": "low",
+      "message": "Stringly-typed control flow: 'status' is compared against 3 distinct string literals (closed, open, pending). Consider an Enum or Literal type to catch typos and get exhaustiveness checking.",
+      "hotspots": []
+    },
+    {
       "line": 11,
+      "column": 4,
+      "type": "match-opportunity",
+      "severity": "low",
+      "message": "This 3-way if/elif chain all branch on 'status'. Consider a match/switch statement for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
       "column": 4,
       "type": "match-opportunity",
       "severity": "low",
@@ -57,11 +73,19 @@
       "hotspots": []
     },
     {
+      "line": 24,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
       "line": 11,
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"open\" is compared/keyed against directly 3 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -69,7 +93,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 3 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -77,7 +101,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 3 time(s). Consider extracting to a named constant or enum.",
       "hotspots": []
     },
     {
@@ -107,6 +131,14 @@
     {
       "line": 20,
       "column": 34,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 33,
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 3. Consider extracting to a named constant.",
@@ -188,6 +220,31 @@
       ]
     },
     {
+      "line": 24,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 25,
+          "weight": 1
+        },
+        {
+          "line": 26,
+          "weight": 1
+        },
+        {
+          "line": 27,
+          "weight": 1
+        },
+        {
+          "line": 28,
+          "weight": 1
+        }
+      ]
+    },
+    {
       "line": 3,
       "column": 0,
       "type": "complexity",
@@ -251,6 +308,27 @@
       ]
     },
     {
+      "line": 24,
+      "column": 0,
+      "type": "complexity",
+      "severity": "high",
+      "message": "High cyclomatic complexity: 4. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 25,
+          "weight": 1
+        },
+        {
+          "line": 26,
+          "weight": 2
+        },
+        {
+          "line": 27,
+          "weight": 2
+        }
+      ]
+    },
+    {
       "line": 5,
       "column": 4,
       "type": "nesting",
@@ -292,6 +370,22 @@
     },
     {
       "line": 20,
+      "column": 4,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 4,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
       "column": 4,
       "type": "nesting",
       "severity": "medium",

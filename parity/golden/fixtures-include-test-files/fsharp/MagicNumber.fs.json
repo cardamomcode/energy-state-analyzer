@@ -1,13 +1,13 @@
 {
   "filePath": "fsharp/MagicNumber.fs",
-  "score": 9,
+  "score": 10,
   "counts": {
-    "low": 9,
+    "low": 10,
     "medium": 0,
     "high": 0
   },
   "byType": {
-    "magic": 8,
+    "magic": 9,
     "primitive-obsession": 1
   },
   "violations": [
@@ -81,6 +81,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 2.5f. Consider extracting to a named constant.",
+      "hotspots": []
+    },
+    {
+      "line": 30,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 0.25. Consider extracting to a named constant.",
       "hotspots": []
     }
   ]

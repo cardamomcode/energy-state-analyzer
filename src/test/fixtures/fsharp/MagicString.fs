@@ -41,3 +41,7 @@ let flaggedTripleQuoted (mode: string) (other: string) =
 // clean — not flagged by magic string; an interpolated string is a template
 let cleanInterpolated (mode: string) (other: string) =
     mode = $"templated" || other = $"templated"
+
+// flagged — magic string: a literal on the left of a comparison is compared like one on the right
+let flaggedLiteralOnTheLeft (mode: string) (other: string) =
+    "leftward" = mode || "leftward" = other
