@@ -15,10 +15,6 @@ use crate::violation::{Rule, Severity, Violation};
 
 /// Return type spellings that mean "no value".
 const NO_VALUE_TYPES: [&str; 5] = ["None", "unit", "Unit", "void", "undefined"];
-/// Spellings of a null literal across the supported languages.
-const NULL_LITERALS: [&str; 4] = ["null", "None", "nil", "nullptr"];
-/// Operators that compare with a null literal.
-const NULL_EQUALITY_OPERATORS: [&str; 4] = ["==", "===", "is", "="];
 
 /// One parameter: its name, and its type annotation when it has one.
 struct Parameter {
@@ -71,8 +67,8 @@ fn rejects_null(document: &Document, name: &str, condition: Node) -> bool {
             .any(|part| spellings.contains(&document.parsed.text_of(*part).as_str()))
     };
     parts.iter().any(|part| refers_to(document, *part, name))
-        && has_text_in(&NULL_LITERALS)
-        && has_text_in(&NULL_EQUALITY_OPERATORS)
+        && has_text_in(document.language.null_literals)
+        && has_text_in(document.language.null_equality_operators)
 }
 
 /// Whether the function's success result discards what the guard established about `parameter`.
@@ -265,6 +261,17 @@ mod tests {
     fn rejecting_none_and_returning_the_value_is_narrowing_not_a_leak() {
         let source = "def check(value: int) -> int:\n    if value is None:\n        raise ValueError()\n    return value\n";
         assert!(reported(source).is_empty());
+    }
+
+    #[test]
+    fn only_the_null_literal_and_operators_of_the_language_reject_null() {
+        let equals_none = "def check(value: int) -> int:\n    if value == None:\n        raise ValueError()\n    return value\n";
+        assert!(reported(equals_none).is_empty());
+        // `null` is a name in Python and `!=` rejects nothing: the check is discarded in both.
+        let a_name = "def check(value: int) -> int:\n    if value == null:\n        raise ValueError()\n    return value\n";
+        let differs = "def check(value: int) -> int:\n    if value is not None:\n        raise ValueError()\n    return value\n";
+        assert_eq!(outcomes(a_name), ["returned unchanged"]);
+        assert_eq!(outcomes(differs), ["returned unchanged"]);
     }
 
     #[test]
