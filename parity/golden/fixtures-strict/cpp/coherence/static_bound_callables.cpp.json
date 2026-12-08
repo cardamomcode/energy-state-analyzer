@@ -15,7 +15,7 @@
       "column": 56,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
       "hotspots": []
     },
     {
@@ -23,7 +23,7 @@
       "column": 68,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
       "hotspots": []
     },
     {
@@ -31,7 +31,7 @@
       "column": 60,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
       "hotspots": []
     }
   ]

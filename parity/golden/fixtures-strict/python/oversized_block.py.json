@@ -93,7 +93,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -101,7 +101,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -109,7 +109,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -117,7 +117,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -125,7 +125,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -133,7 +133,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -141,7 +141,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -149,7 +149,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -157,7 +157,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -165,7 +165,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -173,7 +173,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -181,7 +181,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -189,7 +189,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -197,7 +197,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -205,7 +205,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {

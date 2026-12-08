@@ -13,9 +13,10 @@ pub fn parameter_count(document: &Document) -> Vec<Violation> {
     let rule = MeasuredRule {
         rule: Rule::Parameters,
         thresholds: document.options.parameter_count,
-        message: |count| {
+        message: |count, language| {
             format!(
-                "Parameter explosion: {count} parameters. Consider using objects or builder pattern."
+                "Parameter explosion: {count} parameters. {}",
+                language.parameter_grouping
             )
         },
     };
@@ -35,7 +36,9 @@ pub fn parameter_count(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::{Reported, python_findings};
+    use crate::detectors::test_support::{
+        Reported, python_findings, rust_findings, typescript_findings,
+    };
     use crate::options::{Options, Thresholds};
     use crate::violation::Severity;
 
@@ -54,9 +57,34 @@ mod tests {
         );
         assert_eq!(
             found[0].message,
-            "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+            "Parameter explosion: 6 parameters. Group related parameters into a frozen dataclass, or split the function."
         );
         assert!(found[0].hotspots.is_empty());
+    }
+
+    #[test]
+    fn the_advice_names_the_grouping_construct_of_the_files_language() {
+        let advice = |found: Vec<Reported>| found[0].message.clone();
+        let options = Options::default();
+
+        assert!(
+            advice(rust_findings(
+                parameter_count,
+                "fn f(a: i32, b: i32, c: i32, d: i32, e: i32, g: i32) {}\n",
+                &options
+            ))
+            .ends_with(
+                "into a struct, with a builder when fields are optional, or split the function."
+            )
+        );
+        assert!(
+            advice(typescript_findings(
+                parameter_count,
+                "function f(a, b, c, d, e, g) {}\n",
+                &options
+            ))
+            .contains("into an interface")
+        );
     }
 
     #[test]

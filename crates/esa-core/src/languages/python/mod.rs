@@ -64,6 +64,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     boolean_type_names: &["bool"],
     negation_prefixes: &["not"],
     built_in_value_types: &["str", "bytes", "int", "float", "bool", "object"],
+    parameter_grouping: "Group related parameters into a frozen dataclass, or split the function.",
     null_literals: &["None"],
     null_equality_operators: &["==", "is"],
     import_brings_members_into_scope: false,

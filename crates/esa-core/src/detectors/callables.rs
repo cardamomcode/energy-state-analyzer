@@ -6,7 +6,7 @@
 use esa_grammars::Node;
 
 use crate::analyze::Document;
-use crate::languages::{CallableRole, CallableView, FunctionHead};
+use crate::languages::{CallableRole, CallableView, FunctionHead, LanguageAdapter};
 use crate::options::Thresholds;
 use crate::traversal::{Step, walk};
 use crate::violation::{Hotspot, Rule, Severity, Violation};
@@ -97,8 +97,8 @@ pub struct Measure {
 pub struct MeasuredRule {
     pub rule: Rule,
     pub thresholds: Thresholds,
-    /// The finding's message for a reported measure.
-    pub message: fn(i64) -> String,
+    /// The finding's message for a reported measure, in the document's language.
+    pub message: fn(i64, &LanguageAdapter) -> String,
 }
 
 /// The finding for a measure that exceeds the rule's medium threshold, located at the start of
@@ -115,7 +115,7 @@ pub fn finding_above(
             rule.rule,
             Severity::high_over(measure.value, rule.thresholds.high),
             document.parsed.start_of(anchor),
-            (rule.message)(measure.value),
+            (rule.message)(measure.value, document.language),
         )
         .with_measure(measure.value)
     })

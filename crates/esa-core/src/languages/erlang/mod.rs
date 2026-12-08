@@ -59,6 +59,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     boolean_type_names: &["boolean"],
     negation_prefixes: &["not"],
     built_in_value_types: &["string", "binary", "integer", "float", "number", "boolean"],
+    parameter_grouping: "Group related parameters into a record or a map, or split the function.",
     null_literals: &[],
     null_equality_operators: &[],
     import_brings_members_into_scope: false,

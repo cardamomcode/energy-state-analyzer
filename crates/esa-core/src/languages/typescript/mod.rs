@@ -94,6 +94,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         "undefined",
         "null",
     ],
+    parameter_grouping: "Group related parameters into an interface passed as one object parameter, or split the function.",
     null_literals: &["null"],
     null_equality_operators: &["==", "==="],
     import_brings_members_into_scope: false,

@@ -189,7 +189,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -197,7 +197,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -205,7 +205,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -213,7 +213,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -221,7 +221,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -229,7 +229,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -237,7 +237,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -245,7 +245,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -253,7 +253,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -261,7 +261,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -269,7 +269,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -277,7 +277,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -285,7 +285,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -293,7 +293,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -301,7 +301,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 4 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {

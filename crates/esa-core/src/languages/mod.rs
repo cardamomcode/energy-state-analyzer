@@ -242,6 +242,11 @@ pub struct LanguageAdapter {
     /// The names of the types every program uses, which say nothing about the domain a function
     /// works on: its strings, numbers, and flags, as the language spells them.
     pub built_in_value_types: &'static [&'static str],
+    /// What the parameter-count finding tells the reader to do, as one sentence in the language's
+    /// own vocabulary: the type that groups related parameters, and splitting the function.
+    /// decision: the advice names one construct per language, not the generic "object", because an
+    /// agent acts on the finding as written and a language has an idiomatic grouping to reach for.
+    pub parameter_grouping: &'static str,
     /// How the language spells a null literal; empty where it has none.
     pub null_literals: &'static [&'static str],
     /// The operators that test a value for being equal to a null literal, spelled as the grammar's

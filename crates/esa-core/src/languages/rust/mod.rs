@@ -54,6 +54,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "String", "str", "char", "i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32",
         "u64", "u128", "usize", "f32", "f64", "bool",
     ],
+    parameter_grouping: "Group related parameters into a struct, with a builder when fields are optional, or split the function.",
     null_literals: &["None"],
     null_equality_operators: &["=="],
     import_brings_members_into_scope: false,

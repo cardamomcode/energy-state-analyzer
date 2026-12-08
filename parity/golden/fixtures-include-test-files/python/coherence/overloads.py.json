@@ -15,7 +15,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -23,7 +23,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 7 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 7 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {
@@ -31,7 +31,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 8 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 8 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     }
   ]

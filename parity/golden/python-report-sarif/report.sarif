@@ -137,7 +137,7 @@
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
-            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 6 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -161,7 +161,7 @@
           "ruleId": "ESA007",
           "level": "error",
           "message": {
-            "text": "Parameter explosion: 9 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 9 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -185,7 +185,7 @@
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
-            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 6 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -8001,7 +8001,7 @@
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
-            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 6 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -8025,7 +8025,7 @@
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
-            "text": "Parameter explosion: 7 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 7 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -8049,7 +8049,7 @@
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
-            "text": "Parameter explosion: 8 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 8 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -14186,7 +14186,7 @@
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
-            "text": "Parameter explosion: 6 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 6 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
@@ -14210,7 +14210,7 @@
           "ruleId": "ESA007",
           "level": "error",
           "message": {
-            "text": "Parameter explosion: 9 parameters. Consider using objects or builder pattern."
+            "text": "Parameter explosion: 9 parameters. Group related parameters into a frozen dataclass, or split the function."
           },
           "locations": [
             {
