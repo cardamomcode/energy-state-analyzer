@@ -241,10 +241,10 @@ fn utf16_order(left: &Path, right: &Path) -> Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::scratch_directory;
+    use crate::test_support::{Scratch, scratch_directory};
 
     /// A fresh directory under the build's temporary directory holding the given files.
-    fn tree(name: &str, files: &[&str]) -> PathBuf {
+    fn tree(name: &str, files: &[&str]) -> Scratch {
         let directory = scratch_directory(name);
         for file in files {
             let path = directory.join(file);
