@@ -7,13 +7,13 @@
 use std::cmp::Ordering;
 use std::fs;
 use std::io;
-use std::path::{MAIN_SEPARATOR, MAIN_SEPARATOR_STR, Path, PathBuf};
+use std::path::{MAIN_SEPARATOR_STR, Path, PathBuf};
 
 use esa_core::Grammar;
 
 use crate::NAME;
 use crate::ignore::{NamePattern, WILDCARD, is_ignored};
-use crate::paths::{relative, resolve, slash_separated};
+use crate::paths::{components, relative, resolve, slash_separated};
 
 /// Directory names never walked into: dependencies, build output, caches, and environments.
 ///
@@ -47,7 +47,6 @@ const PRUNED_NAMES: [&str; 24] = [
 ];
 
 /// A separator accepted in a wildcard on every platform.
-const SLASH: char = '/';
 const CURRENT_DIRECTORY: &str = ".";
 
 /// The component that stands for any number of directories, none included.
@@ -79,7 +78,10 @@ impl Glob {
     /// Whether a slash-separated path, relative to the directory the glob is applied in,
     /// matches from its first component to its last.
     fn matches(&self, path: &str) -> bool {
-        let names: Vec<String> = path.split(SLASH).map(str::to_lowercase).collect();
+        let names: Vec<String> = components(path)
+            .into_iter()
+            .map(str::to_lowercase)
+            .collect();
         matches_from(&self.components, &names)
     }
 }
@@ -159,7 +161,7 @@ impl ScanRoot<'_> {
     /// invariant: a directory that does not exist, or that the ignore patterns exclude, yields
     /// nothing. What the walk prunes (`node_modules`, `target`) is not matched either.
     fn expand_wildcard(&self, pattern: &str, files: &mut Vec<PathBuf>) -> Result<(), String> {
-        let components: Vec<&str> = pattern.split([MAIN_SEPARATOR, SLASH]).collect();
+        let components = components(pattern);
         let literal = components
             .iter()
             .position(|component| is_wildcard(component))

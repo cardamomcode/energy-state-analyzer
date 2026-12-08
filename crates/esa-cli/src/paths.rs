@@ -11,6 +11,7 @@
 use std::path::{Component, MAIN_SEPARATOR, MAIN_SEPARATOR_STR, Path, PathBuf};
 
 const SLASH: &str = "/";
+const SLASH_CHAR: char = '/';
 
 /// `input` made absolute against `base` and normalized: no `.`, and each `..` removes the
 /// component before it. The file system is not consulted, so symbolic links are not followed.
@@ -59,6 +60,11 @@ pub fn relative(from: &Path, to: &Path) -> String {
         .iter()
         .map(|part| part.as_os_str().to_string_lossy().into_owned());
     up.chain(down).collect::<Vec<_>>().join(MAIN_SEPARATOR_STR)
+}
+
+/// The components of a path or pattern, split at `/` and at the platform's separator.
+pub fn components(path: &str) -> Vec<&str> {
+    path.split([MAIN_SEPARATOR, SLASH_CHAR]).collect()
 }
 
 /// A path's text with the platform's separator replaced by `/`, the separator ignore patterns

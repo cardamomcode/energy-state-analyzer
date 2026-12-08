@@ -303,6 +303,15 @@ pub struct Options {
     pub coherence: CoherenceOptions,
 }
 
+impl Options {
+    /// Sets whether the rules that skip test files look at them too.
+    pub fn include_test_files(&mut self, included: bool) {
+        self.magic_number.include_test_files = included;
+        self.magic_string.include_test_files = included;
+        self.opaque_boolean.include_test_files = included;
+    }
+}
+
 impl Default for Options {
     /// The built-in defaults, the same values the reference documents in `docs/configuration.md`.
     fn default() -> Self {

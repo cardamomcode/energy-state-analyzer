@@ -112,9 +112,7 @@ fn options_of(request: &Value) -> Result<Options, String> {
         Some(Value::Bool(include)) => *include,
         Some(_) => return Err(format!("{INCLUDE_TEST_FILES_KEY} must be true or false")),
     };
-    options.magic_number.include_test_files = include_test_files;
-    options.magic_string.include_test_files = include_test_files;
-    options.opaque_boolean.include_test_files = include_test_files;
+    options.include_test_files(include_test_files);
 
     let mut rules_off = std::collections::BTreeSet::new();
     for switch in disabled_of(request)? {

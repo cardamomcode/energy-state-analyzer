@@ -136,9 +136,7 @@ fn with_flags(request: &Request, mut options: Options) -> Options {
     options.cyclomatic = request.cyclomatic.over(options.cyclomatic);
     options.cognitive = request.cognitive.over(options.cognitive);
     options.parameter_count = request.parameter_count.over(options.parameter_count);
-    options.magic_number.include_test_files = request.include_test_files;
-    options.magic_string.include_test_files = request.include_test_files;
-    options.opaque_boolean.include_test_files = request.include_test_files;
+    options.include_test_files(request.include_test_files);
     options
 }
 
