@@ -199,6 +199,7 @@ fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
                     ImportBinding {
                         imported_name: name.clone(),
                         local_name: name,
+                        supplier: None,
                     }
                 })
                 .collect();

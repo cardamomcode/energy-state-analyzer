@@ -39,6 +39,17 @@ pub enum ImportKind {
 pub struct ImportBinding {
     pub imported_name: String,
     pub local_name: String,
+    /// The module that supplies the name when it is not the import's source: a Rust use tree
+    /// that reaches the name through a nested path (`b::X` from `a`) names `a::b`. `None` means
+    /// the source.
+    pub supplier: Option<String>,
+}
+
+impl ImportBinding {
+    /// The module that supplies the name, given the source of the import that binds it.
+    pub fn supplying_module<'a>(&'a self, source: &'a str) -> &'a str {
+        self.supplier.as_deref().unwrap_or(source)
+    }
 }
 
 /// One import as written: where it draws from, what kind it is, and the names it binds.

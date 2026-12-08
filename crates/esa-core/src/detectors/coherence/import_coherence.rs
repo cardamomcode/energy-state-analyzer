@@ -8,7 +8,7 @@ use std::cmp::Reverse;
 use super::collection::ImportSite;
 use super::{count, finding};
 use crate::analyze::Document;
-use crate::languages::{ImportBinding, ImportInfo, ImportKind};
+use crate::languages::{ImportInfo, ImportKind};
 use crate::options::CoherenceOptions;
 use crate::text::sort_by_utf16;
 use crate::violation::{Severity, Violation};
@@ -17,8 +17,6 @@ use crate::violation::{Severity, Violation};
 const HIGH_SEVERITY_MULTIPLE: i64 = 2;
 /// Parent modules named in a breadth message.
 const MAX_FAMILIES_SHOWN: usize = 3;
-/// The separator of a nested member path in a Rust use tree.
-const PATH_SEPARATOR: &str = "::";
 /// Characters that separate the parts of an import source.
 const SOURCE_SEPARATORS: [char; 3] = ['.', '/', ':'];
 
@@ -47,20 +45,6 @@ fn most_frequent<T: PartialEq>(
     frequent.into_iter().next()
 }
 
-/// The module that supplies an imported member.
-///
-/// decision: a Rust use tree records a nested member with its path (`b::X` from `a`), so the
-/// supplying module is the source extended by that path. A plain name comes from the source.
-fn supplying_module(source: &str, binding: &ImportBinding) -> String {
-    match binding.imported_name.rfind(PATH_SEPARATOR) {
-        Some(separator) => format!(
-            "{source}{PATH_SEPARATOR}{}",
-            &binding.imported_name[..separator]
-        ),
-        None => source.to_owned(),
-    }
-}
-
 /// The module supplying the most distinct member names, with that number, when it reaches the
 /// threshold.
 ///
@@ -74,7 +58,7 @@ fn widest_member_fan_out(imports: &[&ImportInfo], threshold: i64) -> Option<(Str
     {
         for binding in &import.bindings {
             let member = (
-                supplying_module(&import.source, binding),
+                binding.supplying_module(&import.source).to_owned(),
                 binding.imported_name.as_str(),
             );
             if !members.contains(&member) {
@@ -98,7 +82,7 @@ fn member_fan_out_finding(
         site.info
             .bindings
             .iter()
-            .any(|binding| supplying_module(&site.info.source, binding) == source)
+            .any(|binding| binding.supplying_module(&site.info.source) == source)
     };
     let severity = if names >= HIGH_SEVERITY_MULTIPLE * threshold {
         Severity::High
@@ -288,6 +272,7 @@ pub fn check(document: &Document, sites: &[&ImportSite]) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::languages::structure::ImportBinding;
 
     #[test]
     fn a_parent_is_what_precedes_the_last_separator() {
@@ -320,6 +305,8 @@ mod tests {
         let binding = |name: &str| ImportBinding {
             imported_name: name.to_owned(),
             local_name: name.to_owned(),
+            // `b::Z` from `a` is supplied by `a::b`, as a Rust use tree records it.
+            supplier: name.rsplit_once("::").map(|(path, _)| format!("a::{path}")),
         };
         let members = |source: &str, names: &[&str]| ImportInfo {
             kind: ImportKind::Members,
