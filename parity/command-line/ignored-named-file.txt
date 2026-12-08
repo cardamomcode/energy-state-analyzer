@@ -31,7 +31,7 @@ energy-state-analyzer: generated/api.py is excluded by .esaignore and is not ana
           "column": 12,
           "type": "nesting",
           "severity": "high",
-          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
           "hotspots": []
         }
       ]
