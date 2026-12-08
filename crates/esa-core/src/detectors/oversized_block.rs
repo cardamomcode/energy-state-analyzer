@@ -40,6 +40,9 @@ enum Construct {
     /// What a conditional without an alternative runs.
     Condition,
     Loop,
+    /// The `else` of a loop, or of a `try`, which runs when the loop was not left early or the
+    /// protected body did not fail.
+    Else,
     /// The protected body of a `try`.
     Protected,
     Handler,
@@ -206,6 +209,16 @@ fn blocks_of<'tree>(
     if has_kind(node, language.kinds.if_statement) {
         return branches_of(document, node, scan);
     }
+    if is_else_of_loop_or_try(language, node) {
+        return loop_body(language, node)
+            .map(|body| Block {
+                construct: Construct::Else,
+                anchor: node,
+                body: vec![body],
+            })
+            .into_iter()
+            .collect();
+    }
     if language.loop_kinds.contains(&node.kind()) {
         return loop_body(language, node)
             .map(|body| Block {
@@ -230,6 +243,20 @@ fn blocks_of<'tree>(
             .collect();
     }
     boundary_blocks(document, node)
+}
+
+/// Whether a node is the `else` of a loop or of a `try`: a clause kind the conditional shares,
+/// under something that is not a conditional.
+///
+/// decision: it is a block of its own. It is as long as the work written in it, and nothing
+/// else measures it: the loop's body and the protected body stop before it.
+fn is_else_of_loop_or_try(language: &LanguageAdapter, node: Node) -> bool {
+    let under_loop = || {
+        node.parent()
+            .is_some_and(|parent| language.loop_kinds.contains(&parent.kind()))
+    };
+    has_kind(node, language.kinds.else_clause)
+        && ((language.is_try_else_clause)(node) || under_loop())
 }
 
 /// A conditional has branches to compare when it has at least this many.
@@ -303,6 +330,10 @@ fn wording(language: &LanguageAdapter, construct: Construct) -> (String, &'stati
         Construct::Loop => (
             "the body of this loop".to_owned(),
             "Move the work of one round into a named function, so that the loop shows what it goes over and the work has a name.",
+        ),
+        Construct::Else => (
+            "the else of this loop or try".to_owned(),
+            "Move its work into a named function, so that the loop or the handlers can be read next to what follows them.",
         ),
         Construct::Protected => (
             "this protected block".to_owned(),
@@ -736,8 +767,16 @@ mod tests {
             .len()
         };
 
+        let arrow_in_test_file = crate::detectors::test_support::typescript_findings_in(
+            "a.test.ts",
+            oversized_block,
+            arrow,
+            &every_branch(),
+        );
+
         assert_eq!(in_test_file(source), 1);
         assert_eq!(sizes(typescript_findings, arrow), [(0, 2)]);
+        assert_eq!(arrow_in_test_file.len(), 0);
     }
 
     #[test]
@@ -753,5 +792,46 @@ mod tests {
         let source = "function f(x: number) {\n    if (x) {\n        run(() => {\n            g();\n            h();\n        });\n        k();\n    } else {\n        k();\n    }\n}\n";
 
         assert_eq!(sizes(typescript_findings, source), [(1, 2), (2, 2)]);
+    }
+
+    #[test]
+    fn a_formatter_adding_braces_around_a_body_does_not_change_its_size() {
+        let braced = "function f(xs: number[]) {\n    for (const x of xs) {\n        switch (x) {\n            case 1: {\n                a();\n                b();\n                c();\n            }\n            break;\n            default:\n                d();\n        }\n    }\n}\n";
+        let bare = "function f(xs: number[]) {\n    for (const x of xs) {\n        switch (x) {\n            case 1:\n                a();\n                b();\n                c();\n                break;\n            default:\n                d();\n        }\n    }\n}\n";
+        let wrapped = "function f(xs: number[]) {\n    for (const x of xs) {\n        if (x) {\n            {\n                a();\n                b();\n                c();\n            }\n        } else {\n            d();\n        }\n    }\n}\n";
+        let plain = "function f(xs: number[]) {\n    for (const x of xs) {\n        if (x) {\n            a();\n            b();\n            c();\n        } else {\n            d();\n        }\n    }\n}\n";
+
+        assert_eq!(
+            sizes(typescript_findings, braced),
+            sizes(typescript_findings, bare)
+        );
+        assert_eq!(
+            sizes(typescript_findings, wrapped),
+            sizes(typescript_findings, plain)
+        );
+    }
+
+    #[test]
+    fn a_body_without_a_block_is_a_step_of_its_own() {
+        let braceless = "function f(xs: number[]) {\n    if (g()) {\n        for (const x of xs) a(x);\n        for (const x of xs) b(x);\n        while (g()) c();\n    } else {\n        d();\n    }\n}\n";
+        let braced = "function f(xs: number[]) {\n    if (g()) {\n        for (const x of xs) { a(x); }\n        for (const x of xs) { b(x); }\n        while (g()) { c(); }\n    } else {\n        d();\n    }\n}\n";
+        let sequence = "let f xs =\n    if g () then\n        for x in xs do\n            a x\n            b x\n    else\n        ()\n";
+        let protected = "let f x =\n    if g () then\n        try\n            a 1\n            b 1\n        with _ ->\n            a 2\n            b 2\n    else\n        ()\n";
+
+        assert_eq!(
+            sizes(typescript_findings, braceless),
+            sizes(typescript_findings, braced)
+        );
+        assert_eq!(sizes(fsharp_findings, sequence), [(1, 3)]);
+        assert_eq!(sizes(fsharp_findings, protected), [(1, 5)]);
+    }
+
+    #[test]
+    fn the_else_of_a_loop_and_of_a_try_is_a_block() {
+        let looped = "def f(xs):\n    for x in xs:\n        a(x)\n    else:\n        b()\n        c()\n        d()\n";
+        let tried = "def f():\n    try:\n        a()\n    except Failure:\n        b()\n    else:\n        c()\n        d()\n        e()\n";
+
+        assert_eq!(sizes(python_findings, looped), [(3, 3)]);
+        assert_eq!(sizes(python_findings, tried), [(5, 3)]);
     }
 }

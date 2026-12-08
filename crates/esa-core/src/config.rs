@@ -381,8 +381,6 @@ mod tests {
         }
     }
 
-    /// invariant: a key the schema accepts is a key the readers read. A key added to `ROOT` and
-    /// to no reader would be accepted in a project's file and change nothing, without a word.
     #[test]
     fn the_oversized_block_section_sets_its_three_thresholds_over_the_defaults() {
         let options =
@@ -399,6 +397,8 @@ mod tests {
         );
     }
 
+    /// invariant: a key the schema accepts is a key the readers read. A key added to `ROOT` and
+    /// to no reader would be accepted in a project's file and change nothing, without a word.
     #[test]
     fn every_value_the_schema_accepts_changes_the_options() {
         let unread: Vec<String> = leaves("", &ROOT)

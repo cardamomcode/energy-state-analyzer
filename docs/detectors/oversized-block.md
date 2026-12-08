@@ -5,6 +5,7 @@ ESA019 flags a nested block that holds too much work of its own. A block is one 
 - an arm of a `match`, `switch`, `when`, or Erlang `case`
 - a branch of an `if`, with or without an alternative
 - the body of a loop
+- the `else` of a loop or of a Python `try`
 - the protected body of a `try`
 - a handler (`except`, `catch`, an F# handler rule)
 - a cleanup body (`finally`, Erlang `after`)
@@ -117,7 +118,8 @@ What changes for a project that used the old rules:
   `oversizedRecoveryBlock.enabled` are gone. Use `oversizedBlock.enabled`.
 - The three names are no longer accepted by `--only` and `--disable`.
 - An existing `esa-ignore: error-shadowing`, `recovery-dominance`, or `oversized-recovery-block`
-  comment keeps working: each name suppresses `oversized-block`.
+  comment keeps working: each name suppresses `oversized-block`. Where the new rule has no
+  finding, such a comment is reported as an unused `esa-ignore`; remove it.
 - The ids ESA013, ESA016, and ESA017 are retired and are not given to another rule.
 
 ## Configuration
@@ -129,6 +131,9 @@ Set the thresholds in [`.esaconfig.json`](../configuration.md):
   "oversizedBlock": { "lowThreshold": 10, "mediumThreshold": 15, "highThreshold": 25 }
 }
 ```
+
+A key left out keeps its default, so raise all three together: a `lowThreshold` above the default
+`mediumThreshold` of 15 leaves no low tier.
 
 A block is reported when it has more steps than `lowThreshold`, at medium energy above
 `mediumThreshold`, and at high energy above `highThreshold`. A low finding is a hint: the CLI's

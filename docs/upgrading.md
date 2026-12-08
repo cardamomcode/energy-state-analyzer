@@ -37,7 +37,9 @@ ids are retired and are not given to another rule.
 ### What keeps working
 
 An `esa-ignore: error-shadowing`, `recovery-dominance`, or `oversized-recovery-block` comment still
-marks a deliberate exception: each name suppresses `oversized-block`.
+marks a deliberate exception: each name suppresses `oversized-block`. Where the new rule has no
+finding, the comment suppresses nothing and is reported as an unused `esa-ignore`; a small function
+that was mostly `try` is such a case. Remove those comments.
 
 ## Upgrading to 1.0
 

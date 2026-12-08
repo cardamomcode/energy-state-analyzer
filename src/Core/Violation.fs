@@ -35,7 +35,8 @@ type ViolationType =
     | MatchOpportunity
     | LogicalControlFlow
     | OpaqueBoolean
-    // A match arm, if/else branch, or anonymous function that holds too many steps of its own.
+    // A match arm, branch, loop body, try body, handler, cleanup body, or anonymous function that
+    // holds too many steps of its own.
     | OversizedBlock
     | Suppression
     | ParseDontValidate
@@ -126,7 +127,7 @@ let violationRuleName =
     | Suppression -> "Suppression"
     | SyntaxError -> "SyntaxError"
 
-/// Display error-boundary rule names while preserving their public wire identities.
+/// Display the oversized block rule's title while preserving its public wire identity.
 let violationDisplayName kind =
     match kind with
     | OversizedBlock -> "Oversized Block"

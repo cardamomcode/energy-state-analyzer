@@ -37,8 +37,8 @@ pub struct Detector {
 /// The detectors in the order their findings appear in a result.
 ///
 /// invariant: this order is part of the report contract: primitive obsession,
-/// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
-/// shadowing, oversized block, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
+/// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion,
+/// oversized block, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting. A new detector is placed where its findings should appear among these.
 pub const DETECTORS: [Detector; 14] = [
     Detector {

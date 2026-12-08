@@ -9,9 +9,9 @@ use esa_grammars::Node;
 
 use super::cyclomatic::is_flat;
 use crate::analyze::Document;
-use crate::languages::branch_syntax::chain_branches;
+use crate::languages::branch_syntax::{chain_branches, loop_body};
 use crate::languages::{Arm, CognitiveStructure, LanguageAdapter};
-use crate::traversal::{Step, has_kind, named_children, walk};
+use crate::traversal::{Step, has_kind, is_comment, named_children, walk};
 
 /// Whether a node is a callable of its own: a function definition or an anonymous function.
 pub fn is_callable(document: &Document, node: Node) -> bool {
@@ -28,13 +28,47 @@ pub fn is_block(language: &LanguageAdapter, node: Node) -> bool {
 
 /// Whether the steps of a body are counted where its block is walked: the body is one block, or
 /// its nodes are the children of one.
+///
+/// invariant: a comment or a `break` beside a block is not a second node. `case 1: { … } break;`
+/// and `case 1: { … }` are the same body, so that the braces a formatter adds do not change
+/// what the arm counts as.
 fn is_counted_as_block(language: &LanguageAdapter, body: &[Node]) -> bool {
-    body.first().is_some_and(|first| {
-        (body.len() == 1 && is_block(language, *first))
+    let significant: Vec<&Node> = body
+        .iter()
+        .filter(|node| {
+            !is_comment(**node) && !language.arm_syntax.terminators.contains(&node.kind())
+        })
+        .collect();
+    significant.first().is_some_and(|first| {
+        (significant.len() == 1 && is_block(language, **first))
             || first
                 .parent()
                 .is_some_and(|parent| is_block(language, parent))
     })
+}
+
+/// The steps a body adds where it is not a block: its nodes, less the links of a chain they sit
+/// in.
+///
+/// invariant: the links of a chain are counted as the walk reaches them, and a body of the
+/// nodes of a chain, as `a; b` is in F#, lists each node the chain holds. Each link holding
+/// nodes of the body is taken off, so that `a; b` is the one step it begins with and its link.
+fn steps_of_bare_body(language: &LanguageAdapter, body: &[Node]) -> usize {
+    if body.is_empty() || is_counted_as_block(language, body) {
+        return 0;
+    }
+    let steps = language.arm_syntax.unwrapped(body.to_vec());
+    let links: HashSet<usize> = steps
+        .iter()
+        .filter_map(|step| step.parent())
+        .filter(|parent| language.arm_syntax.chains.contains(&parent.kind()))
+        .map(|parent| parent.id())
+        .collect();
+    if steps.is_empty() {
+        0
+    } else {
+        steps.len().saturating_sub(links.len()).max(1)
+    }
 }
 
 /// What counting the steps inside one step remembers between nodes.
@@ -95,17 +129,46 @@ fn steps_of_arms<'tree>(
     total
 }
 
+/// The steps of a block's own statements, and the blocks that wrap them as their only content,
+/// which are silent: they are read as what they hold.
+///
+/// invariant: `{ { a(); b() } }` has the steps of `{ a(); b() }`, as a wrapper around one thing
+/// is read as that thing. The inner block is not walked again.
+fn steps_of_block(document: &Document, block: Node, counted: &mut Counted) -> usize {
+    let language = document.language;
+    let mut current = block;
+    loop {
+        let items = named_children(current);
+        let significant: Vec<Node> = items
+            .iter()
+            .copied()
+            .filter(|node| {
+                !is_comment(*node) && !language.arm_syntax.terminators.contains(&node.kind())
+            })
+            .collect();
+        match significant[..] {
+            [only] if is_block(language, only) => {
+                counted.silent.insert(only.id());
+                current = only;
+            }
+            _ => return language.arm_syntax.unwrapped(items).len(),
+        }
+    }
+}
+
 /// The steps the bodies nested in one node add, when the node has bodies.
 ///
 /// invariant: a body that is a block adds nothing where its construct is visited. Its steps
 /// are counted when the walk reaches the block, so that no step is counted twice.
+/// invariant: a body that is not a block is one step, however it is written: `for (x of xs)
+/// f(x)` has the body `f(x)` and a branch has the same steps with or without braces.
 fn steps_of_bodies(document: &Document, node: Node, counted: &mut Counted) -> usize {
     let language = document.language;
     if is_block(language, node) {
         return if counted.silent.contains(&node.id()) {
             0
         } else {
-            language.arm_syntax.unwrapped(named_children(node)).len()
+            steps_of_block(document, node, counted)
         };
     }
     if let Some(dispatch) = (language.dispatch)(node, document.parsed) {
@@ -118,6 +181,15 @@ fn steps_of_bodies(document: &Document, node: Node, counted: &mut Counted) -> us
             .into_iter()
             .filter(|branch| !is_block(language, *branch))
             .count();
+    }
+    if language.loop_kinds.contains(&node.kind()) {
+        return loop_body(language, node).map_or(0, |body| steps_of_bare_body(language, &[body]));
+    }
+    if let Some(region) = (language.error_handling_region)(node) {
+        return std::iter::once(&region.protected_items)
+            .chain(region.recovery_bodies.iter().map(|body| &body.items))
+            .map(|items| steps_of_bare_body(language, items))
+            .sum();
     }
     0
 }

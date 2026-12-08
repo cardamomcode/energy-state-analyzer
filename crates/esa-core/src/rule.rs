@@ -238,8 +238,8 @@ impl Rule {
         self.published().type_name
     }
 
-    /// The rule's name as shown to a reader. The error-boundary rules have a title that differs
-    /// from their public name.
+    /// The rule's name as shown to a reader. Oversized block has a title that differs from its
+    /// public name.
     pub fn display_name(self) -> &'static str {
         match self {
             Self::OversizedBlock => "Oversized Block",

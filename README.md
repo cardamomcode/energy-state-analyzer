@@ -162,10 +162,10 @@ To exclude files/folders (e.g. test fixtures, generated code) from both the exte
   multi-clause function's complexity and parameter count are reported per clause. Type-based
   parameter checks are not implemented for Erlang. Parse-don't-validate recognizes local
   `case`/`if` validators with an explicit rejecting clause, but not validation spread across
-  function clauses. Error-boundary scoring currently skips `try ... of` because its success
-  clauses need a separate work count.
+  function clauses. The oversized-block rule skips `try ... of` because its success clauses
+  continue the protected work.
 - Rust analysis is syntax-only. It recognizes functions, closures, typed parameters, `use`
   imports, and branch expressions, including `match`. Macro-expanded code and type resolution
   are outside the parser. Rust `Result`/`Option` validation and error propagation do not yet
-  participate in the parse-don't-validate or error-boundary rules.
+  participate in the parse-don't-validate rule.
 - Several detectors have per-language gaps beyond the above, see the "Known limitations" section of the relevant [detector doc](docs/detectors/README.md).
