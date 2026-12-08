@@ -100,8 +100,9 @@ fn finding(document: &Document, literal: Node) -> Option<Violation> {
             Severity::Low,
             document.parsed.start_of(literal),
             format!(
-                "Magic number: {}. Consider extracting to a named constant.",
-                document.parsed.text_of(literal)
+                "Magic number: {}. Consider extracting to {}.",
+                document.parsed.text_of(literal),
+                language.constant_advice
             ),
         )
     })
@@ -169,7 +170,7 @@ mod tests {
         );
         assert_eq!(
             found[0].message,
-            "Magic number: 42. Consider extracting to a named constant."
+            "Magic number: 42. Consider extracting to a module-level UPPER_CASE constant."
         );
     }
 

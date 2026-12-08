@@ -26,7 +26,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -34,7 +34,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"guard\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"guard\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -42,7 +42,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"by\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"by\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -50,7 +50,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a const item.",
       "hotspots": []
     },
     {

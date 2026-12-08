@@ -40,7 +40,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -48,7 +48,7 @@
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"paused\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"paused\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -56,7 +56,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"analysis\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"analysis\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -64,7 +64,7 @@
       "column": 24,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"draining\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"draining\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -72,7 +72,7 @@
       "column": 32,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"sealed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"sealed\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -80,7 +80,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -88,7 +88,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     }
   ]

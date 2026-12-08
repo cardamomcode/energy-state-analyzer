@@ -225,6 +225,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "C++ has no named arguments, so pass a named constant or a designated field of an aggregate",
     validated_type_advice: "returning a class with a private constructor and a static factory that checks",
+    constant_advice: "a constexpr constant",
     closed_set_advice: "an enum class",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement",

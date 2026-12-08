@@ -215,6 +215,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_sole_call_argument,
     boolean_label_advice: "Name it at the call site with named-argument syntax (name = true)",
     validated_type_advice: "returning a single-case union with a private constructor and a tryCreate function that returns a Result",
+    constant_advice: "a named let binding or a [<Literal>] value",
     closed_set_advice: "a discriminated union",
     branch_chain_name: "if/elif",
     dispatch_advice: "a match expression",

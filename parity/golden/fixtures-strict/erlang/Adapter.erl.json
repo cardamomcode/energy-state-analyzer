@@ -67,7 +67,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "message": "Magic number: 42. Consider extracting to a -define macro.",
       "hotspots": []
     },
     {
@@ -75,7 +75,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a -define macro.",
       "hotspots": []
     },
     {
@@ -83,7 +83,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 20. Consider extracting to a named constant.",
+      "message": "Magic number: 20. Consider extracting to a -define macro.",
       "hotspots": []
     },
     {
@@ -91,7 +91,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 30. Consider extracting to a named constant.",
+      "message": "Magic number: 30. Consider extracting to a -define macro.",
       "hotspots": []
     },
     {
@@ -99,7 +99,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 40. Consider extracting to a named constant.",
+      "message": "Magic number: 40. Consider extracting to a -define macro.",
       "hotspots": []
     },
     {

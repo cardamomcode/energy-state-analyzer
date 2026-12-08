@@ -186,7 +186,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -194,7 +194,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -202,7 +202,7 @@
       "column": 27,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {

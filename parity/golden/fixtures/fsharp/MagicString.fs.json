@@ -56,7 +56,7 @@
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -64,7 +64,7 @@
       "column": 11,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -72,7 +72,7 @@
       "column": 14,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -80,7 +80,7 @@
       "column": 11,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"verbatim\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"verbatim\" is compared/keyed against directly 2 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -88,7 +88,7 @@
       "column": 11,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -96,7 +96,7 @@
       "column": 61,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"leftward\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"leftward\" is compared/keyed against directly 2 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     }
   ]

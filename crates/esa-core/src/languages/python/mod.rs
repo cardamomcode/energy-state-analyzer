@@ -193,6 +193,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Name it at the call site with a keyword argument",
     validated_type_advice: "returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__",
+    constant_advice: "a module-level UPPER_CASE constant",
     closed_set_advice: "an Enum or Literal type",
     branch_chain_name: "if/elif",
     dispatch_advice: "a match statement",

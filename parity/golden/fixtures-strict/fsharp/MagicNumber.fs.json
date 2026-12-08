@@ -83,7 +83,7 @@
       "column": 24,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1.08. Consider extracting to a named constant.",
+      "message": "Magic number: 1.08. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -91,7 +91,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 50.0. Consider extracting to a named constant.",
+      "message": "Magic number: 50.0. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -99,7 +99,7 @@
       "column": 33,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 15.75. Consider extracting to a named constant.",
+      "message": "Magic number: 15.75. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -107,7 +107,7 @@
       "column": 48,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0xFF. Consider extracting to a named constant.",
+      "message": "Magic number: 0xFF. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -115,7 +115,7 @@
       "column": 56,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0o17. Consider extracting to a named constant.",
+      "message": "Magic number: 0o17. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -123,7 +123,7 @@
       "column": 63,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "message": "Magic number: 0b101. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -131,7 +131,7 @@
       "column": 71,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10L. Consider extracting to a named constant.",
+      "message": "Magic number: 10L. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -139,7 +139,7 @@
       "column": 86,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 2.5f. Consider extracting to a named constant.",
+      "message": "Magic number: 2.5f. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {
@@ -147,7 +147,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0.25. Consider extracting to a named constant.",
+      "message": "Magic number: 0.25. Consider extracting to a named let binding or a [<Literal>] value.",
       "hotspots": []
     },
     {

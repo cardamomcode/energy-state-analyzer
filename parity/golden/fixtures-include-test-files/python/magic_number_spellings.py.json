@@ -15,7 +15,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0x2A. Consider extracting to a named constant.",
+      "message": "Magic number: 0x2A. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -23,7 +23,7 @@
       "column": 22,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "message": "Magic number: 0b101. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -31,7 +31,7 @@
       "column": 30,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0o17. Consider extracting to a named constant.",
+      "message": "Magic number: 0o17. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -39,7 +39,7 @@
       "column": 37,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "message": "Magic number: 1_000. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -47,7 +47,7 @@
       "column": 45,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3j. Consider extracting to a named constant.",
+      "message": "Magic number: 3j. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     }
   ]

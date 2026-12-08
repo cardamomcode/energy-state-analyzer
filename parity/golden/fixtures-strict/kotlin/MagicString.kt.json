@@ -155,7 +155,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -163,7 +163,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"retries\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"retries\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -171,7 +171,7 @@
       "column": 8,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -179,7 +179,7 @@
       "column": 74,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -187,7 +187,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -195,7 +195,7 @@
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"tenant\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"tenant\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -203,7 +203,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"tripled\" is compared/keyed against directly 2 time(s). Consider extracting to a const val, or using an enum class or a sealed class where the strings form a fixed set.",
       "hotspots": []
     },
     {

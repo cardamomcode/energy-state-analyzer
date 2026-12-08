@@ -76,7 +76,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -84,7 +84,7 @@
       "column": 23,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -92,7 +92,7 @@
       "column": 27,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -100,7 +100,7 @@
       "column": 23,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -108,7 +108,7 @@
       "column": 27,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -116,7 +116,7 @@
       "column": 31,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -124,7 +124,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "message": "Magic number: 6. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {

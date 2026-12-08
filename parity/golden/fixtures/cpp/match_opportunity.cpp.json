@@ -33,7 +33,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -41,7 +41,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -49,7 +49,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0xFE. Consider extracting to a named constant.",
+      "message": "Magic number: 0xFE. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -57,7 +57,7 @@
       "column": 25,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 42ULL. Consider extracting to a named constant.",
+      "message": "Magic number: 42ULL. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -65,7 +65,7 @@
       "column": 25,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1'000. Consider extracting to a named constant.",
+      "message": "Magic number: 1'000. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -73,7 +73,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -81,7 +81,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -89,7 +89,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1.5. Consider extracting to a named constant.",
+      "message": "Magic number: 1.5. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -97,7 +97,7 @@
       "column": 24,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 2.5. Consider extracting to a named constant.",
+      "message": "Magic number: 2.5. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -105,7 +105,7 @@
       "column": 24,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3e2. Consider extracting to a named constant.",
+      "message": "Magic number: 3e2. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -113,7 +113,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -121,7 +121,7 @@
       "column": 18,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0xFE. Consider extracting to a named constant.",
+      "message": "Magic number: 0xFE. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -129,7 +129,7 @@
       "column": 25,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 42ULL. Consider extracting to a named constant.",
+      "message": "Magic number: 42ULL. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -137,7 +137,7 @@
       "column": 25,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1'000. Consider extracting to a named constant.",
+      "message": "Magic number: 1'000. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -145,7 +145,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     }
   ]

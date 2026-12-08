@@ -60,7 +60,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -68,7 +68,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -76,7 +76,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -84,7 +84,7 @@
       "column": 11,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -92,7 +92,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -100,7 +100,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -108,7 +108,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {

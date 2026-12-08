@@ -414,7 +414,7 @@
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 100. Consider extracting to a named constant.",
+      "message": "Magic number: 100. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {

@@ -59,7 +59,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a -define macro, or using atoms named in a type specification where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -67,7 +67,7 @@
       "column": 36,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"closed\" is compared/keyed against directly 2 time(s). Consider extracting to a -define macro, or using atoms named in a type specification where the strings form a fixed set.",
       "hotspots": []
     },
     {

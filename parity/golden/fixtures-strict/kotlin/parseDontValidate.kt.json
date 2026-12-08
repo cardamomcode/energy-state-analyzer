@@ -422,7 +422,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 100. Consider extracting to a named constant.",
+      "message": "Magic number: 100. Consider extracting to a const val.",
       "hotspots": []
     },
     {
@@ -430,7 +430,7 @@
       "column": 26,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a const val.",
       "hotspots": []
     },
     {

@@ -237,6 +237,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Name it at the call site with an object-literal field",
     validated_type_advice: "returning a branded type made only by a parsing function",
+    constant_advice: "a named const",
     closed_set_advice: "a union of string literals or an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement",

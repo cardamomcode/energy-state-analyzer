@@ -35,6 +35,13 @@ def calculate_price(base, tier):
 TAX_RATE_STANDARD = 1.05   # not flagged: module-level named constant
 ```
 
+## Fix in each language
+
+The finding names the language's own named constant: a module-level `UPPER_CASE` constant in
+Python, a named `const` in TypeScript, a `const val` in Kotlin, a `constexpr` constant in C++, a
+`const` or `static readonly` field in C#, a named `let` binding or `[<Literal>]` in F#, a
+`-define` macro in Erlang, and a `const` item in Rust.
+
 ## Configuration
 
 - `energyStateAnalyzer.magicNumber.enabled` (default `true`)

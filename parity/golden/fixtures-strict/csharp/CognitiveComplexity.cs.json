@@ -60,7 +60,7 @@
       "column": 55,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -68,7 +68,7 @@
       "column": 68,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -76,7 +76,7 @@
       "column": 81,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -84,7 +84,7 @@
       "column": 55,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -92,7 +92,7 @@
       "column": 68,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -100,7 +100,7 @@
       "column": 81,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -108,7 +108,7 @@
       "column": 94,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "message": "Magic number: 6. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {

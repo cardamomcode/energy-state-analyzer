@@ -377,6 +377,9 @@ pub struct LanguageAdapter {
     /// phrase starting with the verb, in the language's own construct. The construct has a
     /// constructor only a parsing function can reach, so the checked property travels with the value.
     pub validated_type_advice: &'static str,
+    /// What the magic-number and magic-string messages advise extracting a literal to: a phrase with
+    /// its article, in the language's own spelling of a named constant. It ends without punctuation.
+    pub constant_advice: &'static str,
     /// How the language types a value that is one of a fixed set, as the stringly-typed message
     /// advises: a phrase with its article.
     pub closed_set_advice: &'static str,
@@ -430,6 +433,17 @@ mod advice_tests {
         for grammar in Grammar::ALL {
             let advice = adapter_for(grammar).validated_type_advice;
             assert!(advice.starts_with("returning "), "{grammar:?}: {advice}");
+        }
+    }
+
+    #[test]
+    fn every_language_words_the_constant_advice_as_a_phrase_with_its_article() {
+        for grammar in Grammar::ALL {
+            let advice = adapter_for(grammar).constant_advice;
+            assert!(
+                advice.starts_with("a ") && !advice.ends_with('.'),
+                "{grammar:?}: {advice}"
+            );
         }
     }
 }

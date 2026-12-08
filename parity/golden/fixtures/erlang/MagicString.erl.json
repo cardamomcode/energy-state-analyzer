@@ -15,7 +15,7 @@
       "column": 8,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"started\" is compared/keyed against directly 2 time(s). Consider extracting to a -define macro, or using atoms named in a type specification where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -23,7 +23,7 @@
       "column": 14,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"archived\" is compared/keyed against directly 2 time(s). Consider extracting to a -define macro, or using atoms named in a type specification where the strings form a fixed set.",
       "hotspots": []
     }
   ]

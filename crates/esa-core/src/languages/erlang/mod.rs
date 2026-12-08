@@ -154,6 +154,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Erlang has no named arguments, so bind it to a named variable or macro",
     validated_type_advice: "returning an opaque type built only by a parsing function",
+    constant_advice: "a -define macro",
     closed_set_advice: "atoms named in a type specification",
     branch_chain_name: "if",
     dispatch_advice: "a case expression",

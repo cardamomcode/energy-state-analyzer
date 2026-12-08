@@ -219,6 +219,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     boolean_label_advice: "Name it at the call site with a named argument (name: true)",
     validated_type_advice: "returning a readonly record struct with a private constructor and a Parse or TryParse factory",
+    constant_advice: "a const or static readonly field",
     closed_set_advice: "an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement or expression",
