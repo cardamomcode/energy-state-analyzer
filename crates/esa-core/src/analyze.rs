@@ -117,6 +117,34 @@ mod tests {
     }
 
     #[test]
+    fn jsx_is_read_by_the_tsx_grammar_and_angle_assertions_by_the_typescript_one() {
+        let component = "export function Page(a: boolean, b: boolean, c: boolean, d: boolean, e: boolean) {\n  if (a) { if (b) { if (c) { if (d) { if (e) { return <p>deep</p>; } } } } }\n  return <p>shallow</p>;\n}\n";
+        let tsx = analyze(
+            SourceFile {
+                name: "Page.tsx",
+                text: component,
+            },
+            Grammar::Tsx,
+            &Options::default(),
+        )
+        .unwrap();
+        assert!(rules_of(&tsx).contains(&Rule::Nesting));
+        assert!(!rules_of(&tsx).contains(&Rule::SyntaxError));
+
+        let asserted = "const n = <number>value;\n";
+        let ts = analyze(
+            SourceFile {
+                name: "assert.ts",
+                text: asserted,
+            },
+            Grammar::TypeScript,
+            &Options::default(),
+        )
+        .unwrap();
+        assert_eq!(ts, []);
+    }
+
+    #[test]
     fn a_switched_off_detector_reports_nothing() {
         let options = Options {
             rules: RuleSelection::AllExcept(BTreeSet::from([Rule::Nesting])),
