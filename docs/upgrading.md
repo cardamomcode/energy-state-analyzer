@@ -21,6 +21,13 @@ still has it is rejected as having an unknown key. The thresholds of the new rul
 `recoveryDominance.enabled`, and `oversizedRecoveryBlock.enabled` are gone. Use
 `energyStateAnalyzer.oversizedBlock.enabled`.
 
+**Scripts that test for exit code `1` to detect a failure.** A run that cannot analyze now exits `3`.
+Before 2.0 an unreadable file, a failed `git` command, or an unknown `--base-ref` exited `1`, the same
+code as a blocking finding. Exit `1` now means only a finding (or, in diff mode, a worsened file), and
+`2` still means a usage or configuration error. A CI step that treats any non-zero code as a failure
+needs no change. One that treats `1` as "findings, carry on" and anything else as an error now sees a
+failure as `3` and stops, as it should. See [Command-line usage](cli.md).
+
 **Stored SARIF baselines.** Findings with the ids ESA013, ESA016, and ESA017 no longer appear. The
 ids are retired and are not given to another rule.
 

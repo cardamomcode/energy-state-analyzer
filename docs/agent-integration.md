@@ -44,7 +44,7 @@ See [docs/detectors](detectors/README.md) for what each detector checks.
 The simplest integration scans one file and prints violations as JSON to stdout, exiting `1` when
 any medium/high-severity violation is found (`0` otherwise; `--fail-on low` or `--fail-on high` moves
 that line). That exit code lets an agent gate a
-refinement loop; inspect the report to distinguish findings from analysis failures:
+refinement loop; `2` and `3` are errors, not findings:
 
 ```bash
 npx energy-state-analyzer path/to/file.py --report json   # or .fs / .ts / .kt / .cpp / .cs / .erl / .rs
@@ -174,8 +174,9 @@ repeat:
   if verification fails: correct or revert the change before continuing
 ```
 
-The CLI performs analysis; the agent supplies the editing step. Exit code `1` can also mean an
-analysis failure, so inspect the output before attempting another edit.
+The CLI performs analysis; the agent supplies the editing step. Exit code `1` means a blocking
+finding, `2` a usage or configuration error, and `3` an analysis failure such as an unreadable file or
+an unknown git ref, so only `1` is a finding to fix.
 
 ### Claude Code
 

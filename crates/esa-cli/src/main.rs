@@ -58,8 +58,9 @@ pub const NAME: &str = "energy-state-analyzer";
 /// The product's version: the workspace version, which equals the one in `package.json`.
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const EXIT_FINDINGS_OR_FAILURE: u8 = 1;
+const EXIT_FINDINGS: u8 = 1;
 const EXIT_USAGE: u8 = 2;
+const EXIT_FAILURE: u8 = 3;
 
 /// Why a run produced no report.
 #[derive(Debug)]
@@ -129,7 +130,7 @@ fn main() -> ExitCode {
     match run(&request) {
         Ok(Some(outcome)) => {
             let code = if outcome.blocking {
-                ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
+                ExitCode::from(EXIT_FINDINGS)
             } else {
                 ExitCode::SUCCESS
             };
@@ -182,7 +183,7 @@ fn fail(failure: Failure) -> ExitCode {
         }
         Failure::Analysis(problem) => {
             eprintln!("{NAME} failed: {problem}");
-            ExitCode::from(EXIT_FINDINGS_OR_FAILURE)
+            ExitCode::from(EXIT_FAILURE)
         }
     }
 }

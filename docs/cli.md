@@ -50,6 +50,8 @@ The report is unchanged: every finding is still printed whatever the level. `--f
 
 The flag applies to scan mode. Diff mode (`--base-ref`) fails on a worsened file, not on a severity, so combining the two is a usage error (exit `2`).
 
+A failure to analyze, such as an unreadable file, a failed `git` command, or an unknown `--base-ref`, exits `3`, so a script can tell it from a finding (`1`).
+
 `--help` (or `-h`) prints usage and `--version` prints the installed version; both exit `0`.
 
 A file the parser cannot read completely is not reported as clean: it carries a low-severity [`syntax-error`](detectors/syntax-errors.md) finding, because the other rules only saw part of it.
