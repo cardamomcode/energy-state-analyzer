@@ -69,6 +69,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export: |_, _, _| false,
     is_type_only_import: |_| false,
     is_standard_library_import: is_kotlin,
+    built_in_value_types: &[
+        "String", "Char", "Int", "Long", "Short", "Byte", "Float", "Double", "Boolean",
+    ],
     null_literals: &["null"],
     null_equality_operators: &["==", "==="],
     import_brings_members_into_scope: false,
