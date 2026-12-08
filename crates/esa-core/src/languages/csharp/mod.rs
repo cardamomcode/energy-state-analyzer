@@ -23,7 +23,7 @@ use super::standard_library::is_dotnet;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
-    LanguageAdapter, NodeKinds,
+    LanguageAdapter, NodeKinds, condition_of,
 };
 use crate::traversal::{children, named_children, nearest_child_of_kind};
 
@@ -181,9 +181,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     distinct_type_advice: "a readonly record struct or enum",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {
-        matches!(node.kind(), IF_STATEMENT | CONDITIONAL_EXPRESSION)
-            .then(|| node.child_by_field_name("condition"))
-            .flatten()
+        condition_of(node, &[IF_STATEMENT, CONDITIONAL_EXPRESSION], "condition")
     },
     match_string_cases: |_| None,
     error_handling_region,

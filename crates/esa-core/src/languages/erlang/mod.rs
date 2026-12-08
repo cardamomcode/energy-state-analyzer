@@ -23,7 +23,8 @@ use super::comparison_syntax::ComparisonOperators;
 use super::standard_library::is_erlang;
 use super::structure::{GenericBrackets, ImportBinding, ImportInfo, ImportKind};
 use super::{
-    CasePatternSyntax, EqualityComparison, FieldSlot, FunctionHead, LanguageAdapter, NodeKinds,
+    ArgumentList, CasePatternSyntax, EqualityComparison, FieldSlot, FunctionHead, LanguageAdapter,
+    NodeKinds,
 };
 use crate::traversal::{children, named_children, nearest_child_of_kind};
 
@@ -39,6 +40,12 @@ const BOOLEAN_ATOMS: [&str; 2] = ["true", "false"];
 const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
     equal: &["==", "=:="],
     not_equal: &["/=", "=/="],
+};
+
+/// Where the arguments of a call are.
+const CALL_ARGUMENTS: ArgumentList = ArgumentList {
+    list: EXPR_ARGS,
+    call: "call",
 };
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
@@ -142,16 +149,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_boolean_literal: |node, parsed| {
         node.kind() == ATOM && BOOLEAN_ATOMS.contains(&parsed.text_of(node).as_str())
     },
-    is_positional_call_argument: |node| {
-        node.parent()
-            .filter(|arguments| arguments.kind() == EXPR_ARGS)
-            .and_then(|arguments| arguments.parent())
-            .is_some_and(|call| call.kind() == "call")
-    },
-    is_sole_call_argument: |node| {
-        node.parent()
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
-    },
+    is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
+    is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Erlang has no named arguments, so bind it to a named variable or macro",
     closed_set_advice: "atoms named in a type specification",
     branch_chain_name: "if",

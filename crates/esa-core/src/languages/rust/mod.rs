@@ -28,7 +28,13 @@ use self::test_code::{is_inline_test_code, is_test_scope};
 use self::validation::guarded_validation;
 use super::standard_library::is_rust;
 use super::structure::GenericBrackets;
-use super::{KeyLookupSyntax, LanguageAdapter, NodeKinds};
+use super::{ArgumentList, KeyLookupSyntax, LanguageAdapter, NodeKinds, condition_of};
+
+/// Where the arguments of a call are.
+const CALL_ARGUMENTS: ArgumentList = ArgumentList {
+    list: ARGUMENTS,
+    call: CALL_EXPRESSION,
+};
 
 const CALL_EXPRESSION: &str = "call_expression";
 const ARGUMENTS: &str = "arguments";
@@ -143,11 +149,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     value_type: referenced_type,
     distinct_type_advice: "a newtype struct or enum",
     keyword_only_boundary_kinds: &[],
-    branch_condition: |node| {
-        (node.kind() == IF_EXPRESSION)
-            .then(|| node.child_by_field_name("condition"))
-            .flatten()
-    },
+    branch_condition: |node| condition_of(node, &[IF_EXPRESSION], "condition"),
     match_string_cases: |_| None,
     // Errors are values in this language; there is no `try` statement to form a boundary.
     error_handling_region: |_| None,
@@ -167,16 +169,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         )
     },
     is_boolean_literal: |node, _| node.kind() == BOOLEAN_LITERAL,
-    is_positional_call_argument: |node| {
-        node.parent()
-            .filter(|arguments| arguments.kind() == ARGUMENTS)
-            .and_then(|arguments| arguments.parent())
-            .is_some_and(|call| call.kind() == CALL_EXPRESSION)
-    },
-    is_sole_call_argument: |node| {
-        node.parent()
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
-    },
+    is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
+    is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Rust has no named arguments, so bind it to a named local or constant",
     closed_set_advice: "an enum",
     branch_chain_name: "if/else if",
