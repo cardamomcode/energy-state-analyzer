@@ -16,6 +16,7 @@
 pub mod analyze;
 pub mod config;
 pub(crate) mod detectors;
+pub mod ignore;
 pub(crate) mod languages;
 pub(crate) mod number;
 pub mod options;

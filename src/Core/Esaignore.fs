@@ -3,8 +3,11 @@
 // Root-local ignore patterns control which files hosts include. Blank and hash-comment lines are
 // discarded; literal paths and basename star patterns use the small matcher below rather than full
 // gitignore semantics. A line in a form the matcher does not read is an error, with the same wording
-// as the command line (`crates/esa-cli/src/ignore.rs`), so one file is read the same way by both. Scan.fs and the editor Analysis.fs consume the same rules, with an explicit editor
-// fixture override at its boundary.
+// as the command line (`crates/esa-core/src/ignore.rs`), so one file is read the same way by both. Both
+// matchers answer the cases in `parity/ignore-cases.json`, and a test on each side reads that file, so a
+// change to one without the other fails. Matching is case-sensitive, as `.gitignore` is on Linux and macOS.
+// Scan.fs and the editor Analysis.fs consume the same rules, with an explicit editor fixture override at
+// its boundary.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
 
@@ -30,7 +33,8 @@ let esaignoreFileName = ".esaignore"
 /// decision: such a line is an error and not a pattern that matches nothing. It is written to exclude
 /// something, and a host that reads on would analyze what it was meant to leave out without saying so.
 /// Each is a form a `.gitignore` reads and this matcher does not.
-/// invariant: the forms, their order, and their wording are those of the command line.
+/// invariant: the forms, their order, and their wording are those of `crates/esa-core/src/ignore.rs`;
+/// `parity/ignore-cases.json` pins them.
 let private unreadableForms: ((string -> bool) * string) list =
     [
         (fun pattern -> pattern.StartsWith("!", System.StringComparison.Ordinal)), "a pattern cannot be negated with !"
