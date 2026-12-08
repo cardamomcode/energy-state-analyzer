@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 # Energy State Report
 
-**73 files scanned** — 50 with no findings, 23 with findings
+**69 files scanned** — 47 with no findings, 22 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -54,9 +54,6 @@ exit code 0
 | python/coherence/wildcard_import.py | 0 | 0 | 0 | 0 |
 | python/cyclomatic_branches.py | 0 | 0 | 0 | 0 |
 | python/cyclomatic_complexity.py | 23 | 0 | 0 | 23 |
-| python/error_shadowing.py | 1 | 0 | 0 | 1 |
-| python/error_shadowing_nested.py | 0 | 0 | 0 | 0 |
-| python/error_shadowing_recovery_heavy.py | 0 | 0 | 0 | 0 |
 | python/flag_argument.py | 0 | 0 | 0 | 0 |
 | python/flat_arms.py | 0 | 0 | 0 | 0 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
@@ -71,15 +68,14 @@ exit code 0
 | python/match_opportunity.py | 7 | 0 | 0 | 7 |
 | python/nesting.py | 7 | 0 | 0 | 7 |
 | python/opaque_boolean.py | 0 | 0 | 0 | 0 |
+| python/oversized_block.py | 0 | 0 | 0 | 0 |
 | python/parameter_count.py | 0 | 0 | 0 | 0 |
 | python/parse_dont_validate.py | 1 | 0 | 0 | 1 |
 | python/primitive_obsession.py | 4 | 0 | 0 | 4 |
 | python/primitive_obsession_nested.py | 1 | 0 | 0 | 1 |
-| python/recovery_boundaries.py | 0 | 0 | 0 | 0 |
-| python/recovery_rules.py | 0 | 0 | 0 | 0 |
 | python/suppressions.py | 2 | 0 | 0 | 2 |
 | python/suppressions_file.py | 0 | 0 | 0 | 0 |
 | python/syntax_error.py | 1 | 0 | 0 | 1 |
 | python/syntax_error_unrecovered.py | 1 | 0 | 0 | 1 |
 
-**Total score: 474** (0 high, 0 medium, 474 low)
+**Total score: 473** (0 high, 0 medium, 473 low)

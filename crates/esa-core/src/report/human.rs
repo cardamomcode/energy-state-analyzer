@@ -115,7 +115,7 @@ struct Category {
 }
 
 /// invariant: every rule has exactly one row; a test checks it.
-const CATEGORIES: [Category; 18] = [
+const CATEGORIES: [Category; 16] = [
     Category {
         rule: Rule::Nesting,
         label: "Nesting depth",
@@ -187,19 +187,9 @@ const CATEGORIES: [Category; 18] = [
         blurb: Some("a bare true/false at a call site that only makes sense by reading the callee"),
     },
     Category {
-        rule: Rule::ErrorShadowing,
-        label: "Broad Protected Scope",
-        blurb: Some("an overly broad protected try region"),
-    },
-    Category {
-        rule: Rule::RecoveryDominance,
-        label: "Recovery Dominance",
-        blurb: Some("recovery/cleanup policy that dominates a function"),
-    },
-    Category {
-        rule: Rule::OversizedRecoveryBlock,
-        label: "Oversized Recovery Block",
-        blurb: Some("an individual handler or cleanup body exceeding the configured line limit"),
+        rule: Rule::OversizedBlock,
+        label: "Oversized blocks",
+        blurb: Some("a nested block that holds too many steps of its own"),
     },
     Category {
         rule: Rule::ParseDontValidate,

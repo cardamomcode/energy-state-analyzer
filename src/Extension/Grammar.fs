@@ -70,6 +70,33 @@ let private load (moduleName: string) (context: GrammarContext) : Task<Result<Lo
             return Error(GrammarLoadFailed(moduleName, string<exn> error))
     }
 
+/// The load of a module that is under way, starting one when there is none.
+let private pendingLoad moduleName (context: GrammarContext) =
+    let pending =
+        match context.InFlightLoads.TryGetValue moduleName with
+        | true, existing -> existing
+        | false, _ -> load moduleName context
+
+    if not (context.InFlightLoads.ContainsKey moduleName) then
+        context.InFlightLoads.Add(moduleName, pending)
+
+    pending
+
+/// Wait for a pending load and forget it once it has finished.
+///
+/// decision: only the waiter for the current task removes it; a failed load must be retryable on
+/// the next event without an older waiter removing a newer retry.
+let private awaitLoad moduleName (context: GrammarContext) (pending: Task<Result<LoadedLanguage, AnalysisError>>) =
+    task {
+        let! loaded = pending
+
+        match context.InFlightLoads.TryGetValue moduleName with
+        | true, current when current = pending -> context.InFlightLoads.Remove moduleName |> ignore
+        | _ -> ()
+
+        return loaded |> Result.map Some
+    }
+
 /// Return the cached module for a language, share an in-flight load, or begin a new one.
 ///
 /// Unknown language IDs produce Ok None. Completed loads enter the completed cache before the pending
@@ -83,23 +110,4 @@ let getOrLoadLanguage
     | Some moduleName ->
         match context.LoadedLanguages.TryGetValue moduleName with
         | true, loaded -> Task.FromResult(Ok(Some loaded))
-        | false, _ ->
-            let pending =
-                match context.InFlightLoads.TryGetValue moduleName with
-                | true, existing -> existing
-                | false, _ -> load moduleName context
-
-            if not (context.InFlightLoads.ContainsKey moduleName) then
-                context.InFlightLoads.Add(moduleName, pending)
-
-            task {
-                let! loaded = pending
-
-                // decision: only the waiter for the current task removes it; a failed load must be
-                // retryable on the next event without an older waiter removing a newer retry.
-                match context.InFlightLoads.TryGetValue moduleName with
-                | true, current when current = pending -> context.InFlightLoads.Remove moduleName |> ignore
-                | _ -> ()
-
-                return loaded |> Result.map Some
-            }
+        | false, _ -> pendingLoad moduleName context |> awaitLoad moduleName context

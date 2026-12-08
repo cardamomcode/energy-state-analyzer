@@ -18,6 +18,26 @@ pub struct Thresholds {
     pub high: i64,
 }
 
+/// The three boundaries of a branch's size in steps. A finding needs the size to exceed `low`;
+/// it is medium severity above `medium` and high severity above `high`.
+///
+/// decision: three boundaries where the other counted measures have two. A branch a little over
+/// the limit is worth a hint and not worth failing a build, and `--fail-on` starts at medium.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BlockThresholds {
+    pub low: i64,
+    pub medium: i64,
+    pub high: i64,
+}
+
+/// decision: 10, 15, and 25 steps. Measured on large code bases, the densest blocks of
+/// well-kept code have 7 or 8 steps.
+pub const DEFAULT_OVERSIZED_BLOCK: BlockThresholds = BlockThresholds {
+    low: 10,
+    medium: 15,
+    high: 25,
+};
+
 /// Which rules a run reports.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum RuleSelection {
@@ -31,7 +51,7 @@ pub enum RuleSelection {
 ///
 /// decision: `suppression` and `syntax-error` are absent — both describe how far the report itself
 /// can be trusted, so no selection may hide them. `naming` is absent because no detector emits it.
-pub const SELECTABLE_RULES: [Rule; 15] = [
+pub const SELECTABLE_RULES: [Rule; 13] = [
     Rule::Nesting,
     Rule::Complexity,
     Rule::Cognitive,
@@ -44,9 +64,7 @@ pub const SELECTABLE_RULES: [Rule; 15] = [
     Rule::LogicalControlFlow,
     Rule::OpaqueBoolean,
     Rule::ParseDontValidate,
-    Rule::ErrorShadowing,
-    Rule::RecoveryDominance,
-    Rule::OversizedRecoveryBlock,
+    Rule::OversizedBlock,
 ];
 
 impl RuleSelection {
@@ -204,52 +222,6 @@ pub struct OpaqueBooleanOptions {
     pub include_test_files: bool,
 }
 
-/// When a boundary's share of its function's logical items is reported.
-///
-/// invariant: a finding needs at least `min_items` measured items and a share of at least
-/// `threshold`; it is high severity from `high_threshold` on. Shares are fractions of 1.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct ShareThresholds {
-    pub threshold: f64,
-    pub high_threshold: f64,
-    pub min_items: i64,
-}
-
-/// A share of half the function is reported, and of 70% is high severity.
-const DEFAULT_SHARE: f64 = 0.5;
-const DEFAULT_HIGH_SHARE: f64 = 0.7;
-/// A protected body is broad only from 8 items on; recovery dominates only from 5 items on.
-const DEFAULT_PROTECTED_MIN_ITEMS: i64 = 8;
-const DEFAULT_RECOVERY_MIN_ITEMS: i64 = 5;
-/// A single handler or cleanup body is oversized above 20 lines.
-const DEFAULT_RECOVERY_BLOCK_MAX_LINES: i64 = 20;
-
-/// The thresholds of the three error-boundary rules.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct ErrorShadowingOptions {
-    /// Broad protected scope: the protected items' share of the function.
-    pub protected_scope: ShareThresholds,
-    /// Recovery dominance: the handler and cleanup items' share of the function.
-    pub recovery: ShareThresholds,
-    /// The most body lines one handler or cleanup clause may have.
-    pub recovery_block_max_lines: i64,
-}
-
-impl Default for ErrorShadowingOptions {
-    fn default() -> Self {
-        let share = |min_items| ShareThresholds {
-            threshold: DEFAULT_SHARE,
-            high_threshold: DEFAULT_HIGH_SHARE,
-            min_items,
-        };
-        Self {
-            protected_scope: share(DEFAULT_PROTECTED_MIN_ITEMS),
-            recovery: share(DEFAULT_RECOVERY_MIN_ITEMS),
-            recovery_block_max_lines: DEFAULT_RECOVERY_BLOCK_MAX_LINES,
-        }
-    }
-}
-
 /// The thresholds of the coherence checks.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CoherenceOptions {
@@ -327,7 +299,7 @@ pub struct Options {
     pub opaque_boolean: OpaqueBooleanOptions,
     /// The fewest branches of an if/else-if chain that the match-opportunity rule reports.
     pub match_min_branches: i64,
-    pub error_shadowing: ErrorShadowingOptions,
+    pub oversized_block: BlockThresholds,
     pub coherence: CoherenceOptions,
 }
 
@@ -344,7 +316,7 @@ impl Default for Options {
             magic_string: MagicStringOptions::default(),
             opaque_boolean: OpaqueBooleanOptions::default(),
             match_min_branches: DEFAULT_MATCH_MIN_BRANCHES,
-            error_shadowing: ErrorShadowingOptions::default(),
+            oversized_block: DEFAULT_OVERSIZED_BLOCK,
             coherence: CoherenceOptions::default(),
         }
     }

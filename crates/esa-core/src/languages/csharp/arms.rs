@@ -14,6 +14,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     wrappers: &["block", "parenthesized_expression", "expression_statement"],
     terminators: &["break_statement"],
     steps: &["local_declaration_statement"],
+    chains: &[],
 };
 
 /// The statements of a section: its named children after the colon that ends its label.

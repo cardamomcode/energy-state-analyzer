@@ -30,6 +30,50 @@ fn operator_anchor<'tree>(node: Node<'tree>, left: Node, right: Node) -> Node<'t
         .unwrap_or(node)
 }
 
+/// One step of flattening a boolean expression: a node still to read, or a part already read
+/// that waits for its place in source order.
+enum Pending<'tree> {
+    Expand(Node<'tree>),
+    Emit(BooleanPart<'tree>),
+}
+
+/// Read one node of a boolean expression. An operator schedules its operands around itself,
+/// parentheses schedule what they hold, and any other node is an operand, which is returned.
+///
+/// invariant: what is scheduled is pushed last to first, so it is read in source order.
+fn expand<'tree>(
+    document: &Document,
+    node: Node<'tree>,
+    pending: &mut Vec<Pending<'tree>>,
+) -> Option<BooleanPart<'tree>> {
+    let language = document.language;
+    if let Some(operator) = (language.boolean_operator)(node, document.parsed) {
+        let operands = named_children(node);
+        match (operands.first(), operands.last()) {
+            (Some(&left), Some(&right)) if left != right => {
+                let anchor = operator_anchor(node, left, right);
+                pending.push(Pending::Expand(right));
+                pending.push(Pending::Emit(BooleanPart::Operator(anchor, operator)));
+                pending.push(Pending::Expand(left));
+            }
+            _ => pending.extend(
+                operands
+                    .into_iter()
+                    .rev()
+                    .map(|operand| Pending::Emit(BooleanPart::Operand(operand))),
+            ),
+        }
+        return None;
+    }
+    match (language.cognitive_structure)(node, document.parsed) {
+        Some(CognitiveStructure::BooleanGroup(inner)) => {
+            pending.push(Pending::Expand(inner));
+            None
+        }
+        _ => Some(BooleanPart::Operand(node)),
+    }
+}
+
 /// Flatten a boolean expression into operators and operands in source order.
 ///
 /// decision: parentheses around one expression continue the sequence; a negation or any other
@@ -37,45 +81,14 @@ fn operator_anchor<'tree>(node: Node<'tree>, left: Node, right: Node) -> Node<'t
 /// invariant: an operator with fewer than two distinct named operands contributes no operator
 /// part; its named children become operands.
 fn boolean_parts<'tree>(document: &Document, expression: Node<'tree>) -> Vec<BooleanPart<'tree>> {
-    enum Pending<'tree> {
-        Expand(Node<'tree>),
-        Emit(BooleanPart<'tree>),
-    }
-    let language = document.language;
     let mut parts = Vec::new();
     let mut pending = vec![Pending::Expand(expression)];
-
     while let Some(next) = pending.pop() {
-        let node = match next {
-            Pending::Emit(part) => {
-                parts.push(part);
-                continue;
-            }
-            Pending::Expand(node) => node,
+        let part = match next {
+            Pending::Emit(part) => Some(part),
+            Pending::Expand(node) => expand(document, node, &mut pending),
         };
-        if let Some(operator) = (language.boolean_operator)(node, document.parsed) {
-            let operands = named_children(node);
-            match (operands.first(), operands.last()) {
-                (Some(&left), Some(&right)) if left != right => {
-                    let anchor = operator_anchor(node, left, right);
-                    pending.push(Pending::Expand(right));
-                    pending.push(Pending::Emit(BooleanPart::Operator(anchor, operator)));
-                    pending.push(Pending::Expand(left));
-                }
-                _ => pending.extend(
-                    operands
-                        .into_iter()
-                        .rev()
-                        .map(|operand| Pending::Emit(BooleanPart::Operand(operand))),
-                ),
-            }
-        } else if let Some(CognitiveStructure::BooleanGroup(inner)) =
-            (language.cognitive_structure)(node, document.parsed)
-        {
-            pending.push(Pending::Expand(inner));
-        } else {
-            parts.push(BooleanPart::Operand(node));
-        }
+        parts.extend(part);
     }
     parts
 }

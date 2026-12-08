@@ -34,14 +34,6 @@
               "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/cyclomatic-complexity.md"
             },
             {
-              "id": "ESA013",
-              "name": "ErrorShadowing",
-              "shortDescription": {
-                "text": "Energy State Analyzer Broad Protected Scope finding"
-              },
-              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/error-shadowing.md"
-            },
-            {
               "id": "ESA008",
               "name": "Inversion",
               "shortDescription": {
@@ -90,12 +82,12 @@
               "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/opaque-boolean-literal.md"
             },
             {
-              "id": "ESA017",
-              "name": "OversizedRecoveryBlock",
+              "id": "ESA019",
+              "name": "OversizedBlock",
               "shortDescription": {
-                "text": "Energy State Analyzer Oversized Recovery Block finding"
+                "text": "Energy State Analyzer Oversized Block finding"
               },
-              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-recovery-block.md"
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-block.md"
             },
             {
               "id": "ESA007",
@@ -120,14 +112,6 @@
                 "text": "Energy State Analyzer primitive-obsession finding"
               },
               "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/primitive-obsession.md"
-            },
-            {
-              "id": "ESA016",
-              "name": "RecoveryDominance",
-              "shortDescription": {
-                "text": "Energy State Analyzer Recovery Dominance finding"
-              },
-              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/recovery-dominance.md"
             },
             {
               "id": "ESA014",
@@ -12053,78 +12037,6 @@
           }
         },
         {
-          "ruleId": "ESA006",
-          "level": "note",
-          "message": {
-            "text": "Magic number: 2. Consider extracting to a named constant."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/error_shadowing.py"
-                },
-                "region": {
-                  "startLine": 39,
-                  "startColumn": 13
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "low",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA013",
-          "level": "error",
-          "message": {
-            "text": "Broad protected scope: 10 logical items (91%) of 11 function logical items. Narrow the protected region to operations this boundary can recover from."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/error_shadowing_recovery_heavy.py"
-                },
-                "region": {
-                  "startLine": 56,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "high",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 9 logical items (50%) of 18 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/error_shadowing_recovery_heavy.py"
-                },
-                "region": {
-                  "startLine": 74,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
           "ruleId": "ESA009",
           "level": "note",
           "message": {
@@ -14031,6 +13943,246 @@
           }
         },
         {
+          "ruleId": "ESA008",
+          "level": "warning",
+          "message": {
+            "text": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 71,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized block: this branch of a match statement has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "warning",
+          "message": {
+            "text": "Oversized block: this branch of an if/elif has 16 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 50,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized block: this branch of a match statement has 14 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 90,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized block: the body of this loop has 11 steps (more than 10). Move the work of one round into a named function, so that the loop shows what it goes over and the work has a name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 134,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized block: this protected block has 11 steps (more than 10). Move its work into a named function, or protect only the steps whose failures the handlers are for, so that the handlers can be read next to what they guard."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 165,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "warning",
+          "message": {
+            "text": "Oversized block: this handler has 16 steps (more than 10). Move the recovery into a named function, so that it has a name and can be tested by itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 185,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized block: this cleanup block has 11 steps (more than 10). Move the cleanup into a named function, so that it has a name and can be tested by itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 208,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA019",
+          "level": "note",
+          "message": {
+            "text": "Oversized block: the body of this condition has 11 steps (more than 10). Move its work into a named function, so that the condition and what follows it can be read together."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 236,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "File coherence warning: 15 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/oversized_block.py"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA007",
           "level": "warning",
           "message": {
@@ -15059,558 +15211,6 @@
           ],
           "properties": {
             "energyStateSeverity": "low",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_boundaries.py"
-                },
-                "region": {
-                  "startLine": 15,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_boundaries.py"
-                },
-                "region": {
-                  "startLine": 43,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA013",
-          "level": "error",
-          "message": {
-            "text": "Broad protected scope: 8 logical items (89%) of 9 function logical items. Narrow the protected region to operations this boundary can recover from."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 3,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "high",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "error",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (71%) of 7 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 17,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "high",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 41,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (62%) of 8 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 53,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "error",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (83%) of 6 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 66,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "high",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 121,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 207,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 257,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 235,
-                  "startColumn": 9
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 286,
-                  "startColumn": 9
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 365,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 393,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 415,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 437,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA017",
-          "level": "warning",
-          "message": {
-            "text": "Oversized recovery block: 21 body lines exceeds the maximum of 20. Extract or simplify this handler or cleanup body."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 465,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 5 logical items (50%) of 10 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 503,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "error",
-          "message": {
-            "text": "Recovery/cleanup dominance: 7 logical items (70%) of 10 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 519,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "high",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA013",
-          "level": "warning",
-          "message": {
-            "text": "Broad protected scope: 8 logical items (50%) of 16 function logical items. Narrow the protected region to operations this boundary can recover from."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 547,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA016",
-          "level": "warning",
-          "message": {
-            "text": "Recovery/cleanup dominance: 8 logical items (50%) of 16 function logical items. Extract or simplify recovery and cleanup policy so the happy path remains clear."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 547,
-                  "startColumn": 5
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA005",
-          "level": "warning",
-          "message": {
-            "text": "File coherence warning: 22 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 2,
-                  "startColumn": 1
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "medium",
-            "hotspots": []
-          }
-        },
-        {
-          "ruleId": "ESA005",
-          "level": "error",
-          "message": {
-            "text": "10 functions exceed 20 lines of code; the longest are lowRecoveryShare (75), multipleOversized (69), nestedBoundaries (48). Large functions carry more complexity than function count alone suggests."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "python/recovery_rules.py"
-                },
-                "region": {
-                  "startLine": 92,
-                  "startColumn": 1
-                }
-              }
-            }
-          ],
-          "properties": {
-            "energyStateSeverity": "high",
             "hotspots": []
           }
         },

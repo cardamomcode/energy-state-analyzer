@@ -24,6 +24,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     wrappers: &["block", "parenthesized_expression", "expression_statement"],
     terminators: &[],
     steps: &["let_declaration"],
+    chains: &[],
 };
 
 /// The arms of a `match`: an arm is guarded when its pattern has an `if`, and its body is its

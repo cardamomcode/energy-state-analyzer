@@ -1,7 +1,6 @@
 //! # Kotlin recovery
 //!
-//! What the Kotlin adapter knows about error boundaries: the parts of a `try` expression, and
-//! which statements make up a function's body.
+//! What the Kotlin adapter knows about error boundaries: the parts of a `try` expression.
 
 use esa_grammars::Node;
 
@@ -16,11 +15,6 @@ const SYNTAX: RecoverySyntax = RecoverySyntax {
     block_wrappers: &[FUNCTION_BODY],
     recovery_clauses: &["catch_block", "finally_block"],
 };
-
-/// The statements of a node's body, comments left out.
-pub fn body_items(node: Node) -> Vec<Node> {
-    SYNTAX.body_items(node)
-}
 
 /// The error boundary a `try` expression forms, or `None` for any other node and for a `try`
 /// without a protected block.

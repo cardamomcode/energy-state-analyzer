@@ -154,11 +154,6 @@
           "default": true,
           "description": "Whether to flag inversion opportunities where a condition's structure could be simplified by inverting it."
         },
-        "energyStateAnalyzer.errorShadowing.enabled": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable the Broad Protected Scope, Recovery Dominance, and Oversized Recovery Block rule family."
-        },
         "energyStateAnalyzer.colors.highEnergy": {
           "type": "string",
           "default": "#fb8500",
@@ -181,15 +176,10 @@
           "maximum": 1,
           "description": "Opacity of the background tint applied behind flagged lines."
         },
-        "energyStateAnalyzer.recoveryDominance.enabled": {
+        "energyStateAnalyzer.oversizedBlock.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable Recovery Dominance when the errorShadowing family is enabled."
-        },
-        "energyStateAnalyzer.oversizedRecoveryBlock.enabled": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable Oversized Recovery Block when the errorShadowing family is enabled."
+          "description": "Whether to flag nested blocks that hold too many steps of their own: match arms, if branches, loop bodies, try bodies, handlers, cleanup blocks, and anonymous functions. Thresholds are set in .esaconfig.json."
         }
       }
     }

@@ -159,56 +159,74 @@ enum Task<'tree> {
     Close(String),
 }
 
+/// The state of reading a use tree: the imports collected so far, one list per group still
+/// open, and the steps still to take.
+///
+/// invariant: the first list of `open` is the result, and it is never closed.
+struct Reading<'tree> {
+    open: Vec<Vec<ImportInfo>>,
+    tasks: Vec<Task<'tree>>,
+}
+
+/// Add imports to the innermost open group.
+fn collect(reading: &mut Reading, imports: impl IntoIterator<Item = ImportInfo>) {
+    if let Some(group) = reading.open.last_mut() {
+        group.extend(imports);
+    }
+}
+
+/// Read one item that sits in a group with the path `prefix`: a leaf is collected, and a list
+/// schedules its members.
+///
+/// invariant: members are scheduled last to first, so they are read first to last.
+fn read_item<'tree>(
+    reading: &mut Reading<'tree>,
+    prefix: String,
+    item: Node<'tree>,
+    parsed: &ParsedSource,
+) {
+    let (prefix, members) = match item.kind() {
+        "scoped_use_list" => {
+            let source = field_text(item, "path", parsed)
+                .map_or_else(|| prefix.clone(), |path| GroupPath(&prefix).qualify(&path));
+            reading.open.push(Vec::new());
+            reading.tasks.push(Task::Close(source.clone()));
+            let list = item.child_by_field_name("list");
+            (source, list.map(named_children).unwrap_or_default())
+        }
+        "use_list" => (prefix, named_children(item)),
+        _ => return collect(reading, leaf_import(&prefix, item, parsed)),
+    };
+    reading.tasks.extend(
+        members
+            .into_iter()
+            .rev()
+            .map(|member| Task::Read(prefix.clone(), member)),
+    );
+}
+
+/// Close the innermost group, whose path is `source`, and collect it as one import.
+fn close_group(reading: &mut Reading, source: String) {
+    let members = reading.open.pop().unwrap_or_default();
+    collect(reading, [group_import(source, members)]);
+}
+
 /// What a use tree imports, in source order.
 ///
 /// decision: the tree is read with an explicit stack, so the nesting of the source never becomes
 /// the depth of the call stack.
 fn read_use_tree<'tree>(root: Node<'tree>, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    // The imports collected so far, one list per group still open; the first is the result.
-    let mut open: Vec<Vec<ImportInfo>> = vec![Vec::new()];
-    let mut tasks = vec![Task::Read(String::new(), root)];
-    while let Some(task) = tasks.pop() {
+    let mut reading = Reading {
+        open: vec![Vec::new()],
+        tasks: vec![Task::Read(String::new(), root)],
+    };
+    while let Some(task) = reading.tasks.pop() {
         match task {
-            Task::Read(prefix, item) => {
-                let members = match item.kind() {
-                    "scoped_use_list" => {
-                        let source = field_text(item, "path", parsed).map_or_else(
-                            || prefix.clone(),
-                            |path| GroupPath(&prefix).qualify(&path),
-                        );
-                        open.push(Vec::new());
-                        tasks.push(Task::Close(source.clone()));
-                        let list = item.child_by_field_name("list");
-                        (source, list.map(named_children).unwrap_or_default())
-                    }
-                    "use_list" => (prefix, named_children(item)),
-                    _ => {
-                        let leaf = leaf_import(&prefix, item, parsed);
-                        open.last_mut()
-                            .into_iter()
-                            .for_each(|group| group.extend(leaf.clone()));
-                        continue;
-                    }
-                };
-                let (prefix, items) = members;
-                // Pushed last to first, so they are read first to last.
-                tasks.extend(
-                    items
-                        .into_iter()
-                        .rev()
-                        .map(|member| Task::Read(prefix.clone(), member)),
-                );
-            }
-            Task::Close(source) => {
-                let members = open.pop().unwrap_or_default();
-                let group = group_import(source, members);
-                open.last_mut()
-                    .into_iter()
-                    .for_each(|outer| outer.push(group.clone()));
-            }
+            Task::Read(prefix, item) => read_item(&mut reading, prefix, item, parsed),
+            Task::Close(source) => close_group(&mut reading, source),
         }
     }
-    open.pop().unwrap_or_default()
+    reading.open.pop().unwrap_or_default()
 }
 
 /// The sources and names a `use` declaration brings in.

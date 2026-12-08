@@ -26,8 +26,8 @@ const RUNS = [
     name: "checks switched off",
     config: {},
     includeTestFiles: false,
-    disabled: ["nesting", "coherence", "cyclomaticComplexity", "recoveryDominance"],
-    disable: "nesting,coherence,complexity,recovery-dominance",
+    disabled: ["nesting", "coherence", "cyclomaticComplexity", "oversizedBlock"],
+    disable: "nesting,coherence,complexity,oversized-block",
   },
   {
     name: "strict thresholds",

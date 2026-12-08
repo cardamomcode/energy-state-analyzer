@@ -10,7 +10,7 @@ mod validation;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
-use self::recovery::{body_items, error_handling_region};
+use self::recovery::error_handling_region;
 use self::structure::{
     base_class_names, callable_views, class_name, function_heads, import_info, is_class_definition,
     is_explicit_constant, is_static_method,
@@ -108,6 +108,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch: arms::dispatch,
     arm_syntax: arms::ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     // decision: C++ has no string that interpolates. A prefixed literal (`u8"…"`, `L"…"`) names
     // an encoding and decides like a plain one, so `s == L"on"` twice is one repeated string.
@@ -171,7 +172,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     match_string_cases: |_| None,
     error_handling_region,
-    function_logical_items: body_items,
+    loop_kinds: &[
+        "for_statement",
+        "for_range_loop",
+        "while_statement",
+        "do_statement",
+    ],
     function_heads,
     guarded_validation,
     typed_parameter,

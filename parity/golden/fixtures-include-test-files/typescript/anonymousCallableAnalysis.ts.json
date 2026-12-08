@@ -1,19 +1,36 @@
 {
   "filePath": "typescript/anonymousCallableAnalysis.ts",
-  "score": 121,
+  "score": 134,
   "counts": {
     "low": 49,
-    "medium": 9,
-    "high": 4
+    "medium": 10,
+    "high": 5
   },
   "byType": {
     "cognitive": 3,
     "complexity": 2,
     "magic": 49,
     "nesting": 5,
+    "oversized-block": 2,
     "parameters": 3
   },
   "violations": [
+    {
+      "line": 2,
+      "column": 35,
+      "type": "oversized-block",
+      "severity": "medium",
+      "message": "Oversized block: this anonymous function has 23 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 41,
+      "type": "oversized-block",
+      "severity": "high",
+      "message": "Oversized block: this anonymous function has 33 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
     {
       "line": 69,
       "column": 35,

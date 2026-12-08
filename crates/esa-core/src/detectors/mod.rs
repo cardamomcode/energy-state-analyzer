@@ -2,11 +2,11 @@
 //!
 //! Each detector is a pure function from one parsed document to the findings of one rule family.
 
+pub mod block_steps;
 pub mod callables;
 pub mod cognitive;
 pub mod coherence;
 pub mod cyclomatic;
-pub mod error_shadowing;
 pub mod inversion;
 pub mod logical_control_flow;
 pub mod magic_number;
@@ -14,6 +14,7 @@ pub mod magic_string;
 pub mod match_opportunity;
 pub mod nesting;
 pub mod opaque_boolean;
+pub mod oversized_block;
 pub mod parameter_count;
 pub mod parse_dont_validate;
 pub mod primitive_obsession;
@@ -36,8 +37,8 @@ pub struct Detector {
 /// The detectors in the order their findings appear in a result.
 ///
 /// invariant: this order is part of the report contract: primitive obsession,
-/// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
-/// shadowing, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
+/// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion,
+/// oversized block, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting. A new detector is placed where its findings should appear among these.
 pub const DETECTORS: [Detector; 14] = [
     Detector {
@@ -65,12 +66,8 @@ pub const DETECTORS: [Detector; 14] = [
         run: inversion::inversion,
     },
     Detector {
-        rules: &[
-            Rule::ErrorShadowing,
-            Rule::RecoveryDominance,
-            Rule::OversizedRecoveryBlock,
-        ],
-        run: error_shadowing::error_shadowing,
+        rules: &[Rule::OversizedBlock],
+        run: oversized_block::oversized_block,
     },
     Detector {
         rules: &[Rule::Parameters],

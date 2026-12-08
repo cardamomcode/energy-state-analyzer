@@ -6,6 +6,8 @@
 
 use esa_grammars::Node;
 
+use crate::traversal::{is_comment, named_children};
+
 /// One arm of a dispatch.
 pub struct Arm<'tree> {
     /// Whether more than the pattern selects the arm: it has a guard, or its "pattern" is a
@@ -36,4 +38,27 @@ pub struct ArmSyntax {
     /// Kinds that are more than one step whatever they hold: a local binding followed by its
     /// use, and a sequence of expressions.
     pub steps: &'static [&'static str],
+    /// Kinds that hold one step and then everything after it, each inside the one before: a
+    /// `let` with its continuation and a sequence, in a grammar without statement blocks.
+    ///
+    /// invariant: each such node is one more step than what follows it.
+    pub chains: &'static [&'static str],
+}
+
+impl ArmSyntax {
+    /// The steps of a body: its nodes without comments, without what only ends an arm, and
+    /// with a wrapper around one thing read as that thing.
+    ///
+    /// invariant: `X => f(a)` and `X => { f(a) }` have the same steps, so a formatter that adds
+    /// or removes the braces does not change what the body counts as.
+    pub fn unwrapped<'tree>(&self, body: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
+        let mut steps = body;
+        loop {
+            steps.retain(|step| !is_comment(*step) && !self.terminators.contains(&step.kind()));
+            match steps[..] {
+                [only] if self.wrappers.contains(&only.kind()) => steps = named_children(only),
+                _ => return steps,
+            }
+        }
+    }
 }

@@ -63,8 +63,8 @@ let tests =
                             Bool =
                                 fun section key fallback ->
                                     match section, key with
-                                    | "recoveryDominance", "enabled" -> false
-                                    | "oversizedRecoveryBlock", "enabled" -> false
+                                    | "inversion", "enabled" -> false
+                                    | "oversizedBlock", "enabled" -> false
                                     | "parseDontValidate", "enabled" -> false
                                     | "magicNumber", "enabled" -> false
                                     | "nesting", "enabled" -> false
@@ -88,36 +88,29 @@ let tests =
 
                     assertThat
                         switches.Disabled
-                        (isEqualTo
-                            [
-                                "nesting"
-                                "parseDontValidate"
-                                "recoveryDominance"
-                                "oversizedRecoveryBlock"
-                                "magicNumber"
-                            ])
+                        (isEqualTo [ "nesting"; "parseDontValidate"; "inversion"; "oversizedBlock"; "magicNumber" ])
 
                     assertThat switches.IncludeTestFiles isTrue
                     assertThat colors.HighEnergy (isEqualTo "#112233")
                     assertThat colors.BackgroundOpacity (isEqualTo 0.25)
             )
             test (
-                "error-boundary Problems retain all independent rule codes",
+                "Problems on one line retain the code of every rule",
                 fun _ ->
                     let findings =
                         [
-                            violation 2 4 Medium ErrorShadowing "Broad protected scope"
-                            violation 2 4 High RecoveryDominance "Recovery dominance"
-                            violation 8 4 Medium OversizedRecoveryBlock "Oversized recovery block"
+                            violation 2 4 Medium Complexity "High cyclomatic complexity"
+                            violation 2 4 High Cognitive "High cognitive complexity"
+                            violation 8 4 Medium OversizedBlock "Oversized block"
                         ]
 
                     let specs = diagnosticSpecs findings
                     assertThat specs.Length (isEqualTo 2)
-                    let boundary = specs |> List.find (fun spec -> spec.Range.Line = 2)
-                    assertThat (boundary.Code.Contains("ESA013")) isTrue
-                    assertThat (boundary.Code.Contains("ESA016")) isTrue
-                    let handler = specs |> List.find (fun spec -> spec.Range.Line = 8)
-                    assertThat handler.Code (isEqualTo "ESA017")
+                    let callable = specs |> List.find (fun spec -> spec.Range.Line = 2)
+                    assertThat (callable.Code.Contains("ESA002")) isTrue
+                    assertThat (callable.Code.Contains("ESA003")) isTrue
+                    let block = specs |> List.find (fun spec -> spec.Range.Line = 8)
+                    assertThat block.Code (isEqualTo "ESA019")
             )
             test (
                 "maps violation categories to their editor ranges and rejects malformed colors",

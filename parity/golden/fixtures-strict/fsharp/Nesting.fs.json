@@ -1,8 +1,8 @@
 {
   "filePath": "fsharp/Nesting.fs",
-  "score": 205,
+  "score": 206,
   "counts": {
-    "low": 7,
+    "low": 8,
     "medium": 9,
     "high": 18
   },
@@ -11,9 +11,18 @@
     "complexity": 4,
     "magic": 7,
     "nesting": 15,
+    "oversized-block": 1,
     "parameters": 4
   },
   "violations": [
+    {
+      "line": 27,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this branch of an if/elif has 13 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together.",
+      "hotspots": []
+    },
     {
       "line": 3,
       "column": 0,

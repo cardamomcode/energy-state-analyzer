@@ -1,19 +1,36 @@
 {
   "filePath": "cpp/anonymous_callable_analysis.cpp",
-  "score": 277,
+  "score": 290,
   "counts": {
     "low": 49,
-    "medium": 12,
-    "high": 20
+    "medium": 13,
+    "high": 21
   },
   "byType": {
     "cognitive": 6,
     "complexity": 5,
     "magic": 49,
     "nesting": 11,
+    "oversized-block": 2,
     "parameters": 10
   },
   "violations": [
+    {
+      "line": 2,
+      "column": 34,
+      "type": "oversized-block",
+      "severity": "medium",
+      "message": "Oversized block: this anonymous function has 23 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 17,
+      "column": 40,
+      "type": "oversized-block",
+      "severity": "high",
+      "message": "Oversized block: this anonymous function has 33 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
     {
       "line": 0,
       "column": 30,

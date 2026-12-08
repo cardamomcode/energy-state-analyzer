@@ -565,11 +565,11 @@ let tests =
                 "a misspelled nested key is reported by its dotted path",
                 fun _ ->
                     let path = tempConfigPath ()
-                    writeTextFile path """{"errorShadowing":{"recovery":{"minItem":3}}}"""
+                    writeTextFile path """{"oversizedBlock":{"lowTreshold":3}}"""
 
                     match loadAnalyzeOptionsFromConfigPath path with
                     | Error(ConfigInvalid(_, message)) ->
-                        assertThat (message.Contains "unknown key \"errorShadowing.recovery.minItem\"") isTrue
+                        assertThat (message.Contains "unknown key \"oversizedBlock.lowTreshold\"") isTrue
                     | _ -> failwith "Expected an unknown-key error"
             )
             test (
@@ -620,11 +620,7 @@ let tests =
     "godClassMethodCountMedium": 12, "godClassMethodCountHigh": 22, "largeFunctionSeverityMultiplier": 2
   },
   "matchOpportunity": { "minBranches": 4 },
-  "errorShadowing": {
-    "protectedScope": { "threshold": 0.6, "highThreshold": 0.8, "minItems": 9 },
-    "recovery": { "threshold": 0.6, "highThreshold": 0.8, "minItems": 6 },
-    "recoveryBlock": { "maxLines": 25 }
-  },
+  "oversizedBlock": { "lowThreshold": 8, "mediumThreshold": 12, "highThreshold": 20 },
   "magicNumber": { "allowlist": [1024, 0.5] },
   "magicString": { "minDuplicates": 4, "allowlist": ["pending"] }
 }"""
@@ -633,7 +629,6 @@ let tests =
                     assertThat merged.Nesting.HighThreshold (isEqualTo defaultNestingThresholds.HighThreshold)
                     assertThat merged.Coherence.MethodCountHigh (isEqualTo 22)
                     assertThat merged.Coherence.CountTypeOnlyImports isFalse
-                    assertThat merged.ErrorShadowing.RecoveryBlock.MaxLines (isEqualTo 25)
                     assertThat merged.MagicString.MinDuplicates (isEqualTo 4)
             )
             test (
@@ -642,23 +637,6 @@ let tests =
                     match loadAnalyzeOptionsFromConfigPath (tempConfigPath ()) with
                     | Error(ConfigNotFound _) -> ()
                     | _ -> failwith "Expected missing configuration to fail"
-            )
-            testAsync (
-                "error shadowing modes override independently",
-                fun _ ->
-                    toAsync (
-                        task {
-                            let merged =
-                                loadTempConfig
-                                    """{"errorShadowing":{"protectedScope":{"minItems":11},"recovery":{"threshold":0.6},"recoveryBlock":{"maxLines":12}}}"""
-
-                            assertThat merged.ErrorShadowing.ProtectedScope.MinItems (isEqualTo 11)
-                            assertThat merged.ErrorShadowing.ProtectedScope.Threshold (isEqualTo 0.5)
-                            assertThat merged.ErrorShadowing.RecoveryBlock.MaxLines (isEqualTo 12)
-                            assertThat merged.ErrorShadowing.Recovery.MinItems (isEqualTo 5)
-                            assertThat merged.ErrorShadowing.Recovery.Threshold (isEqualTo 0.6)
-                        }
-                    )
             )
         ]
     )

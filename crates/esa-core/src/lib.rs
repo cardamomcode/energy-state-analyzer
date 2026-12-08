@@ -14,7 +14,6 @@
 //! (findings as the published JSON).
 
 pub mod analyze;
-pub(crate) mod body_lines;
 pub mod config;
 pub(crate) mod detectors;
 pub(crate) mod languages;

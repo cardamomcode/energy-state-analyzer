@@ -1,7 +1,6 @@
 //! # Python recovery
 //!
-//! What the Python adapter knows about error boundaries: the parts of a `try` statement, and
-//! which statements make up a function's body.
+//! What the Python adapter knows about error boundaries: the parts of a `try` statement.
 
 use esa_grammars::Node;
 
@@ -16,11 +15,6 @@ const SYNTAX: RecoverySyntax = RecoverySyntax {
     // failed. An `except*` handler is a clause kind of its own in the grammar.
     recovery_clauses: &["except_clause", "except_group_clause", "finally_clause"],
 };
-
-/// The statements of a node's body, comments left out.
-pub fn body_items(node: Node) -> Vec<Node> {
-    SYNTAX.body_items(node)
-}
 
 /// The error boundary a `try` statement forms, or `None` for any other node and for a `try`
 /// without a protected block.

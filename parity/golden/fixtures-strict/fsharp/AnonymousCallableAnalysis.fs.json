@@ -1,9 +1,9 @@
 {
   "filePath": "fsharp/AnonymousCallableAnalysis.fs",
-  "score": 360,
+  "score": 367,
   "counts": {
-    "low": 50,
-    "medium": 37,
+    "low": 53,
+    "medium": 38,
     "high": 18
   },
   "byType": {
@@ -12,6 +12,7 @@
     "magic": 48,
     "match-opportunity": 2,
     "nesting": 35,
+    "oversized-block": 4,
     "parameters": 9
   },
   "violations": [
@@ -29,6 +30,38 @@
       "type": "match-opportunity",
       "severity": "low",
       "message": "This 16-way if/elif chain all branch on 'value'. Consider a match expression for clearer, exhaustiveness-checked dispatch.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this anonymous function has 13 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "medium",
+      "message": "Oversized block: this anonymous function has 18 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this anonymous function has 11 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this anonymous function has 15 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {

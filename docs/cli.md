@@ -65,7 +65,7 @@ npx energy-state-analyzer src --only complexity,cognitive
 
 Rules are named by the `type` string of the JSON report, the same word used after `esa-ignore:`:
 
-`nesting`, `complexity`, `cognitive`, `coherence`, `magic`, `parameters`, `inversion`, `primitive-obsession`, `match-opportunity`, `logical-control-flow`, `opaque-boolean`, `parse-dont-validate`, `error-shadowing`, `recovery-dominance`, `oversized-recovery-block`.
+`nesting`, `complexity`, `cognitive`, `coherence`, `magic`, `parameters`, `inversion`, `primitive-obsession`, `match-opportunity`, `logical-control-flow`, `opaque-boolean`, `parse-dont-validate`, `oversized-block`.
 
 - `magic` covers both magic numbers and magic strings, which share one report type.
 - `suppression` and [`syntax-error`](detectors/syntax-errors.md) cannot be switched off: they report on the trustworthiness of the run itself.

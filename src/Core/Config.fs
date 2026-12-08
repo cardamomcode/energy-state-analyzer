@@ -89,35 +89,6 @@ type CoherenceThresholds =
 /// discriminant.
 type MatchOpportunityThresholds = { Enabled: bool; MinBranches: int }
 
-/// A 0..1 ratio threshold with a high-water mark and minimum item count for error-handling regions.
-///
-/// decision: the error-shadowing share is a 0..1 ratio (like coherence's SingleDomainNameShare), so it
-/// shares that float shape rather than an int count — a percentage of a function's body has no natural
-/// integer unit, and a project should be able to retune exactly where "most of this function is error
-/// handling" begins without editing detector code.
-type ErrorShadowingModeThresholds =
-    {
-        Threshold: float
-        HighThreshold: float
-        MinItems: int
-    }
-
-/// Limit each individual recovery body independently of its function share.
-type RecoveryBlockThresholds = { MaxLines: int }
-
-/// Configure the error-boundary family and its independent recovery rules.
-type ErrorShadowingThresholds =
-    {
-        Enabled: bool
-        ProtectedScope: ErrorShadowingModeThresholds
-        Recovery: ErrorShadowingModeThresholds
-        // Switches the broad-protected-scope rule alone; Enabled above switches the whole family.
-        ProtectedScopeEnabled: bool
-        RecoveryDominanceEnabled: bool
-        OversizedRecoveryBlockEnabled: bool
-        RecoveryBlock: RecoveryBlockThresholds
-    }
-
 /// Enable parameterCount scoring and set its medium and high count boundaries; findings require strictly
 /// exceeding a boundary.
 type ParameterCountThresholds =
@@ -181,7 +152,6 @@ type AnalyzeOptions =
         ParseDontValidate: ParseDontValidateThresholds
         LogicalControlFlow: LogicalControlFlowThresholds
         Inversion: InversionThresholds
-        ErrorShadowing: ErrorShadowingThresholds
     }
 
 /// The built-in detector thresholds, allowlists, and severity shares applied when no project config exists.
@@ -250,28 +220,6 @@ let defaultAnalyzeOptions =
         ParseDontValidate = { Enabled = true }
         LogicalControlFlow = { Enabled = true }
         Inversion = { Enabled = true }
-        // decision: protected scope and recovery are different boundary smells, so each gets its own
-        // minimum size while retaining the same 50% / 70% severity shares.
-        ErrorShadowing =
-            {
-                Enabled = true
-                ProtectedScope =
-                    {
-                        Threshold = 0.5
-                        HighThreshold = 0.7
-                        MinItems = 8
-                    }
-                Recovery =
-                    {
-                        Threshold = 0.5
-                        HighThreshold = 0.7
-                        MinItems = 5
-                    }
-                ProtectedScopeEnabled = true
-                RecoveryDominanceEnabled = true
-                OversizedRecoveryBlockEnabled = true
-                RecoveryBlock = { MaxLines = 20 }
-            }
         MagicNumber =
             {
                 Enabled = true
@@ -326,10 +274,6 @@ let defaultLogicalControlFlowThresholds = defaultAnalyzeOptions.LogicalControlFl
 /// Shared default InversionThresholds values projected from defaultAnalyzeOptions, so individual consumers
 /// use the same policy as whole-document analysis.
 let defaultInversionThresholds = defaultAnalyzeOptions.Inversion
-
-/// Shared default ErrorShadowingThresholds values projected from defaultAnalyzeOptions, so individual
-/// consumers use the same policy as whole-document analysis.
-let defaultErrorShadowingThresholds = defaultAnalyzeOptions.ErrorShadowing
 
 /// Shared default MagicNumberOptions values projected from defaultAnalyzeOptions, so individual consumers
 /// use the same policy as whole-document analysis.
@@ -417,22 +361,6 @@ type FileCoherence =
 /// Optional project minimum branch count for conditional-chain suggestions.
 type FileMatchOpportunity = { MinBranches: int option }
 
-/// Optional project ratio boundaries and minimum item count for one protected or recovery-region mode.
-type FileErrorShadowingMode =
-    {
-        Threshold: float option
-        HighThreshold: float option
-        MinItems: int option
-    }
-
-/// Optional project thresholds for the independent error-boundary rules.
-type FileErrorShadowing =
-    {
-        ProtectedScope: FileErrorShadowingMode
-        Recovery: FileErrorShadowingMode
-        RecoveryBlockMaxLines: int option
-    }
-
 /// Optional project-file overrides for parameterCount medium and high thresholds; absent values retain
 /// defaults.
 type FileParameterCount =
@@ -460,7 +388,6 @@ type FileConfig =
         Cognitive: FileCognitive
         Coherence: FileCoherence
         MatchOpportunity: FileMatchOpportunity
-        ErrorShadowing: FileErrorShadowing
         ParameterCount: FileParameterCount
         MagicNumber: FileMagicNumber
         MagicString: FileMagicString
@@ -660,17 +587,6 @@ let parseFileConfig (raw: obj) : FileConfig =
     let cognitive = field raw "cognitiveComplexity"
     let coherence = field raw "coherence"
     let matchOpportunity = field raw "matchOpportunity"
-    let errorShadowing = field raw "errorShadowing"
-
-    let protectedScope =
-        errorShadowing |> Option.bind (fun section -> field section "protectedScope")
-
-    let recovery =
-        errorShadowing |> Option.bind (fun section -> field section "recovery")
-
-    let recoveryBlock =
-        errorShadowing |> Option.bind (fun section -> field section "recoveryBlock")
-
     let parameterCount = field raw "parameterCount"
     let magicNumber = field raw "magicNumber"
     let magicString = field raw "magicString"
@@ -713,22 +629,6 @@ let parseFileConfig (raw: obj) : FileConfig =
         MatchOpportunity =
             {
                 MinBranches = readNumber matchOpportunity "minBranches" |> Option.map int
-            }
-        ErrorShadowing =
-            {
-                ProtectedScope =
-                    {
-                        Threshold = readNumber protectedScope "threshold"
-                        HighThreshold = readNumber protectedScope "highThreshold"
-                        MinItems = readNumber protectedScope "minItems" |> Option.map int
-                    }
-                Recovery =
-                    {
-                        Threshold = readNumber recovery "threshold"
-                        HighThreshold = readNumber recovery "highThreshold"
-                        MinItems = readNumber recovery "minItems" |> Option.map int
-                    }
-                RecoveryBlockMaxLines = readNumber recoveryBlock "maxLines" |> Option.map int
             }
         ParameterCount =
             {
@@ -830,48 +730,6 @@ let mergeOptions (defaults: AnalyzeOptions) (file: FileConfig) : AnalyzeOptions 
             { defaults.MatchOpportunity with
                 MinBranches =
                     Option.defaultValue defaults.MatchOpportunity.MinBranches file.MatchOpportunity.MinBranches
-            }
-        // decision: enable/disable is host-only (like the threshold-less detectors), so a project can
-        // retune only the thresholds via .esaconfig.json — never switch the rule off from a repo config.
-        ErrorShadowing =
-            { defaults.ErrorShadowing with
-                ProtectedScope =
-                    {
-                        Threshold =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.ProtectedScope.Threshold
-                                file.ErrorShadowing.ProtectedScope.Threshold
-                        HighThreshold =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.ProtectedScope.HighThreshold
-                                file.ErrorShadowing.ProtectedScope.HighThreshold
-                        MinItems =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.ProtectedScope.MinItems
-                                file.ErrorShadowing.ProtectedScope.MinItems
-                    }
-                Recovery =
-                    {
-                        Threshold =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.Recovery.Threshold
-                                file.ErrorShadowing.Recovery.Threshold
-                        HighThreshold =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.Recovery.HighThreshold
-                                file.ErrorShadowing.Recovery.HighThreshold
-                        MinItems =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.Recovery.MinItems
-                                file.ErrorShadowing.Recovery.MinItems
-                    }
-                RecoveryBlock =
-                    {
-                        MaxLines =
-                            Option.defaultValue
-                                defaults.ErrorShadowing.RecoveryBlock.MaxLines
-                                file.ErrorShadowing.RecoveryBlockMaxLines
-                    }
             }
         ParameterCount =
             { defaults.ParameterCount with

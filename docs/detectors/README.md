@@ -11,8 +11,8 @@ type checking remain the compiler's job.
 Rust uses the same detector pipeline for functions, closures, typed parameters, literals, `use`
 imports, `if`/loop/match complexity, nesting, and control-flow opportunities. Rust parsing is
 syntax-only, so macro expansion and type resolution are not modeled. Parse-don't-validate
-recognizes direct Rust `Result`/`Option` guard and match validators; error-boundary
-rules do not yet classify Rust `Result`/`Option` propagation.
+recognizes direct Rust `Result`/`Option` guard and match validators. Rust `Result`/`Option` propagation is not read as an error boundary, so the
+oversized-block rule measures no block for it.
 
 ## Complexity and structure
 
@@ -22,9 +22,7 @@ rules do not yet classify Rust `Result`/`Option` propagation.
 - [ESA007: Parameter explosion](parameter-explosion.md), functions with too many parameters.
 - [ESA005: File coherence](file-coherence.md), files that have lost a single responsibility.
 - [ESA005: God class](god-class.md), one type whose methods span too many unrelated domains (the class-level half of file coherence).
-- [ESA013: Error shadowing](error-shadowing.md), error handling that overwhelms a function's happy path.
-- [ESA016: Recovery dominance](recovery-dominance.md), recovery policy that dominates a function.
-- [ESA017: Oversized recovery block](oversized-recovery-block.md), individual handlers or cleanup bodies exceeding their line limit.
+- [ESA019: Oversized block](oversized-block.md), a nested block that holds too many steps of its own: a match arm, an `if` branch, a loop body, a `try` body, a handler, or an anonymous function.
 
 ## Naming and literals
 

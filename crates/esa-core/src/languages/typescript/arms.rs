@@ -18,6 +18,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     ],
     terminators: &["break_statement"],
     steps: &["lexical_declaration", "variable_declaration"],
+    chains: &[],
 };
 
 /// The cases of a `switch`, with its `default`: the body of a case is its statements. No case

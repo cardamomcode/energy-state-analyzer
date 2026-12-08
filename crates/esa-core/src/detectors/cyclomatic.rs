@@ -9,9 +9,9 @@ use esa_grammars::Node;
 
 use super::callables::{Measure, MeasuredRule, callables, finding_above};
 use crate::analyze::Document;
+use crate::languages::CognitiveStructure;
 use crate::languages::dispatch_syntax::{Arm, Dispatch};
-use crate::languages::{CognitiveStructure, LanguageAdapter};
-use crate::traversal::{Step, is_comment, named_children, walk};
+use crate::traversal::{Step, named_children, walk};
 use crate::violation::{Hotspot, Rule, Violation};
 
 /// The complexity of a callable without any decision: one path from entry to exit.
@@ -38,23 +38,6 @@ fn is_decision(document: &Document, node: Node) -> bool {
         || (language.is_try_else_clause)(node)
 }
 
-/// The steps of an arm's body: its nodes without comments, without what only ends the arm, and
-/// with a wrapper around one thing read as that thing.
-///
-/// invariant: `X => f(a)` and `X => { f(a) }` have the same steps, so a formatter that adds or
-/// removes the braces does not change what the arm counts as.
-fn steps<'tree>(language: &LanguageAdapter, body: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
-    let syntax = &language.arm_syntax;
-    let mut steps = body;
-    loop {
-        steps.retain(|step| !is_comment(*step) && !syntax.terminators.contains(&step.kind()));
-        match steps[..] {
-            [only] if syntax.wrappers.contains(&only.kind()) => steps = named_children(only),
-            _ => return steps,
-        }
-    }
-}
-
 /// Whether a node keeps an arm from being flat: a decision, an anonymous function, a binding
 /// or sequence, or a block of several steps anywhere inside the arm's one step.
 fn is_work(document: &Document, node: Node) -> bool {
@@ -66,7 +49,7 @@ fn is_work(document: &Document, node: Node) -> bool {
             == Some(CognitiveStructure::Closure)
         || !(language.callable_views)(node, document.parsed).is_empty()
         || (syntax.wrappers.contains(&node.kind())
-            && steps(language, named_children(node)).len() > MOST_FLAT_STEPS)
+            && syntax.unwrapped(named_children(node)).len() > MOST_FLAT_STEPS)
 }
 
 /// Whether an arm is flat: it names its case and hands over. The pattern alone selects it, and
@@ -80,8 +63,8 @@ fn is_work(document: &Document, node: Node) -> bool {
 /// invariant: line breaks do not matter. An expression is one step however it is formatted.
 /// invariant: an arm without a body is flat. A `case` label that falls through to the next
 /// shares that one's body.
-fn is_flat(document: &Document, arm: &Arm) -> bool {
-    let steps = steps(document.language, arm.body.clone());
+pub fn is_flat(document: &Document, arm: &Arm) -> bool {
+    let steps = document.language.arm_syntax.unwrapped(arm.body.clone());
     !arm.guarded
         && steps.len() <= MOST_FLAT_STEPS
         && !steps.iter().any(|step| {

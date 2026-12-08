@@ -70,6 +70,16 @@ pub fn typescript_findings(
     findings_in(Grammar::TypeScript, "module.ts", detector, source, options)
 }
 
+/// The findings of one detector for TypeScript source in a file of the given name.
+pub fn typescript_findings_in(
+    file_name: &str,
+    detector: fn(&Document) -> Vec<Violation>,
+    source: &str,
+    options: &Options,
+) -> Vec<Reported> {
+    findings_in(Grammar::TypeScript, file_name, detector, source, options)
+}
+
 /// The findings of one detector for Kotlin source in a file with a name no test-file rule
 /// matches.
 pub fn kotlin_findings(

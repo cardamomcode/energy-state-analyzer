@@ -15,9 +15,7 @@ Real-time analysis of the active Python, F#, TypeScript, Kotlin, C++, C#, Erlang
 - [Magic numbers](docs/detectors/magic-numbers.md), unnamed numeric literals.
 - [Magic strings](docs/detectors/magic-strings.md), unnamed string literals at decision points.
 - [Parameter explosion](docs/detectors/parameter-explosion.md), functions with too many parameters.
-- [Broad Protected Scope](docs/detectors/error-shadowing.md), overly broad protected try bodies.
-- [Recovery Dominance](docs/detectors/recovery-dominance.md), recovery policy that dominates a function.
-- [Oversized Recovery Block](docs/detectors/oversized-recovery-block.md), individual handlers or cleanup bodies exceeding their line limit.
+- [Oversized Block](docs/detectors/oversized-block.md), a nested block that holds too many steps of its own: a match arm, an `if` branch, a loop body, a `try` body, a handler, or an anonymous function.
 - [Inversion opportunities](docs/detectors/inversion-opportunities.md), nested conditionals that could be guard clauses.
 - [Primitive obsession](docs/detectors/primitive-obsession.md), strings/numbers standing in for a real type, and boolean blindness.
 - [Match opportunities](docs/detectors/match-opportunities.md), if/elif chains that could be a match/switch.
@@ -60,7 +58,7 @@ The same detectors also run headlessly, without VS Code, useful for CI or for an
 npx energy-state-analyzer path/to/file.py   # or .fs / .fsx / .ts / .tsx / .kt / .cpp / .cs / .erl / .rs
 ```
 
-Coming from 0.x? See [Upgrading to 1.0](docs/upgrading.md). See [docs/cli.md](docs/cli.md) for scanning a whole repo, aggregated markdown/JSON/human reports, and diffing a PR against a base branch. See [docs/agent-integration.md](docs/agent-integration.md) for wiring the CLI into an AI coding agent's edit-and-verify loop.
+Coming from an earlier version? See [Upgrading](docs/upgrading.md). See [docs/cli.md](docs/cli.md) for scanning a whole repo, aggregated markdown/JSON/human reports, and diffing a PR against a base branch. See [docs/agent-integration.md](docs/agent-integration.md) for wiring the CLI into an AI coding agent's edit-and-verify loop.
 
 ### Agent skill
 
@@ -123,9 +121,7 @@ Every detector has an `enabled` toggle, plus the magic-number/string switches an
 - `energyStateAnalyzer.opaqueBoolean.enabled` (`true`)
 - `energyStateAnalyzer.logicalControlFlow.enabled` (`true`)
 - `energyStateAnalyzer.inversion.enabled` (`true`)
-- `energyStateAnalyzer.errorShadowing.enabled` (`true`, family switch)
-- `energyStateAnalyzer.recoveryDominance.enabled` (`true`)
-- `energyStateAnalyzer.oversizedRecoveryBlock.enabled` (`true`)
+- `energyStateAnalyzer.oversizedBlock.enabled` (`true`)
 - `energyStateAnalyzer.magicNumber.enabled` (`true`)
 - `energyStateAnalyzer.magicString.enabled` (`true`)
 - `energyStateAnalyzer.colors.highEnergy` / `.mediumEnergy` / `.lowEnergy` (`#fb8500` / `#ffb703` / `#99dd99`)
@@ -140,9 +136,7 @@ Set thresholds, ratios, and magic-number/string allowlists in an `.esaconfig.jso
 - `coherence.largeFunctionLines` (`20`), `maxLargeFunctions` (`5`), `singleDomainNameShare` (`0.7`)
 - `matchOpportunity.minBranches` (`3`)
 - `parameterCount.mediumThreshold` / `highThreshold` (`5` / `8`)
-- `errorShadowing.protectedScope.*` (`threshold` / `highThreshold` / `minItems`: `0.5` / `0.7` / `8`)
-- `errorShadowing.recovery.*` (`threshold` / `highThreshold` / `minItems`: `0.5` / `0.7` / `5`)
-- `errorShadowing.recoveryBlock.maxLines` (`20`)
+- `oversizedBlock.lowThreshold` / `mediumThreshold` / `highThreshold` (`10` / `15` / `25`)
 - `magicNumber.allowlist` (`[0, 1, -1, 2]`)
 - `magicString.minDuplicates` (`2`), `allowlist` (`["", "utf-8", "__main__"]`)
 
@@ -168,10 +162,10 @@ To exclude files/folders (e.g. test fixtures, generated code) from both the exte
   multi-clause function's complexity and parameter count are reported per clause. Type-based
   parameter checks are not implemented for Erlang. Parse-don't-validate recognizes local
   `case`/`if` validators with an explicit rejecting clause, but not validation spread across
-  function clauses. Error-boundary scoring currently skips `try ... of` because its success
-  clauses need a separate work count.
+  function clauses. The oversized-block rule skips `try ... of` because its success clauses
+  continue the protected work.
 - Rust analysis is syntax-only. It recognizes functions, closures, typed parameters, `use`
   imports, and branch expressions, including `match`. Macro-expanded code and type resolution
   are outside the parser. Rust `Result`/`Option` validation and error propagation do not yet
-  participate in the parse-don't-validate or error-boundary rules.
+  participate in the parse-don't-validate rule.
 - Several detectors have per-language gaps beyond the above, see the "Known limitations" section of the relevant [detector doc](docs/detectors/README.md).

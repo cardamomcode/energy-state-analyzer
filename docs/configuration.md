@@ -79,11 +79,7 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
     "godClassMethodCountHigh": 25
   },
   "matchOpportunity": { "minBranches": 3 },
-  "errorShadowing": {
-    "protectedScope": { "threshold": 0.5, "highThreshold": 0.7, "minItems": 8 },
-    "recovery": { "threshold": 0.5, "highThreshold": 0.7, "minItems": 5 },
-    "recoveryBlock": { "maxLines": 20 }
-  },
+  "oversizedBlock": { "lowThreshold": 10, "mediumThreshold": 15, "highThreshold": 25 },
   "parameterCount": { "mediumThreshold": 5, "highThreshold": 8 },
   "magicNumber": { "allowlist": [1024, 4096] },
   "magicString": { "minDuplicates": 3, "allowlist": ["pending", "wip"] }
@@ -131,13 +127,9 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `coherence` | `godClassMethodCountMedium` | `15` | Method count a class must exceed before it is measured as a possible [god class](detectors/god-class.md). |
 | `coherence` | `godClassMethodCountHigh` | `25` | Method count above which a god-class finding is high energy instead of medium. |
 | `matchOpportunity` | `minBranches` | `3` | Branches (if + elif/else-if) keyed on the same variable an chain must have before it's flagged as a match/switch opportunity. |
-| `errorShadowing.protectedScope` | `threshold` | `0.5` | Share of a function's logical items inside one protected try region at which it is flagged as medium energy. |
-| `errorShadowing.protectedScope` | `highThreshold` | `0.7` | Share at which protected scope is high energy. |
-| `errorShadowing.protectedScope` | `minItems` | `8` | Minimum logical items in a protected try region before it is evaluated. |
-| `errorShadowing.recovery` | `threshold` | `0.5` | Share of a function's logical items inside one recovery or cleanup region at which it is flagged as medium energy. |
-| `errorShadowing.recovery` | `highThreshold` | `0.7` | Share at which recovery dominance is high energy. |
-| `errorShadowing.recovery` | `minItems` | `5` | Minimum logical recovery or cleanup items before it is evaluated. |
-| `errorShadowing.recoveryBlock` | `maxLines` | `20` | Maximum nonblank, noncomment lines in each handler or cleanup body. |
+| `oversizedBlock` | `lowThreshold` | `10` | Steps a nested block (a match arm, an `if` branch, a loop body, a `try` body, a handler, or an anonymous function) must exceed before it is flagged as an [oversized block](detectors/oversized-block.md), at low energy. |
+| `oversizedBlock` | `mediumThreshold` | `15` | Steps above which an oversized block is medium energy. |
+| `oversizedBlock` | `highThreshold` | `25` | Steps above which an oversized block is high energy. |
 | `parameterCount` | `mediumThreshold` | `5` | Parameter count above which a function is flagged for parameter explosion as medium energy. |
 | `parameterCount` | `highThreshold` | `8` | Parameter count above which a parameter-explosion violation is flagged as high energy instead of medium. |
 | `magicNumber` | `allowlist` | `[0, 1, -1, 2]` | Additional numeric literals to exempt alongside the structural values (see below). The `enabled` toggle stays in VS Code settings. |

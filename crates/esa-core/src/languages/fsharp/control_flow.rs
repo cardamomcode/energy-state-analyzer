@@ -92,6 +92,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     wrappers: &["paren_expression", "begin_end_expression"],
     terminators: &[],
     steps: &["declaration_expression", "sequential_expression"],
+    chains: &["declaration_expression", "sequential_expression"],
 };
 
 /// The rules of a `match`: a rule is guarded when it has a `when`, and its body is its block.

@@ -12,7 +12,7 @@ mod validation;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
-use self::recovery::{body_items, error_handling_region};
+use self::recovery::error_handling_region;
 use self::structure::{
     PROPERTY_DECLARATION, SOURCE_FILE, anonymous_binding, base_class_names, class_name,
     import_info, is_explicit_constant,
@@ -125,6 +125,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch: arms::dispatch,
     arm_syntax: arms::ARM_SYNTAX,
+    is_trailing_block: |node| {
+        node.parent()
+            .is_some_and(|parent| parent.kind() == "annotated_lambda")
+    },
     cognitive_structure,
     is_formatted_or_interpolated_string: |node, _| {
         children(node)
@@ -183,7 +187,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // A `when` on strings is read through its entry conditions as equality comparisons.
     match_string_cases: |_| None,
     error_handling_region,
-    function_logical_items: body_items,
+    loop_kinds: &["for_statement", "while_statement", "do_while_statement"],
     // One definition node is one function.
     function_heads: |node| {
         vec![FunctionHead {

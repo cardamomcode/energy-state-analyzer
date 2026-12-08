@@ -12,7 +12,7 @@ mod validation;
 use esa_grammars::Grammar;
 
 use self::callables::{
-    FUNCTION_ITEM, SOURCE_FILE, body_items, callable_views, function_heads, has_self_parameter,
+    FUNCTION_ITEM, SOURCE_FILE, callable_views, function_heads, has_self_parameter,
     referenced_type, typed_parameter,
 };
 use self::control_flow::{
@@ -104,6 +104,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_try_else_clause: |_| false,
     dispatch,
     arm_syntax: ARM_SYNTAX,
+    is_trailing_block: |_| false,
     cognitive_structure,
     is_formatted_or_interpolated_string: |_, _| false,
     equality_comparisons,
@@ -138,7 +139,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     match_string_cases: |_| None,
     // Errors are values in this language; there is no `try` statement to form a boundary.
     error_handling_region: |_| None,
-    function_logical_items: body_items,
+    loop_kinds: &["for_expression", "while_expression", "loop_expression"],
     function_heads,
     guarded_validation,
     typed_parameter,

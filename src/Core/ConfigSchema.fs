@@ -55,14 +55,6 @@ let private isListOf (value: obj) (isElement: obj -> bool) : bool = nativeOnly
 let private thresholdPair =
     Section [ "mediumThreshold", Value Integer; "highThreshold", Value Integer ]
 
-let private errorShadowingMode =
-    Section
-        [
-            "threshold", Value Number
-            "highThreshold", Value Number
-            "minItems", Value Integer
-        ]
-
 /// Every key Config.parseFileConfig reads, with the value shape it expects.
 ///
 /// invariant: a key read by Config.parseFileConfig must be listed here, or a project that sets it is
@@ -99,12 +91,12 @@ let private rootSchema =
                     "largeFunctionSeverityMultiplier", Value Number
                 ]
             "matchOpportunity", Section [ "minBranches", Value Integer ]
-            "errorShadowing",
+            "oversizedBlock",
             Section
                 [
-                    "protectedScope", errorShadowingMode
-                    "recovery", errorShadowingMode
-                    "recoveryBlock", Section [ "maxLines", Value Integer ]
+                    "lowThreshold", Value Integer
+                    "mediumThreshold", Value Integer
+                    "highThreshold", Value Integer
                 ]
             "magicNumber", Section [ "allowlist", Value NumberList ]
             "magicString", Section [ "minDuplicates", Value Integer; "allowlist", Value TextList ]

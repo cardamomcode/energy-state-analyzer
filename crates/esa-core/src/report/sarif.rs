@@ -151,16 +151,16 @@ mod tests {
 
     #[test]
     fn a_result_has_one_based_positions_and_keeps_severity_and_hotspots() {
-        let mut found = finding(Rule::ErrorShadowing, Severity::Medium, "broad");
+        let mut found = finding(Rule::OversizedBlock, Severity::Medium, "broad");
         found.hotspots = vec![Hotspot { line: 3, weight: 2 }];
 
         assert_eq!(
             serde_json::to_string(&result_json("src/a.py", &found)).unwrap(),
-            r#"{"ruleId":"ESA013","level":"warning","message":{"text":"broad"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/a.py"},"region":{"startLine":3,"startColumn":5}}}],"properties":{"energyStateSeverity":"medium","hotspots":[{"line":4,"weight":2}]}}"#
+            r#"{"ruleId":"ESA019","level":"warning","message":{"text":"broad"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/a.py"},"region":{"startLine":3,"startColumn":5}}}],"properties":{"energyStateSeverity":"medium","hotspots":[{"line":4,"weight":2}]}}"#
         );
         assert_eq!(
-            rule_json(Rule::ErrorShadowing)["shortDescription"]["text"],
-            "Energy State Analyzer Broad Protected Scope finding"
+            rule_json(Rule::OversizedBlock)["shortDescription"]["text"],
+            "Energy State Analyzer Oversized Block finding"
         );
     }
 }

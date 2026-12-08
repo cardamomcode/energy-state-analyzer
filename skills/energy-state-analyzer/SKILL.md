@@ -19,6 +19,8 @@ are authoritative; do not weaken them to pass.
   parameter limits. Use guards only when they preserve control flow.
 - Use `match`/`switch` for repeated dispatch on one value. Do not disguise statement control flow
   with standalone boolean operators.
+- Keep nested blocks short: an arm, an `if` branch, a loop body, a `try` body, a handler, or
+  an anonymous function with more than about ten steps belongs in a named function.
 - Keep each arm of a dispatch to one step that names its case and hands over. When a `match` is
   flagged for complexity, keep the `match` and move the work of its arms into named functions; do
   not replace it with a map or split it.
