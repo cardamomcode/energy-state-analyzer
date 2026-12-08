@@ -9,8 +9,8 @@ use esa_grammars::Node;
 
 use super::callables::{Measure, MeasuredRule, callables, finding_above, has_callable_view};
 use crate::analyze::Document;
-use crate::languages::CognitiveStructure;
 use crate::languages::dispatch_syntax::{Arm, Dispatch};
+use crate::languages::{CallableView, CognitiveStructure};
 use crate::traversal::{Step, named_children, walk};
 use crate::violation::{Hotspot, Rule, Violation};
 
@@ -243,6 +243,23 @@ pub fn measure(document: &Document, body: Node) -> Measure {
     Measure { value, hotspots }
 }
 
+/// The cyclomatic complexity of a function: that of each of its clauses, where the clauses share
+/// the one entry-to-exit path that a body starts from.
+fn measure_function(document: &Document, callable: &CallableView) -> Measure {
+    let clauses: Vec<Measure> = callable
+        .bodies()
+        .map(|body| measure(document, body))
+        .collect();
+    let shared_paths = (clauses.len() as i64 - 1) * STRAIGHT_LINE_COMPLEXITY;
+    Measure {
+        value: clauses.iter().map(|clause| clause.value).sum::<i64>() - shared_paths,
+        hotspots: clauses
+            .into_iter()
+            .flat_map(|clause| clause.hotspots)
+            .collect(),
+    }
+}
+
 /// Report every callable whose cyclomatic complexity exceeds the medium threshold.
 pub fn cyclomatic(document: &Document) -> Vec<Violation> {
     let rule = MeasuredRule {
@@ -257,7 +274,7 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
     callables(document)
         .into_iter()
         .filter_map(|callable| {
-            let measured = measure(document, callable.body);
+            let measured = measure_function(document, &callable);
             let complexity = measured.value;
             let found = finding_above(document, &rule, callable.anchor, measured)?;
             Some(Violation {
@@ -265,7 +282,10 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
                     document,
                     Paths {
                         complexity,
-                        in_working_arms: paths_in_working_arms(document, callable.body),
+                        in_working_arms: callable
+                            .bodies()
+                            .map(|body| paths_in_working_arms(document, body))
+                            .sum(),
                     },
                 ),
                 ..found
@@ -432,6 +452,29 @@ mod tests {
             ),
             2
         );
+    }
+
+    #[test]
+    fn the_clauses_of_an_erlang_function_are_measured_as_one_function() {
+        let first = "f(X) when X > 0 -> case X of 1 -> a; N when N > 1 -> b; _ -> c end";
+        let second = "f(X) -> case X of 1 -> d; N when N > 1 -> e; _ -> g end";
+        let alone = |clause: &str| first_complexity(erlang_findings, &format!("{clause}."));
+        let together = erlang_findings(
+            cyclomatic,
+            &format!("{first};\n{second}.\n"),
+            &every_callable(),
+        );
+
+        assert_eq!(together.len(), 1);
+        // The clauses share the one path a function starts from.
+        assert_eq!(together[0].number(), alone(first) + alone(second) - 1);
+        // A different arity, or a function between, is another function.
+        let other_arity = erlang_findings(
+            cyclomatic,
+            &format!("{first};\n{}.\n", second.replace("f(X)", "f(X, Y)")),
+            &every_callable(),
+        );
+        assert_eq!(other_arity.len(), 2);
     }
 
     #[test]

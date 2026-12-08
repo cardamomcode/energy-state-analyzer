@@ -5,6 +5,7 @@
 
 pub mod branch_syntax;
 pub mod call_syntax;
+pub mod callable_view;
 pub mod cognitive_syntax;
 pub mod comparison_syntax;
 mod cpp;
@@ -27,6 +28,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 
 pub use branch_syntax::condition_of;
 pub use call_syntax::ArgumentList;
+pub use callable_view::CallableView;
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
 pub use structure::{AnonymousBindingScope, CallableRole, GenericBrackets, ImportInfo, ImportKind};
 
@@ -57,24 +59,6 @@ pub enum CognitiveStructure<'tree> {
     Closure,
     /// Parentheses around one expression, transparent to a boolean operator sequence.
     BooleanGroup(Node<'tree>),
-}
-
-/// One independently analyzable callable: a named function or an anonymous one.
-///
-/// invariant: `anchor` is where a finding about the callable is reported, and `body` is the syntax
-/// measured. They are the same node when the grammar gives the callable no separate body.
-/// invariant: `parameters` holds the explicit parameters in source order, one node each. What the
-/// grammar treats as a receiver, a capture, or an implicit value is the adapter's decision.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CallableView<'tree> {
-    pub anchor: Node<'tree>,
-    pub body: Node<'tree>,
-    /// The node under which the callable's return type annotation is found.
-    pub return_type_root: Node<'tree>,
-    pub role: CallableRole,
-    /// The name the callable is defined or bound under, when it has one.
-    pub binding_name: Option<String>,
-    pub parameters: Vec<Node<'tree>>,
 }
 
 /// The node kinds of constructs every grammar spells its own way. `None` where a grammar has no

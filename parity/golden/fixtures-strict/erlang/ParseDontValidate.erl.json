@@ -1,16 +1,16 @@
 {
   "filePath": "erlang/ParseDontValidate.erl",
-  "score": 218,
+  "score": 214,
   "counts": {
     "low": 10,
-    "medium": 52,
+    "medium": 51,
     "high": 0
   },
   "byType": {
     "cognitive": 20,
     "coherence": 1,
     "complexity": 9,
-    "parameters": 22,
+    "parameters": 21,
     "parse-dont-validate": 10
   },
   "violations": [
@@ -256,14 +256,6 @@
     },
     {
       "line": 137,
-      "column": 0,
-      "type": "parameters",
-      "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
-      "hotspots": []
-    },
-    {
-      "line": 138,
       "column": 0,
       "type": "parameters",
       "severity": "medium",

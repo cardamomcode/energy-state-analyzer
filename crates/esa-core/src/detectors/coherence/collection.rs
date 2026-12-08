@@ -89,14 +89,21 @@ impl<'tree> Collected<'tree> {
     /// decision: only named definitions and callables bound directly in a module or class body
     /// are responsibilities; a callback or a returned closure is implementation detail.
     fn add_callable(&mut self, callable: CallableView<'tree>, enclosing_class: Option<usize>) {
-        let method_of = |class: Option<usize>, collected: &mut Self, callable| {
-            if let Some(class) = class {
-                collected.classes[class].methods.push(callable);
-            }
-        };
+        let method_of =
+            |class: Option<usize>, collected: &mut Self, callable: CallableView<'tree>| {
+                let Some(class) = class else { return };
+                let methods = &mut collected.classes[class].methods;
+                match (callable.continues, methods.last_mut()) {
+                    (true, Some(first)) => first.absorb(callable),
+                    _ => methods.push(callable),
+                }
+            };
         match callable.role {
             CallableRole::NamedDefinition if enclosing_class.is_none() => {
-                self.free_functions.push(callable)
+                match (callable.continues, self.free_functions.last_mut()) {
+                    (true, Some(first)) => first.absorb(callable),
+                    _ => self.free_functions.push(callable),
+                }
             }
             CallableRole::BoundAnonymous(AnonymousBindingScope::Module) => {
                 self.free_functions.push(callable)

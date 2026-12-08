@@ -6,7 +6,7 @@
 use esa_grammars::Node;
 
 use crate::analyze::Document;
-use crate::languages::{CallableView, FunctionHead};
+use crate::languages::{CallableRole, CallableView, FunctionHead};
 use crate::options::Thresholds;
 use crate::traversal::{Step, walk};
 use crate::violation::{Hotspot, Rule, Severity, Violation};
@@ -15,14 +15,27 @@ use crate::violation::{Hotspot, Rule, Severity, Violation};
 ///
 /// invariant: callables are in source order — one comes before the callables nested in it, and
 /// siblings come left to right — so per-callable findings follow source order.
+/// invariant: the further clauses of a function are merged into its first, which a finding is
+/// reported at; see `CallableView::absorb`.
 pub fn callables<'tree>(document: &Document<'tree>) -> Vec<CallableView<'tree>> {
-    walk(document.parsed.tree().root_node())
+    let mut merged: Vec<CallableView<'tree>> = Vec::new();
+    for view in walk(document.parsed.tree().root_node())
         .filter_map(|step| match step {
             Step::Enter(node) => Some((document.language.callable_views)(node, document.parsed)),
             Step::Leave(_) => None,
         })
         .flatten()
-        .collect()
+    {
+        let function = merged
+            .iter_mut()
+            .rev()
+            .find(|earlier| earlier.role == CallableRole::NamedDefinition);
+        match (view.continues, function) {
+            (true, Some(first)) => first.absorb(view),
+            _ => merged.push(view),
+        }
+    }
+    merged
 }
 
 /// Whether a node is a callable of the document, named or anonymous.

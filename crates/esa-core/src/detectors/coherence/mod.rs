@@ -94,7 +94,9 @@ fn code_lines(document: &Document, node: Node) -> BTreeSet<usize> {
 /// penalize documenting code.
 fn line_count(document: &Document, callable: &CallableView) -> usize {
     let mut lines = code_lines(document, callable.anchor);
-    lines.extend(code_lines(document, callable.body));
+    for body in callable.bodies() {
+        lines.extend(code_lines(document, body));
+    }
     lines.len()
 }
 

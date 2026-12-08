@@ -144,6 +144,8 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
                 role: CallableRole::NamedDefinition,
                 binding_name: binding_name_in(head.parameters_root, parsed),
                 parameters: parameters_of(head.parameters_root),
+                continues: false,
+                more_bodies: Vec::new(),
             })
             .collect();
     }
@@ -158,6 +160,8 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
         role,
         binding_name,
         parameters: parameters_of(node),
+        continues: false,
+        more_bodies: Vec::new(),
     }]
 }
 
