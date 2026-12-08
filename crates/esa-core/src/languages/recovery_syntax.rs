@@ -7,7 +7,7 @@
 use esa_grammars::Node;
 
 use super::{ErrorHandlingRegion, RecoveryBody};
-use crate::traversal::{named_children, without_comments};
+use crate::traversal::{code_children, named_children};
 
 /// The node kinds of one grammar's `try` construct and of the bodies around it.
 pub struct RecoverySyntax {
@@ -31,7 +31,7 @@ const CLEANUP_PREFIX: &str = "finally";
 /// a body, and so the findings, depend on how much it is commented. The adapters that read
 /// their boundaries themselves (Erlang, F#) leave comments out the same way.
 fn statements(node: Node) -> Vec<Node> {
-    without_comments(named_children(node))
+    code_children(node)
 }
 
 impl RecoverySyntax {

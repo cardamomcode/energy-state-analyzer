@@ -88,13 +88,7 @@ pub fn children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
 }
 
 /// The node kinds the supported grammars give a comment.
-const COMMENT_KINDS: [&str; 5] = [
-    "comment",
-    "line_comment",
-    "block_comment",
-    "multiline_comment",
-    "xml_doc",
-];
+const COMMENT_KINDS: [&str; 4] = ["comment", "line_comment", "block_comment", "xml_doc"];
 
 /// Whether a node is a comment, in any supported language and of either form (`//` or `/* */`).
 pub fn is_comment(node: Node) -> bool {
@@ -107,6 +101,22 @@ pub fn without_comments<'tree>(nodes: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
         .into_iter()
         .filter(|node| !is_comment(*node))
         .collect()
+}
+
+/// The first node that satisfies `predicate`, in source order, `root` included.
+pub fn find_descendant<'tree>(
+    root: Node<'tree>,
+    predicate: impl Fn(Node) -> bool,
+) -> Option<Node<'tree>> {
+    walk(root).find_map(|step| match step {
+        Step::Enter(node) if predicate(node) => Some(node),
+        _ => None,
+    })
+}
+
+/// The named children of a node that are not comments, in source order.
+pub fn code_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
+    without_comments(named_children(node))
 }
 
 /// Whether a node has the keyword or punctuation `token` as a direct child. A named node of the

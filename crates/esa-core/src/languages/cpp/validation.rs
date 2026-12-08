@@ -4,10 +4,10 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::declarators::{find_descendant, find_kind, is_declarator_node, is_type_node, name_node};
+use super::declarators::{find_kind, is_declarator_node, is_type_node, name_node};
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
-use crate::traversal::{Step, children, walk};
+use crate::traversal::{Step, children, find_descendant, walk};
 
 /// No signature annotation carries a narrowing in this language, so nothing but the shared
 /// shapes preserves what a validator checked.

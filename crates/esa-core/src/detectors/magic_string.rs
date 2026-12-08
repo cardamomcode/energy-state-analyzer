@@ -15,7 +15,7 @@ use crate::analyze::Document;
 use crate::grouping::group_in_order;
 use crate::languages::{CasePatternSyntax, KeyLookupSyntax};
 use crate::text::{utf16_length, without_delimiters};
-use crate::traversal::{Step, is_comment, named_children, walk};
+use crate::traversal::{Step, code_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 /// The one receiver method whose string argument counts as a key lookup.
@@ -105,10 +105,7 @@ fn is_key_lookup_argument(
         return false;
     };
 
-    let passed: Vec<Node> = named_children(arguments)
-        .into_iter()
-        .filter(|argument| !is_comment(*argument))
-        .collect();
+    let passed = code_children(arguments);
     KEY_LIKE.is_match(content)
         && passed.len() <= syntax.max_arguments
         && !passed

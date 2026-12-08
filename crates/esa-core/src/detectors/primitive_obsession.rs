@@ -11,7 +11,7 @@ use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
 use crate::languages::FunctionHead;
 use crate::text::js_trim;
-use crate::traversal::{children, named_children, without_comments};
+use crate::traversal::{children, code_children};
 use crate::violation::{Rule, Severity, Violation};
 
 /// More booleans than the two the blindness message spells out are shown by this suffix.
@@ -163,7 +163,7 @@ fn only_wraps((before, after): (&str, &str), negations: &[&str]) -> bool {
 /// invariant: a negation that is a node of its own is left out. F# applies the function `not`,
 /// so `not verbose` is an application of two children, of which one is tested.
 fn operands<'tree>(document: &Document, expression: Node<'tree>) -> Vec<Node<'tree>> {
-    without_comments(named_children(expression))
+    code_children(expression)
         .into_iter()
         .filter(|child| {
             !document

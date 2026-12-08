@@ -5,7 +5,7 @@ use std::fmt::Write;
 use super::coherence;
 use crate::analyze::SourceFile;
 use crate::detectors::test_support::python_findings_in;
-use crate::options::Options;
+use crate::options::{CoherenceOptions, Options};
 use crate::violation::Severity;
 
 const UNRELATED: [&str; 16] = [
@@ -59,6 +59,48 @@ fn many_unrelated_functions_are_sprawl_and_twelve_are_allowed() {
             Severity::Medium,
             "File coherence warning: 13 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.".to_owned()
         )]
+    );
+}
+
+/// The severities of the findings for `source` in the file `name` under changed coherence options.
+fn severities_with(name: &str, coherence_options: CoherenceOptions, source: &str) -> Vec<Severity> {
+    let options = Options {
+        coherence: coherence_options,
+        ..Options::default()
+    };
+    python_findings_in(name, coherence, source, &options)
+        .into_iter()
+        .map(|finding| finding.severity)
+        .collect()
+}
+
+#[test]
+fn the_function_count_options_move_where_sprawl_begins_and_where_it_is_high() {
+    let source = functions(&UNRELATED[..8]);
+    let defaults = CoherenceOptions::default();
+    let generic = |count| CoherenceOptions {
+        generic_function_count: count,
+        ..defaults
+    };
+    let helper = |allowed, high| CoherenceOptions {
+        utils_file_function_count: allowed,
+        high_function_count: high,
+        ..defaults
+    };
+
+    assert!(severities_with("module.py", generic(8), &source).is_empty());
+    assert_eq!(
+        severities_with("module.py", generic(7), &source),
+        [Severity::Medium]
+    );
+    // A helper file admits a grab-bag, so a count over the high bar is high.
+    assert_eq!(
+        severities_with("utils.py", helper(7, 7), &source),
+        [Severity::High]
+    );
+    assert_eq!(
+        severities_with("utils.py", helper(7, 8), &source),
+        [Severity::Medium]
     );
 }
 

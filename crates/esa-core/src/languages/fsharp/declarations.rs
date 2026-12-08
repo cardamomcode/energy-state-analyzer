@@ -8,7 +8,7 @@ use esa_grammars::{Node, ParsedSource};
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::languages::{CallableView, FunctionHead, TypedParameter};
 use crate::traversal::{
-    Step, child_of_kind, children, named_children, nearest_child_of_kind, walk,
+    child_of_kind, children, find_descendant, named_children, nearest_child_of_kind,
 };
 
 pub const FUNCTION_DEFINITION: &str = "function_or_value_defn";
@@ -26,17 +26,9 @@ fn is_function_head(node: &Node) -> bool {
     node.kind() == FUNCTION_HEAD
 }
 
-/// The first node below `node`, in source order, of the given kind.
-fn first_descendant<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    walk(node).find_map(|step| match step {
-        Step::Enter(below) if below != node && below.kind() == kind => Some(below),
-        _ => None,
-    })
-}
-
 /// The parameters written in the first argument list below a definition or function expression.
 fn parameters_of(node: Node) -> Vec<Node> {
-    first_descendant(node, ARGUMENT_PATTERNS)
+    find_descendant(node, |below| below.kind() == ARGUMENT_PATTERNS)
         .map(|list| {
             children(list)
                 .into_iter()
@@ -48,7 +40,7 @@ fn parameters_of(node: Node) -> Vec<Node> {
 
 /// The first identifier below a declaration head, which is the name it binds.
 fn binding_name_in(node: Node, parsed: &ParsedSource) -> Option<String> {
-    first_descendant(node, "identifier").map(|name| parsed.text_of(name))
+    find_descendant(node, |below| below.kind() == "identifier").map(|name| parsed.text_of(name))
 }
 
 /// Whether a definition is a function and not a plain value.

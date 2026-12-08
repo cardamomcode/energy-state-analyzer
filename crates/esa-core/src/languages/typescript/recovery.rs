@@ -19,3 +19,32 @@ const SYNTAX: RecoverySyntax = RecoverySyntax {
 pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
     SYNTAX.error_handling_region(node)
 }
+
+#[cfg(all(test, feature = "typescript"))]
+mod tests {
+    use esa_grammars::{Grammar, ParsedSource};
+
+    use super::*;
+    use crate::languages::test_support::{boundary_shape, first};
+
+    fn shape(source: &str) -> Option<(usize, Vec<(usize, bool)>)> {
+        let parsed = ParsedSource::parse(Grammar::TypeScript, source).unwrap();
+        boundary_shape(error_handling_region(first(&parsed, "try_statement")))
+    }
+
+    #[test]
+    fn a_try_protects_its_block_and_each_clause_is_a_recovery_body() {
+        assert_eq!(
+            shape("try { a(); b(); } catch (e) { c(); } finally { d(); }"),
+            Some((2, vec![(1, false), (1, true)]))
+        );
+    }
+
+    #[test]
+    fn a_comment_is_not_a_statement_of_a_body() {
+        assert_eq!(
+            shape("try { a(); } catch (e) { /* ignored */ }"),
+            Some((1, vec![(0, false)]))
+        );
+    }
+}

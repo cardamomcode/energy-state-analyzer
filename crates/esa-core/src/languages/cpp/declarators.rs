@@ -6,7 +6,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use crate::traversal::{Step, children, walk};
+use crate::traversal::{children, find_descendant};
 
 pub const PARAMETER_LIST: &str = "parameter_list";
 pub const PARAMETER_KINDS: [&str; 3] = [
@@ -43,17 +43,6 @@ pub fn is_type_node(node: Node) -> bool {
 
 pub fn is_declarator_node(node: &Node) -> bool {
     DECLARATOR_KINDS.contains(&node.kind())
-}
-
-/// The first node that satisfies `predicate`, in source order, `root` included.
-pub fn find_descendant<'tree>(
-    root: Node<'tree>,
-    predicate: impl Fn(Node) -> bool,
-) -> Option<Node<'tree>> {
-    walk(root).find_map(|step| match step {
-        Step::Enter(node) if predicate(node) => Some(node),
-        _ => None,
-    })
 }
 
 /// The first node of the kind `kind` at or below `root`.
