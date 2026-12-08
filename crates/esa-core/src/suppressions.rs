@@ -8,6 +8,7 @@
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
+use esa_grammars::Position;
 use regex::Regex;
 
 use crate::options::RuleSelection;
@@ -133,15 +134,11 @@ impl Directive {
     }
 
     fn note(&self, message: String) -> Violation {
-        Violation {
+        let at = Position {
             line: self.line,
             column: self.column,
-            rule: Rule::Suppression,
-            severity: Severity::Low,
-            message,
-            hotspots: Vec::new(),
-            measure: None,
-        }
+        };
+        Violation::new(Rule::Suppression, Severity::Low, at, message)
     }
 
     fn unknown_names_note(&self) -> Option<Violation> {
@@ -210,15 +207,12 @@ mod tests {
     use super::*;
 
     fn finding(line: usize, rule: Rule) -> Violation {
-        Violation {
-            line,
-            column: 0,
+        Violation::new(
             rule,
-            severity: Severity::Medium,
-            message: "m".to_owned(),
-            hotspots: vec![],
-            measure: None,
-        }
+            Severity::Medium,
+            Position { line, column: 0 },
+            "m".to_owned(),
+        )
     }
 
     fn apply(findings: Vec<Violation>, source: &str) -> Vec<(usize, usize, Rule, String)> {
