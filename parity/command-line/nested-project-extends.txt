@@ -30,7 +30,7 @@ exit code 1
           "column": 12,
           "type": "nesting",
           "severity": "high",
-          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
           "hotspots": []
         }
       ]
@@ -62,7 +62,7 @@ exit code 1
           "column": 32,
           "type": "magic",
           "severity": "low",
-          "message": "Magic number: 7. Consider extracting to a named constant.",
+          "message": "Magic number: 7. Consider extracting to a module-level UPPER_CASE constant.",
           "hotspots": []
         },
         {
@@ -70,7 +70,7 @@ exit code 1
           "column": 12,
           "type": "nesting",
           "severity": "medium",
-          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
           "hotspots": []
         }
       ]

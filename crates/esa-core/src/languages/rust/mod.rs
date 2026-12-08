@@ -173,6 +173,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Rust has no named arguments, so bind it to a named local or constant",
+    validated_type_advice: "returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result",
+    constant_advice: "a const item",
     closed_set_advice: "an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a match expression",

@@ -42,7 +42,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 4,
@@ -55,7 +55,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 20,
@@ -68,7 +68,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 60,
@@ -119,7 +119,7 @@
       "column": 11,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

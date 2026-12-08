@@ -26,7 +26,7 @@
       "column": 33,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -34,7 +34,7 @@
       "column": 37,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -74,7 +74,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 7,
@@ -87,7 +87,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 12,
@@ -100,7 +100,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 17,
@@ -113,7 +113,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 7,
@@ -126,7 +126,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 12,
@@ -143,7 +143,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 17,

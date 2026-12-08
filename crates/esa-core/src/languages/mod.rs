@@ -373,6 +373,13 @@ pub struct LanguageAdapter {
     pub is_sole_call_argument: fn(Node) -> bool,
     /// How this language names a boolean at the call site, as a sentence fragment for a message.
     pub boolean_label_advice: &'static str,
+    /// What the parse-dont-validate message advises returning instead of a checked-only result: a
+    /// phrase starting with the verb, in the language's own construct. The construct has a
+    /// constructor only a parsing function can reach, so the checked property travels with the value.
+    pub validated_type_advice: &'static str,
+    /// What the magic-number and magic-string messages advise extracting a literal to: a phrase with
+    /// its article, in the language's own spelling of a named constant. It ends without punctuation.
+    pub constant_advice: &'static str,
     /// How the language types a value that is one of a fixed set, as the stringly-typed message
     /// advises: a phrase with its article.
     pub closed_set_advice: &'static str,
@@ -412,5 +419,31 @@ pub fn adapter_for(grammar: Grammar) -> &'static LanguageAdapter {
         Grammar::Erlang => &erlang::ADAPTER,
         Grammar::Rust => &rust::ADAPTER,
         Grammar::FSharp => &fsharp::ADAPTER,
+    }
+}
+
+#[cfg(test)]
+mod advice_tests {
+    use super::*;
+
+    /// invariant: every language words each piece of advice its findings carry, in the shape the
+    /// message around it expects.
+    #[test]
+    fn every_language_words_the_validated_type_advice_as_a_returning_phrase() {
+        for grammar in Grammar::ALL {
+            let advice = adapter_for(grammar).validated_type_advice;
+            assert!(advice.starts_with("returning "), "{grammar:?}: {advice}");
+        }
+    }
+
+    #[test]
+    fn every_language_words_the_constant_advice_as_a_phrase_with_its_article() {
+        for grammar in Grammar::ALL {
+            let advice = adapter_for(grammar).constant_advice;
+            assert!(
+                advice.starts_with("a ") && !advice.ends_with('.'),
+                "{grammar:?}: {advice}"
+            );
+        }
     }
 }

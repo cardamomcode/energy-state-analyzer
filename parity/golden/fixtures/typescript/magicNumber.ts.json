@@ -16,7 +16,7 @@
       "column": 28,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Flag argument: boolean parameter 'flag' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "message": "Flag argument: boolean parameter 'flag' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or a union of string literals or an enum for the two modes.",
       "hotspots": []
     },
     {
@@ -24,7 +24,7 @@
       "column": 24,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1.08. Consider extracting to a named constant.",
+      "message": "Magic number: 1.08. Consider extracting to a named const.",
       "hotspots": []
     },
     {
@@ -32,7 +32,7 @@
       "column": 16,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 50. Consider extracting to a named constant.",
+      "message": "Magic number: 50. Consider extracting to a named const.",
       "hotspots": []
     },
     {
@@ -40,7 +40,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 15.75. Consider extracting to a named constant.",
+      "message": "Magic number: 15.75. Consider extracting to a named const.",
       "hotspots": []
     }
   ]

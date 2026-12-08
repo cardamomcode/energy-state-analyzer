@@ -15,7 +15,7 @@
       "column": 8,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0x1f32. Consider extracting to a named constant.",
+      "message": "Magic number: 0x1f32. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -23,7 +23,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0x2f64. Consider extracting to a named constant.",
+      "message": "Magic number: 0x2f64. Consider extracting to a const item.",
       "hotspots": []
     }
   ]

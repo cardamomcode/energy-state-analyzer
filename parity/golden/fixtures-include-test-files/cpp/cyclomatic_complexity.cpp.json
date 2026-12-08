@@ -35,7 +35,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -43,7 +43,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -51,7 +51,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -59,7 +59,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "message": "Magic number: 6. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -67,7 +67,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 7. Consider extracting to a named constant.",
+      "message": "Magic number: 7. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -75,7 +75,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 8. Consider extracting to a named constant.",
+      "message": "Magic number: 8. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -83,7 +83,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 9. Consider extracting to a named constant.",
+      "message": "Magic number: 9. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -91,7 +91,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -99,7 +99,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 11. Consider extracting to a named constant.",
+      "message": "Magic number: 11. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -107,7 +107,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -115,7 +115,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -123,7 +123,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -131,7 +131,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "message": "Magic number: 6. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -139,7 +139,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 7. Consider extracting to a named constant.",
+      "message": "Magic number: 7. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -147,7 +147,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 8. Consider extracting to a named constant.",
+      "message": "Magic number: 8. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -155,7 +155,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 9. Consider extracting to a named constant.",
+      "message": "Magic number: 9. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -163,7 +163,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -171,7 +171,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 11. Consider extracting to a named constant.",
+      "message": "Magic number: 11. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -179,7 +179,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 12. Consider extracting to a named constant.",
+      "message": "Magic number: 12. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -187,7 +187,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 13. Consider extracting to a named constant.",
+      "message": "Magic number: 13. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -195,7 +195,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 14. Consider extracting to a named constant.",
+      "message": "Magic number: 14. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -203,7 +203,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 15. Consider extracting to a named constant.",
+      "message": "Magic number: 15. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -211,7 +211,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 16. Consider extracting to a named constant.",
+      "message": "Magic number: 16. Consider extracting to a constexpr constant.",
       "hotspots": []
     },
     {
@@ -219,7 +219,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 16. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 16. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 26,
@@ -292,7 +292,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 12. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 10,
@@ -345,7 +345,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 17. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 17. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 26,
@@ -418,7 +418,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -426,7 +426,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "message": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -434,7 +434,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "message": "Excessive nesting depth: 6. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -442,7 +442,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 7. Consider extracting.",
+      "message": "Excessive nesting depth: 7. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -450,7 +450,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 8. Consider extracting.",
+      "message": "Excessive nesting depth: 8. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -458,7 +458,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 9. Consider extracting.",
+      "message": "Excessive nesting depth: 9. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -466,7 +466,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 10. Consider extracting.",
+      "message": "Excessive nesting depth: 10. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -474,7 +474,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -482,7 +482,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "message": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -490,7 +490,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "message": "Excessive nesting depth: 6. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -498,7 +498,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 7. Consider extracting.",
+      "message": "Excessive nesting depth: 7. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -506,7 +506,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 8. Consider extracting.",
+      "message": "Excessive nesting depth: 8. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -514,7 +514,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 9. Consider extracting.",
+      "message": "Excessive nesting depth: 9. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -522,7 +522,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 10. Consider extracting.",
+      "message": "Excessive nesting depth: 10. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -530,7 +530,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 11. Consider extracting.",
+      "message": "Excessive nesting depth: 11. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -538,7 +538,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 12. Consider extracting.",
+      "message": "Excessive nesting depth: 12. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -546,7 +546,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 13. Consider extracting.",
+      "message": "Excessive nesting depth: 13. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -554,7 +554,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 14. Consider extracting.",
+      "message": "Excessive nesting depth: 14. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -562,7 +562,7 @@
       "column": 9,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 15. Consider extracting.",
+      "message": "Excessive nesting depth: 15. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

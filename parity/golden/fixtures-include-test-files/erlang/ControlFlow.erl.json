@@ -18,7 +18,7 @@
       "column": 10,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"ready\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"ready\" is compared/keyed against directly 2 time(s). Consider extracting to a -define macro, or using atoms named in a type specification where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -26,7 +26,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 21. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 21. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 30,
@@ -72,7 +72,7 @@
       "column": 25,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -80,7 +80,7 @@
       "column": 29,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "message": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

@@ -42,7 +42,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10. Consider extracting to a named constant.",
+      "message": "Magic number: 10. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -50,7 +50,7 @@
       "column": 23,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -58,7 +58,7 @@
       "column": 27,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -66,7 +66,7 @@
       "column": 23,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -74,7 +74,7 @@
       "column": 27,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -82,7 +82,7 @@
       "column": 31,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 5. Consider extracting to a named constant.",
+      "message": "Magic number: 5. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -90,7 +90,7 @@
       "column": 35,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 6. Consider extracting to a named constant.",
+      "message": "Magic number: 6. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {
@@ -98,7 +98,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "high",
-      "message": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 28. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 21,
@@ -135,7 +135,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -143,7 +143,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -151,7 +151,7 @@
       "column": 24,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "message": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -159,7 +159,7 @@
       "column": 28,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "message": "Excessive nesting depth: 6. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -167,7 +167,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

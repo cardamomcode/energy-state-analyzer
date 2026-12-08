@@ -15,7 +15,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"go\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"go\" is compared/keyed against directly 2 time(s). Consider extracting to a const or static readonly field, or using an enum where the strings form a fixed set.",
       "hotspots": []
     }
   ]

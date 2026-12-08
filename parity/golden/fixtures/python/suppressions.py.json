@@ -57,7 +57,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -65,7 +65,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {

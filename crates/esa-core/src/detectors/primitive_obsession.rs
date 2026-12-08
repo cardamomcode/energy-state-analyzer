@@ -139,9 +139,10 @@ fn boolean_blindness(document: &Document, typed: &[TypedParameterNode]) -> Optio
         ""
     };
     let message = format!(
-        "Boolean blindness: this signature takes {} boolean parameters ({}), adjacent or not — a call site like f(true, false{suffix}) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+        "Boolean blindness: this signature takes {} boolean parameters ({}), adjacent or not — a call site like f(true, false{suffix}) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider {} for the valid combinations instead of independent booleans.",
         booleans.len(),
-        names.join(", ")
+        names.join(", "),
+        document.language.closed_set_advice
     );
     Some(finding(document, first.node, Severity::Medium, message))
 }
@@ -218,8 +219,9 @@ fn flag_argument(
     });
     branches_on_flag.then(|| {
         let message = format!(
-            "Flag argument: boolean parameter '{}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
-            flag.name
+            "Flag argument: boolean parameter '{}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or {} for the two modes.",
+            flag.name,
+            document.language.closed_set_advice
         );
         finding(document, flag.node, Severity::Low, message)
     })
@@ -275,6 +277,23 @@ mod tests {
             .into_iter()
             .map(|finding| finding.message)
             .collect()
+    }
+
+    #[test]
+    fn the_boolean_messages_advise_the_closed_type_of_the_language() {
+        let found = |source: &str| -> String {
+            rust_findings(primitive_obsession, source, &Options::default())[0]
+                .message
+                .clone()
+        };
+
+        assert!(found("fn f(a: bool, b: bool) {}\n").ends_with(
+            "Consider an enum for the valid combinations instead of independent booleans."
+        ));
+        assert!(
+            found("fn f(verbose: bool) {\n    if verbose { g(); } else { h(); }\n}\n")
+                .ends_with("Consider two clearly named functions, or an enum for the two modes.")
+        );
     }
 
     #[test]
@@ -384,7 +403,7 @@ mod tests {
         assert_eq!(
             found,
             [
-                "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans."
+                "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an Enum or Literal type for the valid combinations instead of independent booleans."
             ]
         );
         assert!(

@@ -188,7 +188,9 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
                 Severity::Low,
                 document.parsed.start_of(first),
                 format!(
-                    "Magic string: \"{content}\" is compared/keyed against directly {count} time(s). Consider extracting to a named constant or enum."
+                    "Magic string: \"{content}\" is compared/keyed against directly {count} time(s). Consider extracting to {}, or using {} where the strings form a fixed set.",
+                    document.language.constant_advice,
+                    document.language.closed_set_advice
                 ),
             )
         })
@@ -297,7 +299,7 @@ mod tests {
         );
         assert_eq!(
             found[0].message,
-            "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum."
+            "Magic string: \"open\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set."
         );
         assert_eq!(found.len(), 1);
     }

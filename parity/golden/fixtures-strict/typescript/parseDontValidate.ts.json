@@ -87,7 +87,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -95,7 +95,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -103,7 +103,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -111,7 +111,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -119,7 +119,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -127,7 +127,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -135,7 +135,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -143,7 +143,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -151,7 +151,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -159,7 +159,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -167,7 +167,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -175,7 +175,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -183,7 +183,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a branded type made only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -479,7 +479,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 100. Consider extracting to a named constant.",
+      "message": "Magic number: 100. Consider extracting to a named const.",
       "hotspots": []
     },
     {
@@ -495,7 +495,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 6,
@@ -508,7 +508,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 12,
@@ -521,7 +521,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 18,
@@ -534,7 +534,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 24,
@@ -547,7 +547,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 35,
@@ -560,7 +560,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 41,
@@ -577,7 +577,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 47,
@@ -590,7 +590,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 55,
@@ -603,7 +603,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 61,
@@ -616,7 +616,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 71,
@@ -629,7 +629,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 82,
@@ -642,7 +642,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 88,
@@ -655,7 +655,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 94,
@@ -668,7 +668,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 100,
@@ -681,7 +681,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 113,
@@ -694,7 +694,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 118,
@@ -707,7 +707,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 124,
@@ -720,7 +720,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 130,
@@ -733,7 +733,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 141,
@@ -750,7 +750,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 151,
@@ -763,7 +763,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 156,
@@ -776,7 +776,7 @@
       "column": 4,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 161,
@@ -789,7 +789,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 167,
@@ -802,7 +802,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 173,
@@ -815,7 +815,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 179,
@@ -828,7 +828,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 185,
@@ -841,7 +841,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 191,
@@ -854,7 +854,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 197,
@@ -867,7 +867,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 6,
@@ -880,7 +880,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 12,
@@ -893,7 +893,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 18,
@@ -906,7 +906,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 24,
@@ -919,7 +919,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 35,
@@ -932,7 +932,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 41,
@@ -949,7 +949,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 47,
@@ -962,7 +962,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 55,
@@ -975,7 +975,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 61,
@@ -988,7 +988,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 71,
@@ -1001,7 +1001,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 82,
@@ -1014,7 +1014,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 88,
@@ -1027,7 +1027,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 94,
@@ -1040,7 +1040,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 100,
@@ -1053,7 +1053,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 113,
@@ -1066,7 +1066,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 118,
@@ -1079,7 +1079,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 124,
@@ -1092,7 +1092,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 130,
@@ -1105,7 +1105,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 141,
@@ -1122,7 +1122,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 151,
@@ -1135,7 +1135,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 156,
@@ -1148,7 +1148,7 @@
       "column": 4,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 161,
@@ -1161,7 +1161,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 167,
@@ -1174,7 +1174,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 173,
@@ -1187,7 +1187,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 179,
@@ -1200,7 +1200,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 185,
@@ -1213,7 +1213,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 191,
@@ -1226,7 +1226,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 197,
@@ -1239,7 +1239,7 @@
       "column": 23,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -1247,7 +1247,7 @@
       "column": 23,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

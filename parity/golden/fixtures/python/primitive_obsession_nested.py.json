@@ -25,7 +25,7 @@
       "column": 16,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "message": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes.",
       "hotspots": []
     },
     {
@@ -57,7 +57,7 @@
       "column": 19,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     }
   ]

@@ -227,6 +227,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|argument| CALL_ARGUMENTS.is_sole(argument))
     },
     boolean_label_advice: "Name it at the call site with a named argument",
+    validated_type_advice: "returning a value class with a private constructor and a factory that checks",
+    constant_advice: "a const val",
     closed_set_advice: "an enum class or a sealed class",
     branch_chain_name: "if/else if",
     dispatch_advice: "a when expression",

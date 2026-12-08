@@ -95,6 +95,11 @@ fn positive(value: i32) -> Result<i32, &'static str> {
 ```
 
 Returning a constructed domain type, such as `Result<Positive, E>`, stays clean.
+
+The finding names the construct to return in the file's own language: a `NewType` or frozen
+dataclass in Python, a branded type in TypeScript, a value class in Kotlin, a class with a private
+constructor and a static factory in C++, a readonly record struct in C#, a single-case union in F#,
+an opaque type in Erlang, and a newtype in Rust.
 The Rust extractor requires an unqualified `Result` or `Option` return
 type and direct `Err`/`Ok` or `None`/`Some` variants; it does not infer aliases or
 validate arbitrary calls. It cannot resolve names that shadow those variants.

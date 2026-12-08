@@ -39,6 +39,13 @@ def route(status):
         notify(status)
 ```
 
+## Fix in each language
+
+The finding names the language's own named constant: a module-level `UPPER_CASE` constant in
+Python, a named `const` in TypeScript, a `const val` in Kotlin, a `constexpr` constant in C++, a
+`const` or `static readonly` field in C#, a named `let` binding or `[<Literal>]` in F#, a
+`-define` macro in Erlang, and a `const` item in Rust. For strings that form a fixed set, it also names the language's closed type: an `Enum` or `Literal` in Python, an enum in Rust, atoms named in a type specification in Erlang, and so on.
+
 ## Configuration
 
 - `energyStateAnalyzer.magicString.enabled` (default `true`)

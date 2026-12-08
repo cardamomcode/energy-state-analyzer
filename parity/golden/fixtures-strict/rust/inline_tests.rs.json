@@ -115,7 +115,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"ready\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"ready\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -123,7 +123,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"shared\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"shared\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -131,7 +131,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"pending\" is compared/keyed against directly 2 time(s). Consider extracting to a const item, or using an enum where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -139,7 +139,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 37. Consider extracting to a named constant.",
+      "message": "Magic number: 37. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -147,7 +147,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 42. Consider extracting to a named constant.",
+      "message": "Magic number: 42. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -155,7 +155,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 43. Consider extracting to a named constant.",
+      "message": "Magic number: 43. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -163,7 +163,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 44. Consider extracting to a named constant.",
+      "message": "Magic number: 44. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -171,7 +171,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 45. Consider extracting to a named constant.",
+      "message": "Magic number: 45. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -179,7 +179,7 @@
       "column": 17,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 46. Consider extracting to a named constant.",
+      "message": "Magic number: 46. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -187,7 +187,7 @@
       "column": 13,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 47. Consider extracting to a named constant.",
+      "message": "Magic number: 47. Consider extracting to a const item.",
       "hotspots": []
     },
     {
@@ -195,7 +195,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 5,
@@ -208,7 +208,7 @@
       "column": 4,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 23,
@@ -221,7 +221,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 5,
@@ -234,7 +234,7 @@
       "column": 4,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 23,

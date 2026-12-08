@@ -30,7 +30,7 @@ exit code 1
           "column": 12,
           "type": "nesting",
           "severity": "high",
-          "message": "Excessive nesting depth: 2. Consider extracting.",
+          "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
           "hotspots": []
         }
       ]

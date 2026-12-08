@@ -15,7 +15,7 @@
       "column": 37,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0xFF. Consider extracting to a named constant.",
+      "message": "Magic number: 0xFF. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -23,7 +23,7 @@
       "column": 44,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 0b101. Consider extracting to a named constant.",
+      "message": "Magic number: 0b101. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -31,7 +31,7 @@
       "column": 52,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 1_000. Consider extracting to a named constant.",
+      "message": "Magic number: 1_000. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -39,7 +39,7 @@
       "column": 60,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 10L. Consider extracting to a named constant.",
+      "message": "Magic number: 10L. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -47,7 +47,7 @@
       "column": 94,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 2.5f. Consider extracting to a named constant.",
+      "message": "Magic number: 2.5f. Consider extracting to a const or static readonly field.",
       "hotspots": []
     },
     {
@@ -55,7 +55,7 @@
       "column": 101,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3.5m. Consider extracting to a named constant.",
+      "message": "Magic number: 3.5m. Consider extracting to a const or static readonly field.",
       "hotspots": []
     }
   ]

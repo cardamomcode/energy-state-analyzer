@@ -15,7 +15,7 @@
       "column": 6,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"go\" is compared/keyed against directly 4 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"go\" is compared/keyed against directly 4 time(s). Consider extracting to a named let binding or a [<Literal>] value, or using a discriminated union where the strings form a fixed set.",
       "hotspots": []
     }
   ]

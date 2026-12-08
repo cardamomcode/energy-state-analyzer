@@ -16,7 +16,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Items' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -24,7 +24,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Amount' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -32,7 +32,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -40,7 +40,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -48,7 +48,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but success returns only a boolean. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -56,7 +56,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -64,7 +64,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -72,7 +72,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -80,7 +80,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -88,7 +88,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'Value' is checked but returned unchanged. Consider returning an opaque type built only by a parsing function, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {

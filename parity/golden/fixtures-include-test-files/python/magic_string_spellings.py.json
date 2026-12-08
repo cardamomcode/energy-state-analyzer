@@ -32,7 +32,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -40,7 +40,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"tri\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"tri\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -48,7 +48,7 @@
       "column": 12,
       "type": "magic",
       "severity": "low",
-      "message": "Magic string: \"by\" is compared/keyed against directly 2 time(s). Consider extracting to a named constant or enum.",
+      "message": "Magic string: \"by\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
@@ -56,7 +56,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     }
   ]

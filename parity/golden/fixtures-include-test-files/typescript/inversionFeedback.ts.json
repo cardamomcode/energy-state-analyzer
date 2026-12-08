@@ -18,7 +18,7 @@
       "column": 31,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -26,7 +26,7 @@
       "column": 31,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -34,7 +34,7 @@
       "column": 30,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -42,7 +42,7 @@
       "column": 32,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -50,7 +50,7 @@
       "column": 31,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -58,7 +58,7 @@
       "column": 24,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -66,7 +66,7 @@
       "column": 28,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -74,7 +74,7 @@
       "column": 27,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -82,7 +82,7 @@
       "column": 27,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -90,7 +90,7 @@
       "column": 27,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -98,7 +98,7 @@
       "column": 36,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -106,7 +106,7 @@
       "column": 32,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -114,7 +114,7 @@
       "column": 29,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -122,7 +122,7 @@
       "column": 32,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -130,7 +130,7 @@
       "column": 27,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 4 boolean parameters (a, b, c, d), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a union of string literals or an enum for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -186,7 +186,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a named const.",
       "hotspots": []
     },
     {
@@ -194,7 +194,7 @@
       "column": 15,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 4. Consider extracting to a named constant.",
+      "message": "Magic number: 4. Consider extracting to a named const.",
       "hotspots": []
     },
     {
@@ -202,7 +202,7 @@
       "column": 23,
       "type": "magic",
       "severity": "low",
-      "message": "Magic number: 3. Consider extracting to a named constant.",
+      "message": "Magic number: 3. Consider extracting to a named const.",
       "hotspots": []
     },
     {
@@ -210,7 +210,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]
