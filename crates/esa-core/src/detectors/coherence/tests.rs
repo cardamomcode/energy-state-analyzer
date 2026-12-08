@@ -169,6 +169,43 @@ fn measured_type_diversity_is_named_and_makes_a_large_count_high() {
 }
 
 #[test]
+fn the_type_options_decide_whether_diversity_is_measured() {
+    let source: String =
+        UNRELATED
+            .iter()
+            .enumerate()
+            .fold(String::new(), |mut source, (index, name)| {
+                let _ = write!(
+                    source,
+                    "def {name}(value: Kind{}) -> Kind{index}:\n    pass\n\n",
+                    index % 2
+                );
+                source
+            });
+    let defaults = CoherenceOptions::default();
+
+    assert_eq!(
+        severities_with("module.py", defaults, &source),
+        [Severity::High]
+    );
+    // Tolerating any number of types per callable means the types are not a reason to report.
+    let tolerant = CoherenceOptions {
+        max_type_diversity_ratio: 100.0,
+        ..defaults
+    };
+    assert!(severities_with("module.py", tolerant, &source).is_empty());
+    // Asking for more typed callables than there can be leaves no verdict.
+    let unproven = CoherenceOptions {
+        min_typed_coverage: 1.5,
+        ..defaults
+    };
+    assert_eq!(
+        severities_with("module.py", unproven, &source),
+        [Severity::Medium]
+    );
+}
+
+#[test]
 fn a_helper_file_name_lowers_the_bar_and_overrides_cohesion() {
     let nine = numbered("parse_", 9);
     let sixteen = numbered("parse_", 16);
