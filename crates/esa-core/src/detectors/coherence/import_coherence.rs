@@ -8,6 +8,7 @@ use std::cmp::Reverse;
 use super::collection::ImportSite;
 use super::{count, finding};
 use crate::analyze::Document;
+use crate::grouping::count_in_order;
 use crate::languages::{ImportInfo, ImportKind};
 use crate::options::CoherenceOptions;
 use crate::text::sort_by_utf16;
@@ -20,24 +21,12 @@ const MAX_FAMILIES_SHOWN: usize = 3;
 /// Characters that separate the parts of an import source.
 const SOURCE_SEPARATORS: [char; 3] = ['.', '/', ':'];
 
-/// Each distinct value with how often it occurs, in order of first occurrence.
-fn count_by<T: PartialEq>(values: impl IntoIterator<Item = T>) -> Vec<(T, i64)> {
-    let mut counts: Vec<(T, i64)> = Vec::new();
-    for value in values {
-        match counts.iter_mut().find(|(known, _)| *known == value) {
-            Some((_, occurrences)) => *occurrences += 1,
-            None => counts.push((value, 1)),
-        }
-    }
-    counts
-}
-
 /// The first of the most frequent values that occur at least `at_least` times.
 fn most_frequent<T: PartialEq>(
     values: impl IntoIterator<Item = T>,
     at_least: i64,
 ) -> Option<(T, i64)> {
-    let mut frequent: Vec<(T, i64)> = count_by(values)
+    let mut frequent: Vec<(T, i64)> = count_in_order(values)
         .into_iter()
         .filter(|(_, occurrences)| *occurrences >= at_least)
         .collect();
@@ -107,7 +96,7 @@ fn wildcard_finding(document: &Document, sites: &[&ImportSite]) -> Option<Violat
         .filter(|site| site.info.kind == ImportKind::Wildcard)
         .collect();
     let first = wildcards.first()?;
-    let sources: Vec<&str> = count_by(wildcards.iter().map(|site| site.info.source.as_str()))
+    let sources: Vec<&str> = count_in_order(wildcards.iter().map(|site| site.info.source.as_str()))
         .into_iter()
         .map(|(source, _)| source)
         .collect();
@@ -134,7 +123,7 @@ fn parent_of(source: &str) -> Option<&str> {
 /// empty when every dependency stands alone.
 fn family_evidence(dependencies: &[&str]) -> String {
     let mut families: Vec<(&str, i64)> =
-        count_by(dependencies.iter().filter_map(|source| parent_of(source)))
+        count_in_order(dependencies.iter().filter_map(|source| parent_of(source)))
             .into_iter()
             .filter(|(_, members)| *members > 1)
             .collect();

@@ -22,6 +22,18 @@ pub fn group_in_order<T, K: PartialEq>(
     groups
 }
 
+/// Each distinct value with how often it occurs, in order of first occurrence.
+pub fn count_in_order<T: PartialEq>(values: impl IntoIterator<Item = T>) -> Vec<(T, i64)> {
+    let mut counts: Vec<(T, i64)> = Vec::new();
+    for value in values {
+        match counts.iter_mut().find(|(known, _)| *known == value) {
+            Some((_, occurrences)) => *occurrences += 1,
+            None => counts.push((value, 1)),
+        }
+    }
+    counts
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -37,6 +49,11 @@ mod tests {
                 (b'c', vec!["c1"]),
             ]
         );
+    }
+
+    #[test]
+    fn counts_come_in_the_order_their_values_first_occur() {
+        assert_eq!(count_in_order(["b", "a", "b"]), [("b", 2), ("a", 1)]);
     }
 
     #[test]
