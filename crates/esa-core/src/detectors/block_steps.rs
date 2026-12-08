@@ -7,6 +7,7 @@ use std::collections::HashSet;
 
 use esa_grammars::Node;
 
+use super::callables::has_callable_view;
 use super::cyclomatic::is_flat;
 use crate::analyze::Document;
 use crate::languages::branch_syntax::{chain_branches, loop_body};
@@ -19,7 +20,7 @@ pub fn is_callable(document: &Document, node: Node) -> bool {
     (language.is_function_definition)(node)
         || (language.cognitive_structure)(node, document.parsed)
             == Some(CognitiveStructure::Closure)
-        || !(language.callable_views)(node, document.parsed).is_empty()
+        || has_callable_view(document, node)
 }
 
 pub fn is_block(language: &LanguageAdapter, node: Node) -> bool {

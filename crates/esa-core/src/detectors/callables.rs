@@ -25,6 +25,11 @@ pub fn callables<'tree>(document: &Document<'tree>) -> Vec<CallableView<'tree>> 
         .collect()
 }
 
+/// Whether a node is a callable of the document, named or anonymous.
+pub fn has_callable_view(document: &Document, node: Node) -> bool {
+    !(document.language.callable_views)(node, document.parsed).is_empty()
+}
+
 /// Every named function definition of the document, nested ones included.
 ///
 /// invariant: definitions are in source order; one comes before the definitions nested in it.

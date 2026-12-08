@@ -7,7 +7,7 @@
 
 use esa_grammars::Node;
 
-use super::callables::{Measure, MeasuredRule, callables, finding_above};
+use super::callables::{Measure, MeasuredRule, callables, finding_above, has_callable_view};
 use crate::analyze::Document;
 use crate::languages::CognitiveStructure;
 use crate::languages::dispatch_syntax::{Arm, Dispatch};
@@ -47,7 +47,7 @@ fn is_work(document: &Document, node: Node) -> bool {
         || syntax.steps.contains(&node.kind())
         || (language.cognitive_structure)(node, document.parsed)
             == Some(CognitiveStructure::Closure)
-        || !(language.callable_views)(node, document.parsed).is_empty()
+        || has_callable_view(document, node)
         || (syntax.wrappers.contains(&node.kind())
             && syntax.unwrapped(named_children(node)).len() > MOST_FLAT_STEPS)
 }
@@ -118,7 +118,7 @@ fn paths_in_working_arms(document: &Document, body: Node) -> i64 {
     let mut steps = walk(body);
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
-        if node != body && !(language.callable_views)(node, document.parsed).is_empty() {
+        if node != body && has_callable_view(document, node) {
             steps.skip_children();
             continue;
         }
@@ -210,9 +210,7 @@ fn contribution(document: &Document, node: Node) -> i64 {
 /// invariant: a decision that adds nothing, such as a `match` whose only arm catches everything,
 /// has no hotspot. It still counts as enclosing the decisions inside it.
 pub fn measure(document: &Document, body: Node) -> Measure {
-    let language = document.language;
-    let is_nested_callable =
-        |node: Node| node != body && !(language.callable_views)(node, document.parsed).is_empty();
+    let is_nested_callable = |node: Node| node != body && has_callable_view(document, node);
     let mut value = STRAIGHT_LINE_COMPLEXITY;
     let mut hotspots = Vec::new();
     let mut depth: i64 = 0;
