@@ -47,6 +47,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export: |_, _, _| false,
     is_type_only_import: |_| false,
     is_standard_library_import: is_erlang,
+    built_in_value_types: &["string", "binary", "integer", "float", "number", "boolean"],
     null_literals: &[],
     null_equality_operators: &[],
     import_brings_members_into_scope: false,

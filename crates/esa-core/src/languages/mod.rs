@@ -243,6 +243,9 @@ pub struct LanguageAdapter {
     pub is_type_only_import: fn(Node) -> bool,
     /// Whether an import source belongs to the language's standard library.
     pub is_standard_library_import: fn(&str) -> bool,
+    /// The names of the types every program uses, which say nothing about the domain a function
+    /// works on: its strings, numbers, and flags, as the language spells them.
+    pub built_in_value_types: &'static [&'static str],
     /// How the language spells a null literal; empty where it has none.
     pub null_literals: &'static [&'static str],
     /// The operators that test a value for being equal to a null literal, spelled as the grammar's

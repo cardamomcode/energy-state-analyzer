@@ -15,75 +15,8 @@ use crate::text::js_trim;
 /// beside their real domain type, and counted, `Callable` would outvote that type.
 const NON_DOMAIN_BASE_TYPES: [&str; 6] = ["Callable", "Function", "Any", "None", "Unit", "void"];
 
-/// Type names every program uses, which say nothing about a function's domain.
-///
-/// decision: one list for all languages, because type names are compared as text.
-const BUILT_IN_VALUE_TYPES: [&str; 58] = [
-    "str",
-    "string",
-    "String",
-    "std::string",
-    "char",
-    "Char",
-    "bytes",
-    "binary",
-    "int",
-    "Int",
-    "integer",
-    "long",
-    "Long",
-    "short",
-    "byte",
-    "uint",
-    "bigint",
-    "size_t",
-    "int8",
-    "int16",
-    "int32",
-    "int64",
-    "uint8",
-    "uint16",
-    "uint32",
-    "uint64",
-    "i8",
-    "i16",
-    "i32",
-    "i64",
-    "i128",
-    "isize",
-    "u8",
-    "u16",
-    "u32",
-    "u64",
-    "u128",
-    "usize",
-    "float",
-    "Float",
-    "double",
-    "Double",
-    "decimal",
-    "number",
-    "f32",
-    "f64",
-    "bool",
-    "Bool",
-    "boolean",
-    "Boolean",
-    "unit",
-    "obj",
-    "object",
-    "Object",
-    "unknown",
-    "never",
-    "undefined",
-    "null",
-];
 /// The prefix of a conventional generic parameter name such as `TSource`.
 const TYPE_PARAMETER_PREFIX: char = 'T';
-
-fn is_built_in(name: &str) -> bool {
-    BUILT_IN_VALUE_TYPES.contains(&name)
-}
 
 fn is_word_character(character: char) -> bool {
     character.is_ascii_alphanumeric() || character == '_'
@@ -261,6 +194,7 @@ pub fn type_cohesion_result(
 /// functions name.
 fn domain_verdict(
     annotated: &[BTreeSet<String>],
+    built_in: &[&str],
     thresholds: FunctionCohesionThresholds,
 ) -> MeasuredTypeCohesion {
     let domains: Vec<BTreeSet<String>> = annotated
@@ -268,7 +202,7 @@ fn domain_verdict(
         .map(|types| {
             types
                 .iter()
-                .filter(|name| !is_built_in(name))
+                .filter(|name| !built_in.contains(&name.as_str()))
                 .cloned()
                 .collect()
         })
@@ -310,6 +244,7 @@ pub fn type_cohesion_of_responsibilities(
     document: &Document,
     thresholds: FunctionCohesionThresholds,
 ) -> TypeCohesion {
+    let built_in = document.language.built_in_value_types;
     let annotated: Vec<BTreeSet<String>> = responsibilities
         .iter()
         .map(|spellings| {
@@ -322,7 +257,7 @@ pub fn type_cohesion_of_responsibilities(
         .collect();
     let domain_typed = annotated
         .iter()
-        .filter(|types| types.iter().any(|name| !is_built_in(name)))
+        .filter(|types| types.iter().any(|name| !built_in.contains(&name.as_str())))
         .count();
     let min_coverage = thresholds.diversity.min_coverage;
     let covered = |part: usize| {
@@ -340,7 +275,7 @@ pub fn type_cohesion_of_responsibilities(
             thresholds.diversity.max_diversity_ratio,
         ))
     } else {
-        TypeCohesion::Measured(domain_verdict(&annotated, thresholds))
+        TypeCohesion::Measured(domain_verdict(&annotated, built_in, thresholds))
     }
 }
 
@@ -348,6 +283,8 @@ pub fn type_cohesion_of_responsibilities(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const PYTHON_BUILT_INS: &[&str] = &["str", "int"];
 
     const SQUARE: GenericBrackets = GenericBrackets {
         open: "[",
@@ -433,11 +370,29 @@ mod tests {
                 &["Map", "int"],
                 &["Map", "Iter"],
             ]),
+            PYTHON_BUILT_INS,
             thresholds,
         );
-        let scattered = domain_verdict(&sets(&[&["A", "str"], &["B"], &["C", "int"]]), thresholds);
+        let scattered = domain_verdict(
+            &sets(&[&["A", "str"], &["B"], &["C", "int"]]),
+            PYTHON_BUILT_INS,
+            thresholds,
+        );
 
         assert!(dominated.cohesive && dominated.distinct_types == 4);
         assert!(!scattered.cohesive && scattered.distinct_types == 3);
+    }
+
+    #[test]
+    fn a_built_in_type_is_one_the_language_of_the_file_spells() {
+        use crate::languages::adapter_for;
+        use esa_grammars::Grammar;
+
+        let built_in = |grammar: Grammar, name: &str| {
+            adapter_for(grammar).built_in_value_types.contains(&name)
+        };
+        assert!(built_in(Grammar::Rust, "i32") && !built_in(Grammar::Python, "i32"));
+        assert!(built_in(Grammar::Python, "str") && !built_in(Grammar::Kotlin, "str"));
+        assert!(built_in(Grammar::Kotlin, "Int") && !built_in(Grammar::CSharp, "Int"));
     }
 }
