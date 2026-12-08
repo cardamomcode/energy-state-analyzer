@@ -233,6 +233,7 @@ mod tests {
     use super::*;
     use crate::detectors::test_support::{Reported, python_findings};
     use crate::options::{Options, Thresholds};
+    use crate::violation::Severity;
 
     fn reported(source: &str) -> Vec<Reported> {
         let every_scoring_callable = Options {
@@ -309,5 +310,38 @@ mod tests {
     fn a_conditional_expression_nests_its_branches_only() {
         let source = "def f(a, b):\n    return (1 if b else 2) if (3 if a else 4) else 5\n";
         assert_eq!(scores(source), [4]);
+    }
+
+    #[test]
+    fn a_score_over_the_medium_bar_is_medium_and_over_the_high_bar_is_high() {
+        let options = Options {
+            cognitive: Thresholds { medium: 1, high: 3 },
+            ..Options::default()
+        };
+        let severity_of = |source: &str| {
+            python_findings(cognitive, source, &options)
+                .first()
+                .map(|finding| finding.severity)
+        };
+
+        // One point is at the medium bar, not over it.
+        assert_eq!(severity_of("def f(a):\n    if a:\n        pass\n"), None);
+        // Two points are over it.
+        assert_eq!(
+            severity_of("def f(a):\n    if a:\n        pass\n    else:\n        pass\n"),
+            Some(Severity::Medium)
+        );
+        // Three points are at the high bar, not over it.
+        assert_eq!(
+            severity_of("def f(a, b):\n    if a:\n        if b:\n            pass\n"),
+            Some(Severity::Medium)
+        );
+        // Four points are over it.
+        assert_eq!(
+            severity_of(
+                "def f(a, b):\n    if a:\n        if b:\n            pass\n    if b:\n        pass\n"
+            ),
+            Some(Severity::High)
+        );
     }
 }
