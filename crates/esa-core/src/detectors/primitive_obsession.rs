@@ -14,10 +14,6 @@ use crate::text::js_trim;
 use crate::traversal::{Step, children, named_children, walk, without_comments};
 use crate::violation::{Rule, Severity, Violation};
 
-/// The boolean type as spelled across the supported languages.
-const BOOLEAN_TYPE_NAMES: [&str; 3] = ["bool", "boolean", "Boolean"];
-/// Prefix negation as spelled across the supported languages.
-const NEGATIONS: [&str; 2] = ["!", "not"];
 /// More booleans than the two the blindness message spells out are shown by this suffix.
 const SPELLED_OUT_BOOLEANS: usize = 2;
 
@@ -72,7 +68,7 @@ fn typed_parameters<'tree>(
             keyword_only = true;
         } else if let Some(parameter) = (language.typed_parameter)(node, document.parsed) {
             let value = (language.value_type)(&parameter.type_name);
-            let is_boolean = BOOLEAN_TYPE_NAMES.contains(&value);
+            let is_boolean = language.boolean_type_names.contains(&value);
             typed.push(TypedParameterNode {
                 is_boolean,
                 name: parameter.name,
@@ -156,14 +152,14 @@ fn boolean_blindness(document: &Document, typed: &[TypedParameterNode]) -> Optio
 
 /// Whether the text in front of an expression and the text after it only wrap it: nothing but
 /// parentheses, blanks, and at most one negation in front.
-fn only_wraps((before, after): (&str, &str)) -> bool {
+fn only_wraps((before, after): (&str, &str), negations: &[&str]) -> bool {
     let bare = |text: &str| -> String {
         text.chars()
             .filter(|character| !character.is_whitespace() && !"()".contains(*character))
             .collect()
     };
     let before = bare(before);
-    bare(after).is_empty() && (before.is_empty() || NEGATIONS.contains(&before.as_str()))
+    bare(after).is_empty() && (before.is_empty() || negations.contains(&before.as_str()))
 }
 
 /// The children of an expression that are not its negation.
@@ -173,7 +169,12 @@ fn only_wraps((before, after): (&str, &str)) -> bool {
 fn operands<'tree>(document: &Document, expression: Node<'tree>) -> Vec<Node<'tree>> {
     without_comments(named_children(expression))
         .into_iter()
-        .filter(|child| !NEGATIONS.contains(&document.parsed.text_of(*child).as_str()))
+        .filter(|child| {
+            !document
+                .language
+                .negation_prefixes
+                .contains(&document.parsed.text_of(*child).as_str())
+        })
         .collect()
 }
 
@@ -188,7 +189,8 @@ fn tested_name(document: &Document, condition: Node) -> String {
     while let [inner] = operands(document, tested)[..] {
         let around = document.parsed.text_of(tested);
         let around = around.split_once(document.parsed.text_of(inner).as_str());
-        if !around.is_some_and(only_wraps) {
+        if !around.is_some_and(|wrapping| only_wraps(wrapping, document.language.negation_prefixes))
+        {
             break;
         }
         tested = inner;
@@ -487,5 +489,19 @@ mod tests {
                 "Stringly-typed control flow: 'zed'"
             ]
         );
+    }
+
+    #[test]
+    fn a_boolean_type_and_a_negation_are_spelled_by_the_language_of_the_file() {
+        use crate::languages::adapter_for;
+        use esa_grammars::Grammar;
+
+        let spelled = |grammar: Grammar| {
+            let adapter = adapter_for(grammar);
+            (adapter.boolean_type_names, adapter.negation_prefixes)
+        };
+        assert_eq!(spelled(Grammar::Python), (&["bool"][..], &["not"][..]));
+        assert_eq!(spelled(Grammar::Rust), (&["bool"][..], &["!"][..]));
+        assert_eq!(spelled(Grammar::Cpp), (&["bool"][..], &["!", "not"][..]));
     }
 }

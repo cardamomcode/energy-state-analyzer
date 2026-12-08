@@ -99,6 +99,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export: |_, _, _| false,
     is_type_only_import: |_| false,
     is_standard_library_import: is_dotnet,
+    boolean_type_names: &["bool", "Boolean"],
+    negation_prefixes: &["not"],
     built_in_value_types: &[
         "string", "String", "char", "Char", "byte", "bytes", "int", "uint", "int8", "int16",
         "int32", "int64", "uint8", "uint16", "uint32", "uint64", "bigint", "decimal", "float",

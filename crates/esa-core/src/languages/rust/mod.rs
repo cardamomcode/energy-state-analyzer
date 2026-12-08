@@ -40,6 +40,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export,
     is_type_only_import: |_| false,
     is_standard_library_import: is_rust,
+    boolean_type_names: &["bool"],
+    negation_prefixes: &["!"],
     built_in_value_types: &[
         "String", "str", "char", "i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32",
         "u64", "u128", "usize", "f32", "f64", "bool",

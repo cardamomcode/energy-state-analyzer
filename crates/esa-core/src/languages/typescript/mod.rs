@@ -70,6 +70,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_re_export,
     is_type_only_import,
     is_standard_library_import: is_node,
+    boolean_type_names: &["boolean"],
+    negation_prefixes: &["!"],
     built_in_value_types: &[
         "string",
         "String",
