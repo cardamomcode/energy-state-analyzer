@@ -28,6 +28,16 @@ headers=$(cargo metadata --format-version 1 --filter-platform "$target" | node -
 cflags="-I$headers -include stddef.h -Dstatic_assert=_Static_assert"
 empty_libc="$(pwd)/crates/esa-wasm/empty-libc"
 
+# Apple's `ar` silently drops WebAssembly objects, leaving empty archives and "undefined symbol"
+# link errors. Use an LLVM `ar` when there is one: Homebrew's `llvm`, or the `llvm-tools` rustup
+# component (`rustup component add llvm-tools`). GNU `ar`, as on Linux, needs no help.
+if [ "$(uname -s)" = Darwin ] && [ -z "${AR_wasm32_unknown_unknown:-}" ]; then
+  llvm_ar=$(command -v llvm-ar || true)
+  [ -n "$llvm_ar" ] || llvm_ar=$(ls "$(rustc --print sysroot)"/lib/rustlib/*/bin/llvm-ar 2>/dev/null | head -n 1 || true)
+  [ -n "$llvm_ar" ] || { echo "build-modules: on macOS this needs llvm-ar (rustup component add llvm-tools)" >&2; exit 1; }
+  export AR_wasm32_unknown_unknown="$llvm_ar"
+fi
+
 mkdir -p "$out"
 for language in $languages; do
   cargo build --quiet --package esa-wasm --target "$target" --profile wasm \
