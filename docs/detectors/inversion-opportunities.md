@@ -50,4 +50,6 @@ This receives no guard recommendation: an early return could skip `record_attemp
 
 ## Known limitations
 
-Runs for Python, TypeScript, Kotlin, C++, C#, and Rust. F#'s grammar has no block-boundary node to anchor this heuristic on. Guard-chain recognition follows explicit block bodies, so unbraced chains may be missed. Dominant-block recognition requires an explicit block; general depth detection also handles unbraced conditionals. In C++, only explicit syntax is considered; macro-expanded guard chains are not visible.
+Runs for Python, TypeScript, Kotlin, C++, C#, and Rust.
+
+In Rust an `if` is an expression, so the detector reads an `if` or a `return` that the grammar wraps in an expression statement as the statement itself. A function may end in a plain value instead of a `return`: a name, a path such as `None`, a literal, or `()`. That value counts as the fallback, as `return None` does in Python. A tail that does work, such as a call, is not a fallback: an early return would skip it. The advice for Rust is early returns, or `let … else` guards when the condition tests a pattern. F#'s grammar has no block-boundary node to anchor this heuristic on. Guard-chain recognition follows explicit block bodies, so unbraced chains may be missed. Dominant-block recognition requires an explicit block; general depth detection also handles unbraced conditionals. In C++, only explicit syntax is considered; macro-expanded guard chains are not visible.

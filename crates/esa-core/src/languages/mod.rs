@@ -232,6 +232,10 @@ pub struct LanguageAdapter {
     pub is_standard_library_import: fn(&str) -> bool,
     /// The statement kinds that return from a function.
     pub return_kinds: &'static [&'static str],
+    /// The kinds of a plain value that ends a block as its result without a statement of its own,
+    /// which an early return stands in for: Rust's `None`, `false`, or a named variable. Empty
+    /// where blocks hold statements only.
+    pub tail_value_kinds: &'static [&'static str],
     /// The `else` keyword as a token of its own inside a conditional, in a grammar whose
     /// conditionals have no else-clause node. `None` where the grammar has the node.
     pub else_keyword: Option<&'static str>,
@@ -380,6 +384,12 @@ pub struct LanguageAdapter {
     /// What the magic-number and magic-string messages advise extracting a literal to: a phrase with
     /// its article, in the language's own spelling of a named constant. It ends without punctuation.
     pub constant_advice: &'static str,
+    /// What the inversion message advises for several nested conditions that each only guard the main
+    /// operation: a phrase in the plural, in the language's own early exit.
+    pub guard_clauses_advice: &'static str,
+    /// What the inversion message advises for one condition that encloses most of the function: the
+    /// singular of `guard_clauses_advice`, with its article.
+    pub guard_clause_advice: &'static str,
     /// How the language types a value that is one of a fixed set, as the stringly-typed message
     /// advises: a phrase with its article.
     pub closed_set_advice: &'static str,

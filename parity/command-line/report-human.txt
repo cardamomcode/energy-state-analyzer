@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**285 files scanned** — 68 with no findings, 217 flagged
+**286 files scanned** — 68 with no findings, 218 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -703,6 +703,12 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
+## rust/inversion_feedback.rs — Medium (score 5.0)
+
+- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 4 findings (4 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
+
 ## rust/magic_string.rs — Medium (score 5.0)
 
 - **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -1146,8 +1152,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 68 |
 | Low | 64 |
-| Medium | 116 |
+| Medium | 117 |
 | High | 36 |
 | Critical | 1 |
 
-**3267 total findings** (137 high, 771 medium, 2359 low) — breadth of issues across the scan, independent of peak severity.
+**3280 total findings** (137 high, 783 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
