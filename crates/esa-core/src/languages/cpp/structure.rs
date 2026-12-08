@@ -16,8 +16,6 @@ const DECLARATION: &str = "declaration";
 const STATIC: &str = "static";
 /// The qualifiers that make a declaration a constant.
 const CONSTANT_QUALIFIERS: [&str; 2] = ["const", "constexpr"];
-/// The node kinds that name an included file.
-const INCLUDE_PATH_KINDS: [&str; 3] = ["system_lib_string", "string_literal", "identifier"];
 
 fn has_parent_of_kind(node: Node, kind: &str) -> bool {
     node.parent().is_some_and(|parent| parent.kind() == kind)
@@ -108,18 +106,15 @@ pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
 
 /// What an `#include` brings in: a header, named without its angle brackets or quotes.
 pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    let source = children(node)
-        .into_iter()
-        .find(|child| INCLUDE_PATH_KINDS.contains(&child.kind()))
-        .map_or_else(
-            || parsed.text_of(node),
-            |path| {
-                parsed
-                    .text_of(path)
-                    .trim_matches(['<', '>', '"'])
-                    .to_owned()
-            },
-        );
+    let source = node.child_by_field_name("path").map_or_else(
+        || parsed.text_of(node),
+        |path| {
+            parsed
+                .text_of(path)
+                .trim_matches(['<', '>', '"'])
+                .to_owned()
+        },
+    );
     vec![ImportInfo {
         kind: ImportKind::Header,
         source,
@@ -136,9 +131,7 @@ pub fn is_class_definition(node: Node) -> bool {
 }
 
 pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
-    children(node)
-        .into_iter()
-        .find(|child| matches!(child.kind(), "type_identifier" | "qualified_identifier"))
+    node.child_by_field_name("name")
         .map(|name| parsed.text_of(name))
 }
 
