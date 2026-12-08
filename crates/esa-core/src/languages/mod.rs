@@ -243,6 +243,11 @@ pub struct LanguageAdapter {
     pub is_type_only_import: fn(Node) -> bool,
     /// Whether an import source belongs to the language's standard library.
     pub is_standard_library_import: fn(&str) -> bool,
+    /// How the language spells a null literal; empty where it has none.
+    pub null_literals: &'static [&'static str],
+    /// The operators that test a value for being equal to a null literal, spelled as the grammar's
+    /// token: `==`, and `is` where the language has it. Never an inequality.
+    pub null_equality_operators: &'static [&'static str],
     /// Whether an import brings every member of its source into scope, so that many imports
     /// from siblings of one parent are a name-resolution risk and not only breadth: an F# `open`.
     pub import_brings_members_into_scope: bool,

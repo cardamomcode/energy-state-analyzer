@@ -70,6 +70,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_re_export,
     is_type_only_import,
     is_standard_library_import: is_node,
+    null_literals: &["null"],
+    null_equality_operators: &["==", "==="],
     import_brings_members_into_scope: false,
     member_import_fan_out_bar: None,
     module_scope_kinds: &[],
