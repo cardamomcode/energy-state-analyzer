@@ -19,7 +19,7 @@
       "column": 18,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -27,7 +27,7 @@
       "column": 16,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -35,7 +35,7 @@
       "column": 15,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -43,7 +43,7 @@
       "column": 16,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -51,7 +51,7 @@
       "column": 18,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -59,7 +59,7 @@
       "column": 15,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -67,7 +67,7 @@
       "column": 15,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -75,7 +75,7 @@
       "column": 17,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -83,7 +83,7 @@
       "column": 18,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -91,7 +91,7 @@
       "column": 14,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -99,7 +99,7 @@
       "column": 14,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -107,7 +107,7 @@
       "column": 16,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -115,7 +115,7 @@
       "column": 17,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -123,7 +123,7 @@
       "column": 21,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -131,7 +131,7 @@
       "column": 13,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -139,7 +139,7 @@
       "column": 13,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -147,7 +147,7 @@
       "column": 20,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -155,7 +155,7 @@
       "column": 19,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -163,7 +163,7 @@
       "column": 21,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (ready, enabled, urgent), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a discriminated union for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {

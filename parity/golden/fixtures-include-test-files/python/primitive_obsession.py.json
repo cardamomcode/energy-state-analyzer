@@ -49,7 +49,7 @@
       "column": 28,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an Enum or Literal type for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {
@@ -57,7 +57,7 @@
       "column": 39,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans.",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an Enum or Literal type for the valid combinations instead of independent booleans.",
       "hotspots": []
     },
     {

@@ -19,7 +19,7 @@
       "column": 30,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Flag argument: boolean parameter 'enabled' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "message": "Flag argument: boolean parameter 'enabled' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum for the two modes.",
       "hotspots": []
     },
     {
@@ -27,7 +27,7 @@
       "column": 15,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Flag argument: boolean parameter 'ready' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes.",
+      "message": "Flag argument: boolean parameter 'ready' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum for the two modes.",
       "hotspots": []
     },
     {

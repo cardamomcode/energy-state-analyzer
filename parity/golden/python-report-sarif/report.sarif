@@ -12040,7 +12040,7 @@
           "ruleId": "ESA009",
           "level": "note",
           "message": {
-            "text": "Flag argument: boolean parameter 'verbose' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+            "text": "Flag argument: boolean parameter 'verbose' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes."
           },
           "locations": [
             {
@@ -12064,7 +12064,7 @@
           "ruleId": "ESA009",
           "level": "note",
           "message": {
-            "text": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+            "text": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes."
           },
           "locations": [
             {
@@ -12088,7 +12088,7 @@
           "ruleId": "ESA009",
           "level": "note",
           "message": {
-            "text": "Flag argument: boolean parameter 'rounded' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+            "text": "Flag argument: boolean parameter 'rounded' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes."
           },
           "locations": [
             {
@@ -12112,7 +12112,7 @@
           "ruleId": "ESA009",
           "level": "note",
           "message": {
-            "text": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+            "text": "Flag argument: boolean parameter 'notify' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes."
           },
           "locations": [
             {
@@ -14906,7 +14906,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans."
+            "text": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an Enum or Literal type for the valid combinations instead of independent booleans."
           },
           "locations": [
             {
@@ -14930,7 +14930,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider a single enum or union naming the valid combinations instead of independent booleans."
+            "text": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an Enum or Literal type for the valid combinations instead of independent booleans."
           },
           "locations": [
             {
@@ -15098,7 +15098,7 @@
           "ruleId": "ESA009",
           "level": "note",
           "message": {
-            "text": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum naming the two modes."
+            "text": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes."
           },
           "locations": [
             {
