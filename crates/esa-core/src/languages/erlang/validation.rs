@@ -12,10 +12,16 @@ use crate::traversal::named_children;
 const ATOM: &str = "atom";
 const COMMENT: &str = "comment";
 const FALSE: &str = "false";
-/// The module qualifier of a built-in function called by its full name, colon included.
-const ERLANG_MODULE: &str = "erlang:";
+/// The module of the built-in functions.
+const ERLANG_MODULE: &str = "erlang";
 /// The pattern kinds that match one specific value.
 const LITERAL_PATTERNS: [&str; 6] = ["atom", "integer", "float", "string", "list", "tuple"];
+
+/// Whether the qualifier of a remote call names the `erlang` module: its one atom, apart from the
+/// colon that follows it.
+fn is_erlang_module(qualifier: Node, parsed: &ParsedSource) -> bool {
+    matches!(named_children(qualifier)[..], [name] if parsed.text_of(name) == ERLANG_MODULE)
+}
 
 /// A node's named children without comments.
 ///
@@ -49,7 +55,7 @@ fn is_failure_call(node: Node, parsed: &ParsedSource) -> bool {
         "remote"
             if node
                 .child_by_field_name("module")
-                .is_some_and(|module| parsed.text_of(module) == ERLANG_MODULE) =>
+                .is_some_and(|module| is_erlang_module(module, parsed)) =>
         {
             node.child_by_field_name("fun")
         }
