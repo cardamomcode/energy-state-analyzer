@@ -14450,7 +14450,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14474,7 +14474,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14498,7 +14498,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14522,7 +14522,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14546,7 +14546,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14570,7 +14570,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14594,7 +14594,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14618,7 +14618,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14642,7 +14642,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14666,7 +14666,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14690,7 +14690,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {
@@ -14714,7 +14714,7 @@
           "ruleId": "ESA015",
           "level": "note",
           "message": {
-            "text": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "text": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
           },
           "locations": [
             {

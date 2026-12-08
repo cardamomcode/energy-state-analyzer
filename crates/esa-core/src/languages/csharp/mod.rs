@@ -218,6 +218,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             .is_some_and(|argument| CALL_ARGUMENTS.is_sole(argument))
     },
     boolean_label_advice: "Name it at the call site with a named argument (name: true)",
+    validated_type_advice: "returning a readonly record struct with a private constructor and a Parse or TryParse factory",
     closed_set_advice: "an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement or expression",

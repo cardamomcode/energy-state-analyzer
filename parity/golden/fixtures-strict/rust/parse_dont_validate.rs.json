@@ -36,7 +36,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -44,7 +44,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -52,7 +52,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -60,7 +60,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but returned unchanged. Consider returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -68,7 +68,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {

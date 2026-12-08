@@ -101,7 +101,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -109,7 +109,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -117,7 +117,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -125,7 +125,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but returned unchanged. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -133,7 +133,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'items' is checked but returned unchanged. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -141,7 +141,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'command' is checked but returned unchanged. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -149,7 +149,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -157,7 +157,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -165,7 +165,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -173,7 +173,7 @@
       "column": 43,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -181,7 +181,7 @@
       "column": 4,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'pw' is checked but success returns only a boolean. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -189,7 +189,7 @@
       "column": 50,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -197,7 +197,7 @@
       "column": 54,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {
@@ -205,7 +205,7 @@
       "column": 58,
       "type": "parse-dont-validate",
       "severity": "low",
-      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+      "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
       "hotspots": []
     },
     {

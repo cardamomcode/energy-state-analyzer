@@ -140,9 +140,10 @@ fn finding(document: &Document, head: &FunctionHead) -> Option<Violation> {
         Severity::Low,
         document.parsed.start_of(validation.anchor),
         format!(
-            "Parse, don't validate: '{}' is checked but {}. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
+            "Parse, don't validate: '{}' is checked but {}. Consider {}, so the type preserves the checked property instead of requiring callers to remember it.",
             parameter.name,
-            outcome(&validation.success)
+            outcome(&validation.success),
+            document.language.validated_type_advice
         ),
     ))
 }
@@ -163,7 +164,7 @@ pub fn parse_dont_validate(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::python_findings;
+    use crate::detectors::test_support::{python_findings, rust_findings};
     use crate::options::Options;
 
     /// The findings as `(line, parameter, outcome)`.
@@ -194,6 +195,16 @@ mod tests {
     }
 
     #[test]
+    fn the_advice_names_the_validated_type_of_the_files_language() {
+        let source = "fn positive(value: i32) -> Result<i32, &'static str> {\n    if value <= 0 { return Err(\"must be positive\"); }\n    Ok(value)\n}\n";
+        let found = rust_findings(parse_dont_validate, source, &Options::default());
+
+        assert!(found[0].message.contains(
+            "Consider returning a newtype whose only constructor checks the value, such as TryFrom or a parse function returning a Result, so the type preserves"
+        ));
+    }
+
+    #[test]
     fn a_guard_without_a_result_is_reported_at_the_guard() {
         let source = "def check(amount):\n    \"\"\"Doc.\"\"\"\n    if amount < 0:\n        raise ValueError()\n";
         let found = python_findings(parse_dont_validate, source, &Options::default());
@@ -204,7 +215,7 @@ mod tests {
         );
         assert_eq!(
             found[0].message,
-            "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it."
+            "Parse, don't validate: 'amount' is checked but success returns no useful value. Consider returning a NewType made only by a parsing function, or a frozen dataclass that checks in __post_init__, so the type preserves the checked property instead of requiring callers to remember it."
         );
     }
 
