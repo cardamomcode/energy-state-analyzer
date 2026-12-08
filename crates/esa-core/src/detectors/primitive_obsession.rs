@@ -6,12 +6,12 @@
 
 use esa_grammars::Node;
 
-use super::callables::own_nodes;
+use super::callables::{function_heads, own_nodes};
 use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
 use crate::languages::FunctionHead;
 use crate::text::js_trim;
-use crate::traversal::{Step, children, named_children, walk, without_comments};
+use crate::traversal::{children, named_children, without_comments};
 use crate::violation::{Rule, Severity, Violation};
 
 /// More booleans than the two the blindness message spells out are shown by this suffix.
@@ -246,15 +246,9 @@ fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
 /// decision: each logical head of a definition is analyzed on its own, so comparisons on a
 /// same-named variable in two heads never add up to one finding.
 pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
-    walk(document.parsed.tree().root_node())
-        .filter_map(|step| match step {
-            Step::Enter(node) if (document.language.is_function_definition)(node) => {
-                Some((document.language.function_heads)(node))
-            }
-            _ => None,
-        })
-        .flatten()
-        .flat_map(|head| head_findings(document, &head))
+    function_heads(document)
+        .iter()
+        .flat_map(|head| head_findings(document, head))
         .collect()
 }
 

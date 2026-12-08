@@ -6,10 +6,11 @@
 
 use esa_grammars::Node;
 
+use super::callables::function_definitions;
 use crate::analyze::Document;
 use crate::languages::{CognitiveIncrement, CognitiveStructure, LanguageAdapter};
 use crate::text::is_js_blank;
-use crate::traversal::{Step, children, has_kind, is_comment, named_children, walk};
+use crate::traversal::{children, has_kind, is_comment, named_children};
 use crate::violation::{Rule, Severity, Violation};
 
 // decision: these limits are heuristics of this detector, not published or configurable metric
@@ -211,13 +212,9 @@ fn recommendation<'tree>(
 
 /// Every named function with a block body, with that body, in source order.
 fn functions_with_bodies<'tree>(document: &Document<'tree>) -> Vec<(Node<'tree>, Node<'tree>)> {
-    let language = document.language;
-    walk(document.parsed.tree().root_node())
-        .filter_map(|step| match step {
-            Step::Enter(node) if (language.is_function_definition)(node) => Some(node),
-            _ => None,
-        })
-        .filter_map(|function| Some((function, function_body(language, function)?)))
+    function_definitions(document)
+        .into_iter()
+        .filter_map(|function| Some((function, function_body(document.language, function)?)))
         .collect()
 }
 

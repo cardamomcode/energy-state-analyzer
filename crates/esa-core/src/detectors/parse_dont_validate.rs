@@ -6,10 +6,9 @@
 
 use esa_grammars::Node;
 
+use super::callables::function_heads;
 use crate::analyze::Document;
-use crate::languages::{
-    FunctionHead, GuardedValidation, IdentityReturnPolicy, LanguageAdapter, ValidationSuccess,
-};
+use crate::languages::{FunctionHead, GuardedValidation, IdentityReturnPolicy, ValidationSuccess};
 use crate::traversal::{Step, children, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
@@ -148,30 +147,15 @@ fn finding(document: &Document, head: &FunctionHead) -> Option<Violation> {
     ))
 }
 
-fn function_heads<'tree>(
-    language: &LanguageAdapter,
-    node: Node<'tree>,
-) -> Vec<FunctionHead<'tree>> {
-    if node.is_named() && (language.is_function_definition)(node) {
-        (language.function_heads)(node)
-    } else {
-        Vec::new()
-    }
-}
-
 /// Report every named function that is a check-only validator, at its guard and at low severity,
 /// in source order of the functions.
 ///
 /// invariant: domain construction and ordinary computation are never reported — only a body that
 /// is a rejecting guard and at most a return.
 pub fn parse_dont_validate(document: &Document) -> Vec<Violation> {
-    walk(document.parsed.tree().root_node())
-        .filter_map(|step| match step {
-            Step::Enter(node) => Some(function_heads(document.language, node)),
-            Step::Leave(_) => None,
-        })
-        .flatten()
-        .filter_map(|head| finding(document, &head))
+    function_heads(document)
+        .iter()
+        .filter_map(|head| finding(document, head))
         .collect()
 }
 
