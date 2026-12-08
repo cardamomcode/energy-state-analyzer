@@ -211,20 +211,19 @@ pub struct GuardedValidation<'tree> {
 pub struct RecoveryBody<'tree> {
     pub anchor: Node<'tree>,
     pub items: Vec<Node<'tree>>,
+    /// Whether the body runs however the protected work ends, as a `finally` does, and not
+    /// only when it fails.
+    pub is_cleanup: bool,
 }
 
 /// One error boundary, such as a `try` statement.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorHandlingRegion<'tree> {
-    /// Where findings about the boundary as a whole are reported.
+    /// Where a finding about the protected body is reported.
     pub anchor: Node<'tree>,
-    /// The syntax of the protected body, for counting its lines.
-    pub protected_body: Vec<Node<'tree>>,
-    /// The direct statements of the protected body, for its share of the function.
+    /// The direct statements of the protected body.
     pub protected_items: Vec<Node<'tree>>,
-    /// The direct statements of every handler and cleanup body together.
-    pub recovery_items: Vec<Node<'tree>>,
-    /// Each handler and cleanup body on its own, for the per-body line limit.
+    /// Each handler and cleanup body on its own.
     pub recovery_bodies: Vec<RecoveryBody<'tree>>,
 }
 
@@ -335,8 +334,9 @@ pub struct LanguageAdapter {
     pub match_string_cases: for<'tree> fn(Node<'tree>) -> Option<(Node<'tree>, Vec<Node<'tree>>)>,
     /// The error boundary a node forms, when it is one.
     pub error_handling_region: for<'tree> fn(Node<'tree>) -> Option<ErrorHandlingRegion<'tree>>,
-    /// The direct statements of a function's body, each one logical item of work.
-    pub function_logical_items: for<'tree> fn(Node<'tree>) -> Vec<Node<'tree>>,
+    /// The kinds that are a loop with a body: `for`, `while`, and what the language has
+    /// besides. Empty where the language has no loop statement.
+    pub loop_kinds: &'static [&'static str],
     /// The logical functions of a node for which `is_function_definition` holds.
     pub function_heads: for<'tree> fn(Node<'tree>) -> Vec<FunctionHead<'tree>>,
     /// The rejecting guard a function head consists of, when it is a check-only validator.

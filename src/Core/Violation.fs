@@ -35,12 +35,8 @@ type ViolationType =
     | MatchOpportunity
     | LogicalControlFlow
     | OpaqueBoolean
-    // Independent exception-boundary breadth, recovery-share, and recovery-body size signals.
-    | ErrorShadowing
-    | RecoveryDominance
-    | OversizedRecoveryBlock
     // A match arm, if/else branch, or anonymous function that holds too many steps of its own.
-    | OversizedBranch
+    | OversizedBlock
     | Suppression
     | ParseDontValidate
     // The parser could not read part of the file, so the other rules saw an incomplete tree.
@@ -82,10 +78,7 @@ let violationTypeName =
     | MatchOpportunity -> "match-opportunity"
     | LogicalControlFlow -> "logical-control-flow"
     | OpaqueBoolean -> "opaque-boolean"
-    | RecoveryDominance -> "recovery-dominance"
-    | OversizedRecoveryBlock -> "oversized-recovery-block"
-    | OversizedBranch -> "oversized-branch"
-    | ErrorShadowing -> "error-shadowing"
+    | OversizedBlock -> "oversized-block"
     | ParseDontValidate -> "parse-dont-validate"
     | Suppression -> "suppression"
     | SyntaxError -> "syntax-error"
@@ -105,10 +98,7 @@ let tryParseViolationType (name: string) : ViolationType option =
         MatchOpportunity
         LogicalControlFlow
         OpaqueBoolean
-        RecoveryDominance
-        OversizedRecoveryBlock
-        OversizedBranch
-        ErrorShadowing
+        OversizedBlock
         ParseDontValidate
         Suppression
         SyntaxError
@@ -131,10 +121,7 @@ let violationRuleName =
     | MatchOpportunity -> "MatchOpportunity"
     | LogicalControlFlow -> "LogicalControlFlow"
     | OpaqueBoolean -> "OpaqueBoolean"
-    | ErrorShadowing -> "ErrorShadowing"
-    | RecoveryDominance -> "RecoveryDominance"
-    | OversizedRecoveryBlock -> "OversizedRecoveryBlock"
-    | OversizedBranch -> "OversizedBranch"
+    | OversizedBlock -> "OversizedBlock"
     | ParseDontValidate -> "ParseDontValidate"
     | Suppression -> "Suppression"
     | SyntaxError -> "SyntaxError"
@@ -142,10 +129,7 @@ let violationRuleName =
 /// Display error-boundary rule names while preserving their public wire identities.
 let violationDisplayName kind =
     match kind with
-    | ErrorShadowing -> "Broad Protected Scope"
-    | RecoveryDominance -> "Recovery Dominance"
-    | OversizedRecoveryBlock -> "Oversized Recovery Block"
-    | OversizedBranch -> "Oversized Branch"
+    | OversizedBlock -> "Oversized Block"
     | _ -> violationTypeName kind
 
 /// Stable, user-facing identifiers for analyzer rules.
@@ -166,13 +150,10 @@ let violationRuleId =
     | MatchOpportunity -> "ESA010"
     | LogicalControlFlow -> "ESA011"
     | OpaqueBoolean -> "ESA012"
-    | ErrorShadowing -> "ESA013"
     | Suppression -> "ESA014"
     | ParseDontValidate -> "ESA015"
-    | RecoveryDominance -> "ESA016"
-    | OversizedRecoveryBlock -> "ESA017"
     | SyntaxError -> "ESA018"
-    | OversizedBranch -> "ESA019"
+    | OversizedBlock -> "ESA019"
 
 /// Canonical documentation for each user-facing analyzer rule.
 ///
@@ -200,14 +181,8 @@ let violationHelpUri =
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/logical-operator-control-flow.md"
     | OpaqueBoolean ->
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/opaque-boolean-literal.md"
-    | RecoveryDominance ->
-        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/recovery-dominance.md"
-    | OversizedRecoveryBlock ->
-        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-recovery-block.md"
-    | OversizedBranch ->
-        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-branch.md"
-    | ErrorShadowing ->
-        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/error-shadowing.md"
+    | OversizedBlock ->
+        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/oversized-block.md"
     | ParseDontValidate ->
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/parse-dont-validate.md"
     | Suppression -> "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/suppression.md"

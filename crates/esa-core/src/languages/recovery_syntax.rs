@@ -21,10 +21,14 @@ pub struct RecoverySyntax {
     pub recovery_clauses: &'static [&'static str],
 }
 
+/// How the kind of a cleanup clause begins in these grammars: `finally_clause` or
+/// `finally_block`. Every other recovery clause is a handler.
+const CLEANUP_PREFIX: &str = "finally";
+
 /// The statements among a node's named children.
 ///
-/// decision: a comment is not a statement, in any language. Counting it made the error-boundary
-/// shares, and so the findings, depend on how much a body is commented. The adapters that read
+/// decision: a comment is not a statement, in any language. Counting it would make the size of
+/// a body, and so the findings, depend on how much it is commented. The adapters that read
 /// their boundaries themselves (Erlang, F#) leave comments out the same way.
 fn statements(node: Node) -> Vec<Node> {
     without_comments(named_children(node))
@@ -67,16 +71,12 @@ impl RecoverySyntax {
             .map(|clause| RecoveryBody {
                 anchor: clause,
                 items: self.body_items(clause),
+                is_cleanup: clause.kind().starts_with(CLEANUP_PREFIX),
             })
             .collect();
         Some(ErrorHandlingRegion {
             anchor: node,
-            protected_body: protected.clone(),
             protected_items: protected,
-            recovery_items: recovery_bodies
-                .iter()
-                .flat_map(|body| body.items.clone())
-                .collect(),
             recovery_bodies,
         })
     }

@@ -1,7 +1,7 @@
 //! # Branch syntax
 //!
 //! The branches of a conditional, read the same way from every grammar: what runs when the
-//! condition holds, and each alternative after it.
+//! condition holds, and each alternative after it. And the body of a loop.
 
 use esa_grammars::Node;
 
@@ -89,4 +89,27 @@ pub fn chain_branches<'tree>(
         }
     }
     (branches, continued)
+}
+
+/// The field under which most grammars store the body of a loop.
+const BODY_FIELD: &str = "body";
+
+/// The body of a loop: what its `body` field holds, else its block, else its last part.
+///
+/// decision: three readings in this order cover every grammar without a hook. Most name the
+/// field. Kotlin has a block child and no field, also in a `do … while`, where the body is not
+/// last. F# has neither, and what a `for` or `while` runs is its last part.
+pub fn loop_body<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Option<Node<'tree>> {
+    let parts: Vec<Node> = named_children(node)
+        .into_iter()
+        .filter(|part| !is_comment(*part))
+        .collect();
+    node.child_by_field_name(BODY_FIELD)
+        .or_else(|| {
+            parts
+                .iter()
+                .copied()
+                .find(|part| has_kind(*part, language.kinds.block))
+        })
+        .or_else(|| parts.last().copied())
 }

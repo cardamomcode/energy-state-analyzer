@@ -37,18 +37,10 @@ const REQUEST_KEYS: [&str; 5] = [
     DISABLED_KEY,
 ];
 
-const ERROR_BOUNDARY_RULES: [Rule; 3] = [
-    Rule::ErrorShadowing,
-    Rule::RecoveryDominance,
-    Rule::OversizedRecoveryBlock,
-];
-
 /// What switching a check off does to the options.
 #[derive(Clone, Copy)]
 enum Switch {
     Rule(Rule),
-    /// Every rule about error boundaries.
-    ErrorBoundaries,
     MagicNumbers,
     MagicStrings,
 }
@@ -58,9 +50,7 @@ enum Switch {
 ///
 /// decision: the names are the settings' names and not the rules' names, because the two do not
 /// map one to one: the `magic` rule has a switch for numbers and one for strings.
-/// decision: `errorShadowing` switches off all three error-boundary rules, as the editor setting
-/// always has; `recoveryDominance` and `oversizedRecoveryBlock` switch off one each.
-const SWITCHES: [(&str, Switch); 17] = [
+const SWITCHES: [(&str, Switch); 14] = [
     ("nesting", Switch::Rule(Rule::Nesting)),
     ("cyclomaticComplexity", Switch::Rule(Rule::Complexity)),
     ("cognitiveComplexity", Switch::Rule(Rule::Cognitive)),
@@ -72,13 +62,7 @@ const SWITCHES: [(&str, Switch); 17] = [
     ("logicalControlFlow", Switch::Rule(Rule::LogicalControlFlow)),
     ("opaqueBoolean", Switch::Rule(Rule::OpaqueBoolean)),
     ("parseDontValidate", Switch::Rule(Rule::ParseDontValidate)),
-    ("errorShadowing", Switch::ErrorBoundaries),
-    ("recoveryDominance", Switch::Rule(Rule::RecoveryDominance)),
-    (
-        "oversizedRecoveryBlock",
-        Switch::Rule(Rule::OversizedRecoveryBlock),
-    ),
-    ("oversizedBranch", Switch::Rule(Rule::OversizedBranch)),
+    ("oversizedBlock", Switch::Rule(Rule::OversizedBlock)),
     ("magicNumber", Switch::MagicNumbers),
     ("magicString", Switch::MagicStrings),
 ];
@@ -136,7 +120,6 @@ fn options_of(request: &Value) -> Result<Options, String> {
     for switch in disabled_of(request)? {
         match switch {
             Switch::Rule(rule) => drop(rules_off.insert(rule)),
-            Switch::ErrorBoundaries => rules_off.extend(ERROR_BOUNDARY_RULES),
             Switch::MagicNumbers => options.magic_number.enabled = false,
             Switch::MagicStrings => options.magic_string.enabled = false,
         }
@@ -333,22 +316,6 @@ mod tests {
             response(json!({ "fileName": "a.py", "source": "", "disabled": ["magic"] }))["error"],
             "disabled names an unknown check: \"magic\""
         );
-    }
-
-    #[test]
-    fn switching_off_error_shadowing_switches_off_every_error_boundary_rule() {
-        let source = "def broad():\n    try:\n        w0()\n        w1()\n        w2()\n        w3()\n        w4()\n        w5()\n        w6()\n        w7()\n    except Failure:\n        w10()\n\ndef heavy():\n    try:\n        w0()\n        w1()\n    except Failure:\n        w10()\n        w11()\n        w12()\n        w13()\n        w14()\n";
-        let with = |disabled: Value| {
-            let answer =
-                response(json!({ "fileName": "a.py", "source": source, "disabled": disabled }));
-            rules_reported(&answer)
-                .into_iter()
-                .map(str::to_owned)
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(with(json!([])), ["error-shadowing", "recovery-dominance"]);
-        assert_eq!(with(json!(["recoveryDominance"])), ["error-shadowing"]);
-        assert_eq!(with(json!(["errorShadowing"])), [] as [&str; 0]);
     }
 
     #[test]

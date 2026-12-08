@@ -19,8 +19,8 @@ const TRY_CONTINUATIONS: [&str; 2] = [CATCH_CLAUSE, TRY_AFTER];
 
 /// The error boundary a `try … catch` or `try … after` forms.
 ///
-/// decision: a `try … of` forms none. Its success clauses are a continuation that the shares
-/// the error-boundary rules compute do not represent.
+/// decision: a `try … of` forms none. Its success clauses continue the protected work, and
+/// neither they nor the expression before `of` are the whole of what is protected.
 /// invariant: the protected items are the named children before the first clause, comments left
 /// out.
 pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
@@ -37,6 +37,7 @@ pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
         .map(|clause| RecoveryBody {
             anchor: *clause,
             items: body_items(*clause),
+            is_cleanup: clause.kind() == TRY_AFTER,
         })
         .collect();
     if recovery_bodies.is_empty() {
@@ -51,12 +52,7 @@ pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
     );
     Some(ErrorHandlingRegion {
         anchor: node,
-        protected_body: protected.clone(),
         protected_items: protected,
-        recovery_items: recovery_bodies
-            .iter()
-            .flat_map(|body| body.items.clone())
-            .collect(),
         recovery_bodies,
     })
 }

@@ -18,10 +18,7 @@ pub enum Rule {
     MatchOpportunity,
     LogicalControlFlow,
     OpaqueBoolean,
-    ErrorShadowing,
-    RecoveryDominance,
-    OversizedRecoveryBlock,
-    OversizedBranch,
+    OversizedBlock,
     Suppression,
     ParseDontValidate,
     SyntaxError,
@@ -29,7 +26,7 @@ pub enum Rule {
 
 impl Rule {
     /// Every rule.
-    pub const ALL: [Rule; 19] = [
+    pub const ALL: [Rule; 16] = [
         Rule::Nesting,
         Rule::Complexity,
         Rule::Cognitive,
@@ -42,10 +39,7 @@ impl Rule {
         Rule::MatchOpportunity,
         Rule::LogicalControlFlow,
         Rule::OpaqueBoolean,
-        Rule::ErrorShadowing,
-        Rule::RecoveryDominance,
-        Rule::OversizedRecoveryBlock,
-        Rule::OversizedBranch,
+        Rule::OversizedBlock,
         Rule::Suppression,
         Rule::ParseDontValidate,
         Rule::SyntaxError,
@@ -70,10 +64,7 @@ impl Rule {
             Self::MatchOpportunity => "match-opportunity",
             Self::LogicalControlFlow => "logical-control-flow",
             Self::OpaqueBoolean => "opaque-boolean",
-            Self::ErrorShadowing => "error-shadowing",
-            Self::RecoveryDominance => "recovery-dominance",
-            Self::OversizedRecoveryBlock => "oversized-recovery-block",
-            Self::OversizedBranch => "oversized-branch",
+            Self::OversizedBlock => "oversized-block",
             Self::Suppression => "suppression",
             Self::ParseDontValidate => "parse-dont-validate",
             Self::SyntaxError => "syntax-error",
@@ -84,7 +75,33 @@ impl Rule {
     pub fn from_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|rule| rule.name() == name)
     }
+
+    /// The rule a name in a suppression comment denotes: a public name, or the name of a
+    /// retired rule, which denotes the rule that replaced it.
+    ///
+    /// decision: the three error-boundary rules were replaced by `oversized-block`, and their
+    /// names still suppress it. A comment written for the old rule marks the same code as a
+    /// deliberate exception, and it must not turn into a note about an unknown name.
+    /// invariant: a retired name is accepted in suppression comments only. Rule selection and
+    /// reports use the current names.
+    pub fn from_suppression_name(name: &str) -> Option<Self> {
+        let replacement = RETIRED_NAMES
+            .iter()
+            .find(|(retired, _)| *retired == name)
+            .map(|(_, replacement)| *replacement);
+        Self::from_name(name).or(replacement)
+    }
 }
+
+/// The names of retired rules, each with the rule that replaced it.
+///
+/// invariant: the identifiers of these rules, ESA013, ESA016, and ESA017, are not given to
+/// another rule.
+const RETIRED_NAMES: [(&str, Rule); 3] = [
+    ("error-shadowing", Rule::OversizedBlock),
+    ("recovery-dominance", Rule::OversizedBlock),
+    ("oversized-recovery-block", Rule::OversizedBlock),
+];
 
 /// What reports publish about a rule besides its name.
 struct Published {
@@ -104,7 +121,7 @@ const DOCUMENTATION_ROOT: &str =
 /// names, so renaming a rule never breaks a stored SARIF baseline, an editor link, or a
 /// documentation reference.
 /// invariant: every rule has exactly one row; a test checks it.
-const PUBLISHED: [Published; 19] = [
+const PUBLISHED: [Published; 16] = [
     Published {
         rule: Rule::Nesting,
         id: "ESA001",
@@ -178,28 +195,10 @@ const PUBLISHED: [Published; 19] = [
         page: "opaque-boolean-literal",
     },
     Published {
-        rule: Rule::ErrorShadowing,
-        id: "ESA013",
-        type_name: "ErrorShadowing",
-        page: "error-shadowing",
-    },
-    Published {
-        rule: Rule::RecoveryDominance,
-        id: "ESA016",
-        type_name: "RecoveryDominance",
-        page: "recovery-dominance",
-    },
-    Published {
-        rule: Rule::OversizedRecoveryBlock,
-        id: "ESA017",
-        type_name: "OversizedRecoveryBlock",
-        page: "oversized-recovery-block",
-    },
-    Published {
-        rule: Rule::OversizedBranch,
+        rule: Rule::OversizedBlock,
         id: "ESA019",
-        type_name: "OversizedBranch",
-        page: "oversized-branch",
+        type_name: "OversizedBlock",
+        page: "oversized-block",
     },
     Published {
         rule: Rule::Suppression,
@@ -243,10 +242,7 @@ impl Rule {
     /// from their public name.
     pub fn display_name(self) -> &'static str {
         match self {
-            Self::ErrorShadowing => "Broad Protected Scope",
-            Self::RecoveryDominance => "Recovery Dominance",
-            Self::OversizedRecoveryBlock => "Oversized Recovery Block",
-            Self::OversizedBranch => "Oversized Branch",
+            Self::OversizedBlock => "Oversized Block",
             other => other.name(),
         }
     }
@@ -270,6 +266,23 @@ mod tests {
     }
 
     #[test]
+    fn the_name_of_a_retired_rule_suppresses_the_rule_that_replaced_it() {
+        for retired in [
+            "error-shadowing",
+            "recovery-dominance",
+            "oversized-recovery-block",
+        ] {
+            assert_eq!(Rule::from_name(retired), None);
+            assert_eq!(
+                Rule::from_suppression_name(retired),
+                Some(Rule::OversizedBlock)
+            );
+        }
+        assert_eq!(Rule::from_suppression_name("nesting"), Some(Rule::Nesting));
+        assert_eq!(Rule::from_suppression_name("nseting"), None);
+    }
+
+    #[test]
     fn every_rule_is_published_once_under_its_own_identifier() {
         let mut ids: Vec<&str> = Rule::ALL.into_iter().map(Rule::id).collect();
         ids.sort_unstable();
@@ -284,7 +297,7 @@ mod tests {
             Rule::SyntaxError.help_uri(),
             "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/syntax-errors.md"
         );
-        assert_eq!(Rule::ErrorShadowing.display_name(), "Broad Protected Scope");
+        assert_eq!(Rule::OversizedBlock.display_name(), "Oversized Block");
         assert_eq!(Rule::Magic.display_name(), "magic");
     }
 }

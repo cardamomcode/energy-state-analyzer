@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**76 files scanned** — 25 with no findings, 51 flagged
+**71 files scanned** — 24 with no findings, 47 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -35,21 +35,9 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
-## python/error_shadowing_recovery_heavy.py — High (score 7.5)
-
-- **Broad Protected Scope**: 1 finding (1 high) — an overly broad protected try region.
-- **Recovery Dominance**: 1 finding (1 medium) — recovery/cleanup policy that dominates a function.
-
 ## python/parameter_count.py — High (score 7.5)
 
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
-
-## python/recovery_rules.py — High (score 7.5)
-
-- **Broad Protected Scope**: 2 findings (1 high, 1 medium) — an overly broad protected try region.
-- **Recovery Dominance**: 7 findings (3 high, 4 medium) — recovery/cleanup policy that dominates a function.
-- **Oversized Recovery Block**: 10 findings (10 medium) — an individual handler or cleanup body exceeding the configured line limit.
-- **File coherence**: 2 findings (1 high, 1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## python/cognitive_complexity.py — High (score 7.4)
 
@@ -176,10 +164,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 - **Nesting depth**: 1 finding (1 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
 
-## python/oversized_branch.py — Medium (score 5.0)
+## python/oversized_block.py — Medium (score 5.0)
 
 - **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
-- **Oversized branches**: 3 findings (1 medium, 2 low) — a match arm, if/else branch, or anonymous function that holds too many steps of its own.
+- **Oversized blocks**: 8 findings (2 medium, 6 low) — a nested block that holds too many steps of its own.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## python/parse_dont_validate.py — Medium (score 5.0)
 
@@ -193,10 +182,6 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 6 findings (4 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
-
-## python/recovery_boundaries.py — Medium (score 5.0)
-
-- **Recovery Dominance**: 2 findings (2 medium) — recovery/cleanup policy that dominates a function.
 
 ## python/suppressions.py — Medium (score 5.0)
 
@@ -221,10 +206,6 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## python/coherence/doc_comment_boundary.py — Low (score 2.0)
 
 - **Magic values**: 108 findings (108 low) — unnamed literals standing in for a value that deserves a name.
-
-## python/error_shadowing.py — Low (score 2.0)
-
-- **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
 ## python/flag_argument.py — Low (score 2.0)
 
@@ -285,10 +266,10 @@ This is the _maximum_ file score, not an average across files — see the note a
 
 | Risk | Files |
 | --- | --- |
-| None | 25 |
-| Low | 13 |
-| Medium | 29 |
-| High | 8 |
+| None | 24 |
+| Low | 12 |
+| Medium | 28 |
+| High | 6 |
 | Critical | 1 |
 
-**708 total findings** (19 high, 142 medium, 547 low) — breadth of issues across the scan, independent of peak severity.
+**688 total findings** (13 high, 125 medium, 550 low) — breadth of issues across the scan, independent of peak severity.

@@ -1,8 +1,8 @@
 {
   "filePath": "erlang/ControlFlow.erl",
-  "score": 18,
+  "score": 17,
   "counts": {
-    "low": 2,
+    "low": 1,
     "medium": 4,
     "high": 0
   },
@@ -10,18 +10,9 @@
     "cognitive": 1,
     "complexity": 1,
     "magic": 1,
-    "nesting": 2,
-    "oversized-branch": 1
+    "nesting": 2
   },
   "violations": [
-    {
-      "line": 31,
-      "column": 8,
-      "type": "oversized-branch",
-      "severity": "low",
-      "message": "Oversized branch: this branch of a case expression has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
-      "hotspots": []
-    },
     {
       "line": 53,
       "column": 10,

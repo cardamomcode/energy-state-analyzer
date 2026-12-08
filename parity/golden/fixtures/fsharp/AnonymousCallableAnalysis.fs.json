@@ -12,7 +12,7 @@
     "magic": 48,
     "match-opportunity": 2,
     "nesting": 4,
-    "oversized-branch": 4,
+    "oversized-block": 4,
     "parameters": 2
   },
   "violations": [
@@ -35,33 +35,33 @@
     {
       "line": 5,
       "column": 4,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "low",
-      "message": "Oversized branch: this anonymous function has 13 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 13 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {
       "line": 20,
       "column": 4,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "medium",
-      "message": "Oversized branch: this anonymous function has 18 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 18 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {
       "line": 40,
       "column": 4,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "low",
-      "message": "Oversized branch: this anonymous function has 11 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 11 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {
       "line": 56,
       "column": 4,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "low",
-      "message": "Oversized branch: this anonymous function has 15 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 15 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {

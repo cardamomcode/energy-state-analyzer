@@ -5,10 +5,7 @@
 
 use serde_json::Value;
 
-use crate::options::{
-    BranchThresholds, CoherenceOptions, ErrorShadowingOptions, MagicStringOptions, Options,
-    ShareThresholds, Thresholds,
-};
+use crate::options::{BlockThresholds, CoherenceOptions, MagicStringOptions, Options, Thresholds};
 
 const SCHEMA_KEY: &str = "$schema";
 /// The key under which a configuration names the file it builds on. A host reads that file and
@@ -41,12 +38,6 @@ const THRESHOLD_TRIPLE: Entry = Entry::Section(&[
     ("lowThreshold", Entry::Value(Kind::Integer)),
     ("mediumThreshold", Entry::Value(Kind::Integer)),
     ("highThreshold", Entry::Value(Kind::Integer)),
-]);
-
-const ERROR_SHADOWING_MODE: Entry = Entry::Section(&[
-    ("threshold", Entry::Value(Kind::Number)),
-    ("highThreshold", Entry::Value(Kind::Number)),
-    ("minItems", Entry::Value(Kind::Integer)),
 ]);
 
 /// Every key the reference reads from the file, with its type.
@@ -88,18 +79,7 @@ const ROOT: Entry = Entry::Section(&[
         MATCH_OPPORTUNITY_KEY,
         Entry::Section(&[("minBranches", Entry::Value(Kind::Integer))]),
     ),
-    (OVERSIZED_BRANCH_KEY, THRESHOLD_TRIPLE),
-    (
-        ERROR_SHADOWING_KEY,
-        Entry::Section(&[
-            ("protectedScope", ERROR_SHADOWING_MODE),
-            ("recovery", ERROR_SHADOWING_MODE),
-            (
-                "recoveryBlock",
-                Entry::Section(&[("maxLines", Entry::Value(Kind::Integer))]),
-            ),
-        ]),
-    ),
+    (OVERSIZED_BLOCK_KEY, THRESHOLD_TRIPLE),
     (
         MAGIC_NUMBER_KEY,
         Entry::Section(&[("allowlist", Entry::Value(Kind::NumberList))]),
@@ -120,8 +100,7 @@ const PARAMETER_COUNT_KEY: &str = "parameterCount";
 const MAGIC_NUMBER_KEY: &str = "magicNumber";
 const MAGIC_STRING_KEY: &str = "magicString";
 const MATCH_OPPORTUNITY_KEY: &str = "matchOpportunity";
-const OVERSIZED_BRANCH_KEY: &str = "oversizedBranch";
-const ERROR_SHADOWING_KEY: &str = "errorShadowing";
+const OVERSIZED_BLOCK_KEY: &str = "oversizedBlock";
 const COHERENCE_KEY: &str = "coherence";
 
 impl Kind {
@@ -267,10 +246,6 @@ pub fn options_from(document: &Value) -> Result<Options, Vec<String>> {
     let defaults = Options::default();
     Ok(Options {
         coherence: coherence(sections.get(COHERENCE_KEY), defaults.coherence),
-        error_shadowing: error_shadowing(
-            sections.get(ERROR_SHADOWING_KEY),
-            defaults.error_shadowing,
-        ),
         nesting: thresholds(NESTING_KEY, defaults.nesting),
         cyclomatic: thresholds(CYCLOMATIC_KEY, defaults.cyclomatic),
         cognitive: thresholds(COGNITIVE_KEY, defaults.cognitive),
@@ -281,9 +256,9 @@ pub fn options_from(document: &Value) -> Result<Options, Vec<String>> {
             .and_then(|section| section.get("minBranches"))
             .and_then(integer)
             .unwrap_or(defaults.match_min_branches),
-        oversized_branch: oversized_branch(
-            sections.get(OVERSIZED_BRANCH_KEY),
-            defaults.oversized_branch,
+        oversized_block: oversized_block(
+            sections.get(OVERSIZED_BLOCK_KEY),
+            defaults.oversized_block,
         ),
         magic_string: MagicStringOptions {
             min_duplicates: magic_string("minDuplicates")
@@ -295,15 +270,15 @@ pub fn options_from(document: &Value) -> Result<Options, Vec<String>> {
     })
 }
 
-/// The thresholds of the `oversizedBranch` section laid over the defaults.
-fn oversized_branch(section: Option<&Value>, defaults: BranchThresholds) -> BranchThresholds {
+/// The thresholds of the `oversizedBlock` section laid over the defaults.
+fn oversized_block(section: Option<&Value>, defaults: BlockThresholds) -> BlockThresholds {
     let boundary = |key: &str, default: i64| {
         section
             .and_then(|section| section.get(key))
             .and_then(integer)
             .unwrap_or(default)
     };
-    BranchThresholds {
+    BlockThresholds {
         low: boundary("lowThreshold", defaults.low),
         medium: boundary("mediumThreshold", defaults.medium),
         high: boundary("highThreshold", defaults.high),
@@ -365,36 +340,6 @@ fn coherence(section: Option<&Value>, defaults: CoherenceOptions) -> CoherenceOp
     }
 }
 
-/// The error-boundary thresholds of the `errorShadowing` section laid over the defaults.
-fn error_shadowing(
-    section: Option<&Value>,
-    defaults: ErrorShadowingOptions,
-) -> ErrorShadowingOptions {
-    let setting = |part: &str, key: &str| {
-        section
-            .and_then(|section| section.get(part))
-            .and_then(|part| part.get(key))
-    };
-    let share = |part: &str, defaults: ShareThresholds| ShareThresholds {
-        threshold: setting(part, "threshold")
-            .and_then(Value::as_f64)
-            .unwrap_or(defaults.threshold),
-        high_threshold: setting(part, "highThreshold")
-            .and_then(Value::as_f64)
-            .unwrap_or(defaults.high_threshold),
-        min_items: setting(part, "minItems")
-            .and_then(integer)
-            .unwrap_or(defaults.min_items),
-    };
-    ErrorShadowingOptions {
-        protected_scope: share("protectedScope", defaults.protected_scope),
-        recovery: share("recovery", defaults.recovery),
-        recovery_block_max_lines: setting("recoveryBlock", "maxLines")
-            .and_then(integer)
-            .unwrap_or(defaults.recovery_block_max_lines),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -439,14 +384,14 @@ mod tests {
     /// invariant: a key the schema accepts is a key the readers read. A key added to `ROOT` and
     /// to no reader would be accepted in a project's file and change nothing, without a word.
     #[test]
-    fn the_oversized_branch_section_sets_its_three_thresholds_over_the_defaults() {
+    fn the_oversized_block_section_sets_its_three_thresholds_over_the_defaults() {
         let options =
-            options_from(&json!({"oversizedBranch": {"lowThreshold": 4, "highThreshold": 40}}))
+            options_from(&json!({"oversizedBlock": {"lowThreshold": 4, "highThreshold": 40}}))
                 .unwrap();
 
         assert_eq!(
-            options.oversized_branch,
-            BranchThresholds {
+            options.oversized_block,
+            BlockThresholds {
                 low: 4,
                 medium: 15,
                 high: 40
@@ -482,9 +427,6 @@ mod tests {
             let names: Vec<&str> = children.iter().map(|(name, _)| *name).collect();
             match names[..] {
                 ["mediumThreshold", "highThreshold"] => lines.push(format!("{name} thresholdPair")),
-                ["threshold", "highThreshold", "minItems"] => {
-                    lines.push(format!("{name} errorShadowingMode"));
-                }
                 _ => {
                     lines.push(format!("{name} Section"));
                     spelled(children, lines);
@@ -523,14 +465,11 @@ mod tests {
         let (_, schemas) = source.split_once("let private thresholdPair =").unwrap();
         let (schemas, _) = schemas.split_once("/// Name a value shape").unwrap();
 
-        let (Entry::Section(pair), Entry::Section(mode), Entry::Section(root)) =
-            (THRESHOLD_PAIR, ERROR_SHADOWING_MODE, ROOT)
-        else {
-            panic!("the three schemas are sections");
+        let (Entry::Section(pair), Entry::Section(root)) = (THRESHOLD_PAIR, ROOT) else {
+            panic!("the two schemas are sections");
         };
         let mut expected = Vec::new();
         spelled(pair, &mut expected);
-        spelled(mode, &mut expected);
         spelled(root, &mut expected);
         assert_eq!(pairs_in(schemas), expected);
     }
@@ -583,7 +522,7 @@ mod tests {
             "nesting": { "mediumThreshold": "3", "highThreshold": 2.5, "depth": 1 },
             "nestng": {},
             "magicNumber": { "allowlist": [7, "x"] },
-            "errorShadowing": { "recovery": 4 }
+            "oversizedBlock": 4
         }))
         .unwrap_err();
 
@@ -593,9 +532,9 @@ mod tests {
                 "\"nesting.mediumThreshold\" must be an integer",
                 "\"nesting.highThreshold\" must be an integer",
                 "unknown key \"nesting.depth\" (expected one of: mediumThreshold, highThreshold)",
-                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, oversizedBranch, errorShadowing, magicNumber, magicString)",
+                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, oversizedBlock, magicNumber, magicString)",
                 "\"magicNumber.allowlist\" must be an array of numbers",
-                "\"errorShadowing.recovery\" must be an object",
+                "\"oversizedBlock\" must be an object",
             ]
         );
         assert_eq!(
@@ -649,35 +588,6 @@ mod tests {
             options.magic_number.allowlist,
             [0.0, 1.0, -1.0, 2.0, 60.0, 2.5]
         );
-    }
-
-    #[test]
-    fn error_shadowing_settings_replace_only_the_values_given() {
-        let options = options_from(&json!({ "errorShadowing": {
-            "protectedScope": { "threshold": 0.25, "minItems": 3 },
-            "recovery": { "highThreshold": 1 },
-            "recoveryBlock": { "maxLines": 7 }
-        } }))
-        .unwrap();
-        let boundary = options.error_shadowing;
-
-        assert_eq!(
-            boundary.protected_scope,
-            ShareThresholds {
-                threshold: 0.25,
-                high_threshold: 0.7,
-                min_items: 3
-            }
-        );
-        assert_eq!(
-            boundary.recovery,
-            ShareThresholds {
-                threshold: 0.5,
-                high_threshold: 1.0,
-                min_items: 5
-            }
-        );
-        assert_eq!(boundary.recovery_block_max_lines, 7);
     }
 
     #[test]

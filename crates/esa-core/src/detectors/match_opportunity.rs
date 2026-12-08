@@ -129,6 +129,34 @@ fn common_discriminant(per_branch: &[Vec<String>]) -> Option<&String> {
         .find(|variable| rest.iter().all(|names| names.contains(variable)))
 }
 
+/// The finding for a chain that starts at `first`, when it has at least the configured number
+/// of branches and they all compare one variable with literals.
+fn chain_finding(document: &Document, first: Node, chain: &[Node]) -> Option<Violation> {
+    if (chain.len() as i64) < document.options.match_min_branches {
+        return None;
+    }
+    let per_branch: Vec<Vec<String>> = chain
+        .iter()
+        .map(|branch| discriminants(document, *branch, chain))
+        .collect();
+    let variable = common_discriminant(&per_branch)?;
+    let start = document.parsed.start_of(first);
+    Some(Violation {
+        line: start.line,
+        column: start.column,
+        rule: Rule::MatchOpportunity,
+        severity: Severity::Low,
+        message: format!(
+            "This {}-way {} chain all branch on '{variable}'. Consider {} for clearer, exhaustiveness-checked dispatch.",
+            chain.len(),
+            document.language.branch_chain_name,
+            document.language.dispatch_advice
+        ),
+        hotspots: Vec::new(),
+        measure: None,
+    })
+}
+
 /// Report every if/else-if chain with at least the configured number of branches that all compare
 /// one variable with literals, at the chain's first conditional and at low severity.
 ///
@@ -146,30 +174,7 @@ pub fn match_opportunity(document: &Document) -> Vec<Violation> {
         }
         let chain = chain_branches(language, node);
         later_branches.extend(chain.iter().skip(1).map(Node::id));
-        if (chain.len() as i64) < document.options.match_min_branches {
-            continue;
-        }
-        let per_branch: Vec<Vec<String>> = chain
-            .iter()
-            .map(|branch| discriminants(document, *branch, &chain))
-            .collect();
-        if let Some(variable) = common_discriminant(&per_branch) {
-            let start = document.parsed.start_of(node);
-            findings.push(Violation {
-                line: start.line,
-                column: start.column,
-                rule: Rule::MatchOpportunity,
-                severity: Severity::Low,
-                message: format!(
-                    "This {}-way {} chain all branch on '{variable}'. Consider {} for clearer, exhaustiveness-checked dispatch.",
-                    chain.len(),
-                    document.language.branch_chain_name,
-                    document.language.dispatch_advice
-                ),
-                hotspots: Vec::new(),
-                measure: None,
-            });
-        }
+        findings.extend(chain_finding(document, node, &chain));
     }
     findings
 }

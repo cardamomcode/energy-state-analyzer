@@ -74,7 +74,7 @@ fn parse_names(raw: &str) -> (Named, Vec<String>) {
         .filter(|token| !token.is_empty());
     let (mut rules, mut unknown) = (BTreeSet::new(), Vec::new());
     for token in tokens {
-        match Rule::from_name(token) {
+        match Rule::from_suppression_name(token) {
             Some(rule) => drop(rules.insert(rule)),
             None => unknown.push(token.to_owned()),
         }

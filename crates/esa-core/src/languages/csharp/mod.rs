@@ -9,7 +9,7 @@ mod validation;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
-use self::recovery::{body_items, error_handling_region};
+use self::recovery::error_handling_region;
 use self::structure::{
     anonymous_binding, base_class_names, class_name, import_info, is_class_definition,
     is_explicit_constant, is_static_method, parameters_of,
@@ -175,7 +175,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     match_string_cases: |_| None,
     error_handling_region,
-    function_logical_items: body_items,
+    loop_kinds: &[
+        "for_statement",
+        "foreach_statement",
+        "while_statement",
+        "do_statement",
+    ],
     // One definition node is one function.
     function_heads: |node| {
         vec![FunctionHead {

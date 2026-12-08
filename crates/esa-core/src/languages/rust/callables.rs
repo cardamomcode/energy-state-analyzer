@@ -21,11 +21,6 @@ fn body_of(node: Node) -> Node {
     node.child_by_field_name(BODY).unwrap_or(node)
 }
 
-/// The statements of a function's body.
-pub fn body_items(node: Node) -> Vec<Node> {
-    named_children(body_of(node))
-}
-
 /// One definition node is one function, measured over its body.
 pub fn function_heads(node: Node) -> Vec<FunctionHead> {
     vec![FunctionHead {

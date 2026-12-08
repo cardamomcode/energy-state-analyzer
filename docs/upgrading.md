@@ -1,9 +1,50 @@
-# Upgrading to 1.0
+# Upgrading
+
+## Upgrading to 2.0
+
+One rule, [Oversized Block](detectors/oversized-block.md) (`oversized-block`, ESA019), replaces the
+three rules about `try` constructs: Broad Protected Scope (`error-shadowing`), Recovery Dominance
+(`recovery-dominance`), and Oversized Recovery Block (`oversized-recovery-block`). It measures every
+nested block in steps: a match arm, an `if` branch, a loop body, a `try` body, a handler, a cleanup
+body, and an anonymous function.
+
+### Check these before you upgrade to 2.0
+
+**Remove `errorShadowing` from `.esaconfig.json`.** The section is no longer read, and a file that
+still has it is rejected as having an unknown key. The thresholds of the new rule are
+`oversizedBlock.lowThreshold`, `mediumThreshold`, and `highThreshold` (`10`, `15`, `25` steps).
+
+**Replace the three names in `--only` and `--disable`.** `error-shadowing`, `recovery-dominance`, and
+`oversized-recovery-block` are no longer rule names. Use `oversized-block`.
+
+**Replace the three editor settings.** `energyStateAnalyzer.errorShadowing.enabled`,
+`recoveryDominance.enabled`, and `oversizedRecoveryBlock.enabled` are gone. Use
+`energyStateAnalyzer.oversizedBlock.enabled`.
+
+**Stored SARIF baselines.** Findings with the ids ESA013, ESA016, and ESA017 no longer appear. The
+ids are retired and are not given to another rule.
+
+### Changes you will see in reports from 2.0
+
+- A long match arm, `if` branch, loop body, or anonymous function is reported, from 11 steps on at
+  low energy.
+- A long `try` body is reported whatever its share of the function. Before, it was reported only
+  when it was at least half of the function.
+- A small function that is mostly `try` or mostly recovery is no longer reported.
+- A handler is measured in steps and no longer in lines, and from 11 steps on, where the limit was
+  20 lines.
+
+### What keeps working
+
+An `esa-ignore: error-shadowing`, `recovery-dominance`, or `oversized-recovery-block` comment still
+marks a deliberate exception: each name suppresses `oversized-block`.
+
+## Upgrading to 1.0
 
 Most of what changed between 0.25 and 1.0 removes findings. A few changes need action, because a
 configuration file, an ignore file, or a suppression comment that worked before now behaves differently.
 
-## Check these before you upgrade
+### Check these before you upgrade
 
 **`.esaconfig.json` is validated.** An unknown key or a value of the wrong type is now an error: the CLI
 exits `2` and the editor shows a notification. Before 1.0 such keys and values were accepted without a
@@ -23,7 +64,7 @@ import. A line-scoped `esa-ignore: coherence` comment written for the old positi
 finding comes back, and the comment is reported as an unused directive. Move the comment to the line the
 finding now names.
 
-## Changes you will see in reports
+### Changes you will see in reports
 
 **Fewer file-coherence findings.** The detector no longer reports:
 
@@ -49,13 +90,13 @@ script that matches on message text needs updating; the rule id and finding type
 low-severity `syntax-error` finding (ESA018). Low severity does not fail a scan unless you pass
 `--fail-on low`. See [Syntax errors](detectors/syntax-errors.md).
 
-## Workarounds you can remove
+### Workarounds you can remove
 
 **Piped reports are complete.** Before 1.0 a report larger than 64 KB could be cut off when written to a
 pipe, leaving invalid JSON. If you split scans into several runs or wrote reports to a temporary file to
 avoid that, you no longer need to.
 
-## New options
+### New options
 
 - `--fail-on` chooses the lowest severity that fails a scan, and `--only` / `--disable` run a subset of
   rules. See [Command-line usage](cli.md).

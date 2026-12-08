@@ -158,6 +158,24 @@ fn has_dominant_body(document: &Document, function: Node, conditional: Node) -> 
     })
 }
 
+/// The conditions of a function that guard-clause advice is about, outermost first: a chain
+/// of nested else-free conditions, or the one condition that encloses most of the function.
+/// Empty when neither applies.
+fn guard_conditions<'tree>(
+    document: &Document,
+    function: Node<'tree>,
+    body: Node<'tree>,
+) -> Vec<Node<'tree>> {
+    let guards = terminal_conditional(document, body)
+        .map(|first| guard_chain(document, first))
+        .unwrap_or_default();
+    match guards.as_slice() {
+        [_, ..] if guards.len() >= SHORTEST_GUARD_CHAIN => guards,
+        [only] if has_dominant_body(document, function, *only) => guards,
+        _ => Vec::new(),
+    }
+}
+
 /// The one piece of advice for a function, with the node it is about.
 ///
 /// decision: at most one inversion finding per function, the most specific that applies — guard
@@ -168,22 +186,20 @@ fn recommendation<'tree>(
     function: Node<'tree>,
     body: Node<'tree>,
 ) -> Option<(Node<'tree>, String)> {
-    let guards = terminal_conditional(document, body)
-        .map(|first| guard_chain(document, first))
-        .unwrap_or_default();
+    let guards = guard_conditions(document, function, body);
     match guards.as_slice() {
-        [first, ..] if guards.len() >= SHORTEST_GUARD_CHAIN => Some((
+        [first, _, ..] => Some((
             *first,
             format!(
                 "These {} nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
                 guards.len()
             ),
         )),
-        [only] if has_dominant_body(document, function, *only) => Some((
+        [only] => Some((
             *only,
             "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.".to_owned(),
         )),
-        _ => deepest_conditional(document, body).filter(|(depth, _)| *depth >= DEEP_CONDITION_LEVELS).map(|(depth, node)| {
+        [] => deepest_conditional(document, body).filter(|(depth, _)| *depth >= DEEP_CONDITION_LEVELS).map(|(depth, node)| {
             (
                 node,
                 format!(
@@ -194,17 +210,35 @@ fn recommendation<'tree>(
     }
 }
 
-/// Report every named function with a block body that warrants inversion advice, at medium
-/// severity, in source order of the functions.
-pub fn inversion(document: &Document) -> Vec<Violation> {
+/// Every named function with a block body, with that body, in source order.
+fn functions_with_bodies<'tree>(document: &Document<'tree>) -> Vec<(Node<'tree>, Node<'tree>)> {
     let language = document.language;
     walk(document.parsed.tree().root_node())
         .filter_map(|step| match step {
             Step::Enter(node) if (language.is_function_definition)(node) => Some(node),
             _ => None,
         })
-        .filter_map(|function| {
-            let body = function_body(language, function)?;
+        .filter_map(|function| Some((function, function_body(language, function)?)))
+        .collect()
+}
+
+/// Every condition in the file that this rule advises to turn into a guard clause.
+///
+/// The oversized block rule asks for these, so that the body of such a condition is not also
+/// reported as a block that is too large: a guard clause removes the block.
+pub fn guard_candidates<'tree>(document: &Document<'tree>) -> Vec<Node<'tree>> {
+    functions_with_bodies(document)
+        .into_iter()
+        .flat_map(|(function, body)| guard_conditions(document, function, body))
+        .collect()
+}
+
+/// Report every named function with a block body that warrants inversion advice, at medium
+/// severity, in source order of the functions.
+pub fn inversion(document: &Document) -> Vec<Violation> {
+    functions_with_bodies(document)
+        .into_iter()
+        .filter_map(|(function, body)| {
             let (anchor, message) = recommendation(document, function, body)?;
             let start = document.parsed.start_of(anchor);
             Some(Violation {

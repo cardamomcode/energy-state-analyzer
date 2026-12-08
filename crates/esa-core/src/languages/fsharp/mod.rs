@@ -27,7 +27,7 @@ use self::declarations::{
 use self::expressions::{
     CONST, STRING, VARIABLE_REFERENCE, equality_comparisons, match_string_cases,
 };
-use self::recovery::{error_handling_region, logical_items};
+use self::recovery::error_handling_region;
 use super::standard_library::is_dotnet;
 use super::structure::GenericBrackets;
 use super::validation_syntax::{GuardSyntax, extract};
@@ -190,7 +190,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     match_string_cases,
     error_handling_region,
-    function_logical_items: logical_items,
+    loop_kinds: &["for_expression", "while_expression"],
     function_heads,
     guarded_validation: |head, parsed| extract(&GUARD_SYNTAX, head, parsed),
     typed_parameter,

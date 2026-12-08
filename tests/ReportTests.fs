@@ -130,13 +130,10 @@ let tests =
                             MatchOpportunity
                             LogicalControlFlow
                             OpaqueBoolean
-                            ErrorShadowing
                             Suppression
                             ParseDontValidate
-                            RecoveryDominance
-                            OversizedRecoveryBlock
                             SyntaxError
-                            OversizedBranch
+                            OversizedBlock
                         ]
                         |> List.map violationRuleId
 
@@ -156,11 +153,8 @@ let tests =
                                 "ESA010"
                                 "ESA011"
                                 "ESA012"
-                                "ESA013"
                                 "ESA014"
                                 "ESA015"
-                                "ESA016"
-                                "ESA017"
                                 "ESA018"
                                 "ESA019"
                             ])
@@ -184,10 +178,7 @@ let tests =
                             MatchOpportunity, "match-opportunities.md"
                             LogicalControlFlow, "logical-operator-control-flow.md"
                             OpaqueBoolean, "opaque-boolean-literal.md"
-                            ErrorShadowing, "error-shadowing.md"
-                            RecoveryDominance, "recovery-dominance.md"
-                            OversizedRecoveryBlock, "oversized-recovery-block.md"
-                            OversizedBranch, "oversized-branch.md"
+                            OversizedBlock, "oversized-block.md"
                             Suppression, "suppression.md"
                             ParseDontValidate, "parse-dont-validate.md"
                             SyntaxError, "syntax-errors.md"
@@ -231,31 +222,6 @@ let tests =
                     assertThat (sarif.Contains("\"startLine\": 6")) isTrue
                     assertThat (sarif.Contains("\"startColumn\": 13")) isTrue
                     assertThat (sarif.Contains("Extract this literal to a named constant.")) isTrue
-            )
-            test (
-                "error-boundary rules retain independent SARIF identities",
-                fun _ ->
-                    let findings =
-                        [
-                            violation Medium ErrorShadowing "Broad protected scope"
-                            violation High RecoveryDominance "Recovery dominance"
-                            violation Medium OversizedRecoveryBlock "Oversized recovery block"
-                        ]
-
-                    let results =
-                        [
-                            {
-                                FilePath = "recovery.py"
-                                Violations = findings
-                            }
-                        ]
-
-                    let sarif = results |> Energy.Core.ReportSarif.renderSarif |> stringify
-
-                    for kind in [ ErrorShadowing; RecoveryDominance; OversizedRecoveryBlock ] do
-                        assertThat (sarif.Contains(violationRuleId kind)) isTrue
-                        assertThat (sarif.Contains(violationDisplayName kind)) isTrue
-                        assertThat (sarif.Contains(violationHelpUri kind)) isTrue
             )
         ]
     )

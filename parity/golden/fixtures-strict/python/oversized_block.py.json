@@ -1,0 +1,644 @@
+{
+  "filePath": "python/oversized_block.py",
+  "score": 206,
+  "counts": {
+    "low": 6,
+    "medium": 50,
+    "high": 0
+  },
+  "byType": {
+    "cognitive": 14,
+    "coherence": 1,
+    "complexity": 14,
+    "inversion": 1,
+    "nesting": 3,
+    "oversized-block": 8,
+    "parameters": 15
+  },
+  "violations": [
+    {
+      "line": 70,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 8,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this branch of a match statement has 11 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": []
+    },
+    {
+      "line": 49,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "medium",
+      "message": "Oversized block: this branch of an if/elif has 16 steps (more than 10). Keep the condition: move the work of the branch into a named function, so that both alternatives can be read together.",
+      "hotspots": []
+    },
+    {
+      "line": 89,
+      "column": 8,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this branch of a match statement has 14 steps (more than 10). Keep the dispatch: move the work of the branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": []
+    },
+    {
+      "line": 133,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: the body of this loop has 11 steps (more than 10). Move the work of one round into a named function, so that the loop shows what it goes over and the work has a name.",
+      "hotspots": []
+    },
+    {
+      "line": 164,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this protected block has 11 steps (more than 10). Move its work into a named function, or protect only the steps whose failures the handlers are for, so that the handlers can be read next to what they guard.",
+      "hotspots": []
+    },
+    {
+      "line": 184,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "medium",
+      "message": "Oversized block: this handler has 16 steps (more than 10). Move the recovery into a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 207,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: this cleanup block has 11 steps (more than 10). Move the cleanup into a named function, so that it has a name and can be tested by itself.",
+      "hotspots": []
+    },
+    {
+      "line": 235,
+      "column": 4,
+      "type": "oversized-block",
+      "severity": "low",
+      "message": "Oversized block: the body of this condition has 11 steps (more than 10). Move its work into a named function, so that the condition and what follows it can be read together.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 110,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 132,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 148,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 163,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 181,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 204,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 222,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 233,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 252,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 282,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 15 functions in one file. None of them reference one another. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 6,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 27,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 46,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 47,
+          "weight": 1
+        },
+        {
+          "line": 49,
+          "weight": 1
+        },
+        {
+          "line": 61,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 69,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 70,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 87,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 4. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 88,
+          "weight": 1
+        },
+        {
+          "line": 90,
+          "weight": 2
+        },
+        {
+          "line": 102,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 110,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 2. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 111,
+          "weight": 1
+        },
+        {
+          "line": 127,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 132,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 133,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 148,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 149,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 163,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 176,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 181,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 184,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 222,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 226,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 233,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 235,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 252,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 3. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 253,
+          "weight": 1
+        },
+        {
+          "line": 254,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 282,
+      "column": 0,
+      "type": "cognitive",
+      "severity": "medium",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "hotspots": [
+        {
+          "line": 285,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 6,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 26,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. 1 of its paths are in branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 27,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 46,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 47,
+          "weight": 1
+        },
+        {
+          "line": 61,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 69,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 70,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 87,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. 2 of its paths are in branches of a match statement that do their own work. Keep the dispatch: move the work of each such branch into a named function, so that the branch only names its case and hands over.",
+      "hotspots": [
+        {
+          "line": 88,
+          "weight": 1
+        },
+        {
+          "line": 90,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 110,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 111,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 132,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 133,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 148,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 149,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 163,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 176,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 181,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 184,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 222,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 226,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 233,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 235,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 252,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 253,
+          "weight": 1
+        },
+        {
+          "line": 254,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "line": 282,
+      "column": 0,
+      "type": "complexity",
+      "severity": "medium",
+      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "hotspots": [
+        {
+          "line": 285,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "line": 61,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 90,
+      "column": 12,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    },
+    {
+      "line": 254,
+      "column": 8,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "hotspots": []
+    }
+  ]
+}

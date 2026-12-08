@@ -41,10 +41,7 @@ let switchNames =
         "opaqueBoolean"
         "logicalControlFlow"
         "inversion"
-        "errorShadowing"
-        "recoveryDominance"
-        "oversizedRecoveryBlock"
-        "oversizedBranch"
+        "oversizedBlock"
         "magicNumber"
         "magicString"
     ]

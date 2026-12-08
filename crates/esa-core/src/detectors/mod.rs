@@ -2,11 +2,11 @@
 //!
 //! Each detector is a pure function from one parsed document to the findings of one rule family.
 
+pub mod block_steps;
 pub mod callables;
 pub mod cognitive;
 pub mod coherence;
 pub mod cyclomatic;
-pub mod error_shadowing;
 pub mod inversion;
 pub mod logical_control_flow;
 pub mod magic_number;
@@ -14,7 +14,7 @@ pub mod magic_string;
 pub mod match_opportunity;
 pub mod nesting;
 pub mod opaque_boolean;
-pub mod oversized_branch;
+pub mod oversized_block;
 pub mod parameter_count;
 pub mod parse_dont_validate;
 pub mod primitive_obsession;
@@ -38,9 +38,9 @@ pub struct Detector {
 ///
 /// invariant: this order is part of the report contract: primitive obsession,
 /// parse-don't-validate, opaque boolean, logical control flow, match opportunity, inversion, error
-/// shadowing, oversized branch, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
+/// shadowing, oversized block, parameter count, magic string, magic number, coherence, cognitive, cyclomatic, and
 /// nesting. A new detector is placed where its findings should appear among these.
-pub const DETECTORS: [Detector; 15] = [
+pub const DETECTORS: [Detector; 14] = [
     Detector {
         rules: &[Rule::PrimitiveObsession],
         run: primitive_obsession::primitive_obsession,
@@ -66,16 +66,8 @@ pub const DETECTORS: [Detector; 15] = [
         run: inversion::inversion,
     },
     Detector {
-        rules: &[
-            Rule::ErrorShadowing,
-            Rule::RecoveryDominance,
-            Rule::OversizedRecoveryBlock,
-        ],
-        run: error_shadowing::error_shadowing,
-    },
-    Detector {
-        rules: &[Rule::OversizedBranch],
-        run: oversized_branch::oversized_branch,
+        rules: &[Rule::OversizedBlock],
+        run: oversized_block::oversized_block,
     },
     Detector {
         rules: &[Rule::Parameters],

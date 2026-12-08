@@ -11,24 +11,24 @@
     "complexity": 5,
     "magic": 49,
     "nesting": 11,
-    "oversized-branch": 2,
+    "oversized-block": 2,
     "parameters": 9
   },
   "violations": [
     {
       "line": 2,
       "column": 33,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "medium",
-      "message": "Oversized branch: this anonymous function has 23 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 23 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {
       "line": 17,
       "column": 39,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "high",
-      "message": "Oversized branch: this anonymous function has 33 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 33 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {

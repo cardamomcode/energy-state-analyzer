@@ -1,8 +1,8 @@
 {
   "filePath": "erlang/Anonymous.erl",
-  "score": 110,
+  "score": 109,
   "counts": {
-    "low": 1,
+    "low": 0,
     "medium": 7,
     "high": 9
   },
@@ -10,24 +10,16 @@
     "cognitive": 4,
     "complexity": 2,
     "nesting": 5,
-    "oversized-branch": 2,
+    "oversized-block": 1,
     "parameters": 4
   },
   "violations": [
     {
       "line": 9,
       "column": 4,
-      "type": "oversized-branch",
+      "type": "oversized-block",
       "severity": "medium",
-      "message": "Oversized branch: this anonymous function has 25 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
-      "hotspots": []
-    },
-    {
-      "line": 27,
-      "column": 4,
-      "type": "oversized-branch",
-      "severity": "low",
-      "message": "Oversized branch: this anonymous function has 13 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
+      "message": "Oversized block: this anonymous function has 25 steps (more than 10). Make it a named function, so that it has a name and can be tested by itself.",
       "hotspots": []
     },
     {

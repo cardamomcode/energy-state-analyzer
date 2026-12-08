@@ -12,7 +12,7 @@ mod validation;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
-use self::clauses::{CLAUSE_BODY, FUN_DECL, body_items, callable_views, declaration_clause};
+use self::clauses::{CLAUSE_BODY, FUN_DECL, callable_views, declaration_clause};
 use self::control_flow::{
     ARM_SYNTAX, CASE_EXPR, CATCH_CLAUSE, CR_CLAUSE, IF_EXPR, RECEIVE_EXPR, boolean_operator,
     cognitive_structure, dispatch,
@@ -114,7 +114,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_condition: |_| None,
     match_string_cases: |_| None,
     error_handling_region,
-    function_logical_items: body_items,
+    loop_kinds: &[],
     function_heads: |node| {
         declaration_clause(node)
             .map(|clause| FunctionHead {

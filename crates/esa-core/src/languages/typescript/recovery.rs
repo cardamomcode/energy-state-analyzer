@@ -1,7 +1,6 @@
 //! # TypeScript recovery
 //!
-//! What the TypeScript adapter knows about error boundaries: the parts of a `try` statement, and
-//! which statements make up a function's body.
+//! What the TypeScript adapter knows about error boundaries: the parts of a `try` statement.
 
 use esa_grammars::Node;
 
@@ -14,11 +13,6 @@ const SYNTAX: RecoverySyntax = RecoverySyntax {
     block_wrappers: &[],
     recovery_clauses: &["catch_clause", "finally_clause"],
 };
-
-/// The statements of a node's body, comments left out.
-pub fn body_items(node: Node) -> Vec<Node> {
-    SYNTAX.body_items(node)
-}
 
 /// The error boundary a `try` statement forms, or `None` for any other node and for a `try`
 /// without a protected block.

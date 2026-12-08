@@ -1,6 +1,6 @@
 # Energy State Report
 
-**308 files scanned** — 74 with no findings, 234 with findings
+**285 files scanned** — 68 with no findings, 217 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,6 @@
 | cpp/coherence/unrelated_classes.cpp | 4 | 0 | 1 | 0 |
 | cpp/cyclomatic_branches.cpp | 0 | 0 | 0 | 0 |
 | cpp/cyclomatic_complexity.cpp | 193 | 16 | 6 | 25 |
-| cpp/error_shadowing.cpp | 0 | 0 | 0 | 0 |
 | cpp/flag_argument.cpp | 3 | 0 | 0 | 3 |
 | cpp/flat_arms.cpp | 4 | 0 | 1 | 0 |
 | cpp/inversion.cpp | 19 | 0 | 4 | 3 |
@@ -37,13 +36,11 @@
 | cpp/match_opportunity.cpp | 17 | 0 | 0 | 17 |
 | cpp/nesting.cpp | 53 | 2 | 7 | 7 |
 | cpp/opaque_boolean.cpp | 3 | 0 | 0 | 3 |
-| cpp/oversized_branch.cpp | 10 | 0 | 2 | 2 |
+| cpp/oversized_block.cpp | 17 | 0 | 3 | 5 |
 | cpp/parameter_count.cpp | 69 | 1 | 15 | 0 |
 | cpp/parameter_list_declarator.cpp | 48 | 0 | 12 | 0 |
 | cpp/parse_dont_validate.cpp | 52 | 0 | 10 | 12 |
 | cpp/primitive_obsession.cpp | 26 | 0 | 6 | 2 |
-| cpp/recovery_comments.cpp | 9 | 1 | 0 | 0 |
-| cpp/recovery_rules.cpp | 39 | 3 | 3 | 0 |
 | cpp/suppressions.cpp | 0 | 0 | 0 | 0 |
 | csharp/Adapter.cs | 2 | 0 | 0 | 2 |
 | csharp/AnonymousCallableAnalysis.cs | 143 | 6 | 10 | 49 |
@@ -51,7 +48,6 @@
 | csharp/CognitiveComplexity.cs | 53 | 2 | 7 | 7 |
 | csharp/CognitiveRules.cs | 96 | 0 | 24 | 0 |
 | csharp/CyclomaticComplexity.cs | 193 | 16 | 6 | 25 |
-| csharp/ErrorShadowing.cs | 0 | 0 | 0 | 0 |
 | csharp/FlagArgument.cs | 12 | 1 | 0 | 3 |
 | csharp/FlatArms.cs | 4 | 0 | 1 | 0 |
 | csharp/Inversion.cs | 31 | 1 | 4 | 6 |
@@ -63,37 +59,31 @@
 | csharp/MatchOpportunity.cs | 20 | 1 | 0 | 11 |
 | csharp/Nesting.cs | 53 | 2 | 7 | 7 |
 | csharp/OpaqueBoolean.cs | 3 | 0 | 0 | 3 |
-| csharp/OversizedBranch.cs | 10 | 0 | 2 | 2 |
+| csharp/OversizedBlock.cs | 22 | 0 | 4 | 6 |
 | csharp/ParameterCount.cs | 69 | 1 | 15 | 0 |
 | csharp/ParameterModifiers.cs | 8 | 0 | 2 | 0 |
 | csharp/ParseDontValidate.cs | 61 | 0 | 12 | 13 |
 | csharp/PrimitiveObsession.cs | 19 | 1 | 2 | 2 |
-| csharp/RecoveryComments.cs | 9 | 1 | 0 | 0 |
-| csharp/RecoveryRules.cs | 43 | 3 | 4 | 0 |
 | csharp/SwitchFallback.cs | 1 | 0 | 0 | 1 |
 | csharp/coherence/BoundCallables.cs | 0 | 0 | 0 | 0 |
 | csharp/coherence/StaticBoundCallables.cs | 0 | 0 | 0 | 0 |
 | erlang/Adapter.erl | 10 | 0 | 1 | 6 |
-| erlang/Anonymous.erl | 34 | 1 | 6 | 1 |
+| erlang/Anonymous.erl | 33 | 1 | 6 | 0 |
 | erlang/Attributes.erl | 4 | 0 | 1 | 0 |
-| erlang/ControlFlow.erl | 18 | 0 | 4 | 2 |
-| erlang/ErrorBoundary.erl | 22 | 2 | 1 | 0 |
+| erlang/ControlFlow.erl | 17 | 0 | 4 | 1 |
 | erlang/FlatArms.erl | 4 | 0 | 1 | 0 |
 | erlang/FlowForms.erl | 1 | 0 | 0 | 1 |
 | erlang/MagicString.erl | 2 | 0 | 0 | 2 |
-| erlang/OversizedBranch.erl | 6 | 0 | 1 | 2 |
+| erlang/OversizedBlock.erl | 12 | 0 | 2 | 4 |
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
 | erlang/Primitive.erl | 3 | 0 | 0 | 3 |
 | erlang/magic_number_spellings.erl | 3 | 0 | 0 | 3 |
-| erlang/recovery_comments.erl | 9 | 1 | 0 | 0 |
 | fsharp/AnonymousCallableAnalysis.fs | 121 | 4 | 8 | 53 |
 | fsharp/AnonymousCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/CognitiveComplexity.fs | 41 | 2 | 4 | 7 |
 | fsharp/CognitiveRules.fs | 76 | 0 | 19 | 0 |
 | fsharp/CyclomaticBranches.fs | 0 | 0 | 0 | 0 |
 | fsharp/CyclomaticComplexity.fs | 44 | 1 | 2 | 27 |
-| fsharp/ErrorShadowing.fs | 1 | 0 | 0 | 1 |
-| fsharp/ErrorShadowingFinally.fs | 0 | 0 | 0 | 0 |
 | fsharp/FlagArgument.fs | 3 | 0 | 0 | 3 |
 | fsharp/FlatArms.fs | 4 | 0 | 1 | 0 |
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
@@ -104,12 +94,10 @@
 | fsharp/MatchOpportunity.fs | 12 | 0 | 0 | 12 |
 | fsharp/Nesting.fs | 46 | 2 | 5 | 8 |
 | fsharp/OpaqueBoolean.fs | 6 | 0 | 0 | 6 |
-| fsharp/OversizedBranch.fs | 6 | 0 | 1 | 2 |
+| fsharp/OversizedBlock.fs | 19 | 0 | 3 | 7 |
 | fsharp/ParameterCount.fs | 93 | 1 | 21 | 0 |
 | fsharp/ParseDontValidate.fs | 55 | 0 | 10 | 15 |
 | fsharp/PrimitiveObsession.fs | 30 | 0 | 4 | 14 |
-| fsharp/RecoveryComments.fs | 9 | 1 | 0 | 0 |
-| fsharp/RecoveryRules.fs | 74 | 6 | 5 | 0 |
 | fsharp/coherence/BoundCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/coherence/Clean.fs | 0 | 0 | 0 | 0 |
 | fsharp/coherence/DocCommentBoundary.fs | 108 | 0 | 0 | 108 |
@@ -139,11 +127,9 @@
 | kotlin/MatchOpportunity.kt | 9 | 0 | 0 | 9 |
 | kotlin/Nesting.kt | 78 | 2 | 12 | 12 |
 | kotlin/OpaqueBoolean.kt | 3 | 0 | 0 | 3 |
-| kotlin/OversizedBranch.kt | 10 | 0 | 2 | 2 |
+| kotlin/OversizedBlock.kt | 18 | 0 | 3 | 6 |
 | kotlin/ParameterCount.kt | 69 | 1 | 15 | 0 |
 | kotlin/PrimitiveObsession.kt | 15 | 0 | 3 | 3 |
-| kotlin/RecoveryComments.kt | 9 | 1 | 0 | 0 |
-| kotlin/RecoveryRules.kt | 43 | 3 | 4 | 0 |
 | kotlin/WhenFallback.kt | 1 | 0 | 0 | 1 |
 | kotlin/coherence/BoundCallables.kt | 0 | 0 | 0 | 0 |
 | kotlin/coherence/Clean.kt | 4 | 0 | 1 | 0 |
@@ -159,7 +145,6 @@
 | kotlin/coherence/RelatedClasses.kt | 0 | 0 | 0 | 0 |
 | kotlin/coherence/TypeCohesive.kt | 0 | 0 | 0 | 0 |
 | kotlin/coherence/UnrelatedClasses.kt | 4 | 0 | 1 | 0 |
-| kotlin/errorShadowing.kt | 0 | 0 | 0 | 0 |
 | kotlin/parseDontValidate.kt | 55 | 0 | 10 | 15 |
 | python/anonymous_callable_analysis.py | 110 | 5 | 4 | 49 |
 | python/anonymous_callables.py | 0 | 0 | 0 | 0 |
@@ -207,9 +192,6 @@
 | python/coherence/wildcard_import.py | 4 | 0 | 1 | 0 |
 | python/cyclomatic_branches.py | 0 | 0 | 0 | 0 |
 | python/cyclomatic_complexity.py | 44 | 1 | 2 | 27 |
-| python/error_shadowing.py | 1 | 0 | 0 | 1 |
-| python/error_shadowing_nested.py | 0 | 0 | 0 | 0 |
-| python/error_shadowing_recovery_heavy.py | 13 | 1 | 1 | 0 |
 | python/flag_argument.py | 4 | 0 | 0 | 4 |
 | python/flat_arms.py | 4 | 0 | 1 | 0 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
@@ -224,13 +206,11 @@
 | python/match_opportunity.py | 9 | 0 | 0 | 9 |
 | python/nesting.py | 53 | 2 | 7 | 7 |
 | python/opaque_boolean.py | 3 | 0 | 0 | 3 |
-| python/oversized_branch.py | 10 | 0 | 2 | 2 |
+| python/oversized_block.py | 22 | 0 | 4 | 6 |
 | python/parameter_count.py | 13 | 1 | 1 | 0 |
 | python/parse_dont_validate.py | 57 | 0 | 11 | 13 |
 | python/primitive_obsession.py | 23 | 0 | 4 | 7 |
 | python/primitive_obsession_nested.py | 6 | 0 | 0 | 6 |
-| python/recovery_boundaries.py | 8 | 0 | 2 | 0 |
-| python/recovery_rules.py | 109 | 5 | 16 | 0 |
 | python/suppressions.py | 32 | 0 | 7 | 4 |
 | python/suppressions_file.py | 8 | 0 | 2 | 0 |
 | python/syntax_error.py | 9 | 0 | 2 | 1 |
@@ -259,7 +239,7 @@
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
 | rust/magic_string_spellings.rs | 4 | 0 | 0 | 4 |
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
-| rust/oversized_branch.rs | 15 | 1 | 1 | 2 |
+| rust/oversized_block.rs | 18 | 1 | 1 | 5 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
 | rust/primitive_obsession.rs | 12 | 0 | 3 | 0 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
@@ -293,7 +273,6 @@
 | typescript/coherence/unrelatedClasses.ts | 4 | 0 | 1 | 0 |
 | typescript/cyclomaticBranches.ts | 0 | 0 | 0 | 0 |
 | typescript/cyclomaticComplexity.ts | 195 | 16 | 6 | 27 |
-| typescript/errorShadowing.ts | 0 | 0 | 0 | 0 |
 | typescript/flagArgument.ts | 3 | 0 | 0 | 3 |
 | typescript/flatArms.ts | 4 | 0 | 1 | 0 |
 | typescript/import_comment_in_list.ts | 0 | 0 | 0 | 0 |
@@ -306,11 +285,9 @@
 | typescript/matchOpportunity.ts | 9 | 0 | 0 | 9 |
 | typescript/nesting.ts | 78 | 2 | 12 | 12 |
 | typescript/opaqueBoolean.ts | 3 | 0 | 0 | 3 |
-| typescript/oversizedBranch.ts | 10 | 0 | 2 | 2 |
+| typescript/oversizedBlock.ts | 18 | 0 | 3 | 6 |
 | typescript/parameterCount.ts | 69 | 1 | 15 | 0 |
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
-| typescript/recovery_comments.ts | 9 | 1 | 0 | 0 |
-| typescript/recovery_rules.ts | 43 | 3 | 4 | 0 |
 
-**Total score: 7059** (169 high, 801 medium, 2334 low)
+**Total score: 6676** (137 high, 771 medium, 2359 low)

@@ -10,7 +10,7 @@ mod validation;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
-use self::recovery::{body_items, error_handling_region};
+use self::recovery::error_handling_region;
 use self::structure::{
     anonymous_binding, base_class_names, class_name, import_info, is_class_definition,
     is_re_export, is_static_method, is_type_only_import,
@@ -184,7 +184,12 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     // A `switch` on strings is read through its case patterns as equality comparisons.
     match_string_cases: |_| None,
     error_handling_region,
-    function_logical_items: body_items,
+    loop_kinds: &[
+        "for_statement",
+        "for_in_statement",
+        "while_statement",
+        "do_statement",
+    ],
     // One definition node is one function.
     function_heads: |node| {
         vec![FunctionHead {
