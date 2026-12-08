@@ -42,16 +42,12 @@ pub(super) fn finding(
     severity: Severity,
     message: String,
 ) -> Violation {
-    let start = document.parsed.start_of(anchor);
-    Violation {
-        line: start.line,
-        column: start.column,
-        rule: Rule::PrimitiveObsession,
+    Violation::new(
+        Rule::PrimitiveObsession,
         severity,
+        document.parsed.start_of(anchor),
         message,
-        hotspots: Vec::new(),
-        measure: None,
-    }
+    )
 }
 
 /// The annotated parameters under a parameters node, in order. Parameters without an annotation

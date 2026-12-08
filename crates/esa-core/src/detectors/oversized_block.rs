@@ -404,16 +404,13 @@ pub fn oversized_block(document: &Document) -> Vec<Violation> {
         .iter()
         .filter(|found| !oversized.iter().any(|other| found.is_inside(other)))
         .map(|found| {
-            let start = document.parsed.start_of(found.block.anchor);
-            Violation {
-                line: start.line,
-                column: start.column,
-                rule: Rule::OversizedBlock,
-                severity: severity(thresholds, found.steps),
-                message: message(document, found, thresholds.low),
-                hotspots: Vec::new(),
-                measure: Some(found.steps),
-            }
+            Violation::new(
+                Rule::OversizedBlock,
+                severity(thresholds, found.steps),
+                document.parsed.start_of(found.block.anchor),
+                message(document, found, thresholds.low),
+            )
+            .with_measure(found.steps)
         })
         .collect()
 }

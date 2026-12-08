@@ -239,16 +239,12 @@ pub fn inversion(document: &Document) -> Vec<Violation> {
         .into_iter()
         .filter_map(|(function, body)| {
             let (anchor, message) = recommendation(document, function, body)?;
-            let start = document.parsed.start_of(anchor);
-            Some(Violation {
-                line: start.line,
-                column: start.column,
-                rule: Rule::Inversion,
-                severity: Severity::Medium,
+            Some(Violation::new(
+                Rule::Inversion,
+                Severity::Medium,
+                document.parsed.start_of(anchor),
                 message,
-                hotspots: Vec::new(),
-                measure: None,
-            })
+            ))
         })
         .collect()
 }

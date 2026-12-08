@@ -98,19 +98,15 @@ fn finding(document: &Document, literal: Node) -> Option<Violation> {
             .is_some_and(|parent| language.subscript_kinds.contains(&parent.kind()))
         || (language.is_default_parameter_value)(literal);
     (!exempt).then(|| {
-        let start = document.parsed.start_of(literal);
-        Violation {
-            line: start.line,
-            column: start.column,
-            rule: Rule::Magic,
-            severity: Severity::Low,
-            message: format!(
+        Violation::new(
+            Rule::Magic,
+            Severity::Low,
+            document.parsed.start_of(literal),
+            format!(
                 "Magic number: {}. Consider extracting to a named constant.",
                 document.parsed.text_of(literal)
             ),
-            hotspots: Vec::new(),
-            measure: None,
-        }
+        )
     })
 }
 

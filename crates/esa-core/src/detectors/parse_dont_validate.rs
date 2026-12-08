@@ -136,20 +136,16 @@ fn outcome(success: &ValidationSuccess) -> &'static str {
 fn finding(document: &Document, head: &FunctionHead) -> Option<Violation> {
     let validation = (document.language.guarded_validation)(head, document.parsed)?;
     let parameter = checked_parameter(document, head, &validation)?;
-    let start = document.parsed.start_of(validation.anchor);
-    Some(Violation {
-        line: start.line,
-        column: start.column,
-        rule: Rule::ParseDontValidate,
-        severity: Severity::Low,
-        message: format!(
+    Some(Violation::new(
+        Rule::ParseDontValidate,
+        Severity::Low,
+        document.parsed.start_of(validation.anchor),
+        format!(
             "Parse, don't validate: '{}' is checked but {}. Consider returning a domain type that preserves the checked property instead of requiring callers to remember it.",
             parameter.name,
             outcome(&validation.success)
         ),
-        hotspots: Vec::new(),
-        measure: None,
-    })
+    ))
 }
 
 fn function_heads<'tree>(

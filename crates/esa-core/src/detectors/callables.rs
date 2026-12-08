@@ -66,17 +66,14 @@ pub fn finding_above(
     anchor: Node,
     measure: Measure,
 ) -> Option<Violation> {
-    (measure.value > rule.thresholds.medium).then(|| {
-        let start = document.parsed.start_of(anchor);
-        let severity = Severity::high_over(measure.value, rule.thresholds.high);
-        Violation {
-            line: start.line,
-            column: start.column,
-            rule: rule.rule,
-            severity,
-            message: (rule.message)(measure.value),
-            hotspots: measure.hotspots,
-            measure: Some(measure.value),
-        }
+    (measure.value > rule.thresholds.medium).then(|| Violation {
+        hotspots: measure.hotspots,
+        ..Violation::new(
+            rule.rule,
+            Severity::high_over(measure.value, rule.thresholds.high),
+            document.parsed.start_of(anchor),
+            (rule.message)(measure.value),
+        )
+        .with_measure(measure.value)
     })
 }

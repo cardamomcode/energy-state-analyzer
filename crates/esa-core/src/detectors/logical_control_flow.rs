@@ -35,19 +35,15 @@ pub fn logical_control_flow(document: &Document) -> Vec<Violation> {
             _ => None,
         })
         .map(|(node, operator)| {
-            let start = document.parsed.start_of(node);
-            Violation {
-                line: start.line,
-                column: start.column,
-                rule: Rule::LogicalControlFlow,
-                severity: Severity::Low,
-                message: format!(
+            Violation::new(
+                Rule::LogicalControlFlow,
+                Severity::Low,
+                document.parsed.start_of(node),
+                format!(
                     "If-statement disguised as '{}'. Consider an explicit if-statement instead.",
                     spelling(operator)
                 ),
-                hotspots: Vec::new(),
-                measure: None,
-            }
+            )
         })
         .collect()
 }

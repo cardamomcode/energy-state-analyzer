@@ -24,15 +24,12 @@ pub fn syntax_error_findings(parsed: &ParsedSource) -> Vec<Violation> {
         return Vec::new();
     }
     let start = parsed.start_of(first_error_node(root).unwrap_or(root));
-    vec![Violation {
-        line: start.line,
-        column: start.column,
-        rule: Rule::SyntaxError,
-        severity: Severity::Low,
-        message: INCOMPLETE_ANALYSIS_MESSAGE.to_owned(),
-        hotspots: Vec::new(),
-        measure: None,
-    }]
+    vec![Violation::new(
+        Rule::SyntaxError,
+        Severity::Low,
+        start,
+        INCOMPLETE_ANALYSIS_MESSAGE.to_owned(),
+    )]
 }
 
 /// The first node, in source order, where the parser gave up or inserted missing syntax.
