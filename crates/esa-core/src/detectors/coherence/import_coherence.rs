@@ -5,8 +5,6 @@
 
 use std::cmp::Reverse;
 
-use esa_grammars::Grammar;
-
 use super::collection::ImportSite;
 use super::{count, finding};
 use crate::analyze::Document;
@@ -15,8 +13,6 @@ use crate::options::CoherenceOptions;
 use crate::text::sort_by_utf16;
 use crate::violation::{Severity, Violation};
 
-/// Kotlin's one-declaration-per-import style needs a higher member fan-out bar.
-const KOTLIN_MEMBER_IMPORT_FAN_OUT: i64 = 30;
 /// A fan-out or sibling count this many times its bar is high severity.
 const HIGH_SEVERITY_MULTIPLE: i64 = 2;
 /// Parent modules named in a breadth message.
@@ -258,14 +254,13 @@ pub fn check(document: &Document, sites: &[&ImportSite]) -> Vec<Violation> {
         .copied()
         .filter(|source| !(language.is_standard_library_import)(source))
         .collect();
-    let siblings = (language.grammar == Grammar::FSharp)
+    let siblings = language
+        .import_brings_members_into_scope
         .then(|| most_opened_sibling_namespace(&sources, options.sibling_open_threshold))
         .flatten();
-    let fan_out_threshold = if language.grammar == Grammar::Kotlin {
-        KOTLIN_MEMBER_IMPORT_FAN_OUT
-    } else {
-        options.member_import_fan_out_threshold
-    };
+    let fan_out_threshold = language
+        .member_import_fan_out_bar
+        .unwrap_or(options.member_import_fan_out_threshold);
     let breadth = breadth_verdict(
         &Breadth {
             sources,

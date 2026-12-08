@@ -243,6 +243,13 @@ pub struct LanguageAdapter {
     pub is_type_only_import: fn(Node) -> bool,
     /// Whether an import source belongs to the language's standard library.
     pub is_standard_library_import: fn(&str) -> bool,
+    /// Whether an import brings every member of its source into scope, so that many imports
+    /// from siblings of one parent are a name-resolution risk and not only breadth: an F# `open`.
+    pub import_brings_members_into_scope: bool,
+    /// How many members one import may name before it is reported, where the language's style
+    /// calls for a different bar than the configured one: Kotlin imports one declaration each.
+    /// `None` uses the configured bar.
+    pub member_import_fan_out_bar: Option<i64>,
     /// Kinds of named modules inside a file, each its own scope for free functions.
     pub module_scope_kinds: &'static [&'static str],
     pub is_class_definition: fn(Node) -> bool,
