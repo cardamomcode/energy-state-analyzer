@@ -130,7 +130,8 @@ pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
 }
 
 pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
-    child_of_kind(node, IDENTIFIER).map(|name| parsed.text_of(name))
+    node.child_by_field_name("name")
+        .map(|name| parsed.text_of(name))
 }
 
 /// The name one supertype entry refers to: that of its type, or of the type its constructor call

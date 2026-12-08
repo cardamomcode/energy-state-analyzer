@@ -9,7 +9,7 @@ use esa_grammars::{Node, ParsedSource};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{child_of_kind, children, named_children};
 
 pub const IMPORT_STATEMENT: &str = "import_statement";
 pub const IMPORT_FROM_STATEMENT: &str = "import_from_statement";
@@ -22,6 +22,7 @@ const WILDCARD_IMPORT: &str = "wildcard_import";
 const NAME_FIELD: &str = "name";
 /// The name a package assigns its public names to.
 const ALL_NAME: &str = "__all__";
+const STATIC_METHOD: &str = "staticmethod";
 /// The file that makes a directory a package.
 const PACKAGE_INITIALIZER: &str = "__init__.py";
 
@@ -119,7 +120,10 @@ fn static_all_names(statement: Node, parsed: &ParsedSource) -> Option<Vec<String
     is_static_list.then(|| {
         names
             .into_iter()
-            .map(|name| parsed.text_of(name).trim_matches(['\'', '"']).to_owned())
+            .map(|name| {
+                child_of_kind(name, "string_content")
+                    .map_or_else(String::new, |content| parsed.text_of(content))
+            })
             .collect()
     })
 }
@@ -249,7 +253,9 @@ pub fn is_static_method(function: Node, parsed: &ParsedSource) -> bool {
         .filter(|parent| parent.kind() == "decorated_definition")
         .is_some_and(|decorated| {
             children(decorated).into_iter().any(|child| {
-                child.kind() == "decorator" && parsed.text_of(child) == "@staticmethod"
+                child.kind() == "decorator"
+                    && matches!(named_children(child)[..], [name]
+                        if name.kind() == IDENTIFIER && parsed.text_of(name) == STATIC_METHOD)
             })
         })
 }

@@ -235,11 +235,7 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
         return Vec::new();
     };
     let extended = child_of_kind(heritage, "extends_clause")
-        .and_then(|clause| {
-            children(clause)
-                .into_iter()
-                .find(|part| part.kind() != "extends")
-        })
+        .and_then(|clause| clause.child_by_field_name("value"))
         .map(|target| parsed.text_of(target));
     let implemented = child_of_kind(heritage, "implements_clause")
         .map(children)
