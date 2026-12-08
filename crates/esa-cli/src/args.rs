@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use esa_core::options::{RuleSelection, parse_rule_names};
 use esa_core::violation::Severity;
 
-use crate::threshold_flags::ThresholdFlags;
+use crate::threshold_flags::{self, ThresholdFlags};
 
 /// A parsed request to scan or to compare. Absent thresholds keep their absence so configuration
 /// can supply them.
@@ -55,35 +55,13 @@ pub enum Invocation {
     Run(Box<Request>),
 }
 
-/// Flags that take the following token as their value.
-const VALUE_FLAGS: [&str; 14] = [
-    "base-ref",
-    "report",
-    "config",
-    "fail-on",
-    "only",
-    "disable",
-    "medium-nesting",
-    "high-nesting",
-    "medium-cyclomatic",
-    "high-cyclomatic",
-    "medium-cognitive",
-    "high-cognitive",
-    "medium-parameter-count",
-    "high-parameter-count",
-];
+/// Flags that take the following token as their value, besides the threshold flags.
+const OTHER_VALUE_FLAGS: [&str; 6] = ["base-ref", "report", "config", "fail-on", "only", "disable"];
 
-/// Value flags whose value must be an integer, in the order an invalid one is reported.
-const INTEGER_FLAGS: [&str; 8] = [
-    "high-cognitive",
-    "high-cyclomatic",
-    "high-nesting",
-    "high-parameter-count",
-    "medium-cognitive",
-    "medium-cyclomatic",
-    "medium-nesting",
-    "medium-parameter-count",
-];
+/// Whether a flag takes the following token as its value.
+fn takes_value(name: &str) -> bool {
+    OTHER_VALUE_FLAGS.contains(&name) || threshold_flags::names().iter().any(|flag| flag == name)
+}
 
 const BOOLEAN_FLAG: &str = "include-test-files";
 /// Flags whose value is a list of rule names.
@@ -111,9 +89,9 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     }
 
     let (paths, flags) = split(arguments)?;
-    if let Some(name) = INTEGER_FLAGS.iter().find(|name| {
+    if let Some(name) = threshold_flags::names().iter().find(|name| {
         flags
-            .get(**name)
+            .get(name.as_str())
             .is_some_and(|value| integer(value).is_none())
     }) {
         return Err(format!("Invalid integer for --{name}"));
@@ -143,10 +121,10 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         },
     };
 
-    let flag = |name: String| flags.get(&name).and_then(|value| integer(value));
-    let thresholds = |measure: &str| ThresholdFlags {
-        medium: flag(format!("medium-{measure}")),
-        high: flag(format!("high-{measure}")),
+    let thresholds = |measure: &str| {
+        ThresholdFlags::of(measure, |name| {
+            flags.get(name).and_then(|value| integer(value))
+        })
     };
     Ok(Invocation::Run(Box::new(Request {
         paths,
@@ -198,7 +176,7 @@ fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
         match argument.strip_prefix(FLAG_PREFIX) {
             None => paths.push(argument.clone()),
             Some(BOOLEAN_FLAG) => drop(flags.insert(BOOLEAN_FLAG.to_owned(), "true".to_owned())),
-            Some(name) if VALUE_FLAGS.contains(&name) => {
+            Some(name) if takes_value(name) => {
                 let value = remaining
                     .clone()
                     .next()
