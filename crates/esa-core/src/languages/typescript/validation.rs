@@ -7,7 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
-use crate::traversal::{children, named_children};
+use crate::traversal::{child_of_kind, children, named_children};
 
 const TYPE_ANNOTATION: &str = "type_annotation";
 const COLON: &str = ":";
@@ -46,9 +46,7 @@ fn carries_narrowing(function: Node, _condition: Option<Node>, parsed: &ParsedSo
 
 /// The type a `type_annotation` child of `node` states: what follows its colon.
 fn annotated_type(node: Node, parsed: &ParsedSource) -> Option<String> {
-    let annotation = children(node)
-        .into_iter()
-        .find(|part| part.kind() == TYPE_ANNOTATION)?;
+    let annotation = child_of_kind(node, TYPE_ANNOTATION)?;
     children(annotation)
         .into_iter()
         .find(|part| part.kind() != COLON)
@@ -61,9 +59,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     if !PARAMETER_KINDS.contains(&node.kind()) {
         return None;
     }
-    let name = children(node)
-        .into_iter()
-        .find(|part| part.kind() == IDENTIFIER)?;
+    let name = child_of_kind(node, IDENTIFIER)?;
     Some(TypedParameter {
         name: parsed.text_of(name),
         type_name: annotated_type(node, parsed)?,

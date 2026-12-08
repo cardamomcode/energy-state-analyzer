@@ -7,7 +7,9 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::languages::{CallableView, FunctionHead, TypedParameter};
-use crate::traversal::{Step, children, named_children, nearest_child_of_kind, walk};
+use crate::traversal::{
+    Step, child_of_kind, children, named_children, nearest_child_of_kind, walk,
+};
 
 pub const FUNCTION_DEFINITION: &str = "function_or_value_defn";
 pub const FUNCTION_EXPRESSION: &str = "fun_expression";
@@ -117,9 +119,7 @@ fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option
             binding_name_in(owner, parsed),
         ),
         FUNCTION_DEFINITION => {
-            let name = children(owner)
-                .into_iter()
-                .find(|child| child.kind() == "value_declaration_left")
+            let name = child_of_kind(owner, "value_declaration_left")
                 .and_then(|head| binding_name_in(head, parsed));
             let is_whole_value = owner.child_by_field_name("body") == Some(node);
             // A definition sits in a declaration expression, which sits in the file.
@@ -215,10 +215,7 @@ pub fn return_type(node: Node, parsed: &ParsedSource) -> Option<String> {
 /// decision: `open X.Y` makes every public name of the module available unqualified, so it is a
 /// scope operation and binds no single name.
 pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    let source = children(node)
-        .into_iter()
-        .find(|child| child.kind() == "long_identifier")
-        .unwrap_or(node);
+    let source = child_of_kind(node, "long_identifier").unwrap_or(node);
     vec![ImportInfo {
         kind: ImportKind::ScopeOpen,
         source: parsed.text_of(source),

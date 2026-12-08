@@ -9,7 +9,7 @@ use super::{COMMENT, EXPORT_STATEMENT, IDENTIFIER, IMPORT_STATEMENT, PROGRAM};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
-use crate::traversal::{children, has_token, named_children};
+use crate::traversal::{child_of_kind, children, has_token, named_children};
 
 const PUBLIC_FIELD_DEFINITION: &str = "public_field_definition";
 const TYPE_IDENTIFIER: &str = "type_identifier";
@@ -82,14 +82,7 @@ fn import_binding(specifier: Node, parsed: &ParsedSource) -> Option<ImportBindin
 
 /// The braced list of an import statement, when it has one.
 fn named_imports(node: Node) -> Option<Node> {
-    children(node)
-        .into_iter()
-        .find(|part| part.kind() == IMPORT_CLAUSE)
-        .and_then(|clause| {
-            children(clause)
-                .into_iter()
-                .find(|part| part.kind() == NAMED_IMPORTS)
-        })
+    child_of_kind(node, IMPORT_CLAUSE).and_then(|clause| child_of_kind(clause, NAMED_IMPORTS))
 }
 
 /// What an import statement brings in. Its source is the text of its string, quotes included.
@@ -229,10 +222,6 @@ pub fn is_class_definition(node: Node) -> bool {
 pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
     node.child_by_field_name("name")
         .map(|name| parsed.text_of(name))
-}
-
-fn child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    children(node).into_iter().find(|part| part.kind() == kind)
 }
 
 /// What a class extends, then what it implements: `class A extends B implements C, D` gives

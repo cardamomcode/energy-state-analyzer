@@ -27,7 +27,7 @@ use super::{
     ArgumentList, BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure,
     FunctionHead, KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, has_token, named_children, nearest_child_of_kind};
+use crate::traversal::{child_of_kind, children, has_token, named_children, nearest_child_of_kind};
 
 const FUNCTION_DEFINITION: &str = "function_definition";
 const LAMBDA: &str = "lambda";
@@ -207,9 +207,7 @@ fn parameters_of<'tree>(container: &str, node: Node<'tree>) -> Vec<Node<'tree>> 
             .filter(|child| PARAMETER_KINDS.contains(&child.kind()))
             .collect()
     };
-    children(node)
-        .into_iter()
-        .find(|child| child.kind() == container)
+    child_of_kind(node, container)
         .map(explicit)
         .unwrap_or_default()
 }

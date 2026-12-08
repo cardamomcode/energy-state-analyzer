@@ -8,7 +8,7 @@ use esa_grammars::{Node, ParsedSource};
 use super::recovery::FUNCTION_BODY;
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
-use crate::traversal::{children, named_children};
+use crate::traversal::{children, named_child_of_kind, named_children};
 
 const IDENTIFIER: &str = "identifier";
 pub const PARAMETER: &str = "parameter";
@@ -59,9 +59,7 @@ fn has_narrowing_contract(function: Node, _condition: Option<Node>, parsed: &Par
                 callee.kind() == IDENTIFIER && parsed.text_of(*callee) == CONTRACT
             })
     };
-    named_children(function)
-        .into_iter()
-        .find(|part| part.kind() == FUNCTION_BODY)
+    named_child_of_kind(function, FUNCTION_BODY)
         .and_then(|body| named_children(body).first().copied())
         .is_some_and(|block| named_children(block).iter().any(is_contract_call))
 }
