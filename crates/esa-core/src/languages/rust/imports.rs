@@ -43,6 +43,7 @@ fn unaliased(name: String) -> ImportBinding {
     ImportBinding {
         imported_name: name.clone(),
         local_name: name,
+        supplier: None,
     }
 }
 
@@ -68,6 +69,7 @@ fn leaf_import(prefix: &str, item: Node, parsed: &ParsedSource) -> Option<Import
                 bindings: vec![ImportBinding {
                     imported_name: path,
                     local_name: alias,
+                    supplier: None,
                 }],
             })
         }
@@ -103,8 +105,9 @@ fn leaf_import(prefix: &str, item: Node, parsed: &ParsedSource) -> Option<Import
 }
 
 /// A member's bindings as seen from the group with the path `source`: a name reached through a
-/// nested path keeps that path.
+/// nested path keeps that path, and the module that supplies it.
 fn relative_bindings(source: &str, member: ImportInfo) -> Vec<ImportBinding> {
+    let supplier = member.source.clone();
     let nested = member
         .source
         .strip_prefix(source)
@@ -117,6 +120,7 @@ fn relative_bindings(source: &str, member: ImportInfo) -> Vec<ImportBinding> {
             .map(|bound| ImportBinding {
                 imported_name: GroupPath(path).qualify(&bound.imported_name),
                 local_name: bound.local_name,
+                supplier: Some(supplier.clone()),
             })
             .collect(),
     }
@@ -301,6 +305,19 @@ mod tests {
             imports("use a::{b::{X, Y}, c::Z, W, d::V as U};"),
             ["Members a [b::X>X, b::Y>Y, c::Z>Z, W>W, d::V>U]"]
         );
+    }
+
+    #[test]
+    fn a_name_reached_through_a_nested_path_is_supplied_by_that_path() {
+        let parsed = ParsedSource::parse(Grammar::Rust, "use a::{b::{X, Y}, W};").unwrap();
+        let declaration = named_children(parsed.tree().root_node())[0];
+        let info = import_info(declaration, &parsed).remove(0);
+        let suppliers: Vec<&str> = info
+            .bindings
+            .iter()
+            .map(|bound| bound.supplying_module(&info.source))
+            .collect();
+        assert_eq!(suppliers, ["a::b", "a::b", "a"]);
     }
 
     #[test]

@@ -84,6 +84,7 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
                 vec![ImportBinding {
                     imported_name: name.to_owned(),
                     local_name: alias.unwrap_or_else(|| name.to_owned()),
+                    supplier: None,
                 }],
             ),
         },
@@ -205,6 +206,7 @@ mod tests {
                 vec![ImportBinding {
                     imported_name: "C".to_owned(),
                     local_name: "D".to_owned(),
+                    supplier: None,
                 }]
             )
         );

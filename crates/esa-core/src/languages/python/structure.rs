@@ -47,6 +47,7 @@ fn import_binding(item: Node, parsed: &ParsedSource) -> ImportBinding {
     ImportBinding {
         imported_name: parsed.text_of(imported),
         local_name: parsed.text_of(local),
+        supplier: None,
     }
 }
 
@@ -274,6 +275,7 @@ mod tests {
             .map(|(imported, local)| ImportBinding {
                 imported_name: (*imported).to_owned(),
                 local_name: (*local).to_owned(),
+                supplier: None,
             })
             .collect();
         ImportInfo {

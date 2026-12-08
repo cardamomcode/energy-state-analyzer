@@ -76,6 +76,7 @@ fn import_binding(specifier: Node, parsed: &ParsedSource) -> Option<ImportBindin
     Some(ImportBinding {
         imported_name: parsed.text_of(imported),
         local_name: parsed.text_of(local),
+        supplier: None,
     })
 }
 

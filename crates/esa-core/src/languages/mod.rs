@@ -23,9 +23,7 @@ pub mod validation_syntax;
 use esa_grammars::{Grammar, Node, ParsedSource};
 
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
-pub use structure::{
-    AnonymousBindingScope, CallableRole, GenericBrackets, ImportBinding, ImportInfo, ImportKind,
-};
+pub use structure::{AnonymousBindingScope, CallableRole, GenericBrackets, ImportInfo, ImportKind};
 
 /// A boolean operator: `and` or `or`, however the grammar spells and nests it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
