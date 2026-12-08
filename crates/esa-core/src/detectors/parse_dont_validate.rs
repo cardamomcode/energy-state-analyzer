@@ -271,6 +271,21 @@ mod tests {
     }
 
     #[test]
+    fn a_qualified_or_nested_narrowing_annotation_preserves_the_check_and_a_lookalike_does_not() {
+        let body = ":\n    if len(pw) < 8:\n        return False\n    return True\n";
+        for annotation in [
+            "typing.TypeIs[str]",
+            "t.TypeGuard[str]",
+            "Optional[TypeGuard[str]]",
+        ] {
+            let source = format!("def ok(pw) -> {annotation}{body}");
+            assert!(reported(&source).is_empty(), "{annotation}");
+        }
+        let lookalike = format!("def ok(pw) -> MyTypeGuard[str]{body}");
+        assert_eq!(reported(&lookalike).len(), 1);
+    }
+
+    #[test]
     fn other_work_an_alternative_or_an_unmentioned_parameter_is_not_a_validator() {
         let other_work = "def f(a):\n    log(a)\n    if a < 0:\n        raise ValueError()\n";
         let alternative =
