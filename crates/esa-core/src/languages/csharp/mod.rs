@@ -28,6 +28,12 @@ use super::{
 use crate::traversal::{children, named_children, nearest_child_of_kind};
 
 /// The node that holds a function's parameters.
+/// Where the arguments of a call sit: each argument is wrapped in an `argument`, which this list
+/// holds. Named through `super`, as an extra import name would pass the member fan-out bar.
+const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
+    list: "argument_list",
+    call: "invocation_expression",
+};
 const PARAMETER_LIST_KIND: &str = "parameter_list";
 const IF_STATEMENT: &str = "if_statement";
 const FOR_STATEMENT: &str = "for_statement";
@@ -208,8 +214,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_positional_call_argument,
     is_sole_call_argument: |node| {
         node.parent()
-            .and_then(|argument| argument.parent())
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
+            .is_some_and(|argument| CALL_ARGUMENTS.is_sole(argument))
     },
     boolean_label_advice: "Name it at the call site with a named argument (name: true)",
     closed_set_advice: "an enum",
@@ -289,10 +294,7 @@ fn is_positional_call_argument(node: Node) -> bool {
         .filter(|argument| {
             argument.kind() == "argument" && argument.child_by_field_name("name").is_none()
         })
-        .and_then(|argument| argument.parent())
-        .filter(|arguments| arguments.kind() == "argument_list")
-        .and_then(|arguments| arguments.parent())
-        .is_some_and(|invocation| invocation.kind() == "invocation_expression")
+        .is_some_and(|argument| CALL_ARGUMENTS.holds(argument))
 }
 
 #[cfg(all(test, feature = "csharp"))]
