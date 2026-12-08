@@ -60,12 +60,17 @@ const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
     not_equal: &["!==", "!="],
 };
 
+/// Kotlin imports one declaration each, so a file names more members before it is reported.
+const MEMBER_IMPORT_FAN_OUT_BAR: i64 = 30;
+
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     grammar: Grammar::Kotlin,
     import_info,
     is_re_export: |_, _, _| false,
     is_type_only_import: |_| false,
     is_standard_library_import: is_kotlin,
+    import_brings_members_into_scope: false,
+    member_import_fan_out_bar: Some(MEMBER_IMPORT_FAN_OUT_BAR),
     module_scope_kinds: &[],
     is_class_definition: |node| node.kind() == "class_declaration",
     class_name,

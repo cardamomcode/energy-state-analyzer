@@ -40,6 +40,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export,
     is_type_only_import: |_| false,
     is_standard_library_import: is_rust,
+    import_brings_members_into_scope: false,
+    member_import_fan_out_bar: None,
     // decision: an inline `mod` is a grouping the author already made, so its free functions are
     // judged together and apart from the rest of the file.
     module_scope_kinds: &["mod_item"],

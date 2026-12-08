@@ -99,6 +99,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export: |_, _, _| false,
     is_type_only_import: |_| false,
     is_standard_library_import: is_dotnet,
+    import_brings_members_into_scope: true,
+    member_import_fan_out_bar: None,
     module_scope_kinds: &["module_defn"],
     // decision: classes are not modeled. The type definition node also covers records, unions,
     // and modules, and every function is still covered by the free-function checks.
