@@ -3,8 +3,8 @@
 //! Reports a bare `true` or `false` passed by position among other arguments: at the call site it
 //! says nothing about what it switches. Test files are left out unless the run includes them.
 
+use super::test_code::TestCode;
 use crate::analyze::Document;
-use crate::test_file::is_test_file;
 use crate::traversal::{Step, walk};
 use crate::violation::{Rule, Severity, Violation};
 
@@ -20,16 +20,16 @@ use crate::violation::{Rule, Severity, Violation};
 /// shares the magic rules' test-file exemption and opt-in.
 /// invariant: a test file yields nothing unless the options include test files.
 pub fn opaque_boolean(document: &Document) -> Vec<Violation> {
-    if !document.options.opaque_boolean.include_test_files && is_test_file(document.file_name) {
+    let test_code = TestCode::new(document.options.opaque_boolean.include_test_files);
+    if test_code.exempts_file(document) {
         return Vec::new();
     }
     let language = document.language;
-    let skips_test_scopes = !document.options.opaque_boolean.include_test_files;
     let mut literals = Vec::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
-        if skips_test_scopes && (language.is_test_scope)(node, document.parsed) {
+        if test_code.exempts_scope(document, node) {
             steps.skip_children();
         } else if (language.is_boolean_literal)(node, document.parsed)
             && (language.is_positional_call_argument)(node)

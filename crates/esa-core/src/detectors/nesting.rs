@@ -25,11 +25,7 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
             Step::Enter(node) if is_control(node.kind()) => {
                 if depth > thresholds.medium {
                     let start = document.parsed.start_of(node);
-                    let severity = if depth > thresholds.high {
-                        Severity::High
-                    } else {
-                        Severity::Medium
-                    };
+                    let severity = Severity::high_if(depth > thresholds.high);
                     findings.push(Violation {
                         line: start.line,
                         column: start.column,

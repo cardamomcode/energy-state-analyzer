@@ -133,11 +133,7 @@ fn large_function_finding(document: &Document, functions: &[&CallableView]) -> O
         options.large_function_lines,
         named.join(", ")
     );
-    let severity = if far_too_many {
-        Severity::High
-    } else {
-        Severity::Medium
-    };
+    let severity = Severity::high_if(far_too_many);
     Some(finding(
         document,
         large.first().map(|(callable, _)| callable.anchor),

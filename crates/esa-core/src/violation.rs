@@ -15,6 +15,16 @@ pub enum Severity {
 }
 
 impl Severity {
+    /// The severity of a finding that is at least medium: high when it passes its higher bar, and
+    /// medium when it only passes its lower one.
+    pub fn high_if(passes_higher_bar: bool) -> Self {
+        if passes_higher_bar {
+            Self::High
+        } else {
+            Self::Medium
+        }
+    }
+
     /// The lowercase name used in JSON reports and by `--fail-on`.
     pub fn name(self) -> &'static str {
         match self {
@@ -65,5 +75,11 @@ mod tests {
         assert!(Severity::Low < Severity::Medium && Severity::Medium < Severity::High);
         assert_eq!(Severity::from_name("medium"), Some(Severity::Medium));
         assert_eq!(Severity::from_name("Medium"), None);
+    }
+
+    #[test]
+    fn a_finding_past_its_higher_bar_is_high_and_otherwise_medium() {
+        assert_eq!(Severity::high_if(true), Severity::High);
+        assert_eq!(Severity::high_if(false), Severity::Medium);
     }
 }

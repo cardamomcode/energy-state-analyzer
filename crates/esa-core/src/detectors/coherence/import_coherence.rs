@@ -84,11 +84,7 @@ fn member_fan_out_finding(
             .iter()
             .any(|binding| binding.supplying_module(&site.info.source) == source)
     };
-    let severity = if names >= HIGH_SEVERITY_MULTIPLE * threshold {
-        Severity::High
-    } else {
-        Severity::Medium
-    };
+    let severity = Severity::high_if(names >= HIGH_SEVERITY_MULTIPLE * threshold);
     let message = format!(
         "Import member fan-out: {names} declarations from {source} enter this file's local vocabulary. This is a broad API surface even though it is one dependency; review whether it is an intentional composition boundary, otherwise depend on a smaller cohesive API. Do not replace explicit imports with a wildcard import."
     );
@@ -186,11 +182,8 @@ fn breadth_verdict(
     options: &CoherenceOptions,
 ) -> Option<(Severity, String)> {
     let dependency_count = count(breadth.dependencies.len());
-    let breadth_severity = if dependency_count > options.high_import_breadth_threshold {
-        Severity::High
-    } else {
-        Severity::Medium
-    };
+    let breadth_severity =
+        Severity::high_if(dependency_count > options.high_import_breadth_threshold);
     match siblings {
         Some((namespace, sibling_count)) => {
             let many_siblings =

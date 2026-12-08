@@ -10,9 +10,9 @@ use std::sync::LazyLock;
 use esa_grammars::{Node, ParsedSource};
 use regex::Regex;
 
+use super::test_code::TestCode;
 use crate::analyze::Document;
 use crate::languages::{CasePatternSyntax, KeyLookupSyntax};
-use crate::test_file::is_test_file;
 use crate::text::{utf16_length, without_delimiters};
 use crate::traversal::{Step, is_comment, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
@@ -160,18 +160,17 @@ fn decision_string(document: &Document, node: Node) -> Option<String> {
 /// yields anything when strings are switched off.
 pub fn magic_string(document: &Document) -> Vec<Violation> {
     let options = &document.options.magic_string;
-    let skipped = !options.include_test_files && is_test_file(document.file_name);
-    if !options.enabled || skipped {
+    let test_code = TestCode::new(options.include_test_files);
+    if !options.enabled || test_code.exempts_file(document) {
         return Vec::new();
     }
 
     // Each distinct content with its first node and its count, in order of first occurrence.
     let mut groups: Vec<(String, Node, i64)> = Vec::new();
-    let skips_test_scopes = !options.include_test_files;
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
-        if skips_test_scopes && (document.language.is_test_scope)(node, document.parsed) {
+        if test_code.exempts_scope(document, node) {
             steps.skip_children();
             continue;
         }

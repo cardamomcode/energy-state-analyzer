@@ -68,12 +68,9 @@ pub fn check(document: &Document, classes: &[&ClassInfo]) -> Option<Violation> {
             worst
         }
     })?;
-    let severity =
-        if count(worst.method_count) > document.options.coherence.god_class_method_count_high {
-            Severity::High
-        } else {
-            Severity::Medium
-        };
+    let severity = Severity::high_if(
+        count(worst.method_count) > document.options.coherence.god_class_method_count_high,
+    );
     let message = format!(
         "File coherence warning: this class has {} methods spanning {} unrelated types. Its methods touch too many distinct concerns to be one responsibility — consider splitting it, or confirm these are one cohesive API (e.g. a tagged union of combinators over a single domain type).",
         worst.method_count, worst.distinct_types

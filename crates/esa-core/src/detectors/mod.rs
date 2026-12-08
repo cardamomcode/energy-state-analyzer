@@ -19,6 +19,7 @@ pub mod parameter_count;
 pub mod parse_dont_validate;
 pub mod primitive_obsession;
 mod stringly_typed;
+mod test_code;
 #[cfg(test)]
 pub mod test_support;
 
