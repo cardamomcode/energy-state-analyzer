@@ -18,6 +18,8 @@ pub mod recovery_syntax;
 mod rust;
 pub mod standard_library;
 pub mod structure;
+#[cfg(test)]
+pub mod test_support;
 mod typescript;
 pub mod validation_syntax;
 

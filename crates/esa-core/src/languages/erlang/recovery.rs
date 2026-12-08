@@ -62,23 +62,10 @@ mod tests {
     use esa_grammars::{Grammar, ParsedSource};
 
     use super::*;
-    use crate::traversal::{Step, walk};
+    use crate::languages::test_support::first;
 
     fn parse(source: &str) -> ParsedSource {
         ParsedSource::parse(Grammar::Erlang, source).unwrap()
-    }
-
-    /// The first named node of the kind `kind`, in source order.
-    fn first<'tree>(parsed: &'tree ParsedSource, kind: &str) -> Node<'tree> {
-        for step in walk(parsed.tree().root_node()) {
-            if let Step::Enter(node) = step
-                && node.kind() == kind
-                && node.is_named()
-            {
-                return node;
-            }
-        }
-        panic!("no {kind} in the source");
     }
 
     /// How many protected items and how many items per recovery body a `try` has.
