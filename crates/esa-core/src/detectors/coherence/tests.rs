@@ -358,6 +358,41 @@ fn import_breadth_counts_distinct_modules_outside_the_standard_library() {
 }
 
 #[test]
+fn the_import_and_god_class_options_move_their_bars() {
+    let defaults = CoherenceOptions::default();
+    let modules: String = (0..6)
+        .map(|index| format!("import pkg.part{index}\n"))
+        .collect();
+
+    assert!(severities_with("module.py", defaults, &modules).is_empty());
+    let narrow = CoherenceOptions {
+        import_breadth_threshold: 5,
+        high_import_breadth_threshold: 5,
+        ..defaults
+    };
+    assert_eq!(
+        severities_with("module.py", narrow, &modules),
+        [Severity::High]
+    );
+
+    let class = class_with_methods(6, "");
+    assert!(severities_with("module.py", defaults, &class).is_empty());
+    let strict = |medium, high| CoherenceOptions {
+        god_class_method_count_medium: medium,
+        god_class_method_count_high: high,
+        ..defaults
+    };
+    assert_eq!(
+        severities_with("module.py", strict(5, 6), &class),
+        [Severity::Medium]
+    );
+    assert_eq!(
+        severities_with("module.py", strict(5, 5), &class),
+        [Severity::High]
+    );
+}
+
+#[test]
 fn a_test_file_is_judged_on_its_imports_only() {
     let source = format!(
         "from a import *\n\nclass Invoice:\n    pass\n\nclass Parser:\n    pass\n\n{}",
