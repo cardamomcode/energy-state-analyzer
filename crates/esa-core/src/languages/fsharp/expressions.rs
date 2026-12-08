@@ -9,7 +9,7 @@ use esa_grammars::{Node, ParsedSource};
 use super::arguments::{APPLICATION, PAREN_EXPRESSION, TUPLE, is_argument_of};
 use crate::languages::EqualityComparison;
 use crate::languages::comparison_syntax::ComparisonOperators;
-use crate::traversal::{children, named_children};
+use crate::traversal::{child_of_kind, children, named_child_of_kind, named_children};
 
 pub const MATCH_EXPRESSION: &str = "match_expression";
 pub const STRING: &str = "string";
@@ -25,9 +25,7 @@ const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
 };
 
 pub fn operator_of(node: Node) -> Option<Node> {
-    children(node)
-        .into_iter()
-        .find(|child| child.kind() == INFIX_OPERATOR)
+    child_of_kind(node, INFIX_OPERATOR)
 }
 
 /// Whether a node is an argument of a call, directly or through parentheses and tuples.
@@ -94,9 +92,7 @@ fn string_case(rule: Node) -> Option<Node> {
     if pattern.kind() == STRING {
         return Some(pattern);
     }
-    named_children(pattern)
-        .into_iter()
-        .find(|child| child.kind() == STRING)
+    named_child_of_kind(pattern, STRING)
 }
 
 /// The variable a `match` dispatches on and its string-literal cases, when it has both.

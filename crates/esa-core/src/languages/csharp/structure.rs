@@ -7,7 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 
 use super::validation::PARAMETER;
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
-use crate::traversal::{children, named_children};
+use crate::traversal::{child_of_kind, children, named_children};
 
 const DECLARATION_LIST: &str = "declaration_list";
 const FIELD_DECLARATION: &str = "field_declaration";
@@ -120,9 +120,7 @@ pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
 
 /// The entries of a type's base list, each as written, generic arguments included.
 pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
-    children(node)
-        .into_iter()
-        .find(|child| child.kind() == "base_list")
+    child_of_kind(node, "base_list")
         .map(named_children)
         .unwrap_or_default()
         .into_iter()

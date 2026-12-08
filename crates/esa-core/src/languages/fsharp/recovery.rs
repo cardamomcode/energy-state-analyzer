@@ -5,7 +5,7 @@
 use esa_grammars::Node;
 
 use crate::languages::{ErrorHandlingRegion, RecoveryBody};
-use crate::traversal::{children, is_comment, named_children};
+use crate::traversal::{child_of_kind, children, is_comment, named_children};
 
 const RULES: &str = "rules";
 const RULE: &str = "rule";
@@ -89,9 +89,7 @@ fn cleaned_up<'tree>(
     let [protected, cleanup, ..] = parts else {
         return None;
     };
-    let keyword = children(node)
-        .into_iter()
-        .find(|child| child.kind() == "finally");
+    let keyword = child_of_kind(node, "finally");
     Some(ErrorHandlingRegion {
         anchor: node,
         protected_items: items_of(&[*protected]),

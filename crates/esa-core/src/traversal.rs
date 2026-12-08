@@ -127,11 +127,23 @@ pub fn has_token(node: Node, token: &str) -> bool {
 /// another definition's. An adapter whose grammar can place another's first reads its own.
 pub fn nearest_child_of_kind<'tree>(root: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
     walk(root).find_map(|step| match step {
-        Step::Enter(node) => children(node)
-            .into_iter()
-            .find(|child| child.kind() == kind),
+        Step::Enter(node) => child_of_kind(node, kind),
         Step::Leave(_) => None,
     })
+}
+
+/// The first direct child of a node that has the kind `kind`.
+pub fn child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
+    children(node)
+        .into_iter()
+        .find(|child| child.kind() == kind)
+}
+
+/// The first direct named child of a node that has the kind `kind`.
+pub fn named_child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
+    named_children(node)
+        .into_iter()
+        .find(|child| child.kind() == kind)
 }
 
 /// Whether a node has the kind an adapter names; never, when the adapter names none because

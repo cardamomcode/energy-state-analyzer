@@ -8,7 +8,7 @@ use esa_grammars::{Node, ParsedSource};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
-use crate::traversal::{children, named_children};
+use crate::traversal::{child_of_kind, children, named_children};
 
 const IDENTIFIER: &str = "identifier";
 pub const PROPERTY_DECLARATION: &str = "property_declaration";
@@ -17,10 +17,6 @@ const USER_TYPE: &str = "user_type";
 /// How many identifiers the misparse of an annotated `const val` puts side by side: `const`,
 /// `val`, and the name.
 const MISPARSED_CONST_VAL_IDENTIFIERS: usize = 3;
-
-fn child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    children(node).into_iter().find(|part| part.kind() == kind)
-}
 
 /// The name a property declares, when it declares a single variable.
 fn property_name(property: Node, parsed: &ParsedSource) -> Option<String> {

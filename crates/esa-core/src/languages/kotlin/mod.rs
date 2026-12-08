@@ -29,7 +29,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children, nearest_child_of_kind};
+use crate::traversal::{child_of_kind, children, named_children, nearest_child_of_kind};
 
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
@@ -232,9 +232,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
 
 /// The first direct child of `node` with the kind `kind`.
 fn first_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    children(node)
-        .into_iter()
-        .find(|child| child.kind() == kind)
+    child_of_kind(node, kind)
 }
 
 /// The children of the kind `item` in `container`; none without a container.

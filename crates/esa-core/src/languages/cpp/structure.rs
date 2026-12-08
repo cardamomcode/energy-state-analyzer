@@ -8,7 +8,7 @@ use esa_grammars::{Node, ParsedSource};
 use super::declarators::{declarator_name, is_type_node, parameter_list_of, parameters_of};
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::languages::{CallableView, FunctionHead};
-use crate::traversal::{children, named_children};
+use crate::traversal::{child_of_kind, children, named_children};
 
 const FIELD_DECLARATION: &str = "field_declaration";
 const FIELD_DECLARATION_LIST: &str = "field_declaration_list";
@@ -137,9 +137,7 @@ pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
 
 /// The types of a class's base clause, each as written.
 pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
-    children(node)
-        .into_iter()
-        .find(|child| child.kind() == "base_class_clause")
+    child_of_kind(node, "base_class_clause")
         .map(named_children)
         .unwrap_or_default()
         .into_iter()
