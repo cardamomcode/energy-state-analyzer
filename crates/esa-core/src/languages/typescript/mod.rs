@@ -322,19 +322,15 @@ fn cognitive_structure<'tree>(
     classify(&DECISIONS, node, parsed)
 }
 
-/// Whether a literal is the default value of a parameter: the last child of a parameter that
-/// has an `=`.
+/// Whether a literal is the default value of a parameter: the `value` field of a parameter.
 ///
-/// decision: the `=` is what is tested, not the parameter's kind. A parameter with a default
+/// decision: the field is what is tested, not the parameter's kind. A parameter with a default
 /// (`x: number = 1`) is a `required_parameter`; `optional_parameter` is `x?: number`.
 fn is_default_parameter_value(node: Node) -> bool {
     node.parent()
         .filter(|parameter| PARAMETER_KINDS.contains(&parameter.kind()))
-        .is_some_and(|parameter| {
-            let parts = children(parameter);
-            parts.iter().any(|part| part.kind() == "=")
-                && parts.last().is_some_and(|last| last.id() == node.id())
-        })
+        .and_then(|parameter| parameter.child_by_field_name("value"))
+        .is_some_and(|value| value.id() == node.id())
 }
 
 #[cfg(all(test, feature = "typescript"))]

@@ -35,13 +35,15 @@ pub fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
             .any(|above| above.kind() == "type_alias_statement")
 }
 
-/// Whether a node is the last child of a default or typed-default parameter: its value.
+/// Whether a node is the value of a default or typed-default parameter.
 pub fn is_default_parameter_value(node: Node) -> bool {
     node.parent().is_some_and(|parent| {
         matches!(
             parent.kind(),
             "default_parameter" | "typed_default_parameter"
-        ) && children(parent).last() == Some(&node)
+        ) && parent
+            .child_by_field_name("value")
+            .is_some_and(|value| value.id() == node.id())
     })
 }
 

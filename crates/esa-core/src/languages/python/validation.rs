@@ -76,14 +76,12 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     })
 }
 
-/// The type after the first `->` of a function definition.
+/// The type a function definition declares after its `->`.
 pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
-    let parts = children(function);
-    let arrow = parts.iter().position(|part| part.kind() == "->")?;
-    parts
-        .get(arrow + 1)
+    function
+        .child_by_field_name("return_type")
         .filter(|annotation| annotation.kind() == TYPE)
-        .map(|annotation| parsed.text_of(*annotation))
+        .map(|annotation| parsed.text_of(annotation))
 }
 
 /// The rejecting guard a function consists of, when it is a check-only validator.

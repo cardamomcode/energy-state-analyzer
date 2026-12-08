@@ -114,9 +114,7 @@ pub fn is_class_definition(node: Node) -> bool {
 }
 
 pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
-    children(node)
-        .into_iter()
-        .find(|child| child.kind() == "identifier")
+    node.child_by_field_name("name")
         .map(|name| parsed.text_of(name))
 }
 

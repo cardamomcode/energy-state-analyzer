@@ -5,7 +5,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::{COMMENT, EXPORT_STATEMENT, IDENTIFIER, IMPORT_STATEMENT, PROGRAM, STRING};
+use super::{COMMENT, EXPORT_STATEMENT, IDENTIFIER, IMPORT_STATEMENT, PROGRAM};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
@@ -98,9 +98,8 @@ fn named_imports(node: Node) -> Option<Node> {
 /// invariant: the names are the list's specifier nodes, so a comment inside the braces names
 /// nothing and a `type` marker in front of a name is not part of it.
 pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    let source = children(node)
-        .into_iter()
-        .find(|part| part.kind() == STRING)
+    let source = node
+        .child_by_field_name("source")
         .map_or_else(|| parsed.text_of(node), |string| parsed.text_of(string));
     let info = match named_imports(node) {
         Some(list) => ImportInfo {
@@ -228,9 +227,7 @@ pub fn is_class_definition(node: Node) -> bool {
 }
 
 pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
-    children(node)
-        .into_iter()
-        .find(|part| part.kind() == TYPE_IDENTIFIER)
+    node.child_by_field_name("name")
         .map(|name| parsed.text_of(name))
 }
 

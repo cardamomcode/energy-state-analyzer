@@ -23,7 +23,6 @@ use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_cpp;
 use super::structure::GenericBrackets;
 use super::{BooleanOperator, CasePatternSyntax, CognitiveStructure, LanguageAdapter, NodeKinds};
-use crate::traversal::children;
 
 const FUNCTION_DEFINITION: &str = "function_definition";
 const COMPOUND_STATEMENT: &str = "compound_statement";
@@ -265,10 +264,11 @@ fn cognitive_structure<'tree>(
 fn is_default_parameter_value(node: Node) -> bool {
     for owner in std::iter::successors(node.parent(), |owner| owner.parent()) {
         if owner.kind() == OPTIONAL_PARAMETER {
-            return children(owner)
-                .into_iter()
-                .find(|child| child.kind() == "=")
-                .is_some_and(|equals| node.start_byte() > equals.start_byte());
+            return owner
+                .child_by_field_name("default_value")
+                .is_some_and(|value| {
+                    node.start_byte() >= value.start_byte() && node.end_byte() <= value.end_byte()
+                });
         }
         if owner.kind() == FUNCTION_DEFINITION {
             return false;

@@ -224,18 +224,16 @@ pub fn is_class_definition(node: Node) -> bool {
 }
 
 pub fn class_name(class: Node, parsed: &ParsedSource) -> Option<String> {
-    children(class)
-        .into_iter()
-        .find(|child| child.kind() == IDENTIFIER)
+    class
+        .child_by_field_name(NAME_FIELD)
         .map(|name| parsed.text_of(name))
 }
 
 /// The base classes as written: `class Foo(Bar, pkg.Baz)` has `Bar` and `pkg.Baz`. A keyword
 /// argument such as `metaclass=Meta` is not a base.
 pub fn base_class_names(class: Node, parsed: &ParsedSource) -> Vec<String> {
-    children(class)
-        .into_iter()
-        .find(|child| child.kind() == "argument_list")
+    class
+        .child_by_field_name("superclasses")
         .map(children)
         .unwrap_or_default()
         .into_iter()
