@@ -31,6 +31,12 @@ use super::{
 };
 use crate::traversal::{child_of_kind, children, named_children, nearest_child_of_kind};
 
+/// Where the arguments of a call sit: each argument is wrapped in a `value_argument`, which this
+/// list holds. Named through `super`, as an extra import name would pass the member fan-out bar.
+const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
+    list: VALUE_ARGUMENTS,
+    call: CALL_EXPRESSION,
+};
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
 const FUNCTION_VALUE_PARAMETERS: &str = "function_value_parameters";
@@ -193,11 +199,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     distinct_type_advice: "a value class (@JvmInline value class)",
     // Named arguments are optional at every call site; no syntax forces them.
     keyword_only_boundary_kinds: &[],
-    branch_condition: |node| {
-        (node.kind() == IF_EXPRESSION)
-            .then(|| node.child_by_field_name("condition"))
-            .flatten()
-    },
+    branch_condition: |node| super::condition_of(node, &[IF_EXPRESSION], "condition"),
     // A `when` on strings is read through its entry conditions as equality comparisons.
     match_string_cases: |_| None,
     error_handling_region,
@@ -221,8 +223,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_positional_call_argument,
     is_sole_call_argument: |node| {
         node.parent()
-            .and_then(|argument| argument.parent())
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
+            .is_some_and(|argument| CALL_ARGUMENTS.is_sole(argument))
     },
     boolean_label_advice: "Name it at the call site with a named argument",
     closed_set_advice: "an enum class or a sealed class",
@@ -329,12 +330,7 @@ fn is_positional_call_argument(node: Node) -> bool {
     node.parent()
         .filter(|argument| argument.kind() == VALUE_ARGUMENT)
         .is_some_and(|argument| {
-            let in_call = argument
-                .parent()
-                .filter(|arguments| arguments.kind() == VALUE_ARGUMENTS)
-                .and_then(|arguments| arguments.parent())
-                .is_some_and(|call| call.kind() == CALL_EXPRESSION);
-            in_call
+            CALL_ARGUMENTS.holds(argument)
                 && argument
                     .child(0)
                     .is_some_and(|first| first.id() == node.id())
