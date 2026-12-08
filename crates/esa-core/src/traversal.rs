@@ -103,6 +103,17 @@ pub fn without_comments<'tree>(nodes: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
         .collect()
 }
 
+/// The first node that satisfies `predicate`, in source order, `root` included.
+pub fn find_descendant<'tree>(
+    root: Node<'tree>,
+    predicate: impl Fn(Node) -> bool,
+) -> Option<Node<'tree>> {
+    walk(root).find_map(|step| match step {
+        Step::Enter(node) if predicate(node) => Some(node),
+        _ => None,
+    })
+}
+
 /// Whether a node has the keyword or punctuation `token` as a direct child. A named node of the
 /// same kind does not count.
 pub fn has_token(node: Node, token: &str) -> bool {
