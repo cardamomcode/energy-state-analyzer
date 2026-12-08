@@ -7,7 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::CallableView;
 use crate::languages::structure::CallableRole;
-use crate::traversal::{named_children, without_comments};
+use crate::traversal::{code_children, named_children, without_comments};
 
 pub const FUN_DECL: &str = "fun_decl";
 pub const ANONYMOUS_FUN: &str = "anonymous_fun";
@@ -36,7 +36,7 @@ fn name_of(clause: Node, parsed: &ParsedSource) -> Option<String> {
 /// invariant: a comment is not an expression of a body; see `recovery_syntax`.
 pub fn body_items(node: Node) -> Vec<Node> {
     let owner = match node.kind() {
-        CLAUSE_BODY => return without_comments(named_children(node)),
+        CLAUSE_BODY => return code_children(node),
         FUN_DECL => declaration_clause(node),
         _ => Some(node),
     };

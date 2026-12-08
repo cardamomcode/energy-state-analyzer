@@ -27,7 +27,7 @@ use crate::languages::branch_syntax::{chain_branches, loop_body};
 use crate::languages::{CallableView, CognitiveStructure, LanguageAdapter};
 use crate::options::BlockThresholds;
 use crate::test_file::is_test_file;
-use crate::traversal::{Step, has_kind, is_comment, named_children, walk};
+use crate::traversal::{Step, code_children, has_kind, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 /// What kind of block one is, for the wording of its finding.
@@ -78,11 +78,7 @@ fn branch_anchor<'tree>(
 /// Whether a body is what a conditional runs when its condition holds: the only named node
 /// before it is the condition.
 fn is_first_after_condition(conditional: Node, body: Node) -> bool {
-    named_children(conditional)
-        .into_iter()
-        .filter(|part| !is_comment(*part))
-        .nth(1)
-        == Some(body)
+    code_children(conditional).into_iter().nth(1) == Some(body)
 }
 
 /// The body of an anonymous function. Where the grammar has no node for it, the body is what

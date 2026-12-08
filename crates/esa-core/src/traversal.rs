@@ -114,6 +114,11 @@ pub fn find_descendant<'tree>(
     })
 }
 
+/// The named children of a node that are not comments, in source order.
+pub fn code_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
+    without_comments(named_children(node))
+}
+
 /// Whether a node has the keyword or punctuation `token` as a direct child. A named node of the
 /// same kind does not count.
 pub fn has_token(node: Node, token: &str) -> bool {

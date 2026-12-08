@@ -6,7 +6,7 @@
 use esa_grammars::Node;
 
 use super::LanguageAdapter;
-use crate::traversal::{has_kind, is_comment, named_children};
+use crate::traversal::{code_children, has_kind, is_comment, named_children};
 
 /// Field names under which grammars store the condition of a conditional.
 const CONDITION_FIELDS: [&str; 2] = ["condition", "guard"];
@@ -66,11 +66,7 @@ fn alternatives<'tree>(language: &LanguageAdapter, part: Node<'tree>) -> Vec<Alt
             .collect();
     }
     if part.kind() == ELSE_CLAUSE {
-        return named_children(part)
-            .into_iter()
-            .filter(|inner| !is_comment(*inner))
-            .map(classify)
-            .collect();
+        return code_children(part).into_iter().map(classify).collect();
     }
     vec![classify(part)]
 }
@@ -113,10 +109,7 @@ const BODY_FIELD: &str = "body";
 /// field. Kotlin has a block child and no field, also in a `do … while`, where the body is not
 /// last. F# has neither, and what a `for` or `while` runs is its last part.
 pub fn loop_body<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Option<Node<'tree>> {
-    let parts: Vec<Node> = named_children(node)
-        .into_iter()
-        .filter(|part| !is_comment(*part))
-        .collect();
+    let parts = code_children(node);
     node.child_by_field_name(BODY_FIELD)
         .or_else(|| {
             parts
