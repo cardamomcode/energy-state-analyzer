@@ -3,9 +3,10 @@
 //! Reports control-flow nodes that sit inside more enclosing control-flow nodes than the configured
 //! threshold allows.
 
+use super::callables::{Measure, MeasuredRule, finding_above};
 use crate::analyze::Document;
 use crate::traversal::{Step, walk};
-use crate::violation::{Rule, Severity, Violation};
+use crate::violation::{Rule, Violation};
 
 /// Report every control node whose depth, the number of control nodes enclosing it, exceeds the
 /// medium threshold; severity is high when the depth also exceeds the high threshold.
@@ -15,7 +16,11 @@ use crate::violation::{Rule, Severity, Violation};
 /// invariant: the depth compared is the node's incoming depth, so the outermost control node has
 /// depth 0 and the default medium threshold of 3 first reports the fifth level.
 pub fn nesting(document: &Document) -> Vec<Violation> {
-    let thresholds = document.options.nesting;
+    let rule = MeasuredRule {
+        rule: Rule::Nesting,
+        thresholds: document.options.nesting,
+        message: |depth| format!("Excessive nesting depth: {depth}. Consider extracting."),
+    };
     let is_control = |kind: &str| document.language.nesting_control_kinds.contains(&kind);
     let mut depth: i64 = 0;
     let mut findings = Vec::new();
@@ -23,17 +28,11 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
     for step in walk(document.parsed.tree().root_node()) {
         match step {
             Step::Enter(node) if is_control(node.kind()) => {
-                if depth > thresholds.medium {
-                    findings.push(
-                        Violation::new(
-                            Rule::Nesting,
-                            Severity::high_over(depth, thresholds.high),
-                            document.parsed.start_of(node),
-                            format!("Excessive nesting depth: {depth}. Consider extracting."),
-                        )
-                        .with_measure(depth),
-                    );
-                }
+                let measure = Measure {
+                    value: depth,
+                    hotspots: Vec::new(),
+                };
+                findings.extend(finding_above(document, &rule, node, measure));
                 depth += 1;
             }
             Step::Leave(node) if is_control(node.kind()) => depth -= 1,
@@ -51,6 +50,7 @@ mod tests {
     use super::*;
     use crate::languages::adapter_for;
     use crate::options::{Options, Thresholds};
+    use crate::violation::Severity;
 
     fn findings(source: &str, options: &Options) -> Vec<(usize, usize, Severity, String)> {
         let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
