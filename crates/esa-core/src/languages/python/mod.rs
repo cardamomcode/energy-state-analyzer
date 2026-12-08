@@ -53,6 +53,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_re_export,
     is_type_only_import: |_| false,
     is_standard_library_import: is_python,
+    return_kinds: &["return_statement"],
+    else_keyword: None,
     boolean_type_names: &["bool"],
     negation_prefixes: &["not"],
     built_in_value_types: &["str", "bytes", "int", "float", "bool", "object"],

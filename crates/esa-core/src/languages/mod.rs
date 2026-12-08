@@ -243,6 +243,11 @@ pub struct LanguageAdapter {
     pub is_type_only_import: fn(Node) -> bool,
     /// Whether an import source belongs to the language's standard library.
     pub is_standard_library_import: fn(&str) -> bool,
+    /// The statement kinds that return from a function.
+    pub return_kinds: &'static [&'static str],
+    /// The `else` keyword as a token of its own inside a conditional, in a grammar whose
+    /// conditionals have no else-clause node. `None` where the grammar has the node.
+    pub else_keyword: Option<&'static str>,
     /// How the language spells its boolean type.
     pub boolean_type_names: &'static [&'static str],
     /// How the language spells a negation written in front of an expression: `!` or `not`.

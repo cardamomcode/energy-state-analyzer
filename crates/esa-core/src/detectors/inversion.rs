@@ -23,10 +23,6 @@ const DOMINANT_BODY_STATEMENTS: usize = 2;
 const SHORTEST_GUARD_CHAIN: usize = 2;
 /// The fewest conditional levels that get extraction advice.
 const DEEP_CONDITION_LEVELS: usize = 3;
-/// Statement kinds that end a function after a terminal conditional.
-const RETURN_KINDS: [&str; 2] = ["return_statement", "return_expression"];
-/// A bare `else` keyword, in grammars without an else-clause node.
-const ELSE_KEYWORD: &str = "else";
 
 fn block_child<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Option<Node<'tree>> {
     children(node)
@@ -62,7 +58,8 @@ fn is_conditional(language: &LanguageAdapter, node: Node) -> bool {
 fn has_else(language: &LanguageAdapter, conditional: Node) -> bool {
     !(language.else_if_branches)(conditional).is_empty()
         || children(conditional).iter().any(|child| {
-            has_kind(*child, language.kinds.else_clause) || child.kind() == ELSE_KEYWORD
+            has_kind(*child, language.kinds.else_clause)
+                || language.else_keyword == Some(child.kind())
         })
 }
 
@@ -75,7 +72,9 @@ fn terminal_conditional<'tree>(document: &Document, body: Node<'tree>) -> Option
     let is_if = |node: &Node| is_conditional(document.language, *node);
     match statements(document, body).as_slice() {
         [only] if is_if(only) => Some(*only),
-        [first, fallback] if is_if(first) && RETURN_KINDS.contains(&fallback.kind()) => {
+        [first, fallback]
+            if is_if(first) && document.language.return_kinds.contains(&fallback.kind()) =>
+        {
             Some(*first)
         }
         _ => None,
@@ -343,5 +342,18 @@ mod tests {
                 "These 2 nested conditions keep the main operation indented".to_owned()
             )]
         );
+    }
+
+    #[test]
+    fn a_return_and_a_bare_else_are_spelled_by_the_grammar_of_the_file() {
+        use crate::languages::adapter_for;
+        use esa_grammars::Grammar;
+
+        let kotlin = adapter_for(Grammar::Kotlin);
+        assert_eq!(kotlin.return_kinds, ["return_expression"]);
+        assert_eq!(kotlin.else_keyword, Some("else"));
+        let python = adapter_for(Grammar::Python);
+        assert_eq!(python.return_kinds, ["return_statement"]);
+        assert_eq!(python.else_keyword, None);
     }
 }
