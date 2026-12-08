@@ -109,7 +109,7 @@ pub fn guarded_validation<'tree>(
     extract(&GUARD_SYNTAX, head, parsed)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cpp"))]
 mod tests {
     use esa_grammars::Grammar;
 

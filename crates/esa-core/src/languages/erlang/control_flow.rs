@@ -129,7 +129,7 @@ pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOpe
     BOOLEANS.operator_of(node)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "erlang"))]
 mod tests {
     use esa_grammars::Grammar;
 

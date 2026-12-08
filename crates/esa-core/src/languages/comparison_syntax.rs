@@ -64,6 +64,7 @@ pub fn binary_comparisons<'tree>(
     }
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use esa_grammars::Grammar;

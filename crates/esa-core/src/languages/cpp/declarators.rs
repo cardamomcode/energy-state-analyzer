@@ -97,7 +97,7 @@ pub fn parameters_of(node: Node) -> Vec<Node> {
         .collect()
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cpp"))]
 mod tests {
     use esa_grammars::Grammar;
 

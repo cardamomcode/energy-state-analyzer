@@ -261,7 +261,7 @@ pub fn is_re_export(_file_name: &str, node: Node, _parsed: &ParsedSource) -> boo
         })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rust"))]
 mod tests {
     use esa_grammars::Grammar;
 

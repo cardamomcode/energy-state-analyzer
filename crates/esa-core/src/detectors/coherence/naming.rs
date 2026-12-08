@@ -124,6 +124,7 @@ pub fn looks_like_single_domain(callables: &[&CallableView], min_share: f64) -> 
     looks_like_single_domain_by_names(&names, min_share)
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use super::*;

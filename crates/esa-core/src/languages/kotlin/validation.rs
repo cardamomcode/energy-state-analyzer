@@ -104,7 +104,7 @@ pub fn guarded_validation<'tree>(
     extract(&GUARD_SYNTAX, head, parsed)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "kotlin"))]
 mod tests {
     use esa_grammars::Grammar;
 

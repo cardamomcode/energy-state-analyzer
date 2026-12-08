@@ -226,7 +226,7 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
     }]
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "fsharp"))]
 mod tests {
     use super::super::tests::lines;
     use crate::detectors::cyclomatic::cyclomatic;

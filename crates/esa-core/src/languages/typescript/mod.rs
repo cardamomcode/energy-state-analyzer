@@ -315,7 +315,7 @@ fn is_default_parameter_value(node: Node) -> bool {
         })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "typescript"))]
 mod tests {
     use crate::detectors::cyclomatic::cyclomatic;
     use crate::detectors::magic_number::magic_number;

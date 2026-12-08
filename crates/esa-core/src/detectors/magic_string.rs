@@ -204,6 +204,7 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
         .collect()
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use super::*;

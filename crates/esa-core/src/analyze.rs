@@ -88,6 +88,7 @@ pub fn analyze(
     Ok(apply_suppressions(findings, source, &options.rules))
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;

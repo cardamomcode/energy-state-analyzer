@@ -84,7 +84,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "erlang"))]
 mod tests {
     use esa_grammars::Grammar;
 

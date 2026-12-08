@@ -231,7 +231,7 @@ pub fn guarded_validation<'tree>(
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rust"))]
 mod tests {
     use esa_grammars::Grammar;
 

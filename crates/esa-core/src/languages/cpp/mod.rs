@@ -269,7 +269,7 @@ fn is_match_case_literal(node: Node, parsed: &ParsedSource) -> bool {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cpp"))]
 mod tests {
     use crate::detectors::cyclomatic::cyclomatic;
     use crate::detectors::magic_number::magic_number;

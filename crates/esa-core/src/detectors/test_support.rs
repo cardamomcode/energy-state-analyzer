@@ -24,12 +24,14 @@ pub struct Reported {
 
 impl Reported {
     /// What the rule measured: the finding's `measure`, never a number read from its message.
+    #[cfg_attr(not(all_languages), allow(dead_code))]
     pub fn number(&self) -> i64 {
         self.measure.expect("the rule measures one number")
     }
 
     /// The first number in the message, for a rule that states a count and measures nothing
     /// against a threshold.
+    #[cfg_attr(not(all_languages), allow(dead_code))]
     pub fn stated_count(&self) -> i64 {
         let digits: String = self
             .message
@@ -42,6 +44,8 @@ impl Reported {
 }
 
 /// The findings of one detector for Python source in a file with a name no test-file rule matches.
+#[cfg(feature = "python")]
+#[cfg_attr(not(all_languages), allow(dead_code))]
 pub fn python_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -51,6 +55,8 @@ pub fn python_findings(
 }
 
 /// The findings of one detector for Python source in the file `file_name`.
+#[cfg(feature = "python")]
+#[cfg_attr(not(all_languages), allow(dead_code))]
 pub fn python_findings_in(
     file_name: &str,
     detector: fn(&Document) -> Vec<Violation>,
@@ -62,6 +68,7 @@ pub fn python_findings_in(
 
 /// The findings of one detector for TypeScript source in a file with a name no test-file rule
 /// matches.
+#[cfg(feature = "typescript")]
 pub fn typescript_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -71,6 +78,8 @@ pub fn typescript_findings(
 }
 
 /// The findings of one detector for TypeScript source in a file of the given name.
+#[cfg(feature = "typescript")]
+#[cfg_attr(not(all_languages), allow(dead_code))]
 pub fn typescript_findings_in(
     file_name: &str,
     detector: fn(&Document) -> Vec<Violation>,
@@ -82,6 +91,7 @@ pub fn typescript_findings_in(
 
 /// The findings of one detector for Kotlin source in a file with a name no test-file rule
 /// matches.
+#[cfg(feature = "kotlin")]
 pub fn kotlin_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -91,6 +101,7 @@ pub fn kotlin_findings(
 }
 
 /// The findings of one detector for C# source in a file with a name no test-file rule matches.
+#[cfg(feature = "csharp")]
 pub fn csharp_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -100,6 +111,7 @@ pub fn csharp_findings(
 }
 
 /// The findings of one detector for C++ source in a file with a name no test-file rule matches.
+#[cfg(feature = "cpp")]
 pub fn cpp_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -110,6 +122,7 @@ pub fn cpp_findings(
 
 /// The findings of one detector for Erlang source in a file with a name no test-file rule
 /// matches.
+#[cfg(feature = "erlang")]
 pub fn erlang_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -119,6 +132,7 @@ pub fn erlang_findings(
 }
 
 /// The findings of one detector for Rust source in a file with a name no test-file rule matches.
+#[cfg(feature = "rust")]
 pub fn rust_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -128,6 +142,7 @@ pub fn rust_findings(
 }
 
 /// The findings of one detector for F# source in a file with a name no test-file rule matches.
+#[cfg(feature = "fsharp")]
 pub fn fsharp_findings(
     detector: fn(&Document) -> Vec<Violation>,
     source: &str,
@@ -136,6 +151,7 @@ pub fn fsharp_findings(
     findings_in(Grammar::FSharp, "Module.fs", detector, source, options)
 }
 
+#[cfg_attr(not(all_languages), allow(dead_code))]
 fn findings_in(
     grammar: Grammar,
     file_name: &str,

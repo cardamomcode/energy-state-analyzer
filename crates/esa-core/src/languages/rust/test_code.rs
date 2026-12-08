@@ -100,7 +100,7 @@ pub fn is_inline_test_code(node: Node, parsed: &ParsedSource) -> bool {
         .any(|scope| is_test_scope(scope, parsed))
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rust"))]
 mod tests {
     use esa_grammars::Grammar;
 

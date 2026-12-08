@@ -63,7 +63,7 @@ jobs:
       - name: Unit-test the one-language builds
         run: |
           for language in cpp csharp erlang fsharp kotlin python rust typescript; do
-            cargo test --quiet -p esa-grammars -p esa-wasm --no-default-features --features "$language"
+            cargo test --quiet -p esa-grammars -p esa-core -p esa-wasm --no-default-features --features "$language"
           done
 
       - name: Check the modules against the native analyzer

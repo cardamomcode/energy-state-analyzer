@@ -16,6 +16,7 @@ mod god_class;
 mod import_coherence;
 mod naming;
 mod reference_cohesion;
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests;
 mod type_cohesion;
