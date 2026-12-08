@@ -91,7 +91,7 @@ fn document(path: &Path, directory: &Path, chain: &mut Vec<PathBuf>) -> Result<V
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::scratch_directory;
+    use crate::test_support::{Scratch, scratch_directory};
 
     #[test]
     fn a_relative_path_is_read_from_the_given_directory_and_named_as_given() {
@@ -148,7 +148,7 @@ mod tests {
     }
 
     /// A directory with a base file and `packages/app`, whose file extends it.
-    fn extending(name: &str, files: &Extending) -> PathBuf {
+    fn extending(name: &str, files: &Extending) -> Scratch {
         let directory = scratch_directory(name);
         fs::create_dir_all(directory.join("packages/app")).unwrap();
         fs::write(directory.join(FILE_NAME), files.base).unwrap();

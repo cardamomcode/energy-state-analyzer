@@ -31,13 +31,19 @@ fn is_catch_all_case(clause: &Node) -> bool {
             .is_some_and(|pattern| pattern.kind() == "var")
 }
 
-/// Whether an `if` clause always holds: its guard has `true` among its named children.
+/// Whether a guard always holds: one of its alternatives, written apart by `;`, is `true` alone.
+/// `true, X > 1` does not always hold; `true; X > 1` does.
+pub fn is_always_true(guard: Node, parsed: &ParsedSource) -> bool {
+    named_children(guard)
+        .into_iter()
+        .any(|alternative| parsed.text_of(alternative) == TRUE)
+}
+
+/// Whether an `if` clause always holds.
 fn is_unconditional_if(clause: &Node, parsed: &ParsedSource) -> bool {
-    clause.child_by_field_name("guard").is_some_and(|guard| {
-        named_children(guard)
-            .into_iter()
-            .any(|item| parsed.text_of(item) == TRUE)
-    })
+    clause
+        .child_by_field_name("guard")
+        .is_some_and(|guard| is_always_true(guard, parsed))
 }
 
 /// What makes the body of a clause one step or several. A clause body lists its expressions,
@@ -217,5 +223,15 @@ mod tests {
             Some(BooleanOperator::Or)
         );
         assert_eq!(operator("f(A, B) -> A and B."), None);
+    }
+
+    #[test]
+    fn an_if_clause_always_holds_when_one_alternative_of_its_guard_is_true_alone() {
+        let unmatched =
+            |guard: &str| arms(&format!("f(X) -> if X > 1 -> 1; {guard} -> 2 end.\n")).1;
+
+        assert!(!unmatched("true"));
+        assert!(!unmatched("true; X < 0"));
+        assert!(unmatched("true, X < 0"));
     }
 }

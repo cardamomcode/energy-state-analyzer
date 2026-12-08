@@ -171,7 +171,7 @@ mod tests {
 
     use super::*;
     use crate::args::{Invocation, parse};
-    use crate::test_support::scratch_directory;
+    use crate::test_support::{Scratch, scratch_directory};
 
     fn request(arguments: &[&str]) -> Request {
         let arguments: Vec<String> = arguments.iter().map(|word| word.to_string()).collect();
@@ -182,7 +182,7 @@ mod tests {
     }
 
     /// A working directory with a package `packages/app` that sets its own nesting threshold.
-    fn workspace(name: &str) -> PathBuf {
+    fn workspace(name: &str) -> Scratch {
         let directory = scratch_directory(name);
         let app = directory.join("packages/app");
         fs::create_dir_all(app.join("src")).unwrap();

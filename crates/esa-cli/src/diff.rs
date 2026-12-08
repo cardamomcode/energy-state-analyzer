@@ -212,7 +212,7 @@ mod tests {
     use esa_core::report::diff::Comparison as Status;
 
     use super::*;
-    use crate::test_support::scratch_directory;
+    use crate::test_support::{Scratch, scratch_directory};
 
     const DEEP: &str = "def f(a, b):\n    if a:\n        if b:\n            if a > b:\n                if a > 2:\n                    return b\n    return a\n";
     const FLAT: &str = "def f(a, b):\n    return a\n";
@@ -235,7 +235,7 @@ mod tests {
 
     /// A repository whose base commit has `worse.py`, `better.py`, `gone.py`, and `notes.md`,
     /// and whose head changes each, deletes `gone.py`, and adds `added.py`.
-    fn repository(name: &str) -> PathBuf {
+    fn repository(name: &str) -> Scratch {
         let directory = scratch_directory(name);
         git(&directory, &["init", "-q", "-b", "main"]);
         write(&directory.join("worse.py"), FLAT);
@@ -384,7 +384,7 @@ mod tests {
     }
 
     /// `repository` with a `pkg` directory holding the same kind of changes.
-    fn repository_with_package(name: &str) -> PathBuf {
+    fn repository_with_package(name: &str) -> Scratch {
         let directory = scratch_directory(name);
         let package = directory.join("pkg");
         fs::create_dir_all(&package).unwrap();
@@ -404,14 +404,16 @@ mod tests {
 
     #[test]
     fn a_run_inside_a_subdirectory_compares_the_changed_files_beneath_it() {
-        let package = repository_with_package("diff-subdirectory").join("pkg");
+        let repository = repository_with_package("diff-subdirectory");
+        let package = repository.join("pkg");
         let found = names(compared(&package, "main", &[], &[]).unwrap());
         assert_eq!(found, ["added.py New", "worse.py Worsened(0)"]);
     }
 
     #[test]
     fn a_path_named_inside_a_subdirectory_is_read_at_the_base_from_there() {
-        let package = repository_with_package("diff-subdirectory-named").join("pkg");
+        let repository = repository_with_package("diff-subdirectory-named");
+        let package = repository.join("pkg");
         let found = names(compared(&package, "main", &["worse.py", "../top.py"], &[]).unwrap());
         assert_eq!(found, ["worse.py Worsened(0)", "../top.py Worsened(0)"]);
     }
