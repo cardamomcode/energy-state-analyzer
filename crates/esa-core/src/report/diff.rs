@@ -123,10 +123,10 @@ pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
             entry.comparison.name()
         )
     });
-    let tally = |name: &str| {
+    let tally = |is_kind: fn(&Comparison) -> bool| {
         entries
             .iter()
-            .filter(|entry| entry.comparison.name() == name)
+            .filter(|entry| is_kind(&entry.comparison))
             .count()
     };
     let plural = if entries.len() == 1 { "" } else { "s" };
@@ -141,9 +141,9 @@ pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
         format!(
             "_{} file{plural} changed, {} worsened, {} improved, {} new._",
             entries.len(),
-            tally(Comparison::Worsened(0).name()),
-            tally(Comparison::Improved(0).name()),
-            tally(Comparison::New.name())
+            tally(|comparison| matches!(comparison, Comparison::Worsened(_))),
+            tally(|comparison| matches!(comparison, Comparison::Improved(_))),
+            tally(|comparison| matches!(comparison, Comparison::New))
         ),
     ];
     heading
