@@ -7,6 +7,7 @@
 
 use esa_grammars::Node;
 
+use super::callables::has_callable_view;
 use super::test_code::TestCode;
 use crate::analyze::Document;
 use crate::number::literal_value;
@@ -14,10 +15,6 @@ use crate::traversal::{Step, children, has_kind, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 const MINUS: &str = "-";
-
-fn is_callable(document: &Document, node: Node) -> bool {
-    !(document.language.callable_views)(node, document.parsed).is_empty()
-}
 
 /// Whether an assignment binds a name at module level: directly in the module, or directly in an
 /// export statement of the module.
@@ -32,7 +29,7 @@ fn binds_at_module_level(document: &Document, assignment: Node) -> Option<bool> 
     }?;
     if has_kind(owner, kinds.module) {
         let inside_callable = std::iter::successors(assignment.parent(), Node::parent)
-            .any(|above| is_callable(document, above));
+            .any(|above| has_callable_view(document, above));
         Some(!inside_callable)
     } else if has_kind(owner, kinds.export_statement) {
         Some(
@@ -53,7 +50,7 @@ fn binds_at_module_level(document: &Document, assignment: Node) -> Option<bool> 
 fn is_in_constant_context(document: &Document, literal: Node) -> bool {
     let language = document.language;
     for above in std::iter::successors(literal.parent(), Node::parent) {
-        if is_callable(document, above) {
+        if has_callable_view(document, above) {
             return false;
         }
         if (language.is_explicit_constant)(above, document.parsed) {
