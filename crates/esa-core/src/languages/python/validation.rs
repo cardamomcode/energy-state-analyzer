@@ -8,12 +8,12 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
-use crate::traversal::{children, named_children};
+use crate::traversal::{Step, child_of_kind, children, named_children, walk};
 
 /// The node kind of a type annotation.
 const TYPE: &str = "type";
 /// Return annotations that carry a boolean validator's narrowing to its callers.
-const NARROWING_ANNOTATIONS: [&str; 2] = ["TypeGuard[", "TypeIs["];
+const NARROWING_ANNOTATIONS: [&str; 2] = ["TypeGuard", "TypeIs"];
 
 static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     containers: &["block"],
@@ -41,9 +41,29 @@ fn is_docstring(node: Node) -> bool {
         && matches!(named_children(node).as_slice(), [only] if only.kind() == STRING)
 }
 
+/// Whether a node subscripts one of the narrowing annotations: `TypeGuard[str]`, or the same
+/// behind a module, as in `typing.TypeIs[str]`.
+///
+/// invariant: the grammar reads a subscript in an annotation as a `generic_type` (its first
+/// identifier is the name) or, when the name is qualified, as a `subscript` of an `attribute`.
+fn is_narrowing_subscript(node: Node, parsed: &ParsedSource) -> bool {
+    let name = match node.kind() {
+        "generic_type" => child_of_kind(node, IDENTIFIER),
+        "subscript" => node.child_by_field_name("value").and_then(|value| {
+            if value.kind() == "attribute" {
+                value.child_by_field_name("attribute")
+            } else {
+                Some(value)
+            }
+        }),
+        _ => None,
+    };
+    name.is_some_and(|name| NARROWING_ANNOTATIONS.contains(&parsed.text_of(name).as_str()))
+}
+
 /// decision: a `TypeGuard` or `TypeIs` return annotation carries the narrowing across the call, so
 /// a boolean validator declared with one is not a plain boolean leak. The annotation is a `type`
-/// node directly under the function definition.
+/// node directly under the function definition, and the subscript may stand anywhere in it.
 fn has_narrowing_return_annotation(
     function: Node,
     _condition: Option<Node>,
@@ -53,10 +73,9 @@ fn has_narrowing_return_annotation(
         .into_iter()
         .filter(|child| child.kind() == TYPE)
         .any(|annotation| {
-            let text = parsed.text_of(annotation);
-            NARROWING_ANNOTATIONS
-                .iter()
-                .any(|narrowing| text.contains(narrowing))
+            walk(annotation).any(
+                |step| matches!(step, Step::Enter(node) if is_narrowing_subscript(node, parsed)),
+            )
         })
 }
 

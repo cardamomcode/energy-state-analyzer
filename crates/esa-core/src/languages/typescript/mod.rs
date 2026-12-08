@@ -46,6 +46,12 @@ const SWITCH_DEFAULT: &str = "switch_default";
 const BINARY_EXPRESSION: &str = "binary_expression";
 const CALL_EXPRESSION: &str = "call_expression";
 const ARGUMENTS: &str = "arguments";
+/// Where the arguments of a call sit. Named through `super`: a further name in the import list
+/// would put it over the analyzer's member fan-out bar.
+const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
+    list: ARGUMENTS,
+    call: CALL_EXPRESSION,
+};
 const MEMBER_EXPRESSION: &str = "member_expression";
 const NUMBER: &str = "number";
 const IDENTIFIER: &str = "identifier";
@@ -199,9 +205,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     // No syntax forces an argument to be passed by name.
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {
-        matches!(node.kind(), IF_STATEMENT | TERNARY_EXPRESSION)
-            .then(|| node.child_by_field_name("condition"))
-            .flatten()
+        super::condition_of(node, &[IF_STATEMENT, TERNARY_EXPRESSION], "condition")
     },
     // A `switch` on strings is read through its case patterns as equality comparisons.
     match_string_cases: |_| None,
@@ -228,18 +232,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
     // An object-literal field (`{ retries: true }`) wraps the literal in a `pair`, so a labelled
     // boolean's parent is never the argument list itself.
-    is_positional_call_argument: |node| {
-        node.parent().is_some_and(|arguments| {
-            arguments.kind() == ARGUMENTS
-                && arguments
-                    .parent()
-                    .is_some_and(|call| call.kind() == CALL_EXPRESSION)
-        })
-    },
-    is_sole_call_argument: |node| {
-        node.parent()
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
-    },
+    is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
+    is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Name it at the call site with an object-literal field",
     closed_set_advice: "a union of string literals or an enum",
     branch_chain_name: "if/else if",
