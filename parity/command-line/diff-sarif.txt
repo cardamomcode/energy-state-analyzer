@@ -1,0 +1,5 @@
+$ esa --base-ref HEAD ./python/cognitive_rules.py --report sarif
+exit code 2
+--- standard error ---
+energy-state-analyzer: --report sarif applies to scan mode; with --base-ref use --report json or md
+--- standard output ---

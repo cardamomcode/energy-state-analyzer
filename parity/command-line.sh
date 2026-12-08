@@ -91,6 +91,7 @@ check missing-file $fixtures missing.py
 check unsupported-file $fixtures python/notes.txt python/nesting.py
 check diff-two-files $fixtures --base-ref HEAD ./python/cognitive_rules.py rust/adapter.rs
 check diff-json $fixtures --base-ref HEAD ./python/cognitive_rules.py --report json
+check diff-sarif $fixtures --base-ref HEAD ./python/cognitive_rules.py --report sarif
 check diff-unknown-ref $fixtures --base-ref no-such-ref
 check diff-unknown-ref-named $fixtures --base-ref no-such-ref python/nesting.py
 check diff-option-ref $fixtures --base-ref -p python/nesting.py

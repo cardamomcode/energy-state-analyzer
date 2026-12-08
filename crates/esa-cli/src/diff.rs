@@ -162,7 +162,7 @@ fn candidates(comparison: &Comparison) -> Result<Vec<Candidate>, Failure> {
     Ok(files
         .into_iter()
         .map(|path| Candidate {
-            reported: paths::relative(root.directory, &path),
+            reported: paths::slash_separated(&paths::relative(root.directory, &path)),
             path,
         })
         .collect())

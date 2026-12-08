@@ -105,14 +105,20 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
 
     // decision: a comparison has two formats. It is printed as the Markdown table unless a
     // format is named; `human` asks for something to read and gets the table too. `json` gives
-    // JSON, and so does `sarif`, which has no form for a comparison. A scan is printed as JSON
-    // unless a format is named.
+    // JSON. SARIF has no form for a comparison, so asking for it is an error and not a quiet
+    // substitute. A scan is printed as JSON unless a format is named.
+    if flags.contains_key("base-ref") && report == Some(Report::Sarif) {
+        return Err(
+            "--report sarif applies to scan mode; with --base-ref use --report json or md"
+                .to_owned(),
+        );
+    }
     let mode = match flags.get("base-ref") {
         Some(base_ref) => Mode::Diff {
             base_ref: base_ref.clone(),
             format: match report {
                 None | Some(Report::Markdown | Report::Human) => DiffFormat::Markdown,
-                Some(Report::Json | Report::Sarif) => DiffFormat::Json,
+                Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
             },
         },
         None => Mode::Scan {
@@ -391,8 +397,11 @@ mod tests {
             diff(DiffFormat::Json)
         );
         assert_eq!(
-            mode("--base-ref origin/main --report sarif"),
-            diff(DiffFormat::Json)
+            parse_words("--base-ref origin/main --report sarif"),
+            Err(
+                "--report sarif applies to scan mode; with --base-ref use --report json or md"
+                    .to_owned()
+            )
         );
         assert_eq!(
             mode("--base-ref origin/main --report human"),
