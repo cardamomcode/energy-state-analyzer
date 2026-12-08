@@ -88,13 +88,7 @@ pub fn children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
 }
 
 /// The node kinds the supported grammars give a comment.
-const COMMENT_KINDS: [&str; 5] = [
-    "comment",
-    "line_comment",
-    "block_comment",
-    "multiline_comment",
-    "xml_doc",
-];
+const COMMENT_KINDS: [&str; 4] = ["comment", "line_comment", "block_comment", "xml_doc"];
 
 /// Whether a node is a comment, in any supported language and of either form (`//` or `/* */`).
 pub fn is_comment(node: Node) -> bool {

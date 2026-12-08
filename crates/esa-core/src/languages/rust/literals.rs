@@ -71,7 +71,7 @@ fn is_matches_arguments(tree: Node, parsed: &ParsedSource) -> bool {
                 .collect();
             match preceding.as_slice() {
                 [.., name, bang] => {
-                    parsed.text_of(*bang) == "!"
+                    bang.kind() == "!"
                         && name.kind() == IDENTIFIER
                         && is_matches_name(*name, parsed)
                 }
@@ -87,12 +87,12 @@ fn is_matches_arguments(tree: Node, parsed: &ParsedSource) -> bool {
 ///
 /// invariant: a guard never counts. `Some(v) if v == "x"` compares with `"x"`; it does not match
 /// it as a pattern.
-fn is_in_matches_pattern(arguments: Node, item: Node, parsed: &ParsedSource) -> bool {
+fn is_in_matches_pattern(arguments: Node, item: Node) -> bool {
     let tokens = children(arguments);
     let keyword = |spelling: &str| {
         tokens
             .iter()
-            .position(|token| !token.is_named() && parsed.text_of(*token) == spelling)
+            .position(|token| !token.is_named() && token.kind() == spelling)
     };
     let position = tokens.iter().position(|token| token.id() == item.id());
     match (position, keyword(",")) {
@@ -111,7 +111,7 @@ fn is_matches_pattern(tree: Node, literal: Node, parsed: &ParsedSource) -> bool 
     let (mut current, mut item) = (tree, literal);
     loop {
         if is_matches_arguments(current, parsed) {
-            return is_in_matches_pattern(current, item, parsed);
+            return is_in_matches_pattern(current, item);
         }
         match current.parent() {
             Some(enclosing) if enclosing.kind() == TOKEN_TREE => {
