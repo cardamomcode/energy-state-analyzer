@@ -15,10 +15,10 @@ pub enum Severity {
 }
 
 impl Severity {
-    /// The severity of a finding that is at least medium: high when it passes its higher bar, and
-    /// medium when it only passes its lower one.
-    pub fn high_if(passes_higher_bar: bool) -> Self {
-        if passes_higher_bar {
+    /// The severity of a finding that is at least medium: high when its measure is over the
+    /// higher bar, and medium when it is only over the lower one.
+    pub fn high_over<T: PartialOrd>(measure: T, higher_bar: T) -> Self {
+        if measure > higher_bar {
             Self::High
         } else {
             Self::Medium
@@ -78,8 +78,9 @@ mod tests {
     }
 
     #[test]
-    fn a_finding_past_its_higher_bar_is_high_and_otherwise_medium() {
-        assert_eq!(Severity::high_if(true), Severity::High);
-        assert_eq!(Severity::high_if(false), Severity::Medium);
+    fn a_measure_over_the_higher_bar_is_high_and_otherwise_medium() {
+        assert_eq!(Severity::high_over(6, 5), Severity::High);
+        assert_eq!(Severity::high_over(5, 5), Severity::Medium);
+        assert_eq!(Severity::high_over(2.5, 2.0), Severity::High);
     }
 }

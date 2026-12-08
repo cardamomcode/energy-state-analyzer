@@ -68,7 +68,7 @@ pub fn finding_above(
 ) -> Option<Violation> {
     (measure.value > rule.thresholds.medium).then(|| {
         let start = document.parsed.start_of(anchor);
-        let severity = Severity::high_if(measure.value > rule.thresholds.high);
+        let severity = Severity::high_over(measure.value, rule.thresholds.high);
         Violation {
             line: start.line,
             column: start.column,

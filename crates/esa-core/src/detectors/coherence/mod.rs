@@ -125,15 +125,16 @@ fn large_function_finding(document: &Document, functions: &[&CallableView]) -> O
         .take(MAX_FUNCTIONS_SHOWN)
         .map(|(callable, lines)| format!("{} ({lines})", function_sprawl::display_name(callable)))
         .collect();
-    let far_too_many = large.len() as f64
-        > options.max_large_functions as f64 * options.large_function_severity_multiplier;
     let message = format!(
         "{} functions exceed {} lines of code; the longest are {}. Large functions carry more complexity than function count alone suggests.",
         large.len(),
         options.large_function_lines,
         named.join(", ")
     );
-    let severity = Severity::high_if(far_too_many);
+    let severity = Severity::high_over(
+        large.len() as f64,
+        options.max_large_functions as f64 * options.large_function_severity_multiplier,
+    );
     Some(finding(
         document,
         large.first().map(|(callable, _)| callable.anchor),

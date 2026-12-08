@@ -186,9 +186,14 @@ fn sprawl_message(evidence: &SprawlEvidence) -> String {
 /// evidence of cohesion and stays medium however large it is.
 fn sprawl_severity(document: &Document, evidence: &SprawlEvidence) -> Severity {
     let positive_evidence = evidence.diverse.is_some() || evidence.admits_grab_bag;
-    let many =
-        count(evidence.scope.functions.len()) > document.options.coherence.high_function_count;
-    Severity::high_if(many && positive_evidence)
+    if positive_evidence {
+        Severity::high_over(
+            count(evidence.scope.functions.len()),
+            document.options.coherence.high_function_count,
+        )
+    } else {
+        Severity::Medium
+    }
 }
 
 /// The finding for one scope with more functions than allowed that no cohesion signal unifies.
