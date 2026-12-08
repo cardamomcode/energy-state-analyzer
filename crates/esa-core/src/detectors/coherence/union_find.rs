@@ -2,6 +2,8 @@
 //!
 //! Groups the items of a list, given pairs of items that belong together.
 
+use crate::grouping::group_in_order;
+
 /// A partition of the indices `0..size` into groups.
 ///
 /// invariant: two indices are in one group exactly when a chain of `union` calls connects them.
@@ -33,18 +35,10 @@ impl UnionFind {
 
     /// The groups, each with its indices ascending, ordered by their smallest index.
     pub fn groups(&self) -> Vec<Vec<usize>> {
-        let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
-        for index in 0..self.parents.len() {
-            let representative = self.representative(index);
-            match groups
-                .iter_mut()
-                .find(|(known, _)| *known == representative)
-            {
-                Some((_, members)) => members.push(index),
-                None => groups.push((representative, vec![index])),
-            }
-        }
-        groups.into_iter().map(|(_, members)| members).collect()
+        group_in_order(0..self.parents.len(), |index| self.representative(*index))
+            .into_iter()
+            .map(|(_, members)| members)
+            .collect()
     }
 }
 

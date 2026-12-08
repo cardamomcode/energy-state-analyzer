@@ -8,6 +8,7 @@
 //! about testing effort.
 
 use super::{FileResult, SeverityCounts};
+use crate::grouping::group_in_order;
 use crate::rule::Rule;
 use crate::violation::{Severity, Violation};
 
@@ -343,13 +344,7 @@ fn count_line(entry: &Category, violations: &[&Violation]) -> String {
 /// A file's heading with its band and score, then one line per rule in the order the rules
 /// first occur.
 fn file_section(result: &FileResult) -> String {
-    let mut groups: Vec<(Rule, Vec<&Violation>)> = Vec::new();
-    for violation in &result.violations {
-        match groups.iter_mut().find(|(rule, _)| *rule == violation.rule) {
-            Some((_, members)) => members.push(violation),
-            None => groups.push((violation.rule, vec![violation])),
-        }
-    }
+    let groups = group_in_order(&result.violations, |violation| violation.rule);
     let score = file_score(&result.violations);
     let heading = format!(
         "## {} — {} (score {score:.1})",
