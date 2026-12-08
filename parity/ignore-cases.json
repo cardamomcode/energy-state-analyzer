@@ -1,0 +1,251 @@
+{
+  "match": [
+    {
+      "name": "leading star matches a basename by suffix",
+      "patterns": [
+        "*.stories.tsx"
+      ],
+      "path": "src/ui/card.stories.tsx",
+      "ignored": true
+    },
+    {
+      "name": "leading star does not match a different suffix",
+      "patterns": [
+        "*.stories.tsx"
+      ],
+      "path": "src/ui/card.tsx",
+      "ignored": false
+    },
+    {
+      "name": "trailing piece matches the end even when it also occurs earlier",
+      "patterns": [
+        "*.ts"
+      ],
+      "path": "src/a.ts.ts",
+      "ignored": true
+    },
+    {
+      "name": "trailing piece must end the basename",
+      "patterns": [
+        "*.ts"
+      ],
+      "path": "src/a.ts.bak",
+      "ignored": false
+    },
+    {
+      "name": "inner star matches a prefix and suffix",
+      "patterns": [
+        "fake_*.ts"
+      ],
+      "path": "src/api/fake_users.ts",
+      "ignored": true
+    },
+    {
+      "name": "prefix and suffix may not overlap",
+      "patterns": [
+        "ab*ba"
+      ],
+      "path": "src/aba",
+      "ignored": false
+    },
+    {
+      "name": "middle pieces must appear in order",
+      "patterns": [
+        "a*c*e"
+      ],
+      "path": "src/aecxe",
+      "ignored": true
+    },
+    {
+      "name": "middle pieces in the wrong order do not match",
+      "patterns": [
+        "a*c*d*e"
+      ],
+      "path": "src/adce",
+      "ignored": false
+    },
+    {
+      "name": "a bare star matches every basename",
+      "patterns": [
+        "*"
+      ],
+      "path": "src/api/users.ts",
+      "ignored": true
+    },
+    {
+      "name": "middle piece must fit before the suffix",
+      "patterns": [
+        "a*cd*d"
+      ],
+      "path": "src/acd",
+      "ignored": false
+    },
+    {
+      "name": "single segment literal matches any directory of that name",
+      "patterns": [
+        "__fixtures__"
+      ],
+      "path": "src/api/__fixtures__/user.ts",
+      "ignored": true
+    },
+    {
+      "name": "slash literal matches only from the root",
+      "patterns": [
+        "src/generated"
+      ],
+      "path": "lib/src/generated/a.ts",
+      "ignored": false
+    },
+    {
+      "name": "a path pattern matches itself",
+      "patterns": [
+        "src/test/fixtures"
+      ],
+      "path": "src/test/fixtures",
+      "ignored": true
+    },
+    {
+      "name": "a path pattern matches what lies beneath it",
+      "patterns": [
+        "src/test/fixtures"
+      ],
+      "path": "src/test/fixtures/python/a.py",
+      "ignored": true
+    },
+    {
+      "name": "a path pattern ends at a component",
+      "patterns": [
+        "src/test/fixtures"
+      ],
+      "path": "src/test/fixtures2/a.py",
+      "ignored": false
+    },
+    {
+      "name": "a path pattern is anchored at the root",
+      "patterns": [
+        "src/test/fixtures"
+      ],
+      "path": "lib/src/test/fixtures/a.py",
+      "ignored": false
+    },
+    {
+      "name": "a bare name matches a component at any depth",
+      "patterns": [
+        "generated"
+      ],
+      "path": "src/generated/deep/a.py",
+      "ignored": true
+    },
+    {
+      "name": "a bare name matches a last component",
+      "patterns": [
+        "generated"
+      ],
+      "path": "src/generated",
+      "ignored": true
+    },
+    {
+      "name": "a bare name matches a whole component only",
+      "patterns": [
+        "generated"
+      ],
+      "path": "src/generated_code/a.py",
+      "ignored": false
+    },
+    {
+      "name": "a star pattern matches the file name only",
+      "patterns": [
+        "*.generated.ts"
+      ],
+      "path": "generated.ts/a.py",
+      "ignored": false
+    },
+    {
+      "name": "test_*_v2.py matches a name",
+      "patterns": [
+        "test_*_v2.py"
+      ],
+      "path": "test_api_v2.py",
+      "ignored": true
+    },
+    {
+      "name": "two stars match their pieces in order",
+      "patterns": [
+        "ab*cd*ef"
+      ],
+      "path": "abXcdYef",
+      "ignored": true
+    },
+    {
+      "name": "the ends of a star pattern may not overlap",
+      "patterns": [
+        "abc*cab"
+      ],
+      "path": "abcab",
+      "ignored": false
+    },
+    {
+      "name": "middle pieces of a name pattern must appear in the pattern's order",
+      "patterns": [
+        "ab*X*Y*ef"
+      ],
+      "path": "abYcdXef",
+      "ignored": false
+    },
+    {
+      "name": "a case differs",
+      "patterns": [
+        "Generated"
+      ],
+      "path": "generated/a.py",
+      "ignored": false
+    },
+    {
+      "name": "a star pattern is case-sensitive",
+      "patterns": [
+        "*.TS"
+      ],
+      "path": "a.ts",
+      "ignored": false
+    },
+    {
+      "name": "no patterns ignore nothing",
+      "patterns": [],
+      "path": "a.py",
+      "ignored": false
+    },
+    {
+      "name": "one of several patterns is enough",
+      "patterns": [
+        "x",
+        "*.py"
+      ],
+      "path": "a.py",
+      "ignored": true
+    }
+  ],
+  "parse": [
+    {
+      "name": "comments, blank lines, a byte-order mark, and trailing slashes are dropped",
+      "text": "﻿# comment\n\n  src/test/fixtures/  \r\ngenerated\n*.generated.ts\n",
+      "patterns": [
+        "src/test/fixtures",
+        "generated",
+        "*.generated.ts"
+      ]
+    },
+    {
+      "name": "every unreadable line is an error with its number",
+      "text": "generated\n!keep.py\n/gen\n./secret.py\n\nsub/*.generated.py\n**/locked\nsrc\\gen\ndocs  # the manual\n",
+      "problems": [
+        "line 2: a pattern cannot be negated with !: !keep.py",
+        "line 3: a pattern is a path from this file's directory and starts with neither / nor ./: /gen",
+        "line 4: a pattern is a path from this file's directory and starts with neither / nor ./: ./secret.py",
+        "line 6: a pattern with * names one file or directory and holds no /: sub/*.generated.py",
+        "line 7: a pattern with * names one file or directory and holds no /: **/locked",
+        "line 8: a pattern separates directories with /: src\\gen",
+        "line 9: a comment has a line of its own: docs  # the manual"
+      ]
+    }
+  ]
+}
