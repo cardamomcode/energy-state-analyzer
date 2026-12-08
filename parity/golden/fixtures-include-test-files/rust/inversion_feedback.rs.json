@@ -1,0 +1,120 @@
+{
+  "filePath": "rust/inversion_feedback.rs",
+  "score": 49,
+  "counts": {
+    "low": 1,
+    "medium": 12,
+    "high": 0
+  },
+  "byType": {
+    "inversion": 4,
+    "magic": 1,
+    "primitive-obsession": 8
+  },
+  "violations": [
+    {
+      "line": 1,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 12,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 28,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 31,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 55,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 65,
+      "column": 36,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 32,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 2 boolean parameters (a, b), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider early returns, or let-else guards for patterns, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 3 nested conditions keep the main operation indented. Consider early returns, or let-else guards for patterns, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 78,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 2 nested conditions keep the main operation indented. Consider early returns, or let-else guards for patterns, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 87,
+      "column": 4,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "This condition encloses most of the function. Consider an early return, or a let-else guard for a pattern to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 90,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 3. Consider extracting to a const item.",
+      "hotspots": []
+    }
+  ]
+}

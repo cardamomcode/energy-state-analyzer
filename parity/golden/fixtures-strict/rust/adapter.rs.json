@@ -108,11 +108,11 @@
       "hotspots": []
     },
     {
-      "line": 79,
-      "column": 24,
+      "line": 74,
+      "column": 4,
       "type": "inversion",
       "severity": "medium",
-      "message": "These conditions are nested 6 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "message": "These 6 nested conditions keep the main operation indented. Consider early returns, or let-else guards for patterns, preserving the existing return values and fallthrough behavior.",
       "hotspots": []
     },
     {

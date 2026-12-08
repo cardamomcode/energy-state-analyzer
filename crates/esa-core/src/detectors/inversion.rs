@@ -43,11 +43,30 @@ fn function_body<'tree>(language: &LanguageAdapter, function: Node<'tree>) -> Op
 
 /// The executable statements of a block: its named children without comments and without nodes
 /// that have no text.
+///
+/// invariant: a conditional or a return that the grammar wraps in an expression statement is
+/// the wrapped node itself, because Rust's `if` and `return` are expressions.
 fn statements<'tree>(document: &Document, block: Node<'tree>) -> Vec<Node<'tree>> {
     named_children(block)
         .into_iter()
         .filter(|child| !is_comment(*child) && !is_js_blank(&document.parsed.text_of(*child)))
+        .map(|child| unwrapped(document.language, child))
         .collect()
+}
+
+/// The conditional or return an expression statement consists of, or the node itself.
+fn unwrapped<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Node<'tree> {
+    let named = named_children(node);
+    let [only] = named.as_slice() else {
+        return node;
+    };
+    let wraps_flow =
+        is_conditional(language, *only) || language.return_kinds.contains(&only.kind());
+    if has_kind(node, language.kinds.expression_statement) && wraps_flow {
+        *only
+    } else {
+        node
+    }
 }
 
 fn is_conditional(language: &LanguageAdapter, node: Node) -> bool {
@@ -64,6 +83,13 @@ fn has_else(language: &LanguageAdapter, conditional: Node) -> bool {
         })
 }
 
+/// Whether a statement ends a function the way a fallback `return` does: a return, or the plain
+/// value a block yields in a language whose blocks have one.
+fn is_fallback(language: &LanguageAdapter, statement: &Node) -> bool {
+    language.return_kinds.contains(&statement.kind())
+        || language.tail_value_kinds.contains(&statement.kind())
+}
+
 /// The conditional a function body consists of: its only statement, or its first of two when the
 /// second is a return.
 ///
@@ -73,9 +99,7 @@ fn terminal_conditional<'tree>(document: &Document, body: Node<'tree>) -> Option
     let is_if = |node: &Node| is_conditional(document.language, *node);
     match statements(document, body).as_slice() {
         [only] if is_if(only) => Some(*only),
-        [first, fallback]
-            if is_if(first) && document.language.return_kinds.contains(&fallback.kind()) =>
-        {
+        [first, fallback] if is_if(first) && is_fallback(document.language, fallback) => {
             Some(*first)
         }
         _ => None,
@@ -191,13 +215,17 @@ fn recommendation<'tree>(
         [first, _, ..] => Some((
             *first,
             format!(
-                "These {} nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
-                guards.len()
+                "These {} nested conditions keep the main operation indented. Consider {}, preserving the existing return values and fallthrough behavior.",
+                guards.len(),
+                document.language.guard_clauses_advice
             ),
         )),
         [only] => Some((
             *only,
-            "This condition encloses most of the function. Consider a guard clause to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.".to_owned(),
+            format!(
+                "This condition encloses most of the function. Consider {} to bring the main operation to the top level, preserving the existing return values and fallthrough behavior.",
+                document.language.guard_clause_advice
+            ),
         )),
         [] => deepest_conditional(document, body).filter(|(depth, _)| *depth >= DEEP_CONDITION_LEVELS).map(|(depth, node)| {
             (
@@ -250,7 +278,7 @@ pub fn inversion(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::python_findings;
+    use crate::detectors::test_support::{python_findings, rust_findings};
     use crate::options::Options;
 
     /// The findings as `(line, first words of the message)`.
@@ -279,6 +307,44 @@ mod tests {
         assert_eq!(
             found[0].message,
             "These 2 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior."
+        );
+    }
+
+    fn rust_messages(source: &str) -> Vec<String> {
+        rust_findings(inversion, source, &Options::default())
+            .into_iter()
+            .map(|finding| finding.message)
+            .collect()
+    }
+
+    #[test]
+    fn a_rust_if_statement_and_a_plain_tail_value_make_a_guard_chain() {
+        let source = "fn f(a: bool, b: bool) -> Option<u8> {\n    if a {\n        if b {\n            return work();\n        }\n    }\n    None\n}\n";
+
+        assert_eq!(
+            rust_messages(source),
+            [
+                "These 2 nested conditions keep the main operation indented. Consider early returns, or let-else guards for patterns, preserving the existing return values and fallthrough behavior."
+            ]
+        );
+    }
+
+    #[test]
+    fn a_rust_tail_that_does_work_is_not_a_fallback_a_guard_could_replace() {
+        let source = "fn f(a: bool, b: bool) -> u8 {\n    if a {\n        if b {\n            return 1;\n        }\n    }\n    fallback()\n}\n";
+
+        assert!(rust_messages(source).is_empty());
+    }
+
+    #[test]
+    fn one_rust_condition_that_holds_most_of_the_function_advises_an_early_return() {
+        let source = "fn f(x: i32) -> i32 {\n    if x > 0 {\n        let a = 1;\n        let b = 2;\n        let c = a + b;\n        return c * x;\n    }\n    0\n}\n";
+
+        assert_eq!(
+            rust_messages(source),
+            [
+                "This condition encloses most of the function. Consider an early return, or a let-else guard for a pattern to bring the main operation to the top level, preserving the existing return values and fallthrough behavior."
+            ]
         );
     }
 

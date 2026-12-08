@@ -1,6 +1,6 @@
 # Energy State Report
 
-**285 files scanned** — 68 with no findings, 217 with findings
+**286 files scanned** — 68 with no findings, 218 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -234,6 +234,7 @@
 | rust/inline_test_functions.rs | 2 | 0 | 0 | 2 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
 | rust/inline_tests_commented.rs | 2 | 0 | 0 | 2 |
+| rust/inversion_feedback.rs | 49 | 0 | 12 | 1 |
 | rust/magic_number_hex_suffix.rs | 2 | 0 | 0 | 2 |
 | rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
@@ -290,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
 
-**Total score: 6676** (137 high, 771 medium, 2359 low)
+**Total score: 6725** (137 high, 783 medium, 2360 low)
