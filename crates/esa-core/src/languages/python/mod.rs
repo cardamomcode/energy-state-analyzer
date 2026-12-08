@@ -24,8 +24,8 @@ use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::standard_library::is_python;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
-    BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
-    KeyLookupSyntax, LanguageAdapter, NodeKinds,
+    ArgumentList, BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure,
+    FunctionHead, KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, has_token, named_children, nearest_child_of_kind};
 
@@ -46,6 +46,12 @@ const PARAMETER_KINDS: [&str; 4] = [
     "typed_parameter",
     "typed_default_parameter",
 ];
+
+/// Where the arguments of a call are.
+const CALL_ARGUMENTS: ArgumentList = ArgumentList {
+    list: ARGUMENT_LIST,
+    call: CALL,
+};
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     grammar: Grammar::Python,
@@ -182,16 +188,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
     // A keyword argument (`retries=True`) wraps the literal in its own `keyword_argument` node, so
     // a labelled boolean's parent is never the argument list itself.
-    is_positional_call_argument: |node| {
-        node.parent().is_some_and(|arguments| {
-            arguments.kind() == ARGUMENT_LIST
-                && arguments.parent().is_some_and(|call| call.kind() == CALL)
-        })
-    },
-    is_sole_call_argument: |node| {
-        node.parent()
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
-    },
+    is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
+    is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Name it at the call site with a keyword argument",
     closed_set_advice: "an Enum or Literal type",
     branch_chain_name: "if/elif",

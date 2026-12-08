@@ -31,7 +31,9 @@ use self::recovery::error_handling_region;
 use super::standard_library::is_dotnet;
 use super::structure::GenericBrackets;
 use super::validation_syntax::{GuardSyntax, extract};
-use super::{BooleanLiteralPolarity, CasePatternSyntax, FieldSlot, LanguageAdapter, NodeKinds};
+use super::{
+    BooleanLiteralPolarity, CasePatternSyntax, FieldSlot, LanguageAdapter, NodeKinds, condition_of,
+};
 
 const INT: &str = "int";
 const FLOAT: &str = "float";
@@ -196,11 +198,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     distinct_type_advice: "a single-case union type",
     // A named argument is optional at the call site, so it does not prevent a positional call.
     keyword_only_boundary_kinds: &[],
-    branch_condition: |node| {
-        (node.kind() == IF_EXPRESSION)
-            .then(|| node.child_by_field_name("guard"))
-            .flatten()
-    },
+    branch_condition: |node| condition_of(node, &[IF_EXPRESSION], "guard"),
     match_string_cases,
     error_handling_region,
     loop_kinds: &["for_expression", "while_expression"],

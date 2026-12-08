@@ -22,7 +22,10 @@ use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::comparison_syntax::{ComparisonOperators, binary_comparisons};
 use super::standard_library::is_cpp;
 use super::structure::GenericBrackets;
-use super::{BooleanOperator, CasePatternSyntax, CognitiveStructure, LanguageAdapter, NodeKinds};
+use super::{
+    ArgumentList, BooleanOperator, CasePatternSyntax, CognitiveStructure, LanguageAdapter,
+    NodeKinds, condition_of,
+};
 
 const FUNCTION_DEFINITION: &str = "function_definition";
 const COMPOUND_STATEMENT: &str = "compound_statement";
@@ -42,6 +45,12 @@ const HEXADECIMAL_PREFIX: &str = "0x";
 const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
     equal: &["=="],
     not_equal: &["!="],
+};
+
+/// Where the arguments of a call are.
+const CALL_ARGUMENTS: ArgumentList = ArgumentList {
+    list: "argument_list",
+    call: "call_expression",
 };
 
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
@@ -194,9 +203,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     distinct_type_advice: "a small value type (for example, a struct or enum class)",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {
-        matches!(node.kind(), IF_STATEMENT | CONDITIONAL_EXPRESSION)
-            .then(|| node.child_by_field_name("condition"))
-            .flatten()
+        condition_of(node, &[IF_STATEMENT, CONDITIONAL_EXPRESSION], "condition")
     },
     match_string_cases: |_| None,
     error_handling_region,
@@ -213,16 +220,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     variable_reference_kinds: &["identifier", "field_expression", "qualified_identifier"],
     is_match_case_literal,
     is_boolean_literal: |node, _| boolean_literal_polarity(node).is_some(),
-    is_positional_call_argument: |node| {
-        node.parent()
-            .filter(|arguments| arguments.kind() == "argument_list")
-            .and_then(|arguments| arguments.parent())
-            .is_some_and(|call| call.kind() == "call_expression")
-    },
-    is_sole_call_argument: |node| {
-        node.parent()
-            .is_some_and(|arguments| arguments.named_child_count() == 1)
-    },
+    is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
+    is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "C++ has no named arguments, so pass a named constant or a designated field of an aggregate",
     closed_set_advice: "an enum class",
     branch_chain_name: "if/else if",

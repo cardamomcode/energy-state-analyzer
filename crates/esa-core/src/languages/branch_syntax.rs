@@ -16,6 +16,19 @@ const ELIF_KINDS: [&str; 2] = ["elif_clause", "elif_expression"];
 const ELIF_BODY_FIELDS: [&str; 2] = ["consequence", "then"];
 const ELSE_CLAUSE: &str = "else_clause";
 
+/// The tested expression of a node of one of the kinds `conditionals`, read from the field
+/// `field`; `None` for any other node.
+pub fn condition_of<'tree>(
+    node: Node<'tree>,
+    conditionals: &[&str],
+    field: &str,
+) -> Option<Node<'tree>> {
+    conditionals
+        .contains(&node.kind())
+        .then(|| node.child_by_field_name(field))
+        .flatten()
+}
+
 /// The parts of a conditional after its condition: what runs when it holds, then its
 /// alternatives.
 fn parts(node: Node) -> Vec<Node> {

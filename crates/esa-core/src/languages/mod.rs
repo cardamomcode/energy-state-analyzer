@@ -4,6 +4,7 @@
 //! the facts the shared detectors ask for; it never infers meaning the syntax does not show.
 
 pub mod branch_syntax;
+pub mod call_syntax;
 pub mod cognitive_syntax;
 pub mod comparison_syntax;
 mod cpp;
@@ -22,6 +23,8 @@ pub mod validation_syntax;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
+pub use branch_syntax::condition_of;
+pub use call_syntax::ArgumentList;
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
 pub use structure::{AnonymousBindingScope, CallableRole, GenericBrackets, ImportInfo, ImportKind};
 
