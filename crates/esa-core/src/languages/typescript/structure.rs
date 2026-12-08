@@ -267,23 +267,10 @@ mod tests {
     use esa_grammars::Grammar;
 
     use super::*;
-    use crate::traversal::{Step, walk};
+    use crate::languages::test_support::first;
 
     fn parse(source: &str) -> ParsedSource {
         ParsedSource::parse(Grammar::TypeScript, source).unwrap()
-    }
-
-    /// The first node of the kind `kind`, in source order.
-    fn first<'tree>(parsed: &'tree ParsedSource, kind: &str) -> Node<'tree> {
-        for step in walk(parsed.tree().root_node()) {
-            if let Step::Enter(node) = step
-                && node.kind() == kind
-                && node.is_named()
-            {
-                return node;
-            }
-        }
-        panic!("no {kind} in the source");
     }
 
     /// The kind, source, and `imported>local` names of the first statement's import.
