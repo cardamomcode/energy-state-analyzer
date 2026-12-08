@@ -1,5 +1,5 @@
 $ esa --base-ref no-such-ref python/nesting.py
-exit code 1
+exit code 3
 --- standard error ---
 energy-state-analyzer failed: cannot compare with no-such-ref: git finds no such commit from this directory
 --- standard output ---
