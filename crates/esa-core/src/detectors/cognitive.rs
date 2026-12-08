@@ -215,7 +215,7 @@ pub fn cognitive(document: &Document) -> Vec<Violation> {
         thresholds: document.options.cognitive,
         message: |complexity, _| {
             format!(
-                "High cognitive complexity: {complexity}. This function is hard to read; consider flattening nesting or extracting functions."
+                "High cognitive complexity: {complexity}. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
             )
         },
     };

@@ -1385,7 +1385,7 @@
           "ruleId": "ESA003",
           "level": "error",
           "message": {
-            "text": "High cognitive complexity: 66. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 66. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -1454,7 +1454,7 @@
           "ruleId": "ESA003",
           "level": "error",
           "message": {
-            "text": "High cognitive complexity: 136. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 136. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -1543,7 +1543,7 @@
           "ruleId": "ESA003",
           "level": "warning",
           "message": {
-            "text": "High cognitive complexity: 21. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 21. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -1592,7 +1592,7 @@
           "ruleId": "ESA003",
           "level": "error",
           "message": {
-            "text": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 28. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -1645,7 +1645,7 @@
           "ruleId": "ESA002",
           "level": "warning",
           "message": {
-            "text": "High cyclomatic complexity: 12. Consider breaking down this function."
+            "text": "High cyclomatic complexity: 12. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
           },
           "locations": [
             {
@@ -1714,7 +1714,7 @@
           "ruleId": "ESA002",
           "level": "error",
           "message": {
-            "text": "High cyclomatic complexity: 17. Consider breaking down this function."
+            "text": "High cyclomatic complexity: 17. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
           },
           "locations": [
             {
@@ -2019,7 +2019,7 @@
           "ruleId": "ESA003",
           "level": "warning",
           "message": {
-            "text": "High cognitive complexity: 21. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 21. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -2068,7 +2068,7 @@
           "ruleId": "ESA003",
           "level": "error",
           "message": {
-            "text": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 28. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -2121,7 +2121,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -2145,7 +2145,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 5. Consider extracting."
+            "text": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -2169,7 +2169,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -2193,7 +2193,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 5. Consider extracting."
+            "text": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -2217,7 +2217,7 @@
           "ruleId": "ESA001",
           "level": "error",
           "message": {
-            "text": "Excessive nesting depth: 6. Consider extracting."
+            "text": "Excessive nesting depth: 6. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -11793,7 +11793,7 @@
           "ruleId": "ESA003",
           "level": "warning",
           "message": {
-            "text": "High cognitive complexity: 16. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 16. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -11882,7 +11882,7 @@
           "ruleId": "ESA002",
           "level": "warning",
           "message": {
-            "text": "High cyclomatic complexity: 12. Consider breaking down this function."
+            "text": "High cyclomatic complexity: 12. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
           },
           "locations": [
             {
@@ -11951,7 +11951,7 @@
           "ruleId": "ESA002",
           "level": "error",
           "message": {
-            "text": "High cyclomatic complexity: 17. Consider breaking down this function."
+            "text": "High cyclomatic complexity: 17. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
           },
           "locations": [
             {
@@ -12525,7 +12525,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -13701,7 +13701,7 @@
           "ruleId": "ESA003",
           "level": "error",
           "message": {
-            "text": "High cognitive complexity: 28. This function is hard to read; consider flattening nesting or extracting functions."
+            "text": "High cognitive complexity: 28. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains."
           },
           "locations": [
             {
@@ -13754,7 +13754,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -13778,7 +13778,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -13802,7 +13802,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 5. Consider extracting."
+            "text": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -13826,7 +13826,7 @@
           "ruleId": "ESA001",
           "level": "error",
           "message": {
-            "text": "Excessive nesting depth: 6. Consider extracting."
+            "text": "Excessive nesting depth: 6. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -13850,7 +13850,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -15338,7 +15338,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -15362,7 +15362,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {
@@ -15578,7 +15578,7 @@
           "ruleId": "ESA001",
           "level": "warning",
           "message": {
-            "text": "Excessive nesting depth: 4. Consider extracting."
+            "text": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function."
           },
           "locations": [
             {

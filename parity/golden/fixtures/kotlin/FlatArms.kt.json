@@ -28,7 +28,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 12. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 12. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 78,

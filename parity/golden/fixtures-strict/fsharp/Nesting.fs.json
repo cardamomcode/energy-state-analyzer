@@ -116,7 +116,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "high",
-      "message": "High cognitive complexity: 5. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 5. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 4,
@@ -141,7 +141,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "high",
-      "message": "High cognitive complexity: 20. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 20. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 11,
@@ -190,7 +190,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "high",
-      "message": "High cognitive complexity: 35. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 35. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 27,
@@ -255,7 +255,7 @@
       "column": 0,
       "type": "cognitive",
       "severity": "high",
-      "message": "High cognitive complexity: 5. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 5. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 55,
@@ -284,7 +284,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 4,
@@ -301,7 +301,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 6. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 11,
@@ -330,7 +330,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 8. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 8. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 27,
@@ -367,7 +367,7 @@
       "column": 0,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 6. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 6. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 49,
@@ -396,7 +396,7 @@
       "column": 8,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -404,7 +404,7 @@
       "column": 8,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -412,7 +412,7 @@
       "column": 12,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -420,7 +420,7 @@
       "column": 16,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "message": "Excessive nesting depth: 3. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -428,7 +428,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -436,7 +436,7 @@
       "column": 8,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -444,7 +444,7 @@
       "column": 12,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -452,7 +452,7 @@
       "column": 16,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "message": "Excessive nesting depth: 3. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -460,7 +460,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -468,7 +468,7 @@
       "column": 24,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 5. Consider extracting.",
+      "message": "Excessive nesting depth: 5. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -476,7 +476,7 @@
       "column": 28,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 6. Consider extracting.",
+      "message": "Excessive nesting depth: 6. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -484,7 +484,7 @@
       "column": 8,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -492,7 +492,7 @@
       "column": 12,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -500,7 +500,7 @@
       "column": 16,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "message": "Excessive nesting depth: 3. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -508,7 +508,7 @@
       "column": 20,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 4. Consider extracting.",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

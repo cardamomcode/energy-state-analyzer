@@ -134,7 +134,7 @@
       "column": 4,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 2. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 2. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 5,
@@ -151,7 +151,7 @@
       "column": 4,
       "type": "cognitive",
       "severity": "medium",
-      "message": "High cognitive complexity: 1. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 1. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 16,
@@ -164,7 +164,7 @@
       "column": 4,
       "type": "cognitive",
       "severity": "high",
-      "message": "High cognitive complexity: 11. This function is hard to read; consider flattening nesting or extracting functions.",
+      "message": "High cognitive complexity: 11. This function is hard to read; consider extracting its most deeply nested block into a named function, then flattening what remains.",
       "hotspots": [
         {
           "line": 37,
@@ -193,7 +193,7 @@
       "column": 4,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 3. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 5,
@@ -210,7 +210,7 @@
       "column": 4,
       "type": "complexity",
       "severity": "medium",
-      "message": "High cyclomatic complexity: 2. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 2. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 16,
@@ -223,7 +223,7 @@
       "column": 4,
       "type": "complexity",
       "severity": "high",
-      "message": "High cyclomatic complexity: 7. Consider breaking down this function.",
+      "message": "High cyclomatic complexity: 7. Consider extracting each coherent decision into a named function, so that no one function has many independent paths.",
       "hotspots": [
         {
           "line": 37,
@@ -256,7 +256,7 @@
       "column": 17,
       "type": "nesting",
       "severity": "medium",
-      "message": "Excessive nesting depth: 1. Consider extracting.",
+      "message": "Excessive nesting depth: 1. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -264,7 +264,7 @@
       "column": 26,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 2. Consider extracting.",
+      "message": "Excessive nesting depth: 2. Consider extracting the innermost block into a named function.",
       "hotspots": []
     },
     {
@@ -272,7 +272,7 @@
       "column": 35,
       "type": "nesting",
       "severity": "high",
-      "message": "Excessive nesting depth: 3. Consider extracting.",
+      "message": "Excessive nesting depth: 3. Consider extracting the innermost block into a named function.",
       "hotspots": []
     }
   ]

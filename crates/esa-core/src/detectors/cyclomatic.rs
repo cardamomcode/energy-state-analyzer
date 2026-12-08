@@ -165,7 +165,7 @@ fn message(document: &Document, paths: Paths) -> String {
     } = paths;
     if paths_in_arms * DOMINANT_SHARE < complexity {
         return format!(
-            "High cyclomatic complexity: {complexity}. Consider breaking down this function."
+            "High cyclomatic complexity: {complexity}. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
         );
     }
     format!(
@@ -267,7 +267,7 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
         thresholds: document.options.cyclomatic,
         message: |complexity, _| {
             format!(
-                "High cyclomatic complexity: {complexity}. Consider breaking down this function."
+                "High cyclomatic complexity: {complexity}. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
             )
         },
     };
@@ -553,11 +553,11 @@ mod tests {
 
         assert_eq!(
             reported(&mixed)[0].message,
-            "High cyclomatic complexity: 5. Consider breaking down this function."
+            "High cyclomatic complexity: 5. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
         );
         assert_eq!(
             kotlin_findings(cyclomatic, chain, &every_callable())[0].message,
-            "High cyclomatic complexity: 3. Consider breaking down this function."
+            "High cyclomatic complexity: 3. Consider extracting each coherent decision into a named function, so that no one function has many independent paths."
         );
     }
 

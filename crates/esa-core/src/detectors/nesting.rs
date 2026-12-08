@@ -19,7 +19,11 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
     let rule = MeasuredRule {
         rule: Rule::Nesting,
         thresholds: document.options.nesting,
-        message: |depth, _| format!("Excessive nesting depth: {depth}. Consider extracting."),
+        message: |depth, _| {
+            format!(
+                "Excessive nesting depth: {depth}. Consider extracting the innermost block into a named function."
+            )
+        },
     };
     let is_control = |kind: &str| document.language.nesting_control_kinds.contains(&kind);
     let mut depth: i64 = 0;
@@ -98,19 +102,19 @@ mod tests {
                     4,
                     4,
                     Severity::Medium,
-                    "Excessive nesting depth: 4. Consider extracting.".to_owned()
+                    "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.".to_owned()
                 ),
                 (
                     5,
                     5,
                     Severity::Medium,
-                    "Excessive nesting depth: 5. Consider extracting.".to_owned()
+                    "Excessive nesting depth: 5. Consider extracting the innermost block into a named function.".to_owned()
                 ),
                 (
                     6,
                     6,
                     Severity::High,
-                    "Excessive nesting depth: 6. Consider extracting.".to_owned()
+                    "Excessive nesting depth: 6. Consider extracting the innermost block into a named function.".to_owned()
                 ),
             ]
         );
