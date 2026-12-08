@@ -186,11 +186,8 @@ fn breadth_verdict(
     options: &CoherenceOptions,
 ) -> Option<(Severity, String)> {
     let dependency_count = count(breadth.dependencies.len());
-    let breadth_severity = if dependency_count > options.high_import_breadth_threshold {
-        Severity::High
-    } else {
-        Severity::Medium
-    };
+    let breadth_severity =
+        Severity::high_over(dependency_count, options.high_import_breadth_threshold);
     match siblings {
         Some((namespace, sibling_count)) => {
             let many_siblings =

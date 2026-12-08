@@ -7,9 +7,9 @@
 
 use esa_grammars::Node;
 
+use super::test_code::TestCode;
 use crate::analyze::Document;
 use crate::number::literal_value;
-use crate::test_file::is_test_file;
 use crate::traversal::{Step, children, has_kind, walk};
 use crate::violation::{Rule, Severity, Violation};
 
@@ -122,17 +122,16 @@ fn finding(document: &Document, literal: Node) -> Option<Violation> {
 /// yields anything when numbers are switched off.
 pub fn magic_number(document: &Document) -> Vec<Violation> {
     let options = &document.options.magic_number;
-    let skipped = !options.include_test_files && is_test_file(document.file_name);
-    if !options.enabled || skipped {
+    let test_code = TestCode::new(options.include_test_files);
+    if !options.enabled || test_code.exempts_file(document) {
         return Vec::new();
     }
-    let skips_test_scopes = !options.include_test_files;
     let kinds = &document.language.kinds;
     let mut findings = Vec::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
-        if skips_test_scopes && (document.language.is_test_scope)(node, document.parsed) {
+        if test_code.exempts_scope(document, node) {
             steps.skip_children();
         } else if kinds.number_literals.contains(&node.kind()) {
             steps.skip_children();

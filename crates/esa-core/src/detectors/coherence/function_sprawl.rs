@@ -186,10 +186,11 @@ fn sprawl_message(evidence: &SprawlEvidence) -> String {
 /// evidence of cohesion and stays medium however large it is.
 fn sprawl_severity(document: &Document, evidence: &SprawlEvidence) -> Severity {
     let positive_evidence = evidence.diverse.is_some() || evidence.admits_grab_bag;
-    let many =
-        count(evidence.scope.functions.len()) > document.options.coherence.high_function_count;
-    if many && positive_evidence {
-        Severity::High
+    if positive_evidence {
+        Severity::high_over(
+            count(evidence.scope.functions.len()),
+            document.options.coherence.high_function_count,
+        )
     } else {
         Severity::Medium
     }

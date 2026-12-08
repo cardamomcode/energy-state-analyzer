@@ -143,7 +143,7 @@ pub fn check(document: &Document, classes: &[&ClassInfo]) -> Option<Violation> {
     let unrelated = families.len() > 1
         && !names_share_a_domain(classes, document.options.coherence.single_domain_name_share);
     unrelated.then(|| {
-        let severity = if families.len() > MEDIUM_FAMILY_COUNT { Severity::High } else { Severity::Medium };
+        let severity = Severity::high_over(families.len(), MEDIUM_FAMILY_COUNT);
         let message = format!(
             "File coherence warning: {} classes in one file split into {} unrelated groups: {}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
             classes.len(),
