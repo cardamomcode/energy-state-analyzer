@@ -38,7 +38,7 @@ pub fn reference_groups<'a, 'tree>(
         .collect();
     let mut groups = UnionFind::new(callables.len());
     for (index, callable) in callables.iter().enumerate() {
-        for token in leaf_texts(callable.body, parsed) {
+        for token in callable.bodies().flat_map(|body| leaf_texts(body, parsed)) {
             if let Some(other) = index_by_name
                 .get(token.as_str())
                 .filter(|other| **other != index)

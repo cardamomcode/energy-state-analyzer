@@ -164,11 +164,16 @@ fn structure_steps<'tree>(
 /// invariant: hotspots are in source order, where a control structure precedes its contents and
 /// a boolean operator sits between its operands.
 pub fn measure(document: &Document, callable: &CallableView) -> Measure {
-    let roots = if callable.anchor == callable.body {
-        children(callable.body)
-    } else {
-        vec![callable.body]
-    };
+    let roots: Vec<Node> = callable
+        .bodies()
+        .flat_map(|body| {
+            if callable.anchor == body {
+                children(body)
+            } else {
+                vec![body]
+            }
+        })
+        .collect();
     // The steps still to take, the next one last.
     let mut work: Vec<Work> = roots
         .into_iter()

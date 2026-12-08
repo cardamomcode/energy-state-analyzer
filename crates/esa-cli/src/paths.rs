@@ -4,9 +4,10 @@
 //! on the platform the analyzer runs on, because report paths and ignore matching are defined by
 //! them in the reference.
 //!
-//! decision: a relative path is spelled with the platform's separator, so a report on Windows
-//! names `src\a.py`, as the reference's does. Callers that match against slash-separated patterns
-//! convert it with `slash_separated`.
+//! decision: a relative path is spelled with the platform's separator, so the path arithmetic and
+//! the messages that name a file on disk read as the platform does. A report names a file with
+//! `/` on every platform, so a report is the same everywhere; callers that report a path, or
+//! match one against slash-separated patterns, convert it with `slash_separated`.
 
 use std::path::{Component, MAIN_SEPARATOR, MAIN_SEPARATOR_STR, Path, PathBuf};
 

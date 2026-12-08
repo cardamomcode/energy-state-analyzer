@@ -120,6 +120,8 @@ npx energy-state-analyzer src --report md
 
 `--report json` prints the same data as a structured `{ files, filesScanned, totalScore, totalCounts }` object instead. `files` lists only files with at least one finding, and `filesScanned` records how many files were scanned, so a fully clean scan is distinguishable from one that matched nothing. Every listed file has a `violations` array: each finding includes its zero-based `line` and `column`, `type`, `severity`, detector `message` (including its suggested fix), and any `hotspots`. This makes the JSON report the preferred format for coding agents (Claude, Codex, and similar) as well as scripts — and it is the default scan output. The per-file **score** is a simple heuristic, `1×low + 4×medium + 9×high` violation counts, meant for spotting hotspots and tracking direction over time, not a measure of overall code quality. Severity communicates the seriousness of detected readability and maintainability risks under the configured rules; use each finding's location and suggested fix to resolve it. No findings means no enabled rule reported a pattern within its coverage; it does not establish that the code is easy to understand or safe to change. See [Energy and Entropy](energy-and-entropy.md) for how to interpret these signals.
 
+Every report names a file by its path from the working directory, written with `/` on every platform, so a report is the same on Windows as elsewhere.
+
 ### SARIF for code-scanning tooling: `--report sarif`
 
 SARIF 2.1.0 is the format to pick when the consumer is an editor or a code-scanning service:
@@ -128,7 +130,7 @@ SARIF 2.1.0 is the format to pick when the consumer is an editor or a code-scann
 npx energy-state-analyzer src --report sarif
 ```
 
-Each SARIF result has a stable `ESA###` rule ID (for example, `ESA006` for magic literals), a one-based source location, a severity mapped to SARIF `error`/`warning`/`note`, and the detector message with its concrete remediation guidance. The default JSON report carries the same findings in a flat `files[].violations[]` shape at roughly half SARIF's size, so there is nothing to walk; use `md` or `human` for human-readable output. File locations are written with `/` on every platform, as SARIF URIs require. SARIF is available for scan mode; `--base-ref` continues to emit its score-delta JSON or Markdown report: `--report sarif` gives the JSON there, and `--report human` the Markdown table.
+Each SARIF result has a stable `ESA###` rule ID (for example, `ESA006` for magic literals), a one-based source location, a severity mapped to SARIF `error`/`warning`/`note`, and the detector message with its concrete remediation guidance. The default JSON report carries the same findings in a flat `files[].violations[]` shape at roughly half SARIF's size, so there is nothing to walk; use `md` or `human` for human-readable output.  SARIF is available for scan mode only: with `--base-ref`, `--report sarif` is a usage error (exit `2`), because SARIF has no form for a comparison. A comparison prints its score-delta Markdown table, or JSON with `--report json`; `--report human` gives the table.
 
 In VS Code, run **Energy State Analyzer: Export SARIF Report** to scan the open workspace and write `.energy-state/latest.sarif`. Optionally install the [SARIF Viewer](https://marketplace.visualstudio.com/items?itemName=MS-SarifVSCode.sarif-viewer) and open that file for its report panel, grouping, and filtering.
 

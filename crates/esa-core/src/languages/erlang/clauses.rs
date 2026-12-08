@@ -7,7 +7,7 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::CallableView;
 use crate::languages::structure::CallableRole;
-use crate::traversal::{code_children, named_children, without_comments};
+use crate::traversal::{code_children, is_comment, named_children, without_comments};
 
 pub const FUN_DECL: &str = "fun_decl";
 pub const ANONYMOUS_FUN: &str = "anonymous_fun";
@@ -46,6 +46,34 @@ pub fn body_items(node: Node) -> Vec<Node> {
     without_comments(items)
 }
 
+/// The name and the number of arguments of a clause: what makes two declarations one function.
+fn signature_of(clause: Node, parsed: &ParsedSource) -> Option<(String, usize)> {
+    let arguments = field_items(clause, "args").unwrap_or_default();
+    name_of(clause, parsed).map(|name| (name, arguments.len()))
+}
+
+/// Whether a declaration is a further clause of the function the declaration before it began: the
+/// declaration before it, comments aside, has the same name and the same number of arguments.
+///
+/// decision: the grammar makes each clause of a function its own declaration. They are measured as
+/// one function, as a reader sees it, so a function that dispatches by clause reports its whole
+/// complexity and counts once.
+/// invariant: the clauses of one function are adjacent in Erlang, so only the declaration
+/// directly before is compared.
+fn continues_function(declaration: Node, parsed: &ParsedSource) -> bool {
+    let previous = std::iter::successors(declaration.prev_named_sibling(), |sibling| {
+        sibling.prev_named_sibling()
+    })
+    .find(|sibling| !is_comment(*sibling));
+    let own = declaration_clause(declaration).and_then(|clause| signature_of(clause, parsed));
+    own.is_some()
+        && previous
+            .filter(|sibling| sibling.kind() == FUN_DECL)
+            .and_then(declaration_clause)
+            .and_then(|clause| signature_of(clause, parsed))
+            == own
+}
+
 fn clause_view<'tree>(
     anchor: Node<'tree>,
     clause: Node<'tree>,
@@ -59,6 +87,8 @@ fn clause_view<'tree>(
         role,
         binding_name: name_of(clause, parsed),
         parameters: field_items(clause, "args").unwrap_or_default(),
+        continues: false,
+        more_bodies: Vec::new(),
     }
 }
 
@@ -72,7 +102,10 @@ fn clause_view<'tree>(
 pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
     match node.kind() {
         FUN_DECL => declaration_clause(node)
-            .map(|clause| clause_view(node, clause, CallableRole::NamedDefinition, parsed))
+            .map(|clause| CallableView {
+                continues: continues_function(node, parsed),
+                ..clause_view(node, clause, CallableRole::NamedDefinition, parsed)
+            })
             .into_iter()
             .collect(),
         ANONYMOUS_FUN => named_children(node)
@@ -114,5 +147,19 @@ mod tests {
                 (CallableRole::InlineAnonymous, 1)
             ]
         );
+    }
+
+    #[test]
+    fn a_declaration_continues_the_one_before_it_with_the_same_name_and_arity() {
+        let parsed = parse("f(0) -> a;\n% between\nf(1) -> b;\nf(_, _) -> c;\ng(_) -> d.\n");
+        let mut continues = Vec::new();
+        for step in crate::traversal::walk(parsed.tree().root_node()) {
+            if let crate::traversal::Step::Enter(node) = step
+                && node.kind() == FUN_DECL
+            {
+                continues.push(callable_views(node, &parsed)[0].continues);
+            }
+        }
+        assert_eq!(continues, [false, true, false, false]);
     }
 }

@@ -28,6 +28,15 @@ code as a blocking finding. Exit `1` now means only a finding (or, in diff mode,
 needs no change. One that treats `1` as "findings, carry on" and anything else as an error now sees a
 failure as `3` and stops, as it should. See [Command-line usage](cli.md).
 
+**Windows: reported paths use `/`.** The JSON, Markdown and human reports named a file `src\a.py` on
+Windows, while SARIF used `/`. Every report now uses `/`, so a report is the same on every platform. A
+script that splits or matches Windows paths from a report needs to expect `/`. Paths in error messages
+about a file on disk are still spelled as the platform spells them.
+
+**`--report sarif` with `--base-ref` is a usage error.** SARIF has no form for a comparison, and the
+CLI used to print the JSON comparison instead. It now exits `2`. Use `--report json` for the
+comparison as JSON, or leave `--report` out for the Markdown table.
+
 **Stored SARIF baselines.** Findings with the ids ESA013, ESA016, and ESA017 no longer appear. The
 ids are retired and are not given to another rule.
 
@@ -38,6 +47,12 @@ ids are retired and are not given to another rule.
 - A long `try` body is reported whatever its share of the function. Before, it was reported only
   when it was at least half of the function.
 - A small function that is mostly `try` or mostly recovery is no longer reported.
+- An Erlang function of several clauses is one function. Its cyclomatic and cognitive complexity add
+  up over its clauses, so a function that dispatches by clause can now report high complexity. It
+  is reported once, at its first clause, for its parameter count, and it counts once toward function
+  sprawl. Clauses with the same name and the same number of arguments, next to each other, are one
+  function. Expect new findings and fewer parameter findings in Erlang code, and a score that is not
+  comparable with a 1.x baseline.
 - A handler is measured in steps and no longer in lines, and from 11 steps on, where the limit was
   20 lines.
 

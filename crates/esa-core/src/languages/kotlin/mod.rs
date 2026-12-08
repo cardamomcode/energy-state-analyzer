@@ -274,6 +274,8 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
         role,
         binding_name,
         parameters,
+        continues: false,
+        more_bodies: Vec::new(),
     }]
 }
 
