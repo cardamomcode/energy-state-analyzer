@@ -85,7 +85,7 @@ pub fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOpe
     BOOLEANS.operator_of(node)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rust"))]
 mod tests {
     use crate::detectors::cognitive::cognitive;
     use crate::detectors::test_support::rust_findings;

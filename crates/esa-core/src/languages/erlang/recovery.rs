@@ -57,7 +57,7 @@ pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "erlang"))]
 mod tests {
     use esa_grammars::{Grammar, ParsedSource};
 

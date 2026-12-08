@@ -418,6 +418,7 @@ pub fn oversized_block(document: &Document) -> Vec<Violation> {
         .collect()
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use super::*;

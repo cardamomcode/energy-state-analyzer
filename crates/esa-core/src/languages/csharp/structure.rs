@@ -132,7 +132,7 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
         .collect()
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "csharp"))]
 mod tests {
     use esa_grammars::Grammar;
 

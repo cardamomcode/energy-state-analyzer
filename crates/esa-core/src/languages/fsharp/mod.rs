@@ -207,7 +207,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     dispatch_advice: "a match expression",
 };
 
-#[cfg(test)]
+#[cfg(all(test, feature = "fsharp"))]
 mod tests {
     use crate::analyze::Document;
     use crate::detectors::magic_number::magic_number;

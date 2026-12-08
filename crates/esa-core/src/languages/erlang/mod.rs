@@ -215,7 +215,7 @@ fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "erlang"))]
 mod tests {
     use esa_grammars::{Grammar, ParsedSource};
 

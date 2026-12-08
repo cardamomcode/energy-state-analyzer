@@ -76,7 +76,7 @@ pub fn is_sole_call_argument(node: Node) -> bool {
     !applies_inner_call && !is_applied_further
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "fsharp"))]
 mod tests {
     use super::super::tests::{CALLS, lines};
     use crate::detectors::opaque_boolean::opaque_boolean;

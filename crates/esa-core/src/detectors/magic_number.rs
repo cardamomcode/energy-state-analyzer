@@ -142,6 +142,7 @@ pub fn magic_number(document: &Document) -> Vec<Violation> {
     findings
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use super::*;

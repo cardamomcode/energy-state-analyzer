@@ -49,6 +49,7 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
     findings
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use esa_grammars::{Grammar, ParsedSource};

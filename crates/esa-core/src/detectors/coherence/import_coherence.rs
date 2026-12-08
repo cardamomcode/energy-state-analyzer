@@ -289,6 +289,7 @@ pub fn check(document: &Document, sites: &[&ImportSite]) -> Vec<Violation> {
         .collect()
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use super::*;

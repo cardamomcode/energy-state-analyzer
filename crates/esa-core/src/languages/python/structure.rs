@@ -255,7 +255,7 @@ pub fn is_static_method(function: Node, parsed: &ParsedSource) -> bool {
         })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "python"))]
 mod tests {
     use esa_grammars::Grammar;
 

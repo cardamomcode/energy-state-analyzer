@@ -275,7 +275,7 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     has_token(declaration, STATIC)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "typescript"))]
 mod tests {
     use esa_grammars::Grammar;
 

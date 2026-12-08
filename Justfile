@@ -102,7 +102,7 @@ one-language-check:
     set -eu
     for language in cpp csharp erlang fsharp kotlin python rust typescript; do
         echo "one language: $language"
-        cargo test --quiet -p esa-grammars -p esa-wasm --no-default-features --features "$language"
+        cargo test --quiet -p esa-grammars -p esa-core -p esa-wasm --no-default-features --features "$language"
     done
 
 # Format, lint, and unit-test the Rust workspace

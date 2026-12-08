@@ -344,6 +344,7 @@ pub fn type_cohesion_of_responsibilities(
     }
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use super::*;

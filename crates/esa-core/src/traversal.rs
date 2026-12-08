@@ -146,6 +146,7 @@ pub fn named_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     node.named_children(&mut cursor).collect()
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use esa_grammars::{Grammar, ParsedSource};

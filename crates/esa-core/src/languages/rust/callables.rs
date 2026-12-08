@@ -153,7 +153,7 @@ pub fn referenced_type(stated: &str) -> &str {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rust"))]
 mod tests {
     use esa_grammars::Grammar;
 

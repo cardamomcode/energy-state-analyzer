@@ -171,7 +171,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     dispatch_advice: "a match expression",
 };
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rust"))]
 mod tests {
     use crate::detectors::cyclomatic::cyclomatic;
     use crate::detectors::magic_number::magic_number;

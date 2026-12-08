@@ -51,6 +51,7 @@ fn first_error_node(root: Node<'_>) -> Option<Node<'_>> {
     None
 }
 
+#[cfg(all_languages)]
 #[cfg(test)]
 mod tests {
     use esa_grammars::Grammar;
