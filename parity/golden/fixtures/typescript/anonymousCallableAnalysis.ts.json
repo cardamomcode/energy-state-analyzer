@@ -36,7 +36,7 @@
       "column": 35,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -44,7 +44,7 @@
       "column": 41,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 9 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {
@@ -52,7 +52,7 @@
       "column": 39,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
       "hotspots": []
     },
     {

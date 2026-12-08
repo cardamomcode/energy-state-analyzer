@@ -265,7 +265,7 @@ pub fn cyclomatic(document: &Document) -> Vec<Violation> {
     let rule = MeasuredRule {
         rule: Rule::Complexity,
         thresholds: document.options.cyclomatic,
-        message: |complexity| {
+        message: |complexity, _| {
             format!(
                 "High cyclomatic complexity: {complexity}. Consider breaking down this function."
             )

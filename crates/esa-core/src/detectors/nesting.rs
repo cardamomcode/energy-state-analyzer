@@ -19,7 +19,7 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
     let rule = MeasuredRule {
         rule: Rule::Nesting,
         thresholds: document.options.nesting,
-        message: |depth| format!("Excessive nesting depth: {depth}. Consider extracting."),
+        message: |depth, _| format!("Excessive nesting depth: {depth}. Consider extracting."),
     };
     let is_control = |kind: &str| document.language.nesting_control_kinds.contains(&kind);
     let mut depth: i64 = 0;

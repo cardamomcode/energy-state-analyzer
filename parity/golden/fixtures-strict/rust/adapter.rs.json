@@ -120,7 +120,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -128,7 +128,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -136,7 +136,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -144,7 +144,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -152,7 +152,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -160,7 +160,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -168,7 +168,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 2 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -176,7 +176,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -184,7 +184,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -192,7 +192,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -200,7 +200,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -208,7 +208,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -216,7 +216,7 @@
       "column": 0,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -224,7 +224,7 @@
       "column": 18,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -232,7 +232,7 @@
       "column": 18,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {
@@ -240,7 +240,7 @@
       "column": 4,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     },
     {

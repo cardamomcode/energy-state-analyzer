@@ -110,6 +110,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "int32", "int64", "uint8", "uint16", "uint32", "uint64", "bigint", "decimal", "float",
         "double", "bool", "Boolean", "unit", "obj", "object", "Object",
     ],
+    parameter_grouping: "Group related parameters into a record, or split the function.",
     null_literals: &["null"],
     null_equality_operators: &["="],
     import_brings_members_into_scope: true,

@@ -82,6 +82,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     built_in_value_types: &[
         "String", "Char", "Int", "Long", "Short", "Byte", "Float", "Double", "Boolean",
     ],
+    parameter_grouping: "Group related parameters into a data class, or split the function.",
     null_literals: &["null"],
     null_equality_operators: &["==", "==="],
     import_brings_members_into_scope: false,

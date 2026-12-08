@@ -84,6 +84,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "uint32",
         "uint64",
     ],
+    parameter_grouping: "Group related parameters into a struct passed by const reference, or split the function.",
     null_literals: &["nullptr"],
     null_equality_operators: &["=="],
     import_brings_members_into_scope: false,

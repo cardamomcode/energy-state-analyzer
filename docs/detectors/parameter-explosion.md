@@ -31,6 +31,11 @@ If the parameters are adjacent values of the same primitive type, the central ri
 
 ## Language-specific idioms
 
+The finding's message names the construct to reach for in the file's own language (a `dataclass`
+in Python, an `interface` in TypeScript, a `data class` in Kotlin, a `struct` in C++ and Rust, a
+`record` in C# and F#, a record or map in Erlang), so a tool or agent acting on the message alone
+has a concrete fix. The sections below say when each one fits.
+
 ### TypeScript: interfaces for input shapes, classes for owned dependencies
 
 Use an interface or type alias for a cohesive input shape. Prefer several small domain types to one flat object when the groups have independent meaning. Constructor injection is appropriate when an object owns stable collaborators.
@@ -164,6 +169,61 @@ let createUser (dependencies: Dependencies) (user: CreateUser) =
 
 let createUserInStore = createUser dependencies
 ```
+
+### C#: records for grouped values
+
+Use a `record` for a cohesive value, and a constructor or a primary constructor for stable
+dependencies. Named arguments and optional parameters do not lower the declared count.
+
+```csharp
+public sealed record Address(string City, string Country);
+public sealed record CreateUser(string Name, int Age, Address Address, string Email, string Phone);
+
+public void CreateUser(CreateUser user)
+{
+    // ...
+}
+```
+
+### Erlang: records or maps for grouped values
+
+Erlang has no named arguments, so a long argument list is positional at every call site. Group
+related values into a record, or into a map when the keys vary, and match on its fields in the
+function head. Arity is part of a function's identity, so the grouped version is a new function.
+
+```erlang
+-record(create_user, {name, age, city, country, email, phone}).
+
+create_user(#create_user{name = Name, email = Email} = User) ->
+    %% ...
+    ok.
+```
+
+### Rust: a struct for cohesive inputs, newtypes for look-alike values
+
+Rust has no named arguments either, but a struct literal names every field at the call site, so a
+parameter struct is the direct fix. Add a builder when many fields are optional (a `Default`
+implementation with `..Default::default()` is often enough). When the parameters are same-typed
+primitives that callers can swap, wrap them in newtypes. An `enum` is the right grouping only when
+the parameters encode mutually exclusive modes; it does not group values that belong together.
+
+```rust
+struct CreateUser<'a> {
+    name: &'a str,
+    age: u8,
+    email: &'a str,
+    city: &'a str,
+    country: &'a str,
+    phone: &'a str,
+}
+
+fn create_user(user: &CreateUser) {
+    // ...
+}
+```
+
+The `self` receiver is not counted, so moving stable collaborators onto a struct and calling a
+method on it lowers the count.
 
 ## Configuration
 

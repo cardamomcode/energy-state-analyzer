@@ -36,7 +36,7 @@
       "column": 33,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a data class, or split the function.",
       "hotspots": []
     },
     {
@@ -44,7 +44,7 @@
       "column": 39,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 9 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 9 parameters. Group related parameters into a data class, or split the function.",
       "hotspots": []
     },
     {

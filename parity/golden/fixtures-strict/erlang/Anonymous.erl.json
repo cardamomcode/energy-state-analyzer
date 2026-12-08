@@ -27,7 +27,7 @@
       "column": 7,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record or a map, or split the function.",
       "hotspots": []
     },
     {
@@ -35,7 +35,7 @@
       "column": 7,
       "type": "parameters",
       "severity": "high",
-      "message": "Parameter explosion: 6 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 6 parameters. Group related parameters into a record or a map, or split the function.",
       "hotspots": []
     },
     {
@@ -43,7 +43,7 @@
       "column": 7,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record or a map, or split the function.",
       "hotspots": []
     },
     {
@@ -51,7 +51,7 @@
       "column": 7,
       "type": "parameters",
       "severity": "medium",
-      "message": "Parameter explosion: 1 parameters. Consider using objects or builder pattern.",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record or a map, or split the function.",
       "hotspots": []
     },
     {

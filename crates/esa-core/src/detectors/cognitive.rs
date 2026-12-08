@@ -213,7 +213,7 @@ pub fn cognitive(document: &Document) -> Vec<Violation> {
     let rule = MeasuredRule {
         rule: Rule::Cognitive,
         thresholds: document.options.cognitive,
-        message: |complexity| {
+        message: |complexity, _| {
             format!(
                 "High cognitive complexity: {complexity}. This function is hard to read; consider flattening nesting or extracting functions."
             )
