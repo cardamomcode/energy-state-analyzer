@@ -24,17 +24,15 @@ pub fn nesting(document: &Document) -> Vec<Violation> {
         match step {
             Step::Enter(node) if is_control(node.kind()) => {
                 if depth > thresholds.medium {
-                    let start = document.parsed.start_of(node);
-                    let severity = Severity::high_over(depth, thresholds.high);
-                    findings.push(Violation {
-                        line: start.line,
-                        column: start.column,
-                        rule: Rule::Nesting,
-                        severity,
-                        message: format!("Excessive nesting depth: {depth}. Consider extracting."),
-                        hotspots: Vec::new(),
-                        measure: Some(depth),
-                    });
+                    findings.push(
+                        Violation::new(
+                            Rule::Nesting,
+                            Severity::high_over(depth, thresholds.high),
+                            document.parsed.start_of(node),
+                            format!("Excessive nesting depth: {depth}. Consider extracting."),
+                        )
+                        .with_measure(depth),
+                    );
                 }
                 depth += 1;
             }

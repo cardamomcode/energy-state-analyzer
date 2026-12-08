@@ -33,6 +33,7 @@ use crate::languages::{CallableView, ImportKind};
 use crate::test_file::is_test_file;
 use crate::traversal::{Step, is_comment, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
+use esa_grammars::Position;
 
 /// The longest functions named in a large-function message.
 const MAX_FUNCTIONS_SHOWN: usize = 3;
@@ -51,16 +52,10 @@ fn finding(
     severity: Severity,
     message: String,
 ) -> Violation {
-    let start = anchor.map(|node| document.parsed.start_of(node));
-    Violation {
-        line: start.map_or(0, |start| start.line),
-        column: start.map_or(0, |start| start.column),
-        rule: Rule::Coherence,
-        severity,
-        message,
-        hotspots: Vec::new(),
-        measure: None,
-    }
+    let start = anchor.map_or(Position { line: 0, column: 0 }, |node| {
+        document.parsed.start_of(node)
+    });
+    Violation::new(Rule::Coherence, severity, start, message)
 }
 
 /// Whether a node is a comment or a documentation string: text a reader skips when following the

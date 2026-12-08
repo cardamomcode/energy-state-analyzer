@@ -41,20 +41,16 @@ pub fn opaque_boolean(document: &Document) -> Vec<Violation> {
     literals
         .into_iter()
         .map(|literal| {
-            let start = document.parsed.start_of(literal);
-            Violation {
-                line: start.line,
-                column: start.column,
-                rule: Rule::OpaqueBoolean,
-                severity: Severity::Low,
-                message: format!(
+            Violation::new(
+                Rule::OpaqueBoolean,
+                Severity::Low,
+                document.parsed.start_of(literal),
+                format!(
                     "Opaque boolean literal: a bare '{}' passed positionally among other arguments tells the reader nothing without checking the callee's signature. {} — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
                     document.parsed.text_of(literal),
                     language.boolean_label_advice
                 ),
-                hotspots: Vec::new(),
-                measure: None,
-            }
+            )
         })
         .collect()
 }

@@ -187,18 +187,14 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
         .into_iter()
         .filter(|(_, _, count)| *count >= options.min_duplicates)
         .map(|(content, first, count)| {
-            let start = document.parsed.start_of(first);
-            Violation {
-                line: start.line,
-                column: start.column,
-                rule: Rule::Magic,
-                severity: Severity::Low,
-                message: format!(
+            Violation::new(
+                Rule::Magic,
+                Severity::Low,
+                document.parsed.start_of(first),
+                format!(
                     "Magic string: \"{content}\" is compared/keyed against directly {count} time(s). Consider extracting to a named constant or enum."
                 ),
-                hotspots: Vec::new(),
-                measure: None,
-            }
+            )
         })
         .collect()
 }

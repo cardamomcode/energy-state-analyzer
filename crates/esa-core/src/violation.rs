@@ -5,6 +5,7 @@
 //! module owns the severity names; `rule` owns the rule names.
 
 pub use crate::rule::Rule;
+use esa_grammars::Position;
 
 /// How serious a finding is. The order is the order of seriousness.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -66,6 +67,29 @@ pub struct Violation {
     pub measure: Option<i64>,
 }
 
+impl Violation {
+    /// A finding at `at` with no hotspots and no measure.
+    pub fn new(rule: Rule, severity: Severity, at: Position, message: String) -> Self {
+        Self {
+            line: at.line,
+            column: at.column,
+            rule,
+            severity,
+            message,
+            hotspots: Vec::new(),
+            measure: None,
+        }
+    }
+
+    /// The same finding, stating what its rule measured.
+    pub fn with_measure(self, measure: i64) -> Self {
+        Self {
+            measure: Some(measure),
+            ..self
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -75,6 +99,15 @@ mod tests {
         assert!(Severity::Low < Severity::Medium && Severity::Medium < Severity::High);
         assert_eq!(Severity::from_name("medium"), Some(Severity::Medium));
         assert_eq!(Severity::from_name("Medium"), None);
+    }
+
+    #[test]
+    fn a_new_finding_has_no_hotspots_and_a_measure_only_when_given() {
+        let at = Position { line: 3, column: 4 };
+        let finding = Violation::new(Rule::Nesting, Severity::Low, at, "m".to_owned());
+        assert_eq!((finding.line, finding.column), (3, 4));
+        assert!(finding.hotspots.is_empty() && finding.measure.is_none());
+        assert_eq!(finding.with_measure(6).measure, Some(6));
     }
 
     #[test]
