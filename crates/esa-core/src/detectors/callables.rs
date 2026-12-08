@@ -6,7 +6,7 @@
 use esa_grammars::Node;
 
 use crate::analyze::Document;
-use crate::languages::CallableView;
+use crate::languages::{CallableView, FunctionHead};
 use crate::options::Thresholds;
 use crate::traversal::{Step, walk};
 use crate::violation::{Hotspot, Rule, Severity, Violation};
@@ -22,6 +22,31 @@ pub fn callables<'tree>(document: &Document<'tree>) -> Vec<CallableView<'tree>> 
             Step::Leave(_) => None,
         })
         .flatten()
+        .collect()
+}
+
+/// Every named function definition of the document, nested ones included.
+///
+/// invariant: definitions are in source order; one comes before the definitions nested in it.
+pub fn function_definitions<'tree>(document: &Document<'tree>) -> Vec<Node<'tree>> {
+    walk(document.parsed.tree().root_node())
+        .filter_map(|step| match step {
+            Step::Enter(node)
+                if node.is_named() && (document.language.is_function_definition)(node) =>
+            {
+                Some(node)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// The logical function of every named definition: a definition has one, and a grammar that
+/// merges mutually recursive functions into one node yields several.
+pub fn function_heads<'tree>(document: &Document<'tree>) -> Vec<FunctionHead<'tree>> {
+    function_definitions(document)
+        .into_iter()
+        .flat_map(|definition| (document.language.function_heads)(definition))
         .collect()
 }
 
