@@ -5,7 +5,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::control_flow::{CASE_EXPR, CR_CLAUSE, IF_CLAUSE, IF_EXPR, TRUE};
+use super::control_flow::{CASE_EXPR, CR_CLAUSE, IF_CLAUSE, IF_EXPR, TRUE, is_always_true};
 use crate::languages::{FunctionHead, GuardedValidation, IdentityReturnPolicy, ValidationSuccess};
 use crate::traversal::named_children;
 
@@ -131,7 +131,7 @@ fn if_validation<'tree>(
     let condition = rejection.child_by_field_name("guard")?;
     let fallback = success.child_by_field_name("guard")?;
     let result = outcome(rejection, success, parsed)?;
-    (parsed.text_of(condition) != TRUE && parsed.text_of(fallback) == TRUE)
+    (!is_always_true(condition, parsed) && is_always_true(fallback, parsed))
         .then_some((condition, result))
 }
 
