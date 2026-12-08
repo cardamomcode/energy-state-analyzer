@@ -12,6 +12,7 @@ use regex::Regex;
 
 use super::test_code::TestCode;
 use crate::analyze::Document;
+use crate::grouping::group_in_order;
 use crate::languages::{CasePatternSyntax, KeyLookupSyntax};
 use crate::text::{utf16_length, without_delimiters};
 use crate::traversal::{Step, is_comment, named_children, walk};
@@ -165,8 +166,7 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
         return Vec::new();
     }
 
-    // Each distinct content with its first node and its count, in order of first occurrence.
-    let mut groups: Vec<(String, Node, i64)> = Vec::new();
+    let mut compared: Vec<(String, Node)> = Vec::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
@@ -177,14 +177,13 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
         let Some(content) = decision_string(document, node) else {
             continue;
         };
-        match groups.iter_mut().find(|(seen, _, _)| *seen == content) {
-            Some((_, _, count)) => *count += 1,
-            None => groups.push((content, node, 1)),
-        }
+        compared.push((content, node));
     }
 
-    groups
+    // Each distinct content with its nodes, in order of first occurrence.
+    group_in_order(compared, |(content, _)| content.clone())
         .into_iter()
+        .map(|(content, nodes)| (content, nodes[0].1, nodes.len() as i64))
         .filter(|(_, _, count)| *count >= options.min_duplicates)
         .map(|(content, first, count)| {
             Violation::new(

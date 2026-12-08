@@ -14,6 +14,7 @@ use super::type_cohesion::{
 };
 use super::{count, finding};
 use crate::analyze::Document;
+use crate::grouping::group_in_order;
 use crate::languages::CallableView;
 use crate::violation::{Severity, Violation};
 
@@ -85,24 +86,29 @@ fn type_evidence(measured: &MeasuredTypeCohesion) -> String {
 /// decision: free functions that share a name are one responsibility written several times —
 /// `@overload` stubs beside their implementation, overloads, arities, or the branches of a
 /// conditional definition. Counted singly, one overloaded function read as sprawl.
+/// What a free function is a spelling of: the name it is bound under, or itself when it has none.
+#[derive(PartialEq)]
+enum Responsibility {
+    Named(String),
+    Unnamed(usize),
+}
+
 fn responsibilities<'a, 'tree>(
     functions: &[&'a CallableView<'tree>],
 ) -> Vec<Vec<&'a CallableView<'tree>>> {
-    let mut grouped: Vec<Vec<&CallableView>> = Vec::new();
-    for function in functions {
-        let name = function
-            .binding_name
-            .as_deref()
-            .filter(|name| !name.is_empty());
-        let same_name = grouped
-            .iter_mut()
-            .find(|group| name.is_some() && group[0].binding_name.as_deref() == name);
-        match same_name {
-            Some(group) => group.push(function),
-            None => grouped.push(vec![function]),
-        }
-    }
-    grouped
+    // A function without a name is a responsibility of its own: its key is its place in the list.
+    let responsibility = |(place, function): &(usize, &CallableView)| match function
+        .binding_name
+        .as_deref()
+        .filter(|name| !name.is_empty())
+    {
+        Some(name) => Responsibility::Named(name.to_owned()),
+        None => Responsibility::Unnamed(*place),
+    };
+    group_in_order(functions.iter().copied().enumerate(), responsibility)
+        .into_iter()
+        .map(|(_, members)| members.into_iter().map(|(_, function)| function).collect())
+        .collect()
 }
 
 /// The free functions of one scope: a file, or a named module inside it.
@@ -135,25 +141,19 @@ fn function_scopes<'a, 'tree>(
     document: &Document,
     functions: &[&'a CallableView<'tree>],
 ) -> Vec<FunctionScope<'a, 'tree>> {
-    let mut by_module: Vec<(Option<Node>, Vec<&CallableView>)> = Vec::new();
-    for function in functions {
-        let module = enclosing_module(document, function);
-        match by_module.iter_mut().find(|(known, _)| *known == module) {
-            Some((_, members)) => members.push(function),
-            None => by_module.push((module, vec![function])),
+    group_in_order(functions.iter().copied(), |function| {
+        enclosing_module(document, function)
+    })
+    .into_iter()
+    .map(|(module, members)| {
+        let grouped = responsibilities(&members);
+        FunctionScope {
+            functions: grouped.iter().map(|spellings| spellings[0]).collect(),
+            responsibilities: grouped,
+            noun: if module.is_some() { "module" } else { "file" },
         }
-    }
-    by_module
-        .into_iter()
-        .map(|(module, members)| {
-            let grouped = responsibilities(&members);
-            FunctionScope {
-                functions: grouped.iter().map(|spellings| spellings[0]).collect(),
-                responsibilities: grouped,
-                noun: if module.is_some() { "module" } else { "file" },
-            }
-        })
-        .collect()
+    })
+    .collect()
 }
 
 /// What the check learned about a scope that failed every cohesion test.
