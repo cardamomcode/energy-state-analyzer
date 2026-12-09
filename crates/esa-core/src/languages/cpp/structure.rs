@@ -251,7 +251,7 @@ mod tests {
 
     #[test]
     fn enumerators_and_const_or_constexpr_declarations_are_explicit_constants() {
-        let constant = |source: &str, kind: &str| {
+        let constant = |source: &str, kind: &'static str| {
             let parsed = parse(source);
             is_explicit_constant(first(&parsed, kind), &parsed)
         };

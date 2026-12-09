@@ -215,7 +215,7 @@
 | python/suppressions_file.py | 8 | 0 | 2 | 0 |
 | python/syntax_error.py | 9 | 0 | 2 | 1 |
 | python/syntax_error_unrecovered.py | 1 | 0 | 0 | 1 |
-| rust/adapter.rs | 97 | 0 | 17 | 29 |
+| rust/adapter.rs | 117 | 0 | 22 | 29 |
 | rust/cognitive_rules.rs | 2 | 0 | 0 | 2 |
 | rust/coherence/active/mod.rs | 4 | 0 | 1 | 0 |
 | rust/coherence/facade/mod.rs | 0 | 0 | 0 | 0 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 6829** (137 high, 809 medium, 2360 low)
+**Total score: 6849** (137 high, 814 medium, 2360 low)

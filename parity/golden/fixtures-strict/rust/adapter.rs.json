@@ -1,9 +1,9 @@
 {
   "filePath": "rust/adapter.rs",
-  "score": 330,
+  "score": 350,
   "counts": {
     "low": 29,
-    "medium": 37,
+    "medium": 42,
     "high": 17
   },
   "byType": {
@@ -16,7 +16,7 @@
     "nesting": 9,
     "opaque-boolean": 1,
     "parameters": 16,
-    "primitive-obsession": 8
+    "primitive-obsession": 13
   },
   "violations": [
     {
@@ -81,6 +81,46 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Boolean blindness: this signature takes 6 boolean parameters (a, b, c, d, e, f), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 115,
+      "column": 19,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'a: i32' and 'b: i32' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 115,
+      "column": 27,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'b: i32' and 'c: i32' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 115,
+      "column": 35,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'c: i32' and 'd: i32' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 115,
+      "column": 43,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'd: i32' and 'e: i32' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 115,
+      "column": 51,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'e: i32' and 'f: i32' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
       "hotspots": []
     },
     {

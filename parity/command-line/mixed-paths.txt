@@ -55,7 +55,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## rust/adapter.rs — High (score 7.0)
 
-- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 13 findings (13 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
 - **Logical operator as control flow**: 1 finding (1 low) — &&/|| used to hide an if statement.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
@@ -272,4 +272,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 6 |
 | Critical | 1 |
 
-**689 total findings** (13 high, 126 medium, 550 low) — breadth of issues across the scan, independent of peak severity.
+**694 total findings** (13 high, 131 medium, 550 low) — breadth of issues across the scan, independent of peak severity.

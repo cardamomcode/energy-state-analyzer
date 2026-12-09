@@ -401,6 +401,16 @@ mod tests {
     }
 
     #[test]
+    fn a_rust_closure_is_scored_apart_from_the_function_around_it() {
+        let bound = "fn f(a: bool, b: bool) { let go = || { if a { x(); } if b { y(); } }; go(); }";
+        let scores = rust_findings(cyclomatic, bound, &every_callable())
+            .iter()
+            .map(Reported::number)
+            .collect::<Vec<_>>();
+        assert_eq!(scores, [1, 3], "the closure holds its own branches");
+    }
+
+    #[test]
     fn every_language_counts_flat_arms_once_and_working_arms_each() {
         // Each source has three flat arms and one arm of two steps, and is exhaustive: 2 outcomes.
         assert_eq!(

@@ -12,7 +12,7 @@ mod validation;
 use esa_grammars::Grammar;
 
 use self::callables::{
-    FUNCTION_ITEM, SOURCE_FILE, callable_views, function_heads, has_self_parameter,
+    SOURCE_FILE, callable_views, function_heads, has_self_parameter, is_function_definition,
     referenced_type, typed_parameter,
 };
 use self::control_flow::{
@@ -127,7 +127,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         MATCH_EXPRESSION,
     ],
     callable_views,
-    is_function_definition: |node| node.kind() == FUNCTION_ITEM,
+    is_function_definition,
     boolean_operator,
     is_try_else_clause: |_| false,
     dispatch,
