@@ -1,6 +1,6 @@
 # Energy State Report
 
-**286 files scanned** — 67 with no findings, 219 with findings
+**286 files scanned** — 66 with no findings, 220 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -109,8 +109,8 @@
 | fsharp/coherence/NestedModules.fs | 20 | 0 | 0 | 20 |
 | fsharp/coherence/SiblingImports.fs | 4 | 0 | 1 | 0 |
 | fsharp/coherence/TypeCohesive.fs | 0 | 0 | 0 | 0 |
-| kotlin/AnonymousCallableAnalysis.kt | 130 | 5 | 9 | 49 |
-| kotlin/AnonymousCallables.kt | 0 | 0 | 0 | 0 |
+| kotlin/AnonymousCallableAnalysis.kt | 194 | 5 | 25 | 49 |
+| kotlin/AnonymousCallables.kt | 4 | 0 | 1 | 0 |
 | kotlin/BlockCommentArgument.kt | 1 | 0 | 0 | 1 |
 | kotlin/CognitiveComplexity.kt | 53 | 2 | 7 | 7 |
 | kotlin/CognitiveRules.kt | 104 | 0 | 26 | 0 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 6849** (137 high, 814 medium, 2360 low)
+**Total score: 6917** (137 high, 831 medium, 2360 low)

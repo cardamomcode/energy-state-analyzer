@@ -15,7 +15,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 use self::recovery::error_handling_region;
 use self::structure::{
     PROPERTY_DECLARATION, SOURCE_FILE, anonymous_binding, base_class_names, class_name,
-    import_info, is_explicit_constant,
+    import_info, is_explicit_constant, is_function_definition, parameter_list,
 };
 use self::validation::{
     CALL_EXPRESSION, PARAMETER, boolean_literal_polarity, guarded_validation, return_type,
@@ -29,7 +29,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{child_of_kind, children, named_children, nearest_child_of_kind};
+use crate::traversal::{child_of_kind, children, named_children};
 
 /// Where the arguments of a call sit: each argument is wrapped in a `value_argument`, which this
 /// list holds. Named through `super`, as an extra import name would pass the member fan-out bar.
@@ -39,6 +39,7 @@ const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
 };
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
+const LAMBDA_PARAMETERS: &str = "lambda_parameters";
 const FUNCTION_VALUE_PARAMETERS: &str = "function_value_parameters";
 const IF_EXPRESSION: &str = "if_expression";
 const FOR_STATEMENT: &str = "for_statement";
@@ -141,7 +142,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         CATCH_BLOCK,
     ],
     callable_views,
-    is_function_definition: |node| node.kind() == FUNCTION_DECLARATION,
+    is_function_definition,
     boolean_operator,
     // A `try` expression has no `else` in this language.
     is_try_else_clause: |_| false,
@@ -211,7 +212,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
-            parameters: nearest_child_of_kind(node, FUNCTION_VALUE_PARAMETERS),
+            parameters: parameter_list(node),
             body: node,
         }]
     },
@@ -267,7 +268,7 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
         LAMBDA_LITERAL => {
             let (role, name) = anonymous_binding(node, parsed);
             let parameters = items_of(
-                first_of_kind(node, "lambda_parameters"),
+                first_of_kind(node, LAMBDA_PARAMETERS),
                 "variable_declaration",
             );
             (role, name, parameters)

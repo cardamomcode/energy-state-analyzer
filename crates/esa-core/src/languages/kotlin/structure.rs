@@ -5,6 +5,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
+use super::{FUNCTION_DECLARATION, FUNCTION_VALUE_PARAMETERS, LAMBDA_LITERAL, LAMBDA_PARAMETERS};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
@@ -25,19 +26,55 @@ fn property_name(property: Node, parsed: &ParsedSource) -> Option<String> {
         .map(|name| parsed.text_of(name))
 }
 
+/// The property a lambda is the value of: the lambda is the last named child of the declaration.
+fn property_of(lambda: Node) -> Option<Node> {
+    lambda.parent().filter(|property| {
+        property.kind() == PROPERTY_DECLARATION
+            && named_children(*property)
+                .last()
+                .is_some_and(|value| value.id() == lambda.id())
+    })
+}
+
+/// Whether a node is a named function definition: a function declaration, or a lambda that is
+/// the value of a property, wherever the property is declared.
+///
+/// decision: a lambda written inline, as an argument or a trailing block, is no definition and
+/// belongs to the function around it. One bound to a `val` is a function of its own: at the
+/// top of the file, in a class, or inside a function.
+/// tradeoff: a bound lambda is an extraction with a name, so logic moved into one no longer
+/// counts toward the complexity of the function around it. A lambda that captures and mutates
+/// outer state is a weaker extraction, and this does not weigh that.
+pub fn is_function_definition(node: Node) -> bool {
+    match node.kind() {
+        FUNCTION_DECLARATION => true,
+        LAMBDA_LITERAL => property_of(node).is_some(),
+        _ => false,
+    }
+}
+
+/// The parameter list a function or lambda declares itself: the nearest list below it could
+/// belong to a function nested in a lambda that declares none.
+pub fn parameter_list(node: Node) -> Option<Node> {
+    let kind = if node.kind() == LAMBDA_LITERAL {
+        LAMBDA_PARAMETERS
+    } else {
+        FUNCTION_VALUE_PARAMETERS
+    };
+    child_of_kind(node, kind)
+}
+
 /// The role and name of a lambda: bound when it is the value of a property declared directly in
 /// the file or in a class body, inline otherwise.
 ///
 /// invariant: a lambda that is the value of a property declared anywhere else is inline, but
 /// keeps the property's name.
+/// decision: the role says where the binding is visible, for the module's structure: a file or
+/// a class member is part of what the file offers, a local one is a detail of its function.
+/// `is_function_definition` is wider on purpose: any lambda bound to a property is a function
+/// of its own, local or not, for the detectors that analyze a function by itself.
 pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
-    let property = node.parent().filter(|property| {
-        property.kind() == PROPERTY_DECLARATION
-            && named_children(*property)
-                .last()
-                .is_some_and(|value| value.id() == node.id())
-    });
-    let Some(property) = property else {
+    let Some(property) = property_of(node) else {
         return (CallableRole::InlineAnonymous, None);
     };
     let role = match property.parent().map(|owner| owner.kind()) {
@@ -242,6 +279,20 @@ mod tests {
             binding("fun o() {\n    run({ 1 })\n}\n"),
             (CallableRole::InlineAnonymous, None)
         );
+    }
+
+    #[test]
+    fn a_lambda_is_a_definition_when_bound_even_where_its_role_is_inline() {
+        let definition = |source: &str| {
+            let parsed = parse(source);
+            is_function_definition(first(&parsed, LAMBDA_LITERAL))
+        };
+        assert!(definition("val f = { 1 }\n"), "a file-level val");
+        assert!(
+            definition("fun o() {\n    val f = { 1 }\n}\n"),
+            "a local val"
+        );
+        assert!(!definition("fun o() {\n    run({ 1 })\n}\n"), "an argument");
     }
 
     #[test]
