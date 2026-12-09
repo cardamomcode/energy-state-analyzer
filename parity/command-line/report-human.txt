@@ -29,6 +29,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## fsharp/AnonymousCallableAnalysis.fs — High (score 7.9)
 
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 2 findings (2 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Oversized blocks**: 4 findings (1 medium, 3 low) — a nested block that holds too many steps of its own.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
@@ -1176,4 +1177,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3358 total findings** (137 high, 861 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3359 total findings** (137 high, 862 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
