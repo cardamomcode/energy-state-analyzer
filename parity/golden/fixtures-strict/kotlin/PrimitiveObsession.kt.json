@@ -1,9 +1,9 @@
 {
   "filePath": "kotlin/PrimitiveObsession.kt",
-  "score": 99,
+  "score": 115,
   "counts": {
     "low": 3,
-    "medium": 15,
+    "medium": 19,
     "high": 4
   },
   "byType": {
@@ -12,8 +12,8 @@
     "magic": 1,
     "match-opportunity": 1,
     "nesting": 2,
-    "parameters": 6,
-    "primitive-obsession": 4
+    "parameters": 9,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -46,6 +46,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum class or a sealed class for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 42,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: callback 'predicate: (Int, Int) -> Boolean' takes consecutive 'Int' parameters — every callback passed here can swap them and nothing will complain. Consider a value class (@JvmInline value class) for the callback's parameters so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -102,6 +110,30 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 24,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
       "hotspots": []
     },
     {

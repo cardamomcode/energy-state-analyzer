@@ -1,15 +1,15 @@
 {
   "filePath": "kotlin/PrimitiveObsession.kt",
-  "score": 15,
+  "score": 19,
   "counts": {
     "low": 3,
-    "medium": 3,
+    "medium": 4,
     "high": 0
   },
   "byType": {
     "magic": 1,
     "match-opportunity": 1,
-    "primitive-obsession": 4
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -42,6 +42,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum class or a sealed class for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 37,
+      "column": 42,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: callback 'predicate: (Int, Int) -> Boolean' takes consecutive 'Int' parameters — every callback passed here can swap them and nothing will complain. Consider a value class (@JvmInline value class) for the callback's parameters so the type checker catches it.",
       "hotspots": []
     },
     {

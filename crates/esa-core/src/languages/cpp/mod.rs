@@ -202,6 +202,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "wchar_t",
     ],
     value_type,
+    callback_parameter_types: |_| None,
     distinct_type_advice: "a small value type (for example, a struct or enum class)",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {

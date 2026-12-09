@@ -158,7 +158,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/primitive_obsession.py — Medium (score 5.0)
 
-- **Primitive obsession**: 6 findings (4 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 7 findings (5 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
@@ -251,4 +251,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 5 |
 | Critical | 1 |
 
-**623 total findings** (13 high, 89 medium, 521 low) — breadth of issues across the scan, independent of peak severity.
+**624 total findings** (13 high, 90 medium, 521 low) — breadth of issues across the scan, independent of peak severity.

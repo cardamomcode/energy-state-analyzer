@@ -127,6 +127,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // Parameters carry no static types, so none is primitive and none is a boolean flag.
     primitive_type_names: &[],
     value_type: |stated| stated,
+    callback_parameter_types: |_| None,
     distinct_type_advice: "a tagged tuple or record",
     keyword_only_boundary_kinds: &[],
     branch_condition: |_| None,

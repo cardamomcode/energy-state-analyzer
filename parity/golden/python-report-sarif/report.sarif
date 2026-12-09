@@ -14819,7 +14819,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 7,
+                  "startLine": 10,
                   "startColumn": 21
                 }
               }
@@ -14843,7 +14843,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 13,
+                  "startLine": 16,
                   "startColumn": 8
                 }
               }
@@ -14867,7 +14867,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 24,
+                  "startLine": 27,
                   "startColumn": 8
                 }
               }
@@ -14891,7 +14891,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 40,
+                  "startLine": 43,
                   "startColumn": 33
                 }
               }
@@ -14915,7 +14915,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 45,
+                  "startLine": 48,
                   "startColumn": 29
                 }
               }
@@ -14939,8 +14939,32 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 50,
+                  "startLine": 53,
                   "startColumn": 40
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA009",
+          "level": "warning",
+          "message": {
+            "text": "Primitive obsession: callback 'predicate: Callable[[int, int], bool]' takes consecutive 'int' parameters — every callback passed here can swap them and nothing will complain. Consider NewType or a dataclass for the callback's parameters so the type checker catches it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/primitive_obsession.py"
+                },
+                "region": {
+                  "startLine": 65,
+                  "startColumn": 43
                 }
               }
             }
@@ -14963,7 +14987,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 13,
+                  "startLine": 16,
                   "startColumn": 5
                 }
               }
@@ -14987,7 +15011,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 13,
+                  "startLine": 16,
                   "startColumn": 18
                 }
               }
@@ -15011,7 +15035,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 15,
+                  "startLine": 18,
                   "startColumn": 20
                 }
               }
@@ -15035,7 +15059,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 17,
+                  "startLine": 20,
                   "startColumn": 20
                 }
               }
@@ -15059,7 +15083,7 @@
                   "uri": "python/primitive_obsession.py"
                 },
                 "region": {
-                  "startLine": 18,
+                  "startLine": 21,
                   "startColumn": 16
                 }
               }

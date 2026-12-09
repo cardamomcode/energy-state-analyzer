@@ -39,4 +39,10 @@ static class ExtensionMethods
 
     // clean — not flagged by primitive obsession: a boolean receiver is not a positional boolean
     static bool CleanBooleanReceiver(this bool enabled, bool forced) => enabled || forced;
+
+    // flagged — primitive obsession (swap risk): every callback passed here can swap value and index
+    static int FlaggedCallbackType(int[] items, Func<int, int, bool> predicate) => items.Length;
+
+    // clean — not flagged by primitive obsession: the callback's parameters differ in type
+    static int CleanCallbackType(int[] items, Func<int, string, bool> predicate) => items.Length;
 }

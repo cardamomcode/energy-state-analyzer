@@ -63,7 +63,7 @@
 | csharp/ParameterCount.cs | 69 | 1 | 15 | 0 |
 | csharp/ParameterModifiers.cs | 8 | 0 | 2 | 0 |
 | csharp/ParseDontValidate.cs | 61 | 0 | 12 | 13 |
-| csharp/PrimitiveObsession.cs | 19 | 1 | 2 | 2 |
+| csharp/PrimitiveObsession.cs | 23 | 1 | 3 | 2 |
 | csharp/SwitchFallback.cs | 1 | 0 | 0 | 1 |
 | csharp/coherence/BoundCallables.cs | 0 | 0 | 0 | 0 |
 | csharp/coherence/StaticBoundCallables.cs | 0 | 0 | 0 | 0 |
@@ -129,7 +129,7 @@
 | kotlin/OpaqueBoolean.kt | 3 | 0 | 0 | 3 |
 | kotlin/OversizedBlock.kt | 18 | 0 | 3 | 6 |
 | kotlin/ParameterCount.kt | 69 | 1 | 15 | 0 |
-| kotlin/PrimitiveObsession.kt | 15 | 0 | 3 | 3 |
+| kotlin/PrimitiveObsession.kt | 19 | 0 | 4 | 3 |
 | kotlin/WhenFallback.kt | 1 | 0 | 0 | 1 |
 | kotlin/coherence/BoundCallables.kt | 0 | 0 | 0 | 0 |
 | kotlin/coherence/Clean.kt | 4 | 0 | 1 | 0 |
@@ -209,7 +209,7 @@
 | python/oversized_block.py | 22 | 0 | 4 | 6 |
 | python/parameter_count.py | 13 | 1 | 1 | 0 |
 | python/parse_dont_validate.py | 57 | 0 | 11 | 13 |
-| python/primitive_obsession.py | 23 | 0 | 4 | 7 |
+| python/primitive_obsession.py | 27 | 0 | 5 | 7 |
 | python/primitive_obsession_nested.py | 6 | 0 | 0 | 6 |
 | python/suppressions.py | 32 | 0 | 7 | 4 |
 | python/suppressions_file.py | 8 | 0 | 2 | 0 |
@@ -242,7 +242,7 @@
 | rust/nested_imports.rs | 0 | 0 | 0 | 0 |
 | rust/oversized_block.rs | 18 | 1 | 1 | 5 |
 | rust/parse_dont_validate.rs | 10 | 0 | 1 | 6 |
-| rust/primitive_obsession.rs | 12 | 0 | 3 | 0 |
+| rust/primitive_obsession.rs | 16 | 0 | 4 | 0 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
 | tsx/magicNumbers.tsx | 4 | 0 | 0 | 4 |
 | typescript/anonymousCallableAnalysis.ts | 134 | 5 | 10 | 49 |
@@ -289,6 +289,6 @@
 | typescript/oversizedBlock.ts | 18 | 0 | 3 | 6 |
 | typescript/parameterCount.ts | 69 | 1 | 15 | 0 |
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
-| typescript/primitiveObsession.ts | 15 | 0 | 3 | 3 |
+| typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 6725** (137 high, 783 medium, 2360 low)
+**Total score: 6745** (137 high, 788 medium, 2360 low)

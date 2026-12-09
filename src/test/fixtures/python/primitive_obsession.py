@@ -1,3 +1,6 @@
+from collections.abc import Callable
+
+
 # clean — not flagged by primitive obsession
 def cleanDistinctTypes(name: str, age: int):
     return f"{name}:{age}"
@@ -56,3 +59,13 @@ def cleanInequalityChecks(status: str):
     if status != "draft" and status != "review" and status != "final":
         return 1
     return 0
+
+
+# flagged — primitive obsession (swap risk): every callback passed here can swap value and index
+def flaggedCallbackType(items: list[int], predicate: Callable[[int, int], bool]):
+    return [x for i, x in enumerate(items) if predicate(x, i)]
+
+
+# clean — not flagged by primitive obsession: the callback's parameters differ in type
+def cleanCallbackType(items: list[int], predicate: Callable[[int, str], bool]):
+    return [x for x in items if predicate(x, "")]

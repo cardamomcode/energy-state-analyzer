@@ -203,6 +203,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     else_if_branches: |_| Vec::new(),
     primitive_type_names: &["string", "number", "boolean"],
     value_type: |stated| stated,
+    callback_parameter_types: super::callback_types::typescript,
     distinct_type_advice: "a branded type (a nominal/opaque type with zero runtime overhead)",
     // No syntax forces an argument to be passed by name.
     keyword_only_boundary_kinds: &[],

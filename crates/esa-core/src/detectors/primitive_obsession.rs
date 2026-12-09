@@ -117,6 +117,41 @@ fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violatio
         .collect()
 }
 
+/// A medium finding at each parameter whose type is a function type with adjacent parameters of
+/// one non-boolean primitive type, such as `Callable[[int, int], bool]`.
+///
+/// decision: the callback type is where the fix can be made: one wrapper type in the signature
+/// serves every callback written against it. So the function that takes the callback is flagged,
+/// including for shapes a standard library also uses, such as `(value, index)`; code a project
+/// writes should not repeat them.
+/// decision: one finding per callback parameter, for its first such pair, at the parameter.
+/// invariant: the pair rule is that of `swap_risks`: the same type text, a primitive behind any
+/// borrow, and not a boolean.
+fn callback_swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violation> {
+    let language = document.language;
+    typed
+        .iter()
+        .filter(|parameter| !parameter.is_receiver)
+        .filter_map(|parameter| {
+            let types = (language.callback_parameter_types)(&parameter.type_name)?;
+            let pair = types.windows(2).find(|pair| {
+                pair[0] == pair[1]
+                    && language
+                        .primitive_type_names
+                        .contains(&(language.value_type)(&pair[0]))
+                    && !language
+                        .boolean_type_names
+                        .contains(&(language.value_type)(&pair[0]))
+            })?;
+            let message = format!(
+                "Primitive obsession: callback '{}: {}' takes consecutive '{}' parameters — every callback passed here can swap them and nothing will complain. Consider {} for the callback's parameters so the type checker catches it.",
+                parameter.name, parameter.type_name, pair[0], language.distinct_type_advice
+            );
+            Some(finding(document, parameter.node, Severity::Medium, message))
+        })
+        .collect()
+}
+
 /// A medium finding at the first boolean when a signature takes two or more positional booleans,
 /// adjacent or not.
 ///
@@ -288,6 +323,7 @@ fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
     };
     swaps
         .into_iter()
+        .chain(callback_swap_risks(document, &typed))
         .chain(boolean_blindness(document, &typed))
         .chain(flag_argument(document, &typed, head.body))
         .chain(stringly_typed_control_flow(document, head.body))
@@ -418,6 +454,27 @@ mod tests {
                 "Primitive obsession: consecutive parameters 'amount: int' and 'fee: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
             ]
         );
+    }
+
+    #[test]
+    fn a_parameter_typed_as_a_callback_with_adjacent_primitives_is_a_swap_risk() {
+        let found = messages(
+            "def keep(items: list[int], predicate: Callable[[int, int], bool]):\n    pass\n",
+        );
+        assert_eq!(
+            found,
+            [
+                "Primitive obsession: callback 'predicate: Callable[[int, int], bool]' takes consecutive 'int' parameters — every callback passed here can swap them and nothing will complain. Consider NewType or a dataclass for the callback's parameters so the type checker catches it."
+            ]
+        );
+        for clean in [
+            "def f(p: Callable[[int, str], bool]):\n    pass\n",
+            "def f(p: Callable[[bool, bool], bool]):\n    pass\n",
+            "def f(p: Callable[[Money, Money], bool]):\n    pass\n",
+            "def f(p: Callable[..., bool]):\n    pass\n",
+        ] {
+            assert!(messages(clean).is_empty(), "{clean}");
+        }
     }
 
     #[test]

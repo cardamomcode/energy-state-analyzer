@@ -34,3 +34,13 @@ function flaggedNonAdjacentBooleanBlindness(compress: boolean, name: string, not
 function cleanInequalityChecks(status: string): number {
     return status !== "draft" && status !== "review" && status !== "final" ? 1 : 0;
 }
+
+// flagged — primitive obsession (swap risk): every callback passed here can swap value and index
+export function flaggedCallbackType(items: number[], predicate: (value: number, index: number) => boolean): number[] {
+  return items.filter((value, index) => predicate(value, index));
+}
+
+// clean — not flagged by primitive obsession: the callback's parameters differ in type
+export function cleanCallbackType(items: number[], predicate: (value: number, label: string) => boolean): number[] {
+  return items.filter((value) => predicate(value, ""));
+}
