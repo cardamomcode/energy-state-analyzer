@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**286 files scanned** — 67 with no findings, 219 flagged
+**286 files scanned** — 66 with no findings, 220 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -187,6 +187,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## kotlin/AnonymousCallableAnalysis.kt — High (score 7.4)
 
+- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
@@ -490,6 +492,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## fsharp/coherence/SiblingImports.fs — Medium (score 5.0)
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## kotlin/AnonymousCallables.kt — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## kotlin/CognitiveRules.kt — Medium (score 5.0)
 
@@ -1156,10 +1162,10 @@ This is the _maximum_ file score, not an average across files — see the note a
 
 | Risk | Files |
 | --- | --- |
-| None | 67 |
+| None | 66 |
 | Low | 64 |
-| Medium | 118 |
+| Medium | 119 |
 | High | 36 |
 | Critical | 1 |
 
-**3311 total findings** (137 high, 814 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3328 total findings** (137 high, 831 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.

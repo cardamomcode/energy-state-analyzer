@@ -1,20 +1,150 @@
 {
   "filePath": "kotlin/AnonymousCallableAnalysis.kt",
-  "score": 130,
+  "score": 194,
   "counts": {
     "low": 49,
-    "medium": 9,
+    "medium": 25,
     "high": 5
   },
   "byType": {
     "cognitive": 3,
     "complexity": 2,
+    "inversion": 2,
     "magic": 49,
     "nesting": 5,
     "oversized-block": 2,
-    "parameters": 2
+    "parameters": 2,
+    "primitive-obsession": 14
   },
   "violations": [
+    {
+      "line": 0,
+      "column": 31,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: Int' and 'second: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 35,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'a: Int' and 'b: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 43,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'b: Int' and 'c: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 51,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'c: Int' and 'd: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 59,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'd: Int' and 'e: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 69,
+      "column": 67,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'e: Int' and 'f: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 41,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'a: Int' and 'b: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 49,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'b: Int' and 'c: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 57,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'c: Int' and 'd: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 65,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'd: Int' and 'e: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 73,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'e: Int' and 'f: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 81,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'f: Int' and 'g: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 89,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'g: Int' and 'h: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 73,
+      "column": 97,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'h: Int' and 'i: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 5 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
+    {
+      "line": 54,
+      "column": 8,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These 6 nested conditions keep the main operation indented. Consider guard clauses, preserving the existing return values and fallthrough behavior.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 33,

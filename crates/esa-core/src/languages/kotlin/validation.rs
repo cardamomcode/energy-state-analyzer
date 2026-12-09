@@ -12,6 +12,8 @@ use crate::traversal::{children, named_child_of_kind, named_children};
 
 const IDENTIFIER: &str = "identifier";
 pub const PARAMETER: &str = "parameter";
+/// A parameter a lambda declares: a name with an optional type, like a property without a value.
+const LAMBDA_PARAMETER: &str = "variable_declaration";
 pub const CALL_EXPRESSION: &str = "call_expression";
 const COLON: &str = ":";
 /// The function a body calls first to declare a compiler contract.
@@ -69,7 +71,7 @@ fn has_narrowing_contract(function: Node, _condition: Option<Node>, parsed: &Par
 /// decision: a nullable type counts as well as a plain one, and the text keeps its generic
 /// arguments and its `?`, so `String?` agrees with `String?` and never with `String`.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
-    if node.kind() != PARAMETER {
+    if !matches!(node.kind(), PARAMETER | LAMBDA_PARAMETER) {
         return None;
     }
     let parts = children(node);

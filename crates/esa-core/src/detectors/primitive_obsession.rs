@@ -314,7 +314,10 @@ fn flag_argument(
 /// invariant: the exemption needs every reference to the name in the enclosing function to be a
 /// positional call argument, and at least one. A direct call, a return, an assignment or any
 /// other use gives the function a call site or an escape of its own, and a caller of it can swap
-/// its arguments. The binding that declares the name is not a reference.
+/// its arguments. The binding that declares the name is not a reference: it is the part of the
+/// definition's parent that comes before the definition, such as a `let` pattern or a property's
+/// variable. A statement before a nested `def` in the same block is taken for it too, which only
+/// matters for a use before the definition.
 /// decision: this is read from syntax alone, at no cost of resolving callees.
 /// tradeoff: a callee that merely stores the function, such as `callbacks.append(keep)`, still
 /// exempts it, and a later call through the store is missed. References are matched by spelling
@@ -334,7 +337,10 @@ fn is_callback(document: &Document, head: &FunctionHead) -> bool {
         return false;
     };
     let is_declaring_binding = |node: Node| {
-        node.parent() == definition.parent() && node.end_byte() <= definition.start_byte()
+        node.end_byte() <= definition.start_byte()
+            && definition
+                .parent()
+                .is_some_and(|binding| binding.start_byte() <= node.start_byte())
     };
     let mut references = own_nodes(document, enclosing)
         .into_iter()
@@ -388,7 +394,7 @@ pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
 mod tests {
     use super::*;
     use crate::detectors::test_support::{
-        csharp_findings, python_findings, rust_findings, typescript_findings,
+        csharp_findings, kotlin_findings, python_findings, rust_findings, typescript_findings,
     };
     use crate::options::Options;
 
@@ -759,6 +765,53 @@ mod tests {
             |source: &str| rust_findings(primitive_obsession, source, &Options::default()).len();
         let item = "static KEEP: fn(i32, i32) -> bool = |x: i32, index: i32| index > 0;\n";
         assert_eq!(count(item), 1);
+    }
+
+    #[test]
+    fn a_kotlin_lambda_bound_to_a_val_is_a_function_of_its_own() {
+        let count =
+            |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
+        let called = "fun outer() {\n    val keep = { x: Int, index: Int -> index > 0 }\n    keep(1, 2)\n}\n";
+        assert_eq!(count(called), 1, "a local val lambda, called");
+
+        let top = "val keep = { x: Int, index: Int -> index > 0 }\n";
+        assert_eq!(count(top), 1, "a file-level val lambda");
+
+        let member = "class C {\n    val keep = { x: Int, index: Int -> index > 0 }\n}\n";
+        assert_eq!(count(member), 1, "a class member lambda");
+
+        let passed = "fun outer(items: List<Int>) {\n    val keep = { x: Int, index: Int -> index > 0 }\n    apply(items, keep)\n}\n";
+        assert_eq!(count(passed), 0, "only passed to a call");
+
+        let inline = "fun outer(items: List<Int>) {\n    apply(items, { x: Int, index: Int -> index > 0 })\n}\n";
+        assert_eq!(count(inline), 0, "an unbound lambda is inline");
+
+        let untyped =
+            "fun outer() {\n    val keep = { x, index -> index > 0 }\n    keep(1, 2)\n}\n";
+        assert_eq!(count(untyped), 0, "no stated types, no pair");
+
+        let none = "fun outer() {\n    val go = { println(1) }\n    fun inner(a: Int, b: Int) {}\n    inner(1, 2)\n    go()\n}\n";
+        assert_eq!(
+            count(none),
+            1,
+            "a lambda without parameters borrows no nested list"
+        );
+    }
+
+    #[test]
+    fn a_kotlin_flag_tested_only_in_a_bound_lambda_is_the_outer_functions_flag() {
+        let count =
+            |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
+        let captured =
+            "fun f(ready: Boolean) {\n    val go = { if (ready) a() else b() }\n    go()\n}\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let shadowed = "fun f(ready: Boolean) {\n    val go = { ready -> if (ready) a() else b() }\n    go(true)\n}\n";
+        assert_eq!(
+            count(shadowed),
+            0,
+            "the lambda's own parameter, not the flag"
+        );
     }
 
     #[test]
