@@ -227,15 +227,23 @@ fn flag_argument(
     })
 }
 
-/// Whether a function is defined inside another function and handed to a call by name there, so
-/// the callee fixes its parameter order.
+/// Whether a function is defined inside another function and only ever handed to calls by name
+/// there, so it has no call site of its own.
 ///
-/// decision: such a callback is exempt from the swap-risk check only. Its caller is the library or
-/// framework that invokes it, with an order the callback type dictates, so a swap cannot happen
-/// and a wrapper type cannot be applied. Its other findings stay.
-/// decision: this is read from syntax alone. A nested function is a callback when its name is a
-/// positional argument of a call anywhere in the enclosing function; a function that is only
-/// stored or returned is not, since a caller of it can still swap its arguments.
+/// decision: such a callback is exempt from the swap-risk check only. Nobody writes its argument
+/// list, so only the code that invokes it can swap its arguments. Where that code is the
+/// project's own and the callback parameter states a function type, `callback_swap_risks` flags
+/// that declaration; where it is a library, the library fixes the order and no wrapper type can
+/// be applied. Its other findings stay.
+/// invariant: the exemption needs every reference to the name in the enclosing function to be a
+/// positional call argument, and at least one. A direct call, a return, an assignment or any
+/// other use gives the function a call site or an escape of its own, and a caller of it can swap
+/// its arguments. The binding that declares the name is not a reference.
+/// decision: this is read from syntax alone, at no cost of resolving callees.
+/// tradeoff: a callee that merely stores the function, such as `callbacks.append(keep)`, still
+/// exempts it, and a later call through the store is missed. References are matched by spelling
+/// in the enclosing function's own nodes, so a shadowing variable of the same name counts as a
+/// reference, and a use inside a deeper nested function is not seen.
 fn is_callback(document: &Document, head: &FunctionHead) -> bool {
     let language = document.language;
     let definition = head.parameters_root;
@@ -249,15 +257,25 @@ fn is_callback(document: &Document, head: &FunctionHead) -> bool {
     let Some(enclosing) = ancestors.find(|node| (language.is_function_definition)(*node)) else {
         return false;
     };
-    own_nodes(document, enclosing).into_iter().any(|node| {
-        language.variable_reference_kinds.contains(&node.kind())
-            && (language.is_positional_call_argument)(node)
-            && document.parsed.text_of(node) == name
-    })
+    let is_declaring_binding = |node: Node| {
+        node.parent() == definition.parent() && node.end_byte() <= definition.start_byte()
+    };
+    let mut references = own_nodes(document, enclosing)
+        .into_iter()
+        .filter(|node| {
+            language.variable_reference_kinds.contains(&node.kind())
+                && document.parsed.text_of(*node) == name
+                && !is_declaring_binding(*node)
+        })
+        .peekable();
+    references.peek().is_some()
+        && references.all(|node| (language.is_positional_call_argument)(node))
 }
 
 /// The findings of one function head: swap risks, boolean blindness, a flag argument, then
 /// stringly-typed control flow.
+///
+/// decision: a callback, as `is_callback` reads it, has no swap-risk finding.
 fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
     let typed = head
         .parameters
@@ -292,7 +310,9 @@ pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::detectors::test_support::{csharp_findings, python_findings, rust_findings};
+    use crate::detectors::test_support::{
+        csharp_findings, python_findings, rust_findings, typescript_findings,
+    };
     use crate::options::Options;
 
     /// The findings as `(line, column, severity, start of the message)`.
@@ -514,6 +534,39 @@ mod tests {
 
         let flag = "def outer(items):\n    def keep(a: bool, b: bool) -> bool:\n        return a\n    return apply(items, keep)\n";
         assert_eq!(reported(flag).len(), 1, "the other findings stay");
+
+        let called = "def outer(items):\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    keep(1, 2)\n    return apply(items, keep)\n";
+        assert_eq!(
+            reported(called).len(),
+            1,
+            "a direct call is a call site of its own"
+        );
+
+        let escaped = "def outer(items):\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    apply(items, keep)\n    return keep\n";
+        assert_eq!(
+            reported(escaped).len(),
+            1,
+            "a function that is also returned has callers"
+        );
+
+        let unused = "def outer():\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    return 1\n";
+        assert_eq!(reported(unused).len(), 1, "never passed is not a callback");
+    }
+
+    #[test]
+    fn a_typescript_nested_function_only_passed_to_a_call_is_no_swap_risk() {
+        let count = |source: &str| {
+            typescript_findings(primitive_obsession, source, &Options::default()).len()
+        };
+        let body = "  function keep(x: number, index: number) { return index > 0; }\n";
+        let wrap = |rest: &str| format!("function outer(items: number[]) {{\n{body}{rest}}}\n");
+        assert_eq!(count(&wrap("  return apply(items, keep);\n")), 0);
+        assert_eq!(
+            count(&wrap("  keep(1, 2);\n  return apply(items, keep);\n")),
+            1
+        );
+        assert_eq!(count(&wrap("  apply(items, keep);\n  return keep;\n")), 1);
+        assert_eq!(count(&wrap("  return 1;\n")), 1, "never passed");
     }
 
     #[test]
