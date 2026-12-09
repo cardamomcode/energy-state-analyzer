@@ -35,6 +35,9 @@ pub fn parameters_of(node: Node) -> Vec<Node> {
 /// decision: one written inline, as an argument or a returned value, is no definition and belongs
 /// to the function around it. One bound to a variable is a function of its own, in a field or
 /// in a local.
+/// tradeoff: only a lambda that is the direct initializer of a declarator is bound. One inside
+/// parentheses, a cast, `?:` or `??`, or one that initializes a property or an event, is inline
+/// and part of the function around it.
 /// tradeoff: a bound lambda is an extraction with a name, so logic moved into one no longer
 /// counts toward the complexity of the function around it. A lambda that captures and mutates
 /// outer state is a weaker extraction, and this does not weigh that.

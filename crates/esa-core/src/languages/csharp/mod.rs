@@ -27,7 +27,6 @@ use super::{
 };
 use crate::traversal::{children, named_children};
 
-/// The node that holds a function's parameters.
 /// Where the arguments of a call sit: each argument is wrapped in an `argument`, which this list
 /// holds. Named through `super`, as an extra import name would pass the member fan-out bar.
 const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {

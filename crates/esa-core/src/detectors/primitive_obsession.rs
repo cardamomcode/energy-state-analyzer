@@ -926,6 +926,47 @@ mod tests {
     }
 
     #[test]
+    fn every_csharp_definition_kind_keeps_its_parameter_list() {
+        let count =
+            |source: &str| csharp_findings(primitive_obsession, source, &Options::default()).len();
+        assert_eq!(
+            count("class C { void M(int a, int b) { } }\n"),
+            1,
+            "a method"
+        );
+        assert_eq!(
+            count("class C { C(int a, int b) { } }\n"),
+            1,
+            "a constructor"
+        );
+        assert_eq!(
+            count("class C { void M() { void Local(int a, int b) { } Local(1, 2); } }\n"),
+            1,
+            "a local function"
+        );
+        assert_eq!(
+            count("class C { public static C operator +(C a, C b) => a; }\n"),
+            0,
+            "an operator is no definition here, and its parameters are not primitives"
+        );
+    }
+
+    #[test]
+    fn a_csharp_lambda_is_bound_only_by_a_direct_initializer() {
+        let count =
+            |source: &str| csharp_findings(primitive_obsession, source, &Options::default()).len();
+        let direct = "class C { void M() { System.Func<int, int, bool> f = (int a, int b) => a > b; f(1, 2); } }\n";
+        assert_eq!(count(direct), 1);
+
+        let wrapped = "class C { void M() { System.Func<int, int, bool> f = ((int a, int b) => a > b); f(1, 2); } }\n";
+        assert_eq!(
+            count(wrapped),
+            0,
+            "parentheses make it inline: a known limit"
+        );
+    }
+
+    #[test]
     fn a_nested_function_is_read_once_and_not_as_part_of_its_outer_function() {
         let comparisons = "def outer():\n    def inner(kind):\n        if kind == \"a\" or kind == \"b\" or kind == \"c\":\n            pass\n    return inner\n";
         assert_eq!(
