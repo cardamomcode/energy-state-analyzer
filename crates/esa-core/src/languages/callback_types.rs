@@ -74,10 +74,33 @@ fn after_name(parameter: &str) -> &str {
     parameter
 }
 
+/// The arrow that follows the parameter list of a function type: TypeScript writes it `=>`, Kotlin
+/// `->`.
+///
+/// decision: a closed set and not a string, so the text of the type and the arrow cannot be
+/// passed in the wrong order.
+#[derive(Clone, Copy)]
+enum Arrow {
+    Fat,
+    Thin,
+}
+
+impl Arrow {
+    fn token(self) -> &'static str {
+        match self {
+            Arrow::Fat => "=>",
+            Arrow::Thin => "->",
+        }
+    }
+}
+
 /// The parameter types of `(a: T, b: U) <arrow> R` when the text starts with the list.
-fn arrow_parameters(text: &str, arrow: &str) -> Option<Vec<String>> {
+fn arrow_parameters(text: &str, arrow: Arrow) -> Option<Vec<String>> {
     let (list, end) = enclosed(text, text.find('(').filter(|&open| open == 0)?)?;
-    text[end..].trim_start().starts_with(arrow).then_some(())?;
+    text[end..]
+        .trim_start()
+        .starts_with(arrow.token())
+        .then_some(())?;
     items(list)
         .into_iter()
         .map(|parameter| (!parameter.starts_with("...")).then(|| after_name(parameter).to_owned()))
@@ -96,7 +119,7 @@ pub fn python(text: &str) -> Option<Vec<String>> {
 
 /// `(a: number, b: number) => boolean`.
 pub fn typescript(text: &str) -> Option<Vec<String>> {
-    arrow_parameters(text.trim(), "=>")
+    arrow_parameters(text.trim(), Arrow::Fat)
 }
 
 /// `(Int, Int) -> Boolean`, with or without parameter names or a `suspend` prefix.
@@ -104,7 +127,7 @@ pub fn kotlin(text: &str) -> Option<Vec<String>> {
     let text = text.trim();
     arrow_parameters(
         text.strip_prefix("suspend").unwrap_or(text).trim_start(),
-        "->",
+        Arrow::Thin,
     )
 }
 
