@@ -6,9 +6,11 @@
 use esa_grammars::{Node, ParsedSource};
 
 use super::validation::PARAMETER;
+use super::{ANONYMOUS_FUNCTION_KINDS, NAMED_FUNCTION_KINDS};
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::traversal::{child_of_kind, children, named_children};
 
+const VARIABLE_DECLARATOR: &str = "variable_declarator";
 const DECLARATION_LIST: &str = "declaration_list";
 const FIELD_DECLARATION: &str = "field_declaration";
 const STATIC: &str = "static";
@@ -27,15 +29,39 @@ pub fn parameters_of(node: Node) -> Vec<Node> {
     }
 }
 
+/// Whether a node is a named function definition: a method, constructor or local function, or a
+/// lambda or anonymous method that initializes a variable or a field.
+///
+/// decision: one written inline, as an argument or a returned value, is no definition and belongs
+/// to the function around it. One bound to a variable is a function of its own, in a field or
+/// in a local.
+/// tradeoff: only a lambda that is the direct initializer of a declarator is bound. One inside
+/// parentheses, a cast, `?:` or `??`, or one that initializes a property or an event, is inline
+/// and part of the function around it.
+/// tradeoff: a bound lambda is an extraction with a name, so logic moved into one no longer
+/// counts toward the complexity of the function around it. A lambda that captures and mutates
+/// outer state is a weaker extraction, and this does not weigh that.
+pub fn is_function_definition(node: Node) -> bool {
+    let kind = node.kind();
+    NAMED_FUNCTION_KINDS.contains(&kind)
+        || (ANONYMOUS_FUNCTION_KINDS.contains(&kind)
+            && node
+                .parent()
+                .is_some_and(|parent| parent.kind() == VARIABLE_DECLARATOR))
+}
+
 /// The role and name of a lambda or anonymous method: bound when it initializes a field of a
 /// type, inline otherwise.
 ///
 /// invariant: one that initializes a local variable is inline, but keeps the variable's name.
 /// C# has no module level, so there is no module binding.
+/// decision: the role says where the binding is visible, for the structure of the type: a field
+/// is part of what the type offers, a local is a detail of its method. `is_function_definition`
+/// is wider on purpose: any lambda bound to a variable is a function of its own.
 pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
     let Some(declarator) = node
         .parent()
-        .filter(|parent| parent.kind() == "variable_declarator")
+        .filter(|parent| parent.kind() == VARIABLE_DECLARATOR)
     else {
         return (CallableRole::InlineAnonymous, None);
     };
