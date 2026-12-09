@@ -47,9 +47,9 @@ fn property_of(lambda: Node) -> Option<Node> {
 /// decision: one written inline, as an argument or a trailing block, is no definition and
 /// belongs to the function around it. One bound to a `val` is a function of its own: at the
 /// top of the file, in a class, or inside a function.
-/// tradeoff: a bound lambda is an extraction with a name, so logic moved into one no longer
-/// counts toward the complexity of the function around it. A lambda that captures and mutates
-/// outer state is a weaker extraction, and this does not weigh that.
+/// tradeoff: a bound lambda or anonymous function is an extraction with a name, so logic moved
+/// into one no longer counts toward the complexity of the function around it. One that captures
+/// and mutates outer state is a weaker extraction, and this does not weigh that.
 pub fn is_function_definition(node: Node) -> bool {
     match node.kind() {
         FUNCTION_DECLARATION => true,

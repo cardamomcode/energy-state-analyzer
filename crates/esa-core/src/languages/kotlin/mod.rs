@@ -257,7 +257,10 @@ fn items_of<'tree>(container: Option<Node<'tree>>, item: &str) -> Vec<Node<'tree
 
 /// Function declarations, lambdas and anonymous functions, each measured over the whole node.
 ///
-/// invariant: a lambda's parameters are the ones it declares; the implicit `it` does not count.
+/// invariant: a lambda's parameters are the ones it declares, in its `lambda_parameters`; the
+/// implicit `it` does not count. An anonymous function's are the `parameter` nodes of its own
+/// `function_value_parameters`, as in a declaration, found as a direct child: a receiver type
+/// (`fun Int.(a: Int)`) sits beside the list, and a function nested in the body is deeper.
 fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
     let (role, binding_name, parameters) = match node.kind() {
         FUNCTION_DECLARATION => (
