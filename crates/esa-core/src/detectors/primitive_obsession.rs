@@ -11,7 +11,7 @@ use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
 use crate::languages::{FunctionHead, LanguageAdapter};
 use crate::text::js_trim;
-use crate::traversal::{children, code_children};
+use crate::traversal::{Step, children, code_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 /// More booleans than the two the blindness message spells out are shown by this suffix.
@@ -230,6 +230,41 @@ fn tested_name(document: &Document, condition: Node) -> String {
     js_trim(&document.parsed.text_of(tested)).to_owned()
 }
 
+/// Whether a parameter node declares `name`: its text before any type annotation or default,
+/// leaving out a `mut` or `&`, is the name. Matched by spelling, like the flag itself.
+fn declares(document: &Document, parameter: Node, name: &str) -> bool {
+    let text = document.parsed.text_of(parameter);
+    let declared = text.split([':', '=']).next().unwrap_or_default();
+    declared
+        .trim()
+        .trim_start_matches(['&', '*'])
+        .trim_start_matches("mut ")
+        .trim()
+        == name
+}
+
+/// The nodes of a body in which `name` still means the enclosing function's parameter: nested
+/// function definitions are entered, except those that declare a parameter of that name.
+fn nodes_seeing<'tree>(document: &Document, body: Node<'tree>, name: &str) -> Vec<Node<'tree>> {
+    let mut nodes = Vec::new();
+    let mut walker = walk(body);
+    while let Some(step) = walker.next() {
+        let Step::Enter(node) = step else { continue };
+        let shadows = node != body
+            && (document.language.is_function_definition)(node)
+            && (document.language.callable_views)(node, document.parsed)
+                .iter()
+                .flat_map(|view| &view.parameters)
+                .any(|parameter| declares(document, *parameter, name));
+        if shadows {
+            walker.skip_children();
+        } else {
+            nodes.push(node);
+        }
+    }
+    nodes
+}
+
 /// A low finding when the signature's only positional boolean is tested directly by a branch in
 /// the body.
 ///
@@ -237,8 +272,10 @@ fn tested_name(document: &Document, condition: Node) -> String {
 /// not reported. Two or more booleans are left to `boolean_blindness`.
 /// tradeoff: the parameter is matched by spelling, so a shadowing local is mistaken for it and a
 /// compound condition such as `verbose and ready` is not followed.
-/// tradeoff: a branch inside a nested function or a bound closure is that function's own, so a
-/// flag that only a captured closure tests is not reported for the outer function.
+/// decision: a branch inside a nested function or a bound closure still counts, unless that
+/// function declares a parameter of the flag's name. The flag is part of the outer function's
+/// signature, and the closure is only where the branch is written; complexity is attributed to
+/// the closure, but the parameter's interface stays the outer function's.
 fn flag_argument(
     document: &Document,
     typed: &[TypedParameterNode],
@@ -250,10 +287,12 @@ fn flag_argument(
     let (Some(flag), None) = (booleans.next(), booleans.next()) else {
         return None;
     };
-    let branches_on_flag = own_nodes(document, body).into_iter().any(|node| {
-        (document.language.branch_condition)(node)
-            .is_some_and(|condition| tested_name(document, condition) == flag.name)
-    });
+    let branches_on_flag = nodes_seeing(document, body, &flag.name)
+        .into_iter()
+        .any(|node| {
+            (document.language.branch_condition)(node)
+                .is_some_and(|condition| tested_name(document, condition) == flag.name)
+        });
     branches_on_flag.then(|| {
         let message = format!(
             "Flag argument: boolean parameter '{}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or {} for the two modes.",
@@ -681,6 +720,45 @@ mod tests {
 
         let untyped = "fn outer() {\n    let keep = |x, index| index > 0;\n    keep(1, 2);\n}\n";
         assert_eq!(count(untyped), 0, "no stated types, no pair");
+    }
+
+    #[test]
+    fn a_flag_tested_only_in_a_bound_closure_is_still_the_outer_functions_flag() {
+        let count =
+            |source: &str| rust_findings(primitive_obsession, source, &Options::default()).len();
+        let captured =
+            "fn f(ready: bool) {\n    let go = || if ready { a() } else { b() };\n    go();\n}\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let nested = "fn f(ready: bool) {\n    let go = move || {\n        let again = || if ready { a() } else { b() };\n        again();\n    };\n    go();\n}\n";
+        assert_eq!(count(nested), 1, "a closure in a closure");
+
+        let shadowed = "fn f(ready: bool) {\n    let go = |ready| if ready { a() } else { b() };\n    go(true);\n}\n";
+        assert_eq!(
+            count(shadowed),
+            0,
+            "the closure's own parameter, not the flag"
+        );
+    }
+
+    #[test]
+    fn a_typescript_flag_tested_only_in_a_bound_arrow_is_the_outer_functions_flag() {
+        let count = |source: &str| {
+            typescript_findings(primitive_obsession, source, &Options::default()).len()
+        };
+        let captured = "function f(ready: boolean) {\n  const go = () => { if (ready) { a(); } else { b(); } };\n  go();\n}\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let shadowed = "function f(ready: boolean) {\n  const go = (ready) => { if (ready) { a(); } };\n  go(true);\n}\n";
+        assert_eq!(count(shadowed), 0, "the arrow's own parameter");
+    }
+
+    #[test]
+    fn a_rust_static_closure_is_a_function_of_its_own() {
+        let count =
+            |source: &str| rust_findings(primitive_obsession, source, &Options::default()).len();
+        let item = "static KEEP: fn(i32, i32) -> bool = |x: i32, index: i32| index > 0;\n";
+        assert_eq!(count(item), 1);
     }
 
     #[test]

@@ -30,6 +30,10 @@ const LET_DECLARATION: &str = "let_declaration";
 /// decision: a closure written inline, as a call argument or a return value, is no definition and
 /// belongs to the function around it. One bound to a name is a function of its own, and is
 /// analyzed as one wherever it is bound, at the module level or inside a function.
+/// tradeoff: the branches of a bound closure are scored for the closure, not for the function
+/// around it, so moving logic into a named closure lowers the outer function's complexity. A
+/// named closure is an extraction with a name, and is read as one. It is a weaker one when it
+/// captures and mutates outer state, which this does not weigh.
 pub fn is_function_definition(node: Node) -> bool {
     match node.kind() {
         FUNCTION_ITEM => true,
