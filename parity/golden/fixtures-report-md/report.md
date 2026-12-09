@@ -78,7 +78,7 @@
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
 | erlang/Primitive.erl | 3 | 0 | 0 | 3 |
 | erlang/magic_number_spellings.erl | 3 | 0 | 0 | 3 |
-| fsharp/AnonymousCallableAnalysis.fs | 121 | 4 | 8 | 53 |
+| fsharp/AnonymousCallableAnalysis.fs | 125 | 4 | 9 | 53 |
 | fsharp/AnonymousCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/CognitiveComplexity.fs | 41 | 2 | 4 | 7 |
 | fsharp/CognitiveRules.fs | 76 | 0 | 19 | 0 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7037** (137 high, 861 medium, 2360 low)
+**Total score: 7041** (137 high, 862 medium, 2360 low)

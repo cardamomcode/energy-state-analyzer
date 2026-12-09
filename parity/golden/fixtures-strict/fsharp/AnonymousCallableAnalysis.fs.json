@@ -1,9 +1,9 @@
 {
   "filePath": "fsharp/AnonymousCallableAnalysis.fs",
-  "score": 367,
+  "score": 375,
   "counts": {
     "low": 53,
-    "medium": 38,
+    "medium": 40,
     "high": 18
   },
   "byType": {
@@ -13,9 +13,18 @@
     "match-opportunity": 2,
     "nesting": 35,
     "oversized-block": 4,
-    "parameters": 9
+    "parameters": 10,
+    "primitive-obsession": 1
   },
   "violations": [
+    {
+      "line": 86,
+      "column": 32,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: int' and 'second: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a single-case union type so the type checker catches it.",
+      "hotspots": []
+    },
     {
       "line": 6,
       "column": 8,
@@ -134,6 +143,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 86,
+      "column": 27,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
       "hotspots": []
     },
     {

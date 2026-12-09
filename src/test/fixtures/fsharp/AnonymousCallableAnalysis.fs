@@ -83,3 +83,5 @@ let flaggedSevereAnonymousParameters =
 let nestedCallableBoundary value =
     let callback = fun item -> if item > 0 then 1 else 0
     callback value
+
+let flaggedBoundSwapRisk = fun (first: int) (second: int) -> first + second

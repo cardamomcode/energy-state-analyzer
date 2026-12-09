@@ -401,8 +401,8 @@ pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
 mod tests {
     use super::*;
     use crate::detectors::test_support::{
-        cpp_findings, csharp_findings, kotlin_findings, python_findings, rust_findings,
-        typescript_findings,
+        cpp_findings, csharp_findings, fsharp_findings, kotlin_findings, python_findings,
+        rust_findings, typescript_findings,
     };
     use crate::options::Options;
 
@@ -1109,6 +1109,109 @@ mod tests {
             )),
             1,
             "typescript"
+        );
+    }
+
+    #[test]
+    fn an_fsharp_function_expression_bound_by_let_is_a_function_of_its_own() {
+        let count =
+            |source: &str| fsharp_findings(primitive_obsession, source, &Options::default()).len();
+        let wrap = |body: &str| format!("module M\n\nlet outer items =\n{body}");
+        let keep = "    let keep = fun (x: int) (index: int) -> index > 0\n";
+        assert_eq!(
+            count(&wrap(&format!("{keep}    keep 1 2\n"))),
+            1,
+            "a local, called"
+        );
+        assert_eq!(
+            count(&wrap(&format!("{keep}    apply items keep\n"))),
+            0,
+            "only passed"
+        );
+        assert_eq!(
+            count(&wrap(&format!(
+                "{keep}    let held = keep\n    apply items keep\n"
+            ))),
+            1,
+            "also stored"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    apply items (fun (x: int) (index: int) -> index > 0)\n"
+            )),
+            0,
+            "inline"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    let keep = fun x index -> index > 0\n    keep 1 2\n"
+            )),
+            0,
+            "untyped parameters"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    let go = fun () -> 1\n    let inner (a: int) (b: int) = a\n    go ()\n"
+            )),
+            1,
+            "no argument list borrows no nested one"
+        );
+        assert_eq!(
+            count("module M\n\nlet keep = fun (x: int) (index: int) -> index > 0\n"),
+            1,
+            "a file-level let"
+        );
+        assert_eq!(
+            count(
+                "module M\n\ntype T() =\n    member this.Keep = fun (x: int) (index: int) -> index > 0\n"
+            ),
+            1,
+            "a member"
+        );
+    }
+
+    #[test]
+    fn an_fsharp_function_expression_is_bound_only_as_the_value_of_a_value_binding() {
+        let count =
+            |source: &str| fsharp_findings(primitive_obsession, source, &Options::default()).len();
+        assert_eq!(
+            count("module M\n\nlet f (a: string) = fun (x: int) (y: int) -> x\n"),
+            0,
+            "a fun returned by a function is inline"
+        );
+        assert_eq!(
+            count(
+                "module M\n\ntype T() =\n    member this.M(a: string) = fun (x: int) (y: int) -> x\n"
+            ),
+            0,
+            "a fun returned by a method is inline"
+        );
+        assert_eq!(
+            count("module M\n\nlet go : int -> int -> int = fun (x: int) (y: int) -> x\n"),
+            1,
+            "an annotated binding"
+        );
+        assert_eq!(
+            count(
+                "module M\n\nlet rec isEven = fun (n: int) (m: int) -> n\nand isOdd = fun (a: int) (b: int) -> a\n"
+            ),
+            2,
+            "every binding of a recursive group, not only the first"
+        );
+    }
+
+    #[test]
+    fn an_fsharp_flag_tested_only_in_a_bound_function_expression_is_the_outer_functions_flag() {
+        let count =
+            |source: &str| fsharp_findings(primitive_obsession, source, &Options::default()).len();
+        let captured = "module M\n\nlet f (ready: bool) =\n    let go = fun () -> if ready then a () else b ()\n    go ()\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let shadowed = "module M\n\nlet f (ready: bool) =\n    let go = fun (ready: bool) -> if ready then a () else b ()\n    go true\n";
+        assert_eq!(
+            count(shadowed),
+            1,
+            "the lambda's own flag is its finding, not the outer one's"
         );
     }
 

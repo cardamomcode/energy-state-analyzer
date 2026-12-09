@@ -441,6 +441,20 @@ mod tests {
     }
 
     #[test]
+    fn an_fsharp_function_expression_bound_by_let_is_scored_apart_from_the_function_around_it() {
+        let bound = "module M\n\nlet f (a: bool) (b: bool) =\n    let go = fun () -> (if a then x () else ()); (if b then y () else ())\n    go ()\n";
+        let scores = fsharp_findings(cyclomatic, bound, &every_callable())
+            .iter()
+            .map(Reported::number)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            scores,
+            [1, 3],
+            "the function expression holds its own branches"
+        );
+    }
+
+    #[test]
     fn a_cpp_lambda_bound_to_a_variable_is_scored_apart_from_the_function_around_it() {
         let bound = "void f(bool a, bool b) {\n    auto go = [&] { if (a) x(); if (b) y(); };\n    go();\n}\n";
         let scores = cpp_findings(cyclomatic, bound, &every_callable())
