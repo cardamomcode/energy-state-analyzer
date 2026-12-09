@@ -1171,6 +1171,36 @@ mod tests {
     }
 
     #[test]
+    fn an_fsharp_function_expression_is_bound_only_as_the_value_of_a_value_binding() {
+        let count =
+            |source: &str| fsharp_findings(primitive_obsession, source, &Options::default()).len();
+        assert_eq!(
+            count("module M\n\nlet f (a: string) = fun (x: int) (y: int) -> x\n"),
+            0,
+            "a fun returned by a function is inline"
+        );
+        assert_eq!(
+            count(
+                "module M\n\ntype T() =\n    member this.M(a: string) = fun (x: int) (y: int) -> x\n"
+            ),
+            0,
+            "a fun returned by a method is inline"
+        );
+        assert_eq!(
+            count("module M\n\nlet go : int -> int -> int = fun (x: int) (y: int) -> x\n"),
+            1,
+            "an annotated binding"
+        );
+        assert_eq!(
+            count(
+                "module M\n\nlet rec isEven = fun (n: int) (m: int) -> n\nand isOdd = fun (a: int) (b: int) -> a\n"
+            ),
+            2,
+            "every binding of a recursive group, not only the first"
+        );
+    }
+
+    #[test]
     fn an_fsharp_flag_tested_only_in_a_bound_function_expression_is_the_outer_functions_flag() {
         let count =
             |source: &str| fsharp_findings(primitive_obsession, source, &Options::default()).len();

@@ -14,6 +14,7 @@ use crate::traversal::{
 pub const FUNCTION_DEFINITION: &str = "function_or_value_defn";
 pub const FUNCTION_EXPRESSION: &str = "fun_expression";
 const METHOD_OR_PROPERTY: &str = "method_or_prop_defn";
+const VALUE_HEAD: &str = "value_declaration_left";
 pub const ARGUMENT_PATTERNS: &str = "argument_patterns";
 /// The head of a function definition: its name and its parameters.
 const FUNCTION_HEAD: &str = "function_declaration_left";
@@ -54,13 +55,37 @@ fn is_named_function(node: Node) -> bool {
     node.kind() == FUNCTION_DEFINITION && children(node).iter().any(is_function_head)
 }
 
-/// Whether a function expression is the whole value of a binding: of a `let`, wherever it stands,
-/// or of a member.
+/// The head of the value binding that a function expression is the value of, when it is one:
+/// the `value_declaration_left` before the `=` that stands right before the expression.
+///
+/// invariant: this reads the position, not the `body` field, which names only the first of
+/// `let rec a = … and b = …` and is absent from an annotated binding's other forms. A definition
+/// with a function head (`let f x = fun y -> …`) has no value head, so a `fun` it returns is
+/// inline and part of that function.
+fn value_head_of<'tree>(owner: Node<'tree>, node: Node<'tree>) -> Option<Node<'tree>> {
+    let siblings = children(owner);
+    let at = siblings.iter().position(|child| *child == node)?;
+    let before = siblings.get(at.checked_sub(1)?)?;
+    if before.kind() != EQUALS {
+        return None;
+    }
+    siblings[..at]
+        .iter()
+        .rev()
+        .find(|child| child.kind() == VALUE_HEAD || is_function_head(child))
+        .filter(|head| head.kind() == VALUE_HEAD)
+        .copied()
+}
+
+/// Whether a function expression is the whole value of a binding: of a `let` with a value head,
+/// wherever it stands, or of a member that takes no arguments of its own.
 fn is_bound_function_expression(node: Node) -> bool {
     node.kind() == FUNCTION_EXPRESSION
         && node.parent().is_some_and(|owner| match owner.kind() {
-            FUNCTION_DEFINITION => owner.child_by_field_name("body") == Some(node),
-            METHOD_OR_PROPERTY => is_last_named_child(owner, node),
+            FUNCTION_DEFINITION => value_head_of(owner, node).is_some(),
+            METHOD_OR_PROPERTY => {
+                owner.child_by_field_name("args").is_none() && is_last_named_child(owner, node)
+            }
             _ => false,
         })
 }
@@ -86,6 +111,12 @@ fn body_after<'tree>(siblings: &[Node<'tree>], index: usize) -> Option<Node<'tre
     after.get(equals + 1).copied()
 }
 
+/// The body of a function expression: what follows its `->`, the last named child. The parameter
+/// patterns are not part of it.
+fn expression_body(node: Node) -> Node {
+    named_children(node).last().copied().unwrap_or(node)
+}
+
 /// One logical function per head of a definition.
 ///
 /// decision: `let rec f … and g …` parses as one definition with several heads, each with its
@@ -99,7 +130,7 @@ pub fn function_heads(definition: Node) -> Vec<FunctionHead> {
         return vec![FunctionHead {
             parameters_root: definition,
             parameters: child_of_kind(definition, ARGUMENT_PATTERNS),
-            body: definition,
+            body: expression_body(definition),
         }];
     }
     let siblings = children(definition);
@@ -149,9 +180,9 @@ fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option
             binding_name_in(owner, parsed),
         ),
         FUNCTION_DEFINITION => {
-            let name = child_of_kind(owner, "value_declaration_left")
-                .and_then(|head| binding_name_in(head, parsed));
-            let is_whole_value = owner.child_by_field_name("body") == Some(node);
+            let head = value_head_of(owner, node);
+            let name = head.and_then(|head| binding_name_in(head, parsed));
+            let is_whole_value = head.is_some();
             // A definition sits in a declaration expression, which sits in the file.
             let at_file_level = owner
                 .parent()
@@ -193,7 +224,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
     let (role, binding_name) = anonymous_binding(node, parsed);
     vec![CallableView {
         anchor: node,
-        body: named_children(node).last().copied().unwrap_or(node),
+        body: expression_body(node),
         return_type_root: node,
         role,
         binding_name,
