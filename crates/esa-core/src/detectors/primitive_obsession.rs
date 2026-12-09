@@ -227,6 +227,35 @@ fn flag_argument(
     })
 }
 
+/// Whether a function is defined inside another function and handed to a call by name there, so
+/// the callee fixes its parameter order.
+///
+/// decision: such a callback is exempt from the swap-risk check only. Its caller is the library or
+/// framework that invokes it, with an order the callback type dictates, so a swap cannot happen
+/// and a wrapper type cannot be applied. Its other findings stay.
+/// decision: this is read from syntax alone. A nested function is a callback when its name is a
+/// positional argument of a call anywhere in the enclosing function; a function that is only
+/// stored or returned is not, since a caller of it can still swap its arguments.
+fn is_callback(document: &Document, head: &FunctionHead) -> bool {
+    let language = document.language;
+    let definition = head.parameters_root;
+    let Some(name) = (language.callable_views)(definition, document.parsed)
+        .into_iter()
+        .find_map(|view| view.binding_name)
+    else {
+        return false;
+    };
+    let mut ancestors = std::iter::successors(definition.parent(), |node| node.parent());
+    let Some(enclosing) = ancestors.find(|node| (language.is_function_definition)(*node)) else {
+        return false;
+    };
+    own_nodes(document, enclosing).into_iter().any(|node| {
+        language.variable_reference_kinds.contains(&node.kind())
+            && (language.is_positional_call_argument)(node)
+            && document.parsed.text_of(node) == name
+    })
+}
+
 /// The findings of one function head: swap risks, boolean blindness, a flag argument, then
 /// stringly-typed control flow.
 fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
@@ -234,7 +263,12 @@ fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
         .parameters
         .map(|parameters| typed_parameters(document, parameters))
         .unwrap_or_default();
-    swap_risks(document, &typed)
+    let swaps = if is_callback(document, head) {
+        Vec::new()
+    } else {
+        swap_risks(document, &typed)
+    };
+    swaps
         .into_iter()
         .chain(boolean_blindness(document, &typed))
         .chain(flag_argument(document, &typed, head.body))
@@ -457,6 +491,29 @@ mod tests {
             found[0].message,
             "Stringly-typed control flow: 'kind' is compared against 5 distinct string literals (a, b, c, d, …). Consider an Enum or Literal type to catch typos and get exhaustiveness checking."
         );
+    }
+
+    #[test]
+    fn a_nested_function_passed_to_a_call_by_name_is_no_swap_risk() {
+        let callback = "def outer(items):\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    return apply(items, keep)\n";
+        assert!(reported(callback).is_empty());
+
+        let stored = "def outer():\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    return keep\n";
+        assert_eq!(
+            reported(stored).len(),
+            1,
+            "returning it is not handing it to a callee"
+        );
+
+        let top_level = "def keep(x: int, index: int) -> bool:\n    return index > 0\n\n\ndef outer(items):\n    return apply(items, keep)\n";
+        assert_eq!(
+            reported(top_level).len(),
+            1,
+            "a public function has callers of its own"
+        );
+
+        let flag = "def outer(items):\n    def keep(a: bool, b: bool) -> bool:\n        return a\n    return apply(items, keep)\n";
+        assert_eq!(reported(flag).len(), 1, "the other findings stay");
     }
 
     #[test]
