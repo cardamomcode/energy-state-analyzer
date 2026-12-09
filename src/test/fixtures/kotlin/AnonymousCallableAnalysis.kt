@@ -79,3 +79,5 @@ fun nestedCallableBoundary(value: Int): Int {
     val callback = { item: Int -> if (item > 0) 1 else 0 }
     return callback(value)
 }
+
+val flaggedBoundAnonymousFunction = fun(first: Int, second: Int): Int = first + second

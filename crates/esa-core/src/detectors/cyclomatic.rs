@@ -455,6 +455,20 @@ mod tests {
     }
 
     #[test]
+    fn a_kotlin_anonymous_function_bound_to_a_val_is_scored_apart_from_the_function_around_it() {
+        let bound = "fun f(a: Boolean, b: Boolean) {\n    val go = fun() { if (a) x(); if (b) y() }\n    go()\n}\n";
+        let scores = kotlin_findings(cyclomatic, bound, &every_callable())
+            .iter()
+            .map(Reported::number)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            scores,
+            [1, 3],
+            "the anonymous function holds its own branches"
+        );
+    }
+
+    #[test]
     fn a_cpp_lambda_bound_to_a_variable_is_scored_apart_from_the_function_around_it() {
         let bound = "void f(bool a, bool b) {\n    auto go = [&] { if (a) x(); if (b) y(); };\n    go();\n}\n";
         let scores = cpp_findings(cyclomatic, bound, &every_callable())

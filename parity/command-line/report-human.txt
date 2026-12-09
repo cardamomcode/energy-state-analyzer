@@ -192,7 +192,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## kotlin/AnonymousCallableAnalysis.kt — High (score 7.4)
 
-- **Primitive obsession**: 13 findings (13 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
@@ -1177,4 +1177,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3359 total findings** (137 high, 862 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3360 total findings** (137 high, 863 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.

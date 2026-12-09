@@ -39,6 +39,7 @@ const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
 };
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const LAMBDA_LITERAL: &str = "lambda_literal";
+const ANONYMOUS_FUNCTION: &str = "anonymous_function";
 const LAMBDA_PARAMETERS: &str = "lambda_parameters";
 const FUNCTION_VALUE_PARAMETERS: &str = "function_value_parameters";
 const IF_EXPRESSION: &str = "if_expression";
@@ -254,9 +255,12 @@ fn items_of<'tree>(container: Option<Node<'tree>>, item: &str) -> Vec<Node<'tree
         .collect()
 }
 
-/// Function declarations and lambdas, each measured over the whole node.
+/// Function declarations, lambdas and anonymous functions, each measured over the whole node.
 ///
-/// invariant: a lambda's parameters are the ones it declares; the implicit `it` does not count.
+/// invariant: a lambda's parameters are the ones it declares, in its `lambda_parameters`; the
+/// implicit `it` does not count. An anonymous function's are the `parameter` nodes of its own
+/// `function_value_parameters`, as in a declaration, found as a direct child: a receiver type
+/// (`fun Int.(a: Int)`) sits beside the list, and a function nested in the body is deeper.
 fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
     let (role, binding_name, parameters) = match node.kind() {
         FUNCTION_DECLARATION => (
@@ -271,6 +275,12 @@ fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Callab
                 first_of_kind(node, LAMBDA_PARAMETERS),
                 "variable_declaration",
             );
+            (role, name, parameters)
+        }
+        // An anonymous function declares its parameters like a function declaration does.
+        ANONYMOUS_FUNCTION => {
+            let (role, name) = anonymous_binding(node, parsed);
+            let parameters = items_of(first_of_kind(node, FUNCTION_VALUE_PARAMETERS), PARAMETER);
             (role, name, parameters)
         }
         _ => return Vec::new(),
