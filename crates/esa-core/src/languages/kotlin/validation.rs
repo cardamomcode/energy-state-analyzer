@@ -66,12 +66,24 @@ fn has_narrowing_contract(function: Node, _condition: Option<Node>, parsed: &Par
         .is_some_and(|block| named_children(block).iter().any(is_contract_call))
 }
 
+/// Whether a node is a parameter of a function or of a lambda. A `variable_declaration` is one
+/// only in a lambda's parameter list: elsewhere it is a property or a destructured name.
+fn is_declared_parameter(node: Node) -> bool {
+    match node.kind() {
+        PARAMETER => true,
+        LAMBDA_PARAMETER => node
+            .parent()
+            .is_some_and(|list| list.kind() == "lambda_parameters"),
+        _ => false,
+    }
+}
+
 /// The name and type of a parameter that has both an identifier and a type among its children.
 ///
 /// decision: a nullable type counts as well as a plain one, and the text keeps its generic
 /// arguments and its `?`, so `String?` agrees with `String?` and never with `String`.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
-    if !matches!(node.kind(), PARAMETER | LAMBDA_PARAMETER) {
+    if !is_declared_parameter(node) {
         return None;
     }
     let parts = children(node);
@@ -129,6 +141,23 @@ mod tests {
         }
 
         assert_eq!(found, ["a: String", "b: List<Int>?", "c: Int"]);
+
+        let lambda = parse(
+            "val f = { a: Int, b: String -> a }\nval g: Int = 1\nfun h() { val (x, y) = pair }\n",
+        );
+        let mut in_lambda = Vec::new();
+        for step in walk(lambda.tree().root_node()) {
+            if let Step::Enter(node) = step
+                && let Some(parameter) = typed_parameter(node, &lambda)
+            {
+                in_lambda.push(format!("{}: {}", parameter.name, parameter.type_name));
+            }
+        }
+        assert_eq!(
+            in_lambda,
+            ["a: Int", "b: String"],
+            "a lambda's parameters, not a property or a destructured name"
+        );
 
         let callback = parse("fun f(p: (Int, Int) -> Boolean) {}\n");
         let function_type = walk(callback.tree().root_node())

@@ -9,6 +9,7 @@ use esa_grammars::Node;
 use super::callables::{function_heads, own_nodes};
 use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
+use crate::languages::structure::CallableRole;
 use crate::languages::{FunctionHead, LanguageAdapter};
 use crate::text::js_trim;
 use crate::traversal::{Step, children, code_children, walk};
@@ -314,10 +315,10 @@ fn flag_argument(
 /// invariant: the exemption needs every reference to the name in the enclosing function to be a
 /// positional call argument, and at least one. A direct call, a return, an assignment or any
 /// other use gives the function a call site or an escape of its own, and a caller of it can swap
-/// its arguments. The binding that declares the name is not a reference: it is the part of the
-/// definition's parent that comes before the definition, such as a `let` pattern or a property's
-/// variable. A statement before a nested `def` in the same block is taken for it too, which only
-/// matters for a use before the definition.
+/// its arguments. The binding that declares the name is not a reference: for a lambda or closure
+/// it is the part of the definition's parent that comes before the definition, such as a `let`
+/// pattern or a property's variable. A declared function names itself inside the definition, so
+/// nothing before it in its block is skipped.
 /// decision: this is read from syntax alone, at no cost of resolving callees.
 /// tradeoff: a callee that merely stores the function, such as `callbacks.append(keep)`, still
 /// exempts it, and a later call through the store is missed. References are matched by spelling
@@ -326,9 +327,9 @@ fn flag_argument(
 fn is_callback(document: &Document, head: &FunctionHead) -> bool {
     let language = document.language;
     let definition = head.parameters_root;
-    let Some(name) = (language.callable_views)(definition, document.parsed)
+    let Some((name, role)) = (language.callable_views)(definition, document.parsed)
         .into_iter()
-        .find_map(|view| view.binding_name)
+        .find_map(|view| view.binding_name.map(|name| (name, view.role)))
     else {
         return false;
     };
@@ -337,7 +338,8 @@ fn is_callback(document: &Document, head: &FunctionHead) -> bool {
         return false;
     };
     let is_declaring_binding = |node: Node| {
-        node.end_byte() <= definition.start_byte()
+        role != CallableRole::NamedDefinition
+            && node.end_byte() <= definition.start_byte()
             && definition
                 .parent()
                 .is_some_and(|binding| binding.start_byte() <= node.start_byte())
@@ -651,6 +653,13 @@ mod tests {
             reported(escaped).len(),
             1,
             "a function that is also returned has callers"
+        );
+
+        let escaped_first = "def outer(items):\n    held = keep\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    return apply(items, keep)\n";
+        assert_eq!(
+            reported(escaped_first).len(),
+            1,
+            "a use before the definition is a reference too"
         );
 
         let unused = "def outer():\n    def keep(x: int, index: int) -> bool:\n        return index > 0\n    return 1\n";
