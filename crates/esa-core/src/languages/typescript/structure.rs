@@ -15,6 +15,7 @@ use crate::languages::structure::{
 use crate::traversal::{child_of_kind, children, has_token, named_children};
 
 const PUBLIC_FIELD_DEFINITION: &str = "public_field_definition";
+const VARIABLE_DECLARATOR: &str = "variable_declarator";
 const TYPE_IDENTIFIER: &str = "type_identifier";
 const EXPORT_CLAUSE: &str = "export_clause";
 const IMPORT_CLAUSE: &str = "import_clause";
@@ -35,7 +36,7 @@ pub fn is_function_definition(node: Node) -> bool {
     match node.kind() {
         FUNCTION_DECLARATION | METHOD_DEFINITION => true,
         ARROW_FUNCTION | FUNCTION_EXPRESSION => node.parent().is_some_and(|declarator| {
-            declarator.kind() == "variable_declarator" && is_value_of(declarator, node)
+            declarator.kind() == VARIABLE_DECLARATOR && is_value_of(declarator, node)
         }),
         _ => false,
     }
@@ -67,7 +68,7 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
             name_of(field, parsed),
         ),
         Some(declarator)
-            if declarator.kind() == "variable_declarator" && is_value_of(declarator, node) =>
+            if declarator.kind() == VARIABLE_DECLARATOR && is_value_of(declarator, node) =>
         {
             let at_module_level = declarator
                 .parent()
