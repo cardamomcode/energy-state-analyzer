@@ -627,6 +627,39 @@ mod tests {
     }
 
     #[test]
+    fn a_typescript_arrow_bound_to_a_variable_is_a_function_of_its_own() {
+        let count = |source: &str| {
+            typescript_findings(primitive_obsession, source, &Options::default()).len()
+        };
+        let arrow = "const keep = (x: number, index: number) => index > 0;\n";
+        assert_eq!(count(arrow), 1, "a module-level const arrow");
+
+        let nested = "function outer(items: number[]) {\n  const keep = (x: number, index: number) => index > 0;\n  return keep(1, 2);\n}\n";
+        assert_eq!(count(nested), 1, "a const arrow in a function, called");
+
+        let callback = "function outer(items: number[]) {\n  const keep = (x: number, index: number) => index > 0;\n  return apply(items, keep);\n}\n";
+        assert_eq!(count(callback), 0, "a const arrow only passed to a call");
+
+        let expression =
+            "const keep = function (x: number, index: number) { return index > 0; };\n";
+        assert_eq!(
+            count(expression),
+            1,
+            "a function expression is bound the same way"
+        );
+
+        let inline = "apply(items, (x: number, index: number) => index > 0);\n";
+        assert_eq!(count(inline), 0, "an unbound arrow is inline");
+
+        let bare = "const f = x => [1].map((a: number, b: number) => a + b);\n";
+        assert_eq!(
+            count(bare),
+            0,
+            "a bare parameter does not borrow a nested list"
+        );
+    }
+
+    #[test]
     fn a_nested_function_is_read_once_and_not_as_part_of_its_outer_function() {
         let comparisons = "def outer():\n    def inner(kind):\n        if kind == \"a\" or kind == \"b\" or kind == \"c\":\n            pass\n    return inner\n";
         assert_eq!(

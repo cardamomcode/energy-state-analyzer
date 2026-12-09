@@ -5,7 +5,10 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::{COMMENT, EXPORT_STATEMENT, IDENTIFIER, IMPORT_STATEMENT, PROGRAM};
+use super::{
+    ARROW_FUNCTION, COMMENT, EXPORT_STATEMENT, FUNCTION_DECLARATION, FUNCTION_EXPRESSION,
+    IDENTIFIER, IMPORT_STATEMENT, METHOD_DEFINITION, PROGRAM,
+};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
@@ -24,6 +27,18 @@ fn is_value_of(owner: Node, node: Node) -> bool {
     owner
         .child_by_field_name("value")
         .is_some_and(|value| value.id() == node.id())
+}
+
+/// Whether a node is a named function definition: a declaration, a method, or an arrow or
+/// function expression that is the value of a variable declarator.
+pub fn is_function_definition(node: Node) -> bool {
+    match node.kind() {
+        FUNCTION_DECLARATION | METHOD_DEFINITION => true,
+        ARROW_FUNCTION | FUNCTION_EXPRESSION => node.parent().is_some_and(|declarator| {
+            declarator.kind() == "variable_declarator" && is_value_of(declarator, node)
+        }),
+        _ => false,
+    }
 }
 
 fn name_of(owner: Node, parsed: &ParsedSource) -> Option<String> {

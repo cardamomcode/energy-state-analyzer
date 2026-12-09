@@ -1,6 +1,6 @@
 # Energy State Report
 
-**286 files scanned** — 68 with no findings, 218 with findings
+**286 files scanned** — 67 with no findings, 219 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -245,8 +245,8 @@
 | rust/primitive_obsession.rs | 16 | 0 | 4 | 0 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
 | tsx/magicNumbers.tsx | 4 | 0 | 0 | 4 |
-| typescript/anonymousCallableAnalysis.ts | 134 | 5 | 10 | 49 |
-| typescript/anonymousCallables.ts | 0 | 0 | 0 | 0 |
+| typescript/anonymousCallableAnalysis.ts | 214 | 5 | 30 | 49 |
+| typescript/anonymousCallables.ts | 4 | 0 | 1 | 0 |
 | typescript/anonymousMagicNumbers.ts | 4 | 0 | 0 | 4 |
 | typescript/cognitiveComplexity.ts | 53 | 2 | 7 | 7 |
 | typescript/cognitiveRules.ts | 112 | 0 | 28 | 0 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 6745** (137 high, 788 medium, 2360 low)
+**Total score: 6829** (137 high, 809 medium, 2360 low)
