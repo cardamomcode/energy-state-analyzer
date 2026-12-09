@@ -1074,7 +1074,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## rust/cognitive_rules.rs — Low (score 2.0)
 
-- **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 2 findings (2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## rust/constants.rs — Low (score 2.0)
 
@@ -1162,4 +1162,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3310 total findings** (137 high, 814 medium, 2359 low) — breadth of issues across the scan, independent of peak severity.
+**3311 total findings** (137 high, 814 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
