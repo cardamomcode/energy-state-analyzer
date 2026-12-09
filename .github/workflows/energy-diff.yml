@@ -25,12 +25,9 @@ jobs:
 
       - name: Prepare energy state diff artifact
         if: always()
-        env:
-          PR_NUMBER: ${{ github.event.number }}
         run: |
           artifact_dir="$RUNNER_TEMP/energy-state-diff"
           mkdir -p "$artifact_dir"
-          printf '%s\n' "$PR_NUMBER" > "$artifact_dir/pr-number"
           if [ -f energy-diff.md ]; then
             cp energy-diff.md "$artifact_dir/energy-diff.md"
           else
