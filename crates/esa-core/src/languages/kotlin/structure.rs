@@ -69,6 +69,10 @@ pub fn parameter_list(node: Node) -> Option<Node> {
 ///
 /// invariant: a lambda that is the value of a property declared anywhere else is inline, but
 /// keeps the property's name.
+/// decision: the role says where the binding is visible, for the module's structure: a file or
+/// a class member is part of what the file offers, a local one is a detail of its function.
+/// `is_function_definition` is wider on purpose: any lambda bound to a property is a function
+/// of its own, local or not, for the detectors that analyze a function by itself.
 pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
     let Some(property) = property_of(node) else {
         return (CallableRole::InlineAnonymous, None);
@@ -275,6 +279,20 @@ mod tests {
             binding("fun o() {\n    run({ 1 })\n}\n"),
             (CallableRole::InlineAnonymous, None)
         );
+    }
+
+    #[test]
+    fn a_lambda_is_a_definition_when_bound_even_where_its_role_is_inline() {
+        let definition = |source: &str| {
+            let parsed = parse(source);
+            is_function_definition(first(&parsed, LAMBDA_LITERAL))
+        };
+        assert!(definition("val f = { 1 }\n"), "a file-level val");
+        assert!(
+            definition("fun o() {\n    val f = { 1 }\n}\n"),
+            "a local val"
+        );
+        assert!(!definition("fun o() {\n    run({ 1 })\n}\n"), "an argument");
     }
 
     #[test]

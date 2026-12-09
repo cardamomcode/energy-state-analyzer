@@ -808,6 +808,21 @@ mod tests {
     }
 
     #[test]
+    fn a_kotlin_function_with_modifiers_keeps_its_own_parameter_list() {
+        let count =
+            |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
+        let modified = "private inline fun keep(x: Int, index: Int): Boolean = index > 0\n";
+        assert_eq!(count(modified), 1, "modifiers do not hide the parameters");
+
+        let anonymous = "val keep = fun(x: Int, index: Int): Boolean = index > 0\n";
+        assert_eq!(
+            count(anonymous),
+            0,
+            "an anonymous function is no definition"
+        );
+    }
+
+    #[test]
     fn a_kotlin_flag_tested_only_in_a_bound_lambda_is_the_outer_functions_flag() {
         let count =
             |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
