@@ -5,7 +5,10 @@
 
 use esa_grammars::{Node, ParsedSource};
 
-use super::{FUNCTION_DECLARATION, FUNCTION_VALUE_PARAMETERS, LAMBDA_LITERAL, LAMBDA_PARAMETERS};
+use super::{
+    ANONYMOUS_FUNCTION, FUNCTION_DECLARATION, FUNCTION_VALUE_PARAMETERS, LAMBDA_LITERAL,
+    LAMBDA_PARAMETERS,
+};
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
 };
@@ -26,7 +29,8 @@ fn property_name(property: Node, parsed: &ParsedSource) -> Option<String> {
         .map(|name| parsed.text_of(name))
 }
 
-/// The property a lambda is the value of: the lambda is the last named child of the declaration.
+/// The property a lambda or anonymous function is the value of: it is the last named child of the
+/// declaration.
 fn property_of(lambda: Node) -> Option<Node> {
     lambda.parent().filter(|property| {
         property.kind() == PROPERTY_DECLARATION
@@ -36,10 +40,11 @@ fn property_of(lambda: Node) -> Option<Node> {
     })
 }
 
-/// Whether a node is a named function definition: a function declaration, or a lambda that is
-/// the value of a property, wherever the property is declared.
+/// Whether a node is a named function definition: a function declaration, or a lambda or an
+/// anonymous function (`fun(x: Int) = …`) that is the value of a property, wherever the property
+/// is declared.
 ///
-/// decision: a lambda written inline, as an argument or a trailing block, is no definition and
+/// decision: one written inline, as an argument or a trailing block, is no definition and
 /// belongs to the function around it. One bound to a `val` is a function of its own: at the
 /// top of the file, in a class, or inside a function.
 /// tradeoff: a bound lambda is an extraction with a name, so logic moved into one no longer
@@ -48,7 +53,7 @@ fn property_of(lambda: Node) -> Option<Node> {
 pub fn is_function_definition(node: Node) -> bool {
     match node.kind() {
         FUNCTION_DECLARATION => true,
-        LAMBDA_LITERAL => property_of(node).is_some(),
+        LAMBDA_LITERAL | ANONYMOUS_FUNCTION => property_of(node).is_some(),
         _ => false,
     }
 }
@@ -293,6 +298,30 @@ mod tests {
             "a local val"
         );
         assert!(!definition("fun o() {\n    run({ 1 })\n}\n"), "an argument");
+    }
+
+    #[test]
+    fn an_anonymous_function_is_a_definition_when_bound_and_inline_as_an_argument() {
+        let definition = |source: &str| {
+            let parsed = parse(source);
+            is_function_definition(first(&parsed, ANONYMOUS_FUNCTION))
+        };
+        assert!(definition("val f = fun(a: Int) = a\n"), "a file-level val");
+        assert!(
+            definition("fun o() {\n    val f = fun(a: Int) = a\n}\n"),
+            "a local val"
+        );
+        assert!(
+            !definition("fun o() {\n    run(fun(a: Int) = a)\n}\n"),
+            "an argument"
+        );
+
+        let parsed = parse("fun o() {\n    val f = fun(a: Int) = a\n}\n");
+        assert_eq!(
+            anonymous_binding(first(&parsed, ANONYMOUS_FUNCTION), &parsed),
+            (CallableRole::InlineAnonymous, Some("f".to_owned())),
+            "a local one is inline by role and keeps its name"
+        );
     }
 
     #[test]

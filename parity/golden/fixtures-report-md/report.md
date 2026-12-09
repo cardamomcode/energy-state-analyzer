@@ -109,7 +109,7 @@
 | fsharp/coherence/NestedModules.fs | 20 | 0 | 0 | 20 |
 | fsharp/coherence/SiblingImports.fs | 4 | 0 | 1 | 0 |
 | fsharp/coherence/TypeCohesive.fs | 0 | 0 | 0 | 0 |
-| kotlin/AnonymousCallableAnalysis.kt | 190 | 5 | 24 | 49 |
+| kotlin/AnonymousCallableAnalysis.kt | 194 | 5 | 25 | 49 |
 | kotlin/AnonymousCallables.kt | 4 | 0 | 1 | 0 |
 | kotlin/BlockCommentArgument.kt | 1 | 0 | 0 | 1 |
 | kotlin/CognitiveComplexity.kt | 53 | 2 | 7 | 7 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7041** (137 high, 862 medium, 2360 low)
+**Total score: 7045** (137 high, 863 medium, 2360 low)

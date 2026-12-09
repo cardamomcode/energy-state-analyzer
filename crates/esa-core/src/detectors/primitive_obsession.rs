@@ -819,12 +819,62 @@ mod tests {
             |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
         let modified = "private inline fun keep(x: Int, index: Int): Boolean = index > 0\n";
         assert_eq!(count(modified), 1, "modifiers do not hide the parameters");
+    }
 
-        let anonymous = "val keep = fun(x: Int, index: Int): Boolean = index > 0\n";
+    #[test]
+    fn a_kotlin_anonymous_function_bound_to_a_val_is_a_function_of_its_own() {
+        let count =
+            |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
+        let keep = "    val keep = fun(x: Int, index: Int): Boolean = index > 0\n";
+        let wrap = |rest: &str| format!("fun outer(items: List<Int>) {{\n{keep}{rest}}}\n");
+        assert_eq!(count(&wrap("    keep(1, 2)\n")), 1, "a local, called");
+        assert_eq!(count(&wrap("    apply(items, keep)\n")), 0, "only passed");
         assert_eq!(
-            count(anonymous),
-            0,
-            "an anonymous function is no definition"
+            count(&wrap("    apply(items, keep)\n    val held = keep\n")),
+            1,
+            "also stored"
+        );
+
+        let block = "fun outer() {\n    val keep = fun(x: Int, index: Int): Boolean { return index > 0 }\n    keep(1, 2)\n}\n";
+        assert_eq!(count(block), 1, "a block body");
+
+        let annotated = "fun outer() {\n    val keep: (Int, Int) -> Boolean = fun(x: Int, index: Int) = index > 0\n    keep(1, 2)\n}\n";
+        assert_eq!(count(annotated), 1, "an annotated val");
+
+        let inline = "fun outer(items: List<Int>) {\n    apply(items, fun(x: Int, index: Int) = index > 0)\n}\n";
+        assert_eq!(count(inline), 0, "an unbound anonymous function is inline");
+
+        let untyped =
+            "fun outer() {\n    val keep = fun(x, index) = index > 0\n    keep(1, 2)\n}\n";
+        assert_eq!(count(untyped), 0, "no stated types, no pair");
+
+        let none = "fun outer() {\n    val go = fun() = 1\n    fun inner(a: Int, b: Int) {}\n    inner(1, 2)\n    go()\n}\n";
+        assert_eq!(count(none), 1, "no parameters borrows no nested list");
+
+        assert_eq!(
+            count("val keep = fun(x: Int, index: Int) = index > 0\n"),
+            1,
+            "a file-level val"
+        );
+        assert_eq!(
+            count("class C {\n    val keep = fun(x: Int, index: Int) = index > 0\n}\n"),
+            1,
+            "a class member"
+        );
+    }
+
+    #[test]
+    fn a_kotlin_flag_tested_only_in_a_bound_anonymous_function_is_the_outer_functions_flag() {
+        let count =
+            |source: &str| kotlin_findings(primitive_obsession, source, &Options::default()).len();
+        let captured = "fun f(ready: Boolean) {\n    val go = fun() { if (ready) a() else b() }\n    go()\n}\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let shadowed = "fun f(ready: Boolean) {\n    val go = fun(ready: Boolean) { if (ready) a() else b() }\n    go(true)\n}\n";
+        assert_eq!(
+            count(shadowed),
+            1,
+            "the function's own flag, not the outer one's"
         );
     }
 
