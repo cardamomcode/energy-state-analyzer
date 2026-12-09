@@ -9,7 +9,7 @@ use esa_grammars::Node;
 use super::callables::{function_heads, own_nodes};
 use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
-use crate::languages::FunctionHead;
+use crate::languages::{FunctionHead, LanguageAdapter};
 use crate::text::js_trim;
 use crate::traversal::{children, code_children};
 use crate::violation::{Rule, Severity, Violation};
@@ -78,6 +78,15 @@ fn typed_parameters<'tree>(
     typed
 }
 
+/// Whether a stated type is a primitive that a caller can swap with another of its kind.
+///
+/// invariant: the type behind a borrow is what is looked up, and a boolean is not swappable: it
+/// is left to `boolean_blindness`.
+fn is_swappable_type(language: &LanguageAdapter, stated: &str) -> bool {
+    let value = (language.value_type)(stated);
+    language.primitive_type_names.contains(&value) && !language.boolean_type_names.contains(&value)
+}
+
 /// A medium finding for each pair of adjacent parameters with the same non-boolean primitive
 /// type, at the first of the pair.
 ///
@@ -101,10 +110,7 @@ fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violatio
         .filter_map(|pair| {
             let (first, second) = (pair[0], pair[1]);
             let swappable = first.type_name == second.type_name
-                && language
-                    .primitive_type_names
-                    .contains(&(language.value_type)(&first.type_name))
-                && !first.is_boolean
+                && is_swappable_type(language, &first.type_name)
                 && !(first.keyword_only && second.keyword_only);
             swappable.then(|| {
                 let message = format!(
@@ -134,15 +140,9 @@ fn callback_swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec
         .filter(|parameter| !parameter.is_receiver)
         .filter_map(|parameter| {
             let types = (language.callback_parameter_types)(&parameter.type_name)?;
-            let pair = types.windows(2).find(|pair| {
-                pair[0] == pair[1]
-                    && language
-                        .primitive_type_names
-                        .contains(&(language.value_type)(&pair[0]))
-                    && !language
-                        .boolean_type_names
-                        .contains(&(language.value_type)(&pair[0]))
-            })?;
+            let pair = types
+                .windows(2)
+                .find(|pair| pair[0] == pair[1] && is_swappable_type(language, &pair[0]))?;
             let message = format!(
                 "Primitive obsession: callback '{}: {}' takes consecutive '{}' parameters — every callback passed here can swap them and nothing will complain. Consider {} for the callback's parameters so the type checker catches it.",
                 parameter.name, parameter.type_name, pair[0], language.distinct_type_advice
