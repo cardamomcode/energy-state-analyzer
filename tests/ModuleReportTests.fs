@@ -16,8 +16,14 @@ open Energy.Extension.ModuleReport
 
 let private fileName = "src/a.py"
 
+/// The spelling of a finding's type in a module response; it may be one this build does not know.
+type private WireType = WireType of string
+
+/// The spelling of a finding's severity in a module response; it may be one this build does not know.
+type private WireSeverity = WireSeverity of string
+
 /// One finding as the module writes it, without hotspots.
-let private finding (line: int) (kind: string) (severity: string) =
+let private finding (line: int) (WireType kind) (WireSeverity severity) =
     sprintf
         "{\"line\":%d,\"column\":0,\"type\":\"%s\",\"severity\":\"%s\",\"message\":\"m\",\"hotspots\":[]}"
         line
@@ -63,7 +69,11 @@ let tests =
                 "findings keep the order the module reports them in",
                 fun _ ->
                     let response =
-                        reportOf (finding 9 "magic" "low" + "," + finding 2 "syntax-error" "low")
+                        reportOf (
+                            finding 9 (WireType "magic") (WireSeverity "low")
+                            + ","
+                            + finding 2 (WireType "syntax-error") (WireSeverity "low")
+                        )
 
                     let types =
                         violationsFromResponse fileName response
@@ -90,8 +100,13 @@ let tests =
                     let failure kind severity =
                         failureOf (reportOf (finding 1 kind severity))
 
-                    assertThat (failure "brand-new-rule" "low") (isEqualTo "unknown finding type brand-new-rule")
-                    assertThat (failure "magic" "critical") (isEqualTo "unknown severity critical")
+                    assertThat
+                        (failure (WireType "brand-new-rule") (WireSeverity "low"))
+                        (isEqualTo "unknown finding type brand-new-rule")
+
+                    assertThat
+                        (failure (WireType "magic") (WireSeverity "critical"))
+                        (isEqualTo "unknown severity critical")
             )
             test (
                 "a response that is not JSON, or has neither key, is a failure",
