@@ -13,7 +13,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 use self::recovery::error_handling_region;
 use self::structure::{
     base_class_names, callable_views, class_name, function_heads, import_info, is_class_definition,
-    is_explicit_constant, is_static_method,
+    is_explicit_constant, is_function_definition, is_static_method,
 };
 use self::validation::{
     boolean_literal_polarity, guarded_validation, return_type, typed_parameter, value_type,
@@ -142,7 +142,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         SWITCH_STATEMENT,
     ],
     callable_views,
-    is_function_definition: |node| node.kind() == FUNCTION_DEFINITION,
+    is_function_definition,
     boolean_operator,
     is_try_else_clause: |_| false,
     dispatch: arms::dispatch,

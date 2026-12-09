@@ -5,11 +5,14 @@
 
 use esa_grammars::{Node, ParsedSource};
 
+use super::FUNCTION_DEFINITION;
 use super::declarators::{declarator_name, is_type_node, parameter_list_of, parameters_of};
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::languages::{CallableView, FunctionHead};
 use crate::traversal::{child_of_kind, children, named_children};
 
+const INIT_DECLARATOR: &str = "init_declarator";
+const LAMBDA_EXPRESSION: &str = "lambda_expression";
 const FIELD_DECLARATION: &str = "field_declaration";
 const FIELD_DECLARATION_LIST: &str = "field_declaration_list";
 const DECLARATION: &str = "declaration";
@@ -32,21 +35,49 @@ fn declared_name(owner: Node, parsed: &ParsedSource) -> Option<String> {
         .and_then(|declarator| declarator_name(declarator, parsed))
 }
 
+/// Whether a node is the value that initializes the variable a declarator declares.
+fn is_initializer_of(declarator: Node, node: Node) -> bool {
+    declarator.kind() == INIT_DECLARATOR
+        && declarator
+            .child_by_field_name("value")
+            .is_some_and(|value| value.id() == node.id())
+}
+
+/// Whether a node is a named function definition: a function definition, or a lambda that
+/// initializes a variable or a class field.
+///
+/// decision: a lambda written inline, as an argument or a returned value, is no definition and
+/// belongs to the function around it. One bound to a variable is a function of its own, in a
+/// local, at the top of a file, or in a class.
+/// tradeoff: only a lambda that is the direct initializer of a declarator, or a class field's
+/// default, is bound. One in parentheses, a cast, or `?:` is inline.
+/// tradeoff: a bound lambda is an extraction with a name, so logic moved into one no longer
+/// counts toward the complexity of the function around it. A lambda that captures and mutates
+/// outer state is a weaker extraction, and this does not weigh that.
+pub fn is_function_definition(node: Node) -> bool {
+    match node.kind() {
+        FUNCTION_DEFINITION => true,
+        LAMBDA_EXPRESSION => node
+            .parent()
+            .is_some_and(|parent| is_class_field(parent) || is_initializer_of(parent, node)),
+        _ => false,
+    }
+}
+
 /// The role and name of a lambda: bound when it initializes a class field or a variable declared
 /// directly in the file, inline otherwise.
 ///
 /// invariant: a lambda that initializes a local variable is inline, but keeps the variable's
 /// name.
+/// decision: the role says where the binding is visible, for the structure of the file: a
+/// file-level variable or a class field is part of what it offers, a local is a detail of its
+/// function. `is_function_definition` is wider on purpose: any lambda bound to a variable is a
+/// function of its own.
 pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
     let member = CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember);
     match node.parent() {
         Some(field) if is_class_field(field) => (member, declared_name(field, parsed)),
-        Some(declarator)
-            if declarator.kind() == "init_declarator"
-                && declarator
-                    .child_by_field_name("value")
-                    .is_some_and(|value| value.id() == node.id()) =>
-        {
+        Some(declarator) if is_initializer_of(declarator, node) => {
             let role = match declarator.parent() {
                 Some(declaration)
                     if declaration.kind() == DECLARATION
@@ -158,8 +189,8 @@ pub fn function_heads(node: Node) -> Vec<FunctionHead> {
 /// Function definitions and lambdas, each measured over its `body` field.
 pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
     let (role, binding_name) = match node.kind() {
-        "function_definition" => (CallableRole::NamedDefinition, declared_name(node, parsed)),
-        "lambda_expression" => anonymous_binding(node, parsed),
+        FUNCTION_DEFINITION => (CallableRole::NamedDefinition, declared_name(node, parsed)),
+        LAMBDA_EXPRESSION => anonymous_binding(node, parsed),
         _ => return Vec::new(),
     };
     vec![CallableView {

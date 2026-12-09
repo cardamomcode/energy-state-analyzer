@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**286 files scanned** — 66 with no findings, 220 flagged
+**286 files scanned** — 65 with no findings, 221 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -132,6 +132,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/anonymous_callable_analysis.cpp — High (score 7.4)
 
+- **Primitive obsession**: 18 findings (18 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
@@ -320,6 +322,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Cognitive complexity**: 1 function scores 16 — score 5.7 (Medium): becoming harder to understand and test; simplify branching or nesting.
 - **Cyclomatic complexity**: 2 functions score 17, 12 (worst: 17) — score 6.0 (Medium): becoming harder to understand and test; simplify branching or nesting.
 - **Nesting depth**: 19 findings (15 high, 4 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+
+## cpp/anonymous_callables.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## cpp/cognitive_rules.cpp — Medium (score 5.0)
 
@@ -1164,10 +1170,10 @@ This is the _maximum_ file score, not an average across files — see the note a
 
 | Risk | Files |
 | --- | --- |
-| None | 66 |
+| None | 65 |
 | Low | 64 |
-| Medium | 119 |
+| Medium | 120 |
 | High | 36 |
 | Critical | 1 |
 
-**3340 total findings** (137 high, 843 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3361 total findings** (137 high, 864 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.

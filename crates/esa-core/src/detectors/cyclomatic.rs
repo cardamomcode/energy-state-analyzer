@@ -431,6 +431,16 @@ mod tests {
     }
 
     #[test]
+    fn a_cpp_lambda_bound_to_a_variable_is_scored_apart_from_the_function_around_it() {
+        let bound = "void f(bool a, bool b) {\n    auto go = [&] { if (a) x(); if (b) y(); };\n    go();\n}\n";
+        let scores = cpp_findings(cyclomatic, bound, &every_callable())
+            .iter()
+            .map(Reported::number)
+            .collect::<Vec<_>>();
+        assert_eq!(scores, [1, 3], "the lambda holds its own branches");
+    }
+
+    #[test]
     fn every_language_counts_flat_arms_once_and_working_arms_each() {
         // Each source has three flat arms and one arm of two steps, and is exhaustive: 2 outcomes.
         assert_eq!(

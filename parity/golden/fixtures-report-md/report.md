@@ -1,12 +1,12 @@
 # Energy State Report
 
-**286 files scanned** — 66 with no findings, 220 with findings
+**286 files scanned** — 65 with no findings, 221 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
 | cpp/adapter.cpp | 0 | 0 | 0 | 0 |
-| cpp/anonymous_callable_analysis.cpp | 134 | 5 | 10 | 49 |
-| cpp/anonymous_callables.cpp | 0 | 0 | 0 | 0 |
+| cpp/anonymous_callable_analysis.cpp | 214 | 5 | 30 | 49 |
+| cpp/anonymous_callables.cpp | 4 | 0 | 1 | 0 |
 | cpp/cognitive_complexity.cpp | 53 | 2 | 7 | 7 |
 | cpp/cognitive_rules.cpp | 84 | 0 | 21 | 0 |
 | cpp/coherence/bound_callables.cpp | 0 | 0 | 0 | 0 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 6965** (137 high, 843 medium, 2360 low)
+**Total score: 7049** (137 high, 864 medium, 2360 low)
