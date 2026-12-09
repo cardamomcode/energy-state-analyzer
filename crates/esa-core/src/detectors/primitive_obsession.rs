@@ -1060,6 +1060,59 @@ mod tests {
     }
 
     #[test]
+    fn a_typed_shadowing_parameter_is_the_nested_functions_flag_in_every_language() {
+        let options = Options::default();
+        // Each nested function declares its own `ready` and tests it: that is the nested
+        // function's flag, and the outer function's `ready` is not tested anywhere.
+        let own = |found: Vec<crate::detectors::test_support::Reported>| found.len();
+        assert_eq!(
+            own(python_findings(
+                primitive_obsession,
+                "def f(ready: bool):\n    def go(ready: bool):\n        if ready:\n            a()\n        else:\n            b()\n    go(True)\n",
+                &options
+            )),
+            1,
+            "python"
+        );
+        assert_eq!(
+            own(rust_findings(
+                primitive_obsession,
+                "fn f(ready: bool) {\n    let go = |ready: bool| if ready { a() } else { b() };\n    go(true);\n}\n",
+                &options
+            )),
+            1,
+            "rust typed"
+        );
+        assert_eq!(
+            own(rust_findings(
+                primitive_obsession,
+                "fn f(ready: bool) {\n    let go = |mut ready: bool| if ready { a() } else { b() };\n    go(true);\n}\n",
+                &options
+            )),
+            1,
+            "rust `mut`: the closure's own flag, and the outer `ready` is shadowed"
+        );
+        assert_eq!(
+            own(kotlin_findings(
+                primitive_obsession,
+                "fun f(ready: Boolean) {\n    val go = { ready: Boolean -> if (ready) a() else b() }\n    go(true)\n}\n",
+                &options
+            )),
+            1,
+            "kotlin"
+        );
+        assert_eq!(
+            own(typescript_findings(
+                primitive_obsession,
+                "function f(ready: boolean) {\n  const go = (ready: boolean) => { if (ready) { a(); } else { b(); } };\n  go(true);\n}\n",
+                &options
+            )),
+            1,
+            "typescript"
+        );
+    }
+
+    #[test]
     fn a_nested_function_is_read_once_and_not_as_part_of_its_outer_function() {
         let comparisons = "def outer():\n    def inner(kind):\n        if kind == \"a\" or kind == \"b\" or kind == \"c\":\n            pass\n    return inner\n";
         assert_eq!(

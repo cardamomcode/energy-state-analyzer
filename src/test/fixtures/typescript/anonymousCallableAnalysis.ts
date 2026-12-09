@@ -1,4 +1,4 @@
-const cleanAnonymousCallable = (first: number, second: number): number => first + second;
+const cleanAnonymousCallable = (first: number, second: string): string => first + second;
 
 const flaggedAnonymousCyclomatic = (value: number): number => {
     if (value === 0) return 0;

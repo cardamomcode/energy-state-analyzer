@@ -1,9 +1,9 @@
 {
   "filePath": "typescript/anonymousCallableAnalysis.ts",
-  "score": 370,
+  "score": 366,
   "counts": {
     "low": 49,
-    "medium": 33,
+    "medium": 32,
     "high": 21
   },
   "byType": {
@@ -14,17 +14,9 @@
     "nesting": 11,
     "oversized-block": 2,
     "parameters": 10,
-    "primitive-obsession": 18
+    "primitive-obsession": 17
   },
   "violations": [
-    {
-      "line": 0,
-      "column": 32,
-      "type": "primitive-obsession",
-      "severity": "medium",
-      "message": "Primitive obsession: consecutive parameters 'first: number' and 'second: number' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
-      "hotspots": []
-    },
     {
       "line": 69,
       "column": 45,

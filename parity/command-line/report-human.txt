@@ -132,7 +132,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## cpp/anonymous_callable_analysis.cpp — High (score 7.4)
 
-- **Primitive obsession**: 18 findings (18 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 17 findings (17 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
@@ -191,7 +191,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## kotlin/AnonymousCallableAnalysis.kt — High (score 7.4)
 
-- **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 13 findings (13 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 2 findings (1 high, 1 medium) — a function with enough parameters that call sites are easy to get wrong.
@@ -230,7 +230,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## typescript/anonymousCallableAnalysis.ts — High (score 7.4)
 
-- **Primitive obsession**: 18 findings (18 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 17 findings (17 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
@@ -1176,4 +1176,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3361 total findings** (137 high, 864 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3358 total findings** (137 high, 861 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.

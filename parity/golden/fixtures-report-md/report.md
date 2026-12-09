@@ -5,7 +5,7 @@
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
 | cpp/adapter.cpp | 0 | 0 | 0 | 0 |
-| cpp/anonymous_callable_analysis.cpp | 214 | 5 | 30 | 49 |
+| cpp/anonymous_callable_analysis.cpp | 210 | 5 | 29 | 49 |
 | cpp/anonymous_callables.cpp | 4 | 0 | 1 | 0 |
 | cpp/cognitive_complexity.cpp | 53 | 2 | 7 | 7 |
 | cpp/cognitive_rules.cpp | 84 | 0 | 21 | 0 |
@@ -109,7 +109,7 @@
 | fsharp/coherence/NestedModules.fs | 20 | 0 | 0 | 20 |
 | fsharp/coherence/SiblingImports.fs | 4 | 0 | 1 | 0 |
 | fsharp/coherence/TypeCohesive.fs | 0 | 0 | 0 | 0 |
-| kotlin/AnonymousCallableAnalysis.kt | 194 | 5 | 25 | 49 |
+| kotlin/AnonymousCallableAnalysis.kt | 190 | 5 | 24 | 49 |
 | kotlin/AnonymousCallables.kt | 4 | 0 | 1 | 0 |
 | kotlin/BlockCommentArgument.kt | 1 | 0 | 0 | 1 |
 | kotlin/CognitiveComplexity.kt | 53 | 2 | 7 | 7 |
@@ -245,7 +245,7 @@
 | rust/primitive_obsession.rs | 16 | 0 | 4 | 0 |
 | tsx/components.tsx | 37 | 0 | 7 | 9 |
 | tsx/magicNumbers.tsx | 4 | 0 | 0 | 4 |
-| typescript/anonymousCallableAnalysis.ts | 214 | 5 | 30 | 49 |
+| typescript/anonymousCallableAnalysis.ts | 210 | 5 | 29 | 49 |
 | typescript/anonymousCallables.ts | 4 | 0 | 1 | 0 |
 | typescript/anonymousMagicNumbers.ts | 4 | 0 | 0 | 4 |
 | typescript/cognitiveComplexity.ts | 53 | 2 | 7 | 7 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7049** (137 high, 864 medium, 2360 low)
+**Total score: 7037** (137 high, 861 medium, 2360 low)

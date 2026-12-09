@@ -1,4 +1,4 @@
-val cleanAnonymousCallable = { first: Int, second: Int -> first + second }
+val cleanAnonymousCallable = { first: Int, second: Long -> first + second }
 
 val flaggedAnonymousCyclomatic = { value: Int ->
     if (value == 0) return@flaggedAnonymousCyclomatic 0
