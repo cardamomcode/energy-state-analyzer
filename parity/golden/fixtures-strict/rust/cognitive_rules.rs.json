@@ -1,8 +1,8 @@
 {
   "filePath": "rust/cognitive_rules.rs",
-  "score": 71,
+  "score": 70,
   "counts": {
-    "low": 2,
+    "low": 1,
     "medium": 15,
     "high": 1
   },
@@ -11,7 +11,7 @@
     "complexity": 3,
     "nesting": 2,
     "parameters": 5,
-    "primitive-obsession": 2
+    "primitive-obsession": 1
   },
   "violations": [
     {
@@ -20,14 +20,6 @@
       "type": "primitive-obsession",
       "severity": "low",
       "message": "Flag argument: boolean parameter 'enabled' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum for the two modes.",
-      "hotspots": []
-    },
-    {
-      "line": 18,
-      "column": 15,
-      "type": "primitive-obsession",
-      "severity": "low",
-      "message": "Flag argument: boolean parameter 'ready' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an enum for the two modes.",
       "hotspots": []
     },
     {

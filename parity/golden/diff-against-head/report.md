@@ -4,6 +4,6 @@
 | --- | --- | --- | --- | --- |
 | fsharp/CognitiveRules.fs | 76 | 76 | 0 | ⚪ unchanged |
 | python/cognitive_rules.py | 8 | 8 | 0 | ⚪ unchanged |
-| rust/adapter.rs | 97 | 97 | 0 | ⚪ unchanged |
+| rust/adapter.rs | 117 | 117 | 0 | ⚪ unchanged |
 
 _3 files changed, 0 worsened, 0 improved, 0 new._

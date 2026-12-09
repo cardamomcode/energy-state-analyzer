@@ -21,6 +21,28 @@ fn body_of(node: Node) -> Node {
     node.child_by_field_name(BODY).unwrap_or(node)
 }
 
+const CLOSURE_EXPRESSION: &str = "closure_expression";
+const LET_DECLARATION: &str = "let_declaration";
+
+/// Whether a node is a named function definition: a function item, or a closure that is the
+/// value of a `let`, `const` or `static` binding.
+///
+/// decision: a closure written inline, as a call argument or a return value, is no definition and
+/// belongs to the function around it. One bound to a name is a function of its own, and is
+/// analyzed as one wherever it is bound, at the module level or inside a function.
+pub fn is_function_definition(node: Node) -> bool {
+    match node.kind() {
+        FUNCTION_ITEM => true,
+        CLOSURE_EXPRESSION => node.parent().is_some_and(|binding| {
+            (binding.kind() == LET_DECLARATION || VALUE_ITEMS.contains(&binding.kind()))
+                && binding
+                    .child_by_field_name("value")
+                    .is_some_and(|value| value.id() == node.id())
+        }),
+        _ => false,
+    }
+}
+
 /// One definition node is one function, measured over its body.
 pub fn function_heads(node: Node) -> Vec<FunctionHead> {
     vec![FunctionHead {
@@ -82,7 +104,7 @@ fn closure_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<S
             .map(|name| parsed.text_of(name))
     };
     match binding.kind() {
-        "let_declaration" => (CallableRole::InlineAnonymous, name("pattern")),
+        LET_DECLARATION => (CallableRole::InlineAnonymous, name("pattern")),
         kind if VALUE_ITEMS.contains(&kind) && is_in_module(binding) => (
             CallableRole::BoundAnonymous(AnonymousBindingScope::Module),
             name("name"),
@@ -100,7 +122,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
                 .map(|name| parsed.text_of(name));
             (CallableRole::NamedDefinition, name)
         }
-        "closure_expression" => closure_binding(node, parsed),
+        CLOSURE_EXPRESSION => closure_binding(node, parsed),
         _ => return Vec::new(),
     };
     vec![CallableView {
@@ -167,7 +189,7 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Rust, source).unwrap();
         walk(parsed.tree().root_node())
             .filter_map(|step| match step {
-                Step::Enter(node) if node.kind() == "closure_expression" => {
+                Step::Enter(node) if node.kind() == CLOSURE_EXPRESSION => {
                     Some(closure_binding(node, &parsed))
                 }
                 _ => None,

@@ -237,6 +237,8 @@ fn tested_name(document: &Document, condition: Node) -> String {
 /// not reported. Two or more booleans are left to `boolean_blindness`.
 /// tradeoff: the parameter is matched by spelling, so a shadowing local is mistaken for it and a
 /// compound condition such as `verbose and ready` is not followed.
+/// tradeoff: a branch inside a nested function or a bound closure is that function's own, so a
+/// flag that only a captured closure tests is not reported for the outer function.
 fn flag_argument(
     document: &Document,
     typed: &[TypedParameterNode],
@@ -657,6 +659,28 @@ mod tests {
             0,
             "a bare parameter does not borrow a nested list"
         );
+    }
+
+    #[test]
+    fn a_rust_closure_bound_to_a_name_is_a_function_of_its_own() {
+        let count =
+            |source: &str| rust_findings(primitive_obsession, source, &Options::default()).len();
+        let bound =
+            "fn outer() {\n    let keep = |x: i32, index: i32| index > 0;\n    keep(1, 2);\n}\n";
+        assert_eq!(count(bound), 1, "a let-bound closure, called");
+
+        let item = "const KEEP: fn(i32, i32) -> bool = |x: i32, index: i32| index > 0;\n";
+        assert_eq!(count(item), 1, "a const-bound closure");
+
+        let passed = "fn outer(items: Vec<i32>) {\n    let keep = |x: i32, index: i32| index > 0;\n    apply(items, keep);\n}\n";
+        assert_eq!(count(passed), 0, "only passed to a call");
+
+        let inline =
+            "fn outer(items: Vec<i32>) {\n    apply(items, |x: i32, index: i32| index > 0);\n}\n";
+        assert_eq!(count(inline), 0, "an unbound closure is inline");
+
+        let untyped = "fn outer() {\n    let keep = |x, index| index > 0;\n    keep(1, 2);\n}\n";
+        assert_eq!(count(untyped), 0, "no stated types, no pair");
     }
 
     #[test]

@@ -433,7 +433,7 @@ mod tests {
 
     #[test]
     fn a_static_method_or_static_field_function_is_static() {
-        let is_static = |source: &str, kind: &str| {
+        let is_static = |source: &str, kind: &'static str| {
             let parsed = parse(source);
             is_static_method(first(&parsed, kind), &parsed)
         };

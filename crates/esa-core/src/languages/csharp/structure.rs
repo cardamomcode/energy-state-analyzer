@@ -183,7 +183,7 @@ mod tests {
 
     #[test]
     fn a_method_is_static_by_its_own_modifier_and_a_lambda_by_its_field_s() {
-        let is_static = |source: &str, kind: &str| {
+        let is_static = |source: &str, kind: &'static str| {
             let parsed = parse(source);
             is_static_method(first(&parsed, kind), &parsed)
         };
