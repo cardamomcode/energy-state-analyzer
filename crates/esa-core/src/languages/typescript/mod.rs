@@ -13,7 +13,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 use self::recovery::error_handling_region;
 use self::structure::{
     anonymous_binding, base_class_names, class_name, import_info, is_class_definition,
-    is_re_export, is_static_method, is_type_only_import,
+    is_function_definition, is_re_export, is_static_method, is_type_only_import,
 };
 use self::validation::{PARAMETER_KINDS, guarded_validation, return_type, typed_parameter};
 use super::cognitive_syntax::{BooleanSyntax, classify};
@@ -24,10 +24,9 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{children, named_children, nearest_child_of_kind};
+use crate::traversal::{children, named_children};
 
 /// The node that holds a function's parameters.
-const PARAMETER_LIST_KIND: &str = "formal_parameters";
 const FUNCTION_DECLARATION: &str = "function_declaration";
 const METHOD_DEFINITION: &str = "method_definition";
 const ARROW_FUNCTION: &str = "arrow_function";
@@ -68,8 +67,11 @@ const EQUALITY_OPERATORS: ComparisonOperators = ComparisonOperators {
 };
 
 /// decision: arrows and function expressions are callables for complexity and parameter
-/// analysis, but `is_function_definition` stays limited to declarations and methods, so a
-/// detector for named functions does not widen without being asked to.
+/// analysis. `is_function_definition` covers declarations, methods, and an arrow or function
+/// expression that is the value of a `const`/`let`/`var` binding, which is how TypeScript names
+/// a function; an unbound one is inline and belongs to the function around it.
+/// tradeoff: a class field holding an arrow (`handler = (a: number, b: number) => …`) is also
+/// named, but is not a definition here.
 const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     grammar: Grammar::TypeScript,
     import_info,
@@ -156,7 +158,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         SWITCH_STATEMENT,
     ],
     callable_views,
-    is_function_definition: |node| matches!(node.kind(), FUNCTION_DECLARATION | METHOD_DEFINITION),
+    is_function_definition,
     boolean_operator,
     // A `try` statement has no `else` in this language.
     is_try_else_clause: |_| false,
@@ -219,11 +221,12 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         "while_statement",
         "do_statement",
     ],
-    // One definition node is one function.
+    // One definition node is one function. The parameter list is the node's own: the nearest
+    // list below it could belong to a function nested in an arrow with a bare parameter.
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
-            parameters: nearest_child_of_kind(node, PARAMETER_LIST_KIND),
+            parameters: node.child_by_field_name("parameters"),
             body: node,
         }]
     },
