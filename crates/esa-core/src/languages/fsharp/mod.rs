@@ -197,6 +197,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     else_if_branches,
     primitive_type_names: &["string", "int", "float", "bool"],
     value_type: |stated| stated,
+    callback_parameter_types: |_| None,
     distinct_type_advice: "a single-case union type",
     // A named argument is optional at the call site, so it does not prevent a positional call.
     keyword_only_boundary_kinds: &[],

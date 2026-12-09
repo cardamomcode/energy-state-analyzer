@@ -87,7 +87,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## csharp/PrimitiveObsession.cs — High (score 7.5)
 
-- **Primitive obsession**: 3 findings (2 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
@@ -519,7 +519,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## kotlin/PrimitiveObsession.kt — Medium (score 5.0)
 
-- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 5 findings (4 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
@@ -663,7 +663,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/primitive_obsession.py — Medium (score 5.0)
 
-- **Primitive obsession**: 6 findings (4 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 7 findings (5 medium, 2 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
@@ -721,7 +721,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## rust/primitive_obsession.rs — Medium (score 5.0)
 
-- **Primitive obsession**: 3 findings (3 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## typescript/cognitiveRules.ts — Medium (score 5.0)
 
@@ -817,7 +817,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## typescript/primitiveObsession.ts — Medium (score 5.0)
 
-- **Primitive obsession**: 4 findings (3 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 5 findings (4 medium, 1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Match opportunities**: 1 finding (1 low) — an if/elif chain on one variable that would read more clearly as a match/switch.
 - **Magic values**: 1 finding (1 low) — unnamed literals standing in for a value that deserves a name.
 
@@ -1156,4 +1156,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3280 total findings** (137 high, 783 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3285 total findings** (137 high, 788 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.

@@ -1,15 +1,15 @@
 {
   "filePath": "csharp/PrimitiveObsession.cs",
-  "score": 19,
+  "score": 23,
   "counts": {
     "low": 2,
-    "medium": 2,
+    "medium": 3,
     "high": 1
   },
   "byType": {
     "coherence": 1,
     "magic": 1,
-    "primitive-obsession": 3
+    "primitive-obsession": 4
   },
   "violations": [
     {
@@ -34,6 +34,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'prefix: string' and 'suffix: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 43,
+      "column": 48,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: callback 'predicate: Func<int, int, bool>' takes consecutive 'int' parameters — every callback passed here can swap them and nothing will complain. Consider a readonly record struct or enum for the callback's parameters so the type checker catches it.",
       "hotspots": []
     },
     {

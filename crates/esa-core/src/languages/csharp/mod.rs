@@ -186,6 +186,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "string", "uint", "ulong", "ushort",
     ],
     value_type: |stated| stated,
+    callback_parameter_types: super::callback_types::csharp,
     distinct_type_advice: "a readonly record struct or enum",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| {

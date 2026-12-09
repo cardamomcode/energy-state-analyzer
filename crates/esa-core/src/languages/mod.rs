@@ -6,6 +6,7 @@
 pub mod branch_syntax;
 pub mod call_syntax;
 pub mod callable_view;
+pub mod callback_types;
 pub mod cognitive_syntax;
 pub mod comparison_syntax;
 mod cpp;
@@ -342,6 +343,9 @@ pub struct LanguageAdapter {
     /// borrow. The primitive names are looked up by this text, so a borrowed primitive is still
     /// one. The stated text itself where the language has no such spelling.
     pub value_type: fn(&str) -> &str,
+    /// The stated parameter types of a function type such as `Callable[[int, int], bool]`, in
+    /// order; `None` when the text is not a function type the language's reader can read in full.
+    pub callback_parameter_types: fn(&str) -> Option<Vec<String>>,
     /// How the language gives a value a distinct type, as the swap-risk message advises.
     pub distinct_type_advice: &'static str,
     /// Kinds in a parameter list after which parameters can only be passed by name.

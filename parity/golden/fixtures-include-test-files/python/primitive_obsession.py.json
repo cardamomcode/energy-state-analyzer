@@ -1,19 +1,19 @@
 {
   "filePath": "python/primitive_obsession.py",
-  "score": 23,
+  "score": 27,
   "counts": {
     "low": 7,
-    "medium": 4,
+    "medium": 5,
     "high": 0
   },
   "byType": {
     "magic": 4,
     "match-opportunity": 1,
-    "primitive-obsession": 6
+    "primitive-obsession": 7
   },
   "violations": [
     {
-      "line": 6,
+      "line": 9,
       "column": 20,
       "type": "primitive-obsession",
       "severity": "medium",
@@ -21,7 +21,7 @@
       "hotspots": []
     },
     {
-      "line": 12,
+      "line": 15,
       "column": 7,
       "type": "primitive-obsession",
       "severity": "low",
@@ -29,7 +29,7 @@
       "hotspots": []
     },
     {
-      "line": 23,
+      "line": 26,
       "column": 7,
       "type": "primitive-obsession",
       "severity": "low",
@@ -37,7 +37,7 @@
       "hotspots": []
     },
     {
-      "line": 39,
+      "line": 42,
       "column": 32,
       "type": "primitive-obsession",
       "severity": "medium",
@@ -45,7 +45,7 @@
       "hotspots": []
     },
     {
-      "line": 44,
+      "line": 47,
       "column": 28,
       "type": "primitive-obsession",
       "severity": "medium",
@@ -53,7 +53,7 @@
       "hotspots": []
     },
     {
-      "line": 49,
+      "line": 52,
       "column": 39,
       "type": "primitive-obsession",
       "severity": "medium",
@@ -61,7 +61,15 @@
       "hotspots": []
     },
     {
-      "line": 12,
+      "line": 64,
+      "column": 42,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: callback 'predicate: Callable[[int, int], bool]' takes consecutive 'int' parameters — every callback passed here can swap them and nothing will complain. Consider NewType or a dataclass for the callback's parameters so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
       "column": 4,
       "type": "match-opportunity",
       "severity": "low",
@@ -69,7 +77,7 @@
       "hotspots": []
     },
     {
-      "line": 12,
+      "line": 15,
       "column": 17,
       "type": "magic",
       "severity": "low",
@@ -77,7 +85,7 @@
       "hotspots": []
     },
     {
-      "line": 14,
+      "line": 17,
       "column": 19,
       "type": "magic",
       "severity": "low",
@@ -85,7 +93,7 @@
       "hotspots": []
     },
     {
-      "line": 16,
+      "line": 19,
       "column": 19,
       "type": "magic",
       "severity": "low",
@@ -93,7 +101,7 @@
       "hotspots": []
     },
     {
-      "line": 17,
+      "line": 20,
       "column": 15,
       "type": "magic",
       "severity": "low",

@@ -76,7 +76,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
     let name = parts.iter().find(|part| part.kind() == IDENTIFIER)?;
     let stated = parts
         .iter()
-        .find(|part| matches!(part.kind(), "user_type" | "nullable_type"))?;
+        .find(|part| matches!(part.kind(), "user_type" | "nullable_type" | "function_type"))?;
     Some(TypedParameter {
         name: parsed.text_of(*name),
         type_name: parsed.text_of(*stated),
@@ -127,6 +127,16 @@ mod tests {
         }
 
         assert_eq!(found, ["a: String", "b: List<Int>?", "c: Int"]);
+
+        let callback = parse("fun f(p: (Int, Int) -> Boolean) {}\n");
+        let function_type = walk(callback.tree().root_node())
+            .filter_map(|step| match step {
+                Step::Enter(node) => typed_parameter(node, &callback),
+                Step::Leave(_) => None,
+            })
+            .map(|parameter| parameter.type_name)
+            .collect::<Vec<_>>();
+        assert_eq!(function_type, ["(Int, Int) -> Boolean"]);
         assert_eq!(
             return_type(first(&parsed, "function_declaration"), &parsed),
             Some("String?".to_owned())

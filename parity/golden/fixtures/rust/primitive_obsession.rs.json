@@ -1,13 +1,13 @@
 {
   "filePath": "rust/primitive_obsession.rs",
-  "score": 12,
+  "score": 16,
   "counts": {
     "low": 0,
-    "medium": 3,
+    "medium": 4,
     "high": 0
   },
   "byType": {
-    "primitive-obsession": 3
+    "primitive-obsession": 4
   },
   "violations": [
     {
@@ -32,6 +32,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Boolean blindness: this signature takes 2 boolean parameters (compress, notify), adjacent or not — a call site like f(true, false) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
+      "line": 21,
+      "column": 44,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: callback 'predicate: impl Fn(i32, i32) -> bool' takes consecutive 'i32' parameters — every callback passed here can swap them and nothing will complain. Consider a newtype struct or enum for the callback's parameters so the type checker catches it.",
       "hotspots": []
     }
   ]

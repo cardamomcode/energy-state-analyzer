@@ -33,3 +33,11 @@ fun flaggedNonAdjacentBooleanBlindness(compress: Boolean, name: String, notify: 
 // clean — not flagged by primitive obsession: inequality excludes values instead of choosing a state
 fun cleanInequalityChecks(status: String): Int =
     if (status != "draft" && status != "review" && status != "final") 1 else 0
+
+// flagged — primitive obsession (swap risk): every callback passed here can swap value and index
+fun flaggedCallbackType(items: List<Int>, predicate: (Int, Int) -> Boolean): List<Int> =
+    items.filterIndexed { index, value -> predicate(value, index) }
+
+// clean — not flagged by primitive obsession: the callback's parameters differ in type
+fun cleanCallbackType(items: List<Int>, predicate: (Int, String) -> Boolean): List<Int> =
+    items.filter { predicate(it, "") }

@@ -198,6 +198,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     value_type: |stated| stated,
     // decision: a value class and not a typealias. A typealias is a synonym the compiler sees
     // through, so it would not catch the swapped arguments the finding is about.
+    callback_parameter_types: super::callback_types::kotlin,
     distinct_type_advice: "a value class (@JvmInline value class)",
     // Named arguments are optional at every call site; no syntax forces them.
     keyword_only_boundary_kinds: &[],

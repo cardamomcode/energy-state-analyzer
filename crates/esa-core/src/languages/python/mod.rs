@@ -167,6 +167,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     primitive_type_names: &["str", "int", "float", "bool", "bytes"],
     value_type: |stated| stated,
+    callback_parameter_types: super::callback_types::python,
     distinct_type_advice: "NewType or a dataclass",
     keyword_only_boundary_kinds: &["keyword_separator", "list_splat_pattern"],
     branch_condition,

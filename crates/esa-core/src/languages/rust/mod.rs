@@ -157,6 +157,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "u128", "usize", "f32", "f64", "String", "str",
     ],
     value_type: referenced_type,
+    callback_parameter_types: super::callback_types::rust,
     distinct_type_advice: "a newtype struct or enum",
     keyword_only_boundary_kinds: &[],
     branch_condition: |node| condition_of(node, &[IF_EXPRESSION], "condition"),
