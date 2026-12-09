@@ -477,3 +477,60 @@ fn a_package_facade_re_exports_without_importing() {
         1
     );
 }
+
+/// A local lambda bound to a variable is a function of its own for the detectors that read
+/// `is_function_definition`, and a detail of its function for coherence, which reads the role.
+#[cfg(all_languages)]
+#[test]
+fn a_local_bound_lambda_is_a_definition_but_no_free_function_of_the_file() {
+    use esa_grammars::{Grammar, ParsedSource};
+
+    use super::collection::collect;
+    use crate::analyze::Document;
+    use crate::detectors::callables::function_definitions;
+    use crate::languages::adapter_for;
+
+    let cases = [
+        (
+            Grammar::Cpp,
+            "void outer() {\n    auto keep = [](int a, int b) { return a; };\n    keep(1, 2);\n}\n",
+        ),
+        (
+            Grammar::Kotlin,
+            "fun outer() {\n    val keep = { a: Int, b: Int -> a }\n    keep(1, 2)\n}\n",
+        ),
+        (
+            Grammar::Rust,
+            "fn outer() {\n    let keep = |a: i32, b: i32| a;\n    keep(1, 2);\n}\n",
+        ),
+        (
+            Grammar::TypeScript,
+            "function outer() {\n  const keep = (a: number, b: number) => a;\n  keep(1, 2);\n}\n",
+        ),
+        (
+            Grammar::CSharp,
+            "class C {\n    void Outer() {\n        System.Func<int, int, int> keep = (int a, int b) => a;\n        keep(1, 2);\n    }\n}\n",
+        ),
+    ];
+    let options = Options::default();
+    for (grammar, source) in cases {
+        let parsed = ParsedSource::parse(grammar, source).unwrap();
+        let document = Document {
+            file_name: "module",
+            source,
+            parsed: &parsed,
+            language: adapter_for(grammar),
+            options: &options,
+        };
+        let definitions = function_definitions(&document).len();
+        let collected = collect(&document);
+        let counted = collected.free_functions.len()
+            + collected
+                .classes
+                .iter()
+                .map(|class| class.methods.len())
+                .sum::<usize>();
+        assert_eq!(definitions, 2, "{grammar:?}: the method and the lambda");
+        assert_eq!(counted, 1, "{grammar:?}: only the method is the file's own");
+    }
+}

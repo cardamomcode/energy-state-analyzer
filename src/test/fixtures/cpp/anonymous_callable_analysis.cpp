@@ -1,4 +1,4 @@
-auto cleanAnonymousCallable = [](int first, int second) { return first + second; };
+auto cleanAnonymousCallable = [](int first, long second) { return first + second; };
 
 auto flaggedAnonymousCyclomatic = [](int value) {
     if (value == 0) return 0;

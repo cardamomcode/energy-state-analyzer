@@ -231,9 +231,14 @@ fn tested_name(document: &Document, condition: Node) -> String {
     js_trim(&document.parsed.text_of(tested)).to_owned()
 }
 
-/// Whether a parameter node declares `name`: its text before any type annotation or default,
-/// leaving out a `mut` or `&`, is the name. Matched by spelling, like the flag itself.
+/// Whether a parameter node declares `name`: the adapter's name for a typed parameter, which
+/// reads a type written before the name too, as in `bool ready`; otherwise its text before any
+/// type annotation or default, leaving out a `mut` or `&`. Matched by spelling, like the flag
+/// itself.
 fn declares(document: &Document, parameter: Node, name: &str) -> bool {
+    if let Some(typed) = (document.language.typed_parameter)(parameter, document.parsed) {
+        return typed.name == name;
+    }
     let text = document.parsed.text_of(parameter);
     let declared = text.split([':', '=']).next().unwrap_or_default();
     declared
@@ -396,7 +401,8 @@ pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
 mod tests {
     use super::*;
     use crate::detectors::test_support::{
-        csharp_findings, kotlin_findings, python_findings, rust_findings, typescript_findings,
+        cpp_findings, csharp_findings, kotlin_findings, python_findings, rust_findings,
+        typescript_findings,
     };
     use crate::options::Options;
 
@@ -923,6 +929,13 @@ mod tests {
             0,
             "the lambda's own parameter, not the flag"
         );
+
+        let typed = "class C {\n    void M(bool ready) {\n        System.Action<bool> go = (bool ready) => { if (ready) A(); else B(); };\n        go(true);\n    }\n}\n";
+        assert_eq!(
+            count(typed),
+            1,
+            "a typed shadowing parameter is the lambda's own flag, not the outer one's"
+        );
     }
 
     #[test]
@@ -963,6 +976,139 @@ mod tests {
             count(wrapped),
             0,
             "parentheses make it inline: a known limit"
+        );
+    }
+
+    #[test]
+    fn a_cpp_lambda_bound_to_a_variable_is_a_function_of_its_own() {
+        let count =
+            |source: &str| cpp_findings(primitive_obsession, source, &Options::default()).len();
+        let wrap = |body: &str| format!("void outer(Items items) {{\n{body}}}\n");
+        let keep = "    auto keep = [](int x, int index) { return index > 0; };\n";
+        assert_eq!(
+            count(&wrap(&format!("{keep}    keep(1, 2);\n"))),
+            1,
+            "a local, called"
+        );
+        assert_eq!(
+            count(&wrap(&format!("{keep}    apply(items, keep);\n"))),
+            0,
+            "only passed"
+        );
+        assert_eq!(
+            count(&wrap(&format!(
+                "{keep}    apply(items, keep);\n    auto held = keep;\n"
+            ))),
+            1,
+            "also stored"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    apply(items, [](int x, int index) { return index > 0; });\n"
+            )),
+            0,
+            "inline"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    std::function<bool(int, int)> keep = [&](int x, int index) { return index > 0; };\n    keep(1, 2);\n"
+            )),
+            1,
+            "a captured, typed std::function"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    auto keep = [](int x, int index) mutable -> bool { return index > 0; };\n    keep(1, 2);\n"
+            )),
+            1,
+            "a trailing return type"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    auto keep = [](auto x, auto y) { return x; };\n    keep(1, 2);\n"
+            )),
+            0,
+            "generic parameters"
+        );
+        assert_eq!(
+            count(&wrap(
+                "    auto go = [] { return 1; };\n    void inner(int a, int b);\n    go();\n"
+            )),
+            0,
+            "no parameter list borrows no nested one"
+        );
+
+        let top = "auto keep = [](int x, int index) { return index > 0; };\n";
+        assert_eq!(count(top), 1, "a file-level variable");
+        let field = "struct S {\n    std::function<bool(int, int)> keep = [](int x, int index) { return index > 0; };\n};\n";
+        assert_eq!(count(field), 1, "a class field");
+    }
+
+    #[test]
+    fn a_cpp_flag_tested_only_in_a_bound_lambda_is_the_outer_functions_flag() {
+        let count =
+            |source: &str| cpp_findings(primitive_obsession, source, &Options::default()).len();
+        let captured = "void f(bool ready) {\n    auto go = [&] { if (ready) a(); else b(); };\n    go();\n}\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let shadowed = "void f(bool ready) {\n    auto go = [](bool ready) { if (ready) a(); else b(); };\n    go(true);\n}\n";
+        assert_eq!(
+            count(shadowed),
+            1,
+            "the lambda's own flag is its finding, not the outer one's"
+        );
+    }
+
+    #[test]
+    fn a_typed_shadowing_parameter_is_the_nested_functions_flag_in_every_language() {
+        let options = Options::default();
+        // Each nested function declares its own `ready` and tests it: that is the nested
+        // function's flag, and the outer function's `ready` is not tested anywhere.
+        let own = |found: Vec<crate::detectors::test_support::Reported>| found.len();
+        assert_eq!(
+            own(python_findings(
+                primitive_obsession,
+                "def f(ready: bool):\n    def go(ready: bool):\n        if ready:\n            a()\n        else:\n            b()\n    go(True)\n",
+                &options
+            )),
+            1,
+            "python"
+        );
+        assert_eq!(
+            own(rust_findings(
+                primitive_obsession,
+                "fn f(ready: bool) {\n    let go = |ready: bool| if ready { a() } else { b() };\n    go(true);\n}\n",
+                &options
+            )),
+            1,
+            "rust typed"
+        );
+        assert_eq!(
+            own(rust_findings(
+                primitive_obsession,
+                "fn f(ready: bool) {\n    let go = |mut ready: bool| if ready { a() } else { b() };\n    go(true);\n}\n",
+                &options
+            )),
+            1,
+            "rust `mut`: the closure's own flag, and the outer `ready` is shadowed"
+        );
+        assert_eq!(
+            own(kotlin_findings(
+                primitive_obsession,
+                "fun f(ready: Boolean) {\n    val go = { ready: Boolean -> if (ready) a() else b() }\n    go(true)\n}\n",
+                &options
+            )),
+            1,
+            "kotlin"
+        );
+        assert_eq!(
+            own(typescript_findings(
+                primitive_obsession,
+                "function f(ready: boolean) {\n  const go = (ready: boolean) => { if (ready) { a(); } else { b(); } };\n  go(true);\n}\n",
+                &options
+            )),
+            1,
+            "typescript"
         );
     }
 
