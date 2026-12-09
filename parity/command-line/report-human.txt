@@ -155,6 +155,8 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## csharp/AnonymousCallableAnalysis.cs — High (score 7.4)
 
+- **Primitive obsession**: 10 findings (10 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Oversized blocks**: 2 findings (1 high, 1 medium) — a nested block that holds too many steps of its own.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 - **Magic values**: 49 findings (49 low) — unnamed literals standing in for a value that deserves a name.
@@ -1168,4 +1170,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3328 total findings** (137 high, 831 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3340 total findings** (137 high, 843 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.

@@ -43,7 +43,7 @@
 | cpp/primitive_obsession.cpp | 26 | 0 | 6 | 2 |
 | cpp/suppressions.cpp | 0 | 0 | 0 | 0 |
 | csharp/Adapter.cs | 2 | 0 | 0 | 2 |
-| csharp/AnonymousCallableAnalysis.cs | 143 | 6 | 10 | 49 |
+| csharp/AnonymousCallableAnalysis.cs | 191 | 6 | 22 | 49 |
 | csharp/AnonymousCallables.cs | 0 | 0 | 0 | 0 |
 | csharp/CognitiveComplexity.cs | 53 | 2 | 7 | 7 |
 | csharp/CognitiveRules.cs | 96 | 0 | 24 | 0 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 6917** (137 high, 831 medium, 2360 low)
+**Total score: 6965** (137 high, 843 medium, 2360 low)

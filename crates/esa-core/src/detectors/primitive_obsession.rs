@@ -839,6 +839,93 @@ mod tests {
     }
 
     #[test]
+    fn a_csharp_lambda_bound_to_a_variable_is_a_function_of_its_own() {
+        let count =
+            |source: &str| csharp_findings(primitive_obsession, source, &Options::default()).len();
+        let wrap =
+            |body: &str| format!("class C {{\n    void M(int[] items) {{\n{body}    }}\n}}\n");
+        let keep = "        System.Func<int, int, bool> keep = (int x, int index) => index > 0;\n";
+        assert_eq!(
+            count(&wrap(&format!("{keep}        keep(1, 2);\n"))),
+            1,
+            "a local, called"
+        );
+        assert_eq!(
+            count(&wrap(&format!("{keep}        Apply(items, keep);\n"))),
+            0,
+            "only passed"
+        );
+        assert_eq!(
+            count(&wrap(&format!(
+                "{keep}        Apply(items, keep);\n        var held = keep;\n"
+            ))),
+            1,
+            "also stored"
+        );
+        assert_eq!(
+            count(&wrap(
+                "        Apply(items, (int x, int index) => index > 0);\n"
+            )),
+            0,
+            "inline"
+        );
+        assert_eq!(
+            count(&wrap(
+                "        var keep = (int x, int index) => index > 0;\n        keep(1, 2);\n"
+            )),
+            1,
+            "var-bound"
+        );
+        assert_eq!(
+            count(&wrap(
+                "        var keep = delegate (int x, int index) { return index > 0; };\n        keep(1, 2);\n"
+            )),
+            1,
+            "an anonymous method"
+        );
+        assert_eq!(
+            count(&wrap(
+                "        System.Func<int, int, bool> keep = (x, index) => index > 0;\n        keep(1, 2);\n"
+            )),
+            0,
+            "untyped parameters"
+        );
+        assert_eq!(
+            count(&wrap(
+                "        System.Func<int, int> keep = x => x;\n        keep(1);\n"
+            )),
+            0,
+            "a bare parameter"
+        );
+
+        let field = "class C {\n    System.Func<int, int, bool> Keep = (int x, int index) => index > 0;\n}\n";
+        assert_eq!(count(field), 1, "a field");
+    }
+
+    #[test]
+    fn a_csharp_lambda_with_no_parameter_list_borrows_no_nested_one() {
+        let count =
+            |source: &str| csharp_findings(primitive_obsession, source, &Options::default()).len();
+        let source = "class C {\n    void M() {\n        System.Action go = () => { };\n        void Inner(int a, int b) { }\n        Inner(1, 2);\n    }\n}\n";
+        assert_eq!(count(source), 1, "only the local function");
+    }
+
+    #[test]
+    fn a_csharp_flag_tested_only_in_a_bound_lambda_is_the_outer_methods_flag() {
+        let count =
+            |source: &str| csharp_findings(primitive_obsession, source, &Options::default()).len();
+        let captured = "class C {\n    void M(bool ready) {\n        System.Action go = () => { if (ready) A(); else B(); };\n        go();\n    }\n}\n";
+        assert_eq!(count(captured), 1, "a captured flag");
+
+        let shadowed = "class C {\n    void M(bool ready) {\n        System.Action<bool> go = (ready) => { if (ready) A(); else B(); };\n        go(true);\n    }\n}\n";
+        assert_eq!(
+            count(shadowed),
+            0,
+            "the lambda's own parameter, not the flag"
+        );
+    }
+
+    #[test]
     fn a_nested_function_is_read_once_and_not_as_part_of_its_outer_function() {
         let comparisons = "def outer():\n    def inner(kind):\n        if kind == \"a\" or kind == \"b\" or kind == \"c\":\n            pass\n    return inner\n";
         assert_eq!(

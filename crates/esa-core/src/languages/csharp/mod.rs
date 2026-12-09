@@ -12,7 +12,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 use self::recovery::error_handling_region;
 use self::structure::{
     anonymous_binding, base_class_names, class_name, import_info, is_class_definition,
-    is_explicit_constant, is_static_method, parameters_of,
+    is_explicit_constant, is_function_definition, is_static_method, parameters_of,
 };
 use self::validation::{
     BOOLEAN_LITERAL, PARAMETER, guarded_validation, return_type, typed_parameter,
@@ -25,7 +25,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FunctionHead,
     LanguageAdapter, NodeKinds, condition_of,
 };
-use crate::traversal::{children, named_children, nearest_child_of_kind};
+use crate::traversal::{children, named_children};
 
 /// The node that holds a function's parameters.
 /// Where the arguments of a call sit: each argument is wrapped in an `argument`, which this list
@@ -34,7 +34,6 @@ const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
     list: "argument_list",
     call: "invocation_expression",
 };
-const PARAMETER_LIST_KIND: &str = "parameter_list";
 const IF_STATEMENT: &str = "if_statement";
 const FOR_STATEMENT: &str = "for_statement";
 const FOREACH_STATEMENT: &str = "foreach_statement";
@@ -159,7 +158,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         SWITCH_STATEMENT,
     ],
     callable_views,
-    is_function_definition: |node| NAMED_FUNCTION_KINDS.contains(&node.kind()),
+    is_function_definition,
     boolean_operator,
     is_try_else_clause: |_| false,
     dispatch: arms::dispatch,
@@ -204,7 +203,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     function_heads: |node| {
         vec![FunctionHead {
             parameters_root: node,
-            parameters: nearest_child_of_kind(node, PARAMETER_LIST_KIND),
+            parameters: node.child_by_field_name("parameters"),
             body: node,
         }]
     },
