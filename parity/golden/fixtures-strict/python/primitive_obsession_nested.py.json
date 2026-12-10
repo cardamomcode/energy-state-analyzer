@@ -28,7 +28,7 @@
       "column": 16,
       "type": "primitive-obsession",
       "severity": "low",
-      "message": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or an Enum or Literal type for the two modes.",
+      "message": "Flag argument: boolean parameter 'strict' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider making it keyword-only (after a bare '*'), so every call names it; or use two clearly named functions, or an Enum or Literal type for the two modes.",
       "hotspots": []
     },
     {
