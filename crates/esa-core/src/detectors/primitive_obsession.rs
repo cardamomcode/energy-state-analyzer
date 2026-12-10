@@ -278,6 +278,8 @@ fn nodes_seeing<'tree>(document: &Document, body: Node<'tree>, name: &str) -> Ve
 /// not reported. Two or more booleans are left to `boolean_blindness`.
 /// tradeoff: the parameter is matched by spelling, so a shadowing local is mistaken for it and a
 /// compound condition such as `verbose and ready` is not followed.
+/// decision: where the language can force a boolean to be named, the message advises that
+/// first: it is the smallest change that makes every call site say what it picks.
 /// decision: a branch inside a nested function or a bound closure still counts, unless that
 /// function declares a parameter of the flag's name. The flag is part of the outer function's
 /// signature, and the closure is only where the branch is written; complexity is attributed to
@@ -300,10 +302,15 @@ fn flag_argument(
                 .is_some_and(|condition| tested_name(document, condition) == flag.name)
         });
     branches_on_flag.then(|| {
+        let closed_set = document.language.closed_set_advice;
+        let advice = if document.language.keyword_only_boundary_kinds.is_empty() {
+            format!("two clearly named functions, or {closed_set} for the two modes")
+        } else {
+            format!("making it keyword-only (after a bare '*'), so every call names it; or use two clearly named functions, or {closed_set} for the two modes")
+        };
         let message = format!(
-            "Flag argument: boolean parameter '{}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider two clearly named functions, or {} for the two modes.",
-            flag.name,
-            document.language.closed_set_advice
+            "Flag argument: boolean parameter '{}' selects between two code paths in this function, so a caller passing true or false says nothing at the call site about which path it picks. Consider {advice}.",
+            flag.name
         );
         finding(document, flag.node, Severity::Low, message)
     })
@@ -439,6 +446,14 @@ mod tests {
             found("fn f(verbose: bool) {\n    if verbose { g(); } else { h(); }\n}\n")
                 .ends_with("Consider two clearly named functions, or an enum for the two modes.")
         );
+    }
+
+    #[test]
+    fn the_flag_message_advises_a_keyword_only_parameter_where_the_language_has_one() {
+        let source =
+            "def f(verbose: bool):\n    if verbose:\n        g()\n    else:\n        h()\n";
+
+        assert!(messages(source)[0].contains("Consider making it keyword-only (after a bare '*')"));
     }
 
     #[test]
