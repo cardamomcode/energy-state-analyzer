@@ -54,7 +54,12 @@ The repository also ships a GitHub Action that posts a sticky pull request comme
 
 ## In the editor
 
-The VS Code extension shows the same findings as you type, so you can see where code is hard to understand. It re-runs when typing pauses and when you switch editors. Install **Energy State Analyzer** from the Visual Studio Code Marketplace (publisher `cardamom-code`). It activates when you open a supported file.
+The extension shows the same findings as you type, so you can see where code is hard to understand. It re-runs when typing pauses and when you switch editors. It activates when you open a supported file.
+
+Install **Energy State Analyzer** (publisher `cardamom-code`) from the editor's extension view:
+
+- **VS Code:** the Visual Studio Code Marketplace.
+- **Cursor and other VS Code forks:** [Open VSX](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer), the registry these editors use.
 
 - A colored background and a gutter icon on the affected lines: orange for high severity, gold for medium, green for low. The colors are configurable.
 - A hover tooltip that explains the specific finding.
