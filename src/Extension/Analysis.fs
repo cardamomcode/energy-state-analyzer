@@ -38,7 +38,7 @@ let isDocumentIgnored (document: obj) : Result<bool, AnalysisError> =
         |> Result.map (isIgnored (Path(documentFileName document)) (Path rootDir))
         |> Result.mapError ConfigurationFailed
 
-/// The name the analysis knows a document by: its path from its project root.
+/// The name the analysis knows a document by: its path from the root its project names files from.
 ///
 /// decision: not the absolute path. Rules that read the path, such as the test-file check, then give
 /// the same answer wherever the project is checked out, and the same as a scan from the project root.
@@ -46,7 +46,8 @@ let isDocumentIgnored (document: obj) : Result<bool, AnalysisError> =
 let private analysisName (document: obj) : string =
     match projectRoot (documentUri document) with
     | None -> documentFileName document
-    | Some root -> Energy.Core.FsPath.relativePath root (Path(documentFileName document))
+    | Some root ->
+        Energy.Core.FsPath.relativePath (Energy.Core.Config.namingRoot root) (Path(documentFileName document))
 
 /// Analyze an editor document with the configuration of its own project.
 let private analyze loaded document =

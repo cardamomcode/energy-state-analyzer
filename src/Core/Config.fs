@@ -481,6 +481,30 @@ let projectRootFor (boundary: Path) (filePath: Path) : Path =
     else
         walkUp (dirname filePath)
 
+/// The directory a project's files are named from: the nearest one at or above `project` that holds a
+/// `.esaconfig.json` or is the top of a git checkout, else `project` itself.
+///
+/// decision: the command line's `project_root`, so the test-file check answers the same when a folder
+/// inside a project, such as `tests/`, is opened as the workspace.
+/// invariant: only names come from this root; configuration and `.esaignore` stay with the project.
+let namingRoot (project: Path) : Path =
+    /// Search this directory then its parents, stopping at the filesystem root.
+    let rec walkUp (dir: Path) : Path =
+        if
+            existsSync (joinPath dir (Path configFileName))
+            || existsSync (joinPath dir (Path ".git"))
+        then
+            dir
+        else
+            let parent = dirname dir
+
+            if isNullOrUndefined parent || parent = dir then
+                project
+            else
+                walkUp parent
+
+    walkUp project
+
 /// Read and parse a selected `.esaconfig.json` file, preserving read and syntax failures.
 ///
 /// decision: absence is handled only by upward discovery; once a file is selected, invalid content

@@ -58,7 +58,8 @@ let private analyzeFile workspaceDir grammar (export: ExportFile) =
                     |> Result.bind (function
                         | None -> Error(UnsupportedLanguage fileName)
                         | Some language ->
-                            analyzeSourceWith export.Settings language (relativePath export.File.Project file) source)
+                            let root = Energy.Core.Config.namingRoot export.File.Project
+                            analyzeSourceWith export.Settings language (relativePath root file) source)
                     |> Result.map (fun violations ->
                         let fileResult: Energy.Core.Report.FileResult =
                             {
