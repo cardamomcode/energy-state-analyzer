@@ -95,6 +95,8 @@ fn is_swappable_type(language: &LanguageAdapter, stated: &str) -> bool {
 /// is looked up as a primitive: `(a: &str, b: &str)` is a pair, `(a: &str, b: String)` is not.
 /// decision: a pair is exempt only when both are keyword-only. Optional named-argument syntax does
 /// not stop a later positional call from swapping the values.
+/// decision: where the language can force a parameter to be named, the message advises that
+/// first, as `flag_argument` does: it is the smallest change that stops a positional swap.
 /// decision: booleans are left to `boolean_blindness`, which does not depend on adjacency.
 /// invariant: a boolean is told by the type of its value, so `&bool` and `const bool&` are
 /// booleans too.
@@ -114,9 +116,15 @@ fn swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec<Violatio
                 && is_swappable_type(language, &first.type_name)
                 && !(first.keyword_only && second.keyword_only);
             swappable.then(|| {
+                let distinct = language.distinct_type_advice;
+                let advice = if language.keyword_only_boundary_kinds.is_empty() {
+                    format!("{distinct} so the type checker catches it")
+                } else {
+                    format!("making both keyword-only (after a bare '*'), so every call names them; or {distinct} so the type checker catches it")
+                };
                 let message = format!(
-                    "Primitive obsession: consecutive parameters '{}: {}' and '{}: {}' share the same primitive type — a caller can swap them and nothing will complain. Consider {} so the type checker catches it.",
-                    first.name, first.type_name, second.name, second.type_name, language.distinct_type_advice
+                    "Primitive obsession: consecutive parameters '{}: {}' and '{}: {}' share the same primitive type — a caller can swap them and nothing will complain. Consider {advice}.",
+                    first.name, first.type_name, second.name, second.type_name
                 );
                 finding(document, first.node, Severity::Medium, message)
             })
@@ -521,9 +529,21 @@ mod tests {
         assert_eq!(
             found,
             [
-                "Primitive obsession: consecutive parameters 'amount: int' and 'fee: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+                "Primitive obsession: consecutive parameters 'amount: int' and 'fee: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
             ]
         );
+    }
+
+    #[test]
+    fn the_swap_message_leaves_out_keyword_only_where_the_language_has_none() {
+        let found = rust_findings(
+            primitive_obsession,
+            "fn pay(amount: u64, fee: u64) {}\n",
+            &Options::default(),
+        );
+        assert!(found[0].message.ends_with(
+            "nothing will complain. Consider a newtype struct or enum so the type checker catches it."
+        ));
     }
 
     #[test]

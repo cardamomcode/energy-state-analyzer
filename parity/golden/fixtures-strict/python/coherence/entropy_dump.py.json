@@ -18,7 +18,7 @@
       "column": 15,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "message": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -26,7 +26,7 @@
       "column": 10,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Primitive obsession: consecutive parameters 'value: float' and 'low: float' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "message": "Primitive obsession: consecutive parameters 'value: float' and 'low: float' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -34,7 +34,7 @@
       "column": 24,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Primitive obsession: consecutive parameters 'low: float' and 'high: float' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "message": "Primitive obsession: consecutive parameters 'low: float' and 'high: float' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it.",
       "hotspots": []
     },
     {

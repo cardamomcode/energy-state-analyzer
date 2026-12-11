@@ -16,7 +16,7 @@
       "column": 25,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "message": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -24,7 +24,7 @@
       "column": 23,
       "type": "primitive-obsession",
       "severity": "medium",
-      "message": "Primitive obsession: consecutive parameters 'number: str' and 'message: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it.",
+      "message": "Primitive obsession: consecutive parameters 'number: str' and 'message: str' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it.",
       "hotspots": []
     },
     {
