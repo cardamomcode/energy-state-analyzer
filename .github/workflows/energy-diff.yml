@@ -23,6 +23,15 @@ jobs:
       - name: Run energy state diff
         run: target/release/esa --base-ref "origin/${{ github.base_ref }}" --report md > energy-diff.md
 
+      # The action appends this line for other repositories; this one builds the analyzer from
+      # the pull request, so it adds the same line itself.
+      - name: Link the analyzer from the report
+        if: always()
+        run: |
+          if [ -s energy-diff.md ]; then
+            printf '\n\n<sub>Analyzed by [Energy State Analyzer](https://github.com/cardamomcode/energy-state-analyzer) · [how to read this report](https://github.com/cardamomcode/energy-state-analyzer/blob/main/docs/cli.md#diffing-a-pr-against-a-base-branch)</sub>\n' >> energy-diff.md
+          fi
+
       - name: Prepare energy state diff artifact
         if: always()
         run: |
