@@ -169,8 +169,11 @@ Recognized flags: `--medium-nesting`, `--high-nesting`, `--medium-cyclomatic`, `
 
 `--include-test-files` enables magic-number, magic-string, and opaque-boolean findings in test files;
 all three exempt test files by default. A test file is one under a `test` or `tests` directory, or
-one whose name starts or ends with the word `test`. The path is read from the working directory
-(in the editor, from the project root described in [Discovery](#discovery)), so directories above the project do not count.
+one whose name starts or ends with the word `test`. The path is read from the project's root: the
+nearest directory at or above the working directory (in the editor, the project root described in
+[Discovery](#discovery)) that holds a `.esaconfig.json` or is the top of a git checkout, else that
+directory itself. A run started inside `tests/` therefore still sees test files, and directories above
+the project do not count.
 For Rust, this includes files under `test/` or `tests/`, plus `test_*.rs`, `*_test.rs`,
 `tests.rs`, and `*_tests.rs`. In a production Rust file, inline modules named
 `test`/`tests` (including names such as `smoke_tests`) or directly marked

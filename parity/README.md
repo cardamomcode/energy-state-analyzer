@@ -45,6 +45,9 @@ Every run also passes `--config parity/empty.esaconfig.json`, so built-in defaul
 configuration file above the checkout cannot change a result. `.esaignore` is read from the corpus
 directory, which is why the fixtures excluded at the repository root are scanned here.
 
+`src/test/fixtures/.esaconfig.json` is empty and makes that directory a project root. Files there are
+then named from it, and not from the checkout, which would make every fixture a test file.
+
 ## Golden files
 
 A `json` case is split into one document per reported file, named `<file path>.json`, plus

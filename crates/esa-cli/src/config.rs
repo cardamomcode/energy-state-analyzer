@@ -24,6 +24,18 @@ pub fn find(directory: &Path) -> Option<PathBuf> {
         .find(|candidate| candidate.is_file())
 }
 
+/// What marks the top of a git checkout: a directory, or a file in a worktree or submodule.
+const GIT_MARKER: &str = ".git";
+
+/// The root of the project `directory` is in: the nearest directory at or above it that holds a
+/// configuration file or is the top of a git checkout, else `directory` itself.
+pub fn project_root(directory: &Path) -> &Path {
+    directory
+        .ancestors()
+        .find(|ancestor| ancestor.join(FILE_NAME).is_file() || ancestor.join(GIT_MARKER).exists())
+        .unwrap_or(directory)
+}
+
 /// The most files one configuration may build on through `extends`, one after the other. It
 /// bounds a chain that never ends, such as one that runs through a directory link to itself.
 const LONGEST_EXTENDS_CHAIN: usize = 16;
@@ -139,6 +151,18 @@ mod tests {
         fs::write(directory.join("a").join(FILE_NAME), "{}").unwrap();
 
         assert_eq!(find(&nested), Some(directory.join("a").join(FILE_NAME)));
+    }
+
+    #[test]
+    fn a_project_root_is_the_nearest_configuration_file_or_checkout() {
+        let directory = scratch_directory("config-root");
+        let nested = directory.join("a/b");
+        fs::create_dir_all(&nested).unwrap();
+        fs::create_dir_all(directory.join(GIT_MARKER)).unwrap();
+
+        assert_eq!(project_root(&nested), &*directory);
+        fs::write(directory.join("a").join(FILE_NAME), "{}").unwrap();
+        assert_eq!(project_root(&nested), directory.join("a"));
     }
 
     /// The text of a base configuration file and of the one in `packages/app`.

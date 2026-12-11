@@ -59,14 +59,16 @@ pub struct Projects<'a> {
 
 impl<'a> Projects<'a> {
     /// `options` govern the working directory `directory` and every file without a nested
-    /// project.
+    /// project. Such a file is named from the root of the project the directory is in.
     ///
     /// Pass `None` for `flags` to turn nested projects off (`for_run`).
     pub fn new(directory: &'a Path, options: Options, flags: Option<&'a Request>) -> Self {
         Projects {
             directory,
             whole_run: Rc::new(Project {
-                root: directory.to_owned(),
+                // decision: not the working directory, so that a run started in `tests/`
+                // still sees test files. It has no ignore patterns, so the root only names.
+                root: config::project_root(directory).to_owned(),
                 options,
                 ignore_patterns: Vec::new(),
             }),
@@ -224,8 +226,24 @@ mod tests {
         ] {
             let project = projects.of(&file).unwrap();
             assert_eq!(project.options.nesting.high, default_high, "{file:?}");
-            assert_eq!(project.name_of(&file), paths::relative(&directory, &file));
+            let root = config::project_root(&directory);
+            assert_eq!(project.name_of(&file), paths::relative(root, &file));
         }
+    }
+
+    #[test]
+    fn a_run_inside_a_directory_names_files_from_the_project_root() {
+        let directory = workspace("project-from-inside");
+        fs::create_dir_all(directory.join(".git")).unwrap();
+        let tests = directory.join("tests");
+        let mut projects = Projects::new(&tests, Options::default(), None);
+
+        let project = projects.of(&tests.join("a.py")).unwrap();
+
+        assert_eq!(
+            paths::slash_separated(&project.name_of(&tests.join("a.py"))),
+            "tests/a.py"
+        );
     }
 
     #[test]

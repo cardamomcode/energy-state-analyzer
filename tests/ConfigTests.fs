@@ -405,6 +405,17 @@ let projectRootTests =
                 assertThat (projectRootFor root (joinPath root (Path "packages/app/src/main.ts"))) (isEqualTo root)
         )
         test (
+            "files are named from the checkout or configuration file at or above the project root",
+            fun _ ->
+                let root = tempProjectTree ()
+                let tests = joinPath root (Path "packages/app/src")
+                writeTextFile (joinPath root (Path ".git")) "gitdir: elsewhere"
+
+                assertThat (namingRoot tests) (isEqualTo root)
+                writeTextFile (joinPath root (Path("packages/app/" + configFileName))) "{}"
+                assertThat (namingRoot tests) (isEqualTo (joinPath root (Path "packages/app")))
+        )
+        test (
             "a .esaconfig.json above the workspace folder does not move the project root",
             fun _ ->
                 let root = tempProjectTree ()
