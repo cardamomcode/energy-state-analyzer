@@ -2,7 +2,7 @@ $ esa --base-ref HEAD ./python/cognitive_rules.py rust/adapter.rs
 exit code 0
 --- standard error ---
 --- standard output ---
-# Energy State Diff vs `HEAD`
+# Does this PR Lower the Energy State? Diff vs `HEAD`
 
 | File | Base | Head | Δ | Status |
 | --- | --- | --- | --- | --- |

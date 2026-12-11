@@ -131,7 +131,7 @@ pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
     };
     let plural = if entries.len() == 1 { "" } else { "s" };
     let heading = [
-        format!("# Energy State Diff vs `{base_ref}`"),
+        format!("# Does this PR Lower the Energy State? Diff vs `{base_ref}`"),
         String::new(),
         "| File | Base | Head | Δ | Status |".to_owned(),
         "| --- | --- | --- | --- | --- |".to_owned(),
@@ -220,7 +220,7 @@ mod tests {
     fn the_table_shows_signed_deltas_and_dashes_for_a_new_file() {
         assert_eq!(
             render_diff_markdown(&sample(), "origin/main"),
-            "# Energy State Diff vs `origin/main`\n\n| File | Base | Head | Δ | Status |\n| --- | --- | --- | --- | --- |\n| down.py | 6 | 0 | -6 | 🟢 improved |\n| up.py | 1 | 24 | +23 | 🔴 worsened |\n| new.py | — | 0 | — | 🆕 new |\n| same.py | 3 | 3 | 0 | ⚪ unchanged |\n\n_4 files changed, 1 worsened, 1 improved, 1 new._"
+            "# Does this PR Lower the Energy State? Diff vs `origin/main`\n\n| File | Base | Head | Δ | Status |\n| --- | --- | --- | --- | --- |\n| down.py | 6 | 0 | -6 | 🟢 improved |\n| up.py | 1 | 24 | +23 | 🔴 worsened |\n| new.py | — | 0 | — | 🆕 new |\n| same.py | 3 | 3 | 0 | ⚪ unchanged |\n\n_4 files changed, 1 worsened, 1 improved, 1 new._"
         );
         assert!(render_diff_markdown(&[], "main").ends_with(
             "| --- | --- | --- | --- | --- |\n\n_0 files changed, 0 worsened, 0 improved, 0 new._"

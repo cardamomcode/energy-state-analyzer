@@ -1,4 +1,4 @@
-# Energy State Diff vs `HEAD`
+# Does this PR Lower the Energy State? Diff vs `HEAD`
 
 | File | Base | Head | Δ | Status |
 | --- | --- | --- | --- | --- |
