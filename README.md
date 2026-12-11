@@ -59,7 +59,7 @@ The extension shows the same findings as you type, so you can see where code is 
 Install **Energy State Analyzer** (publisher `cardamom-code`) from the editor's extension view:
 
 - **VS Code:** the Visual Studio Code Marketplace.
-- **Cursor and other VS Code forks:** [Open VSX](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer), the registry these editors use.
+- **Editors that use Open VSX:** [Open VSX](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer) is the extension registry of Grok Build (formerly Cursor), VSCodium, Eclipse Theia, and Ona (formerly Gitpod), among others.
 
 - A colored background and a gutter icon on the affected lines: orange for high severity, gold for medium, green for low. The colors are configurable.
 - A hover tooltip that explains the specific finding.
