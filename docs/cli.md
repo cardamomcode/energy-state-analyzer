@@ -232,17 +232,15 @@ With no path arguments, changed files are discovered via `git diff --name-only -
 
 The base ref is checked before any file is read. A ref that names no commit, a directory outside a repository, and a `git` that cannot be started fail the run (exit `3`) and print no comparison, with or without path arguments.
 
-```text
-# Does this PR Lower the Energy State? Diff vs `origin/main`
-
-| File | Base | Head | Δ | Status |
-| --- | --- | --- | --- | --- |
-| src/foo.py | 4 | 13 | +9 | 🔴 worsened |
-| src/bar.ts | 9 | 0  | -9 | 🟢 improved |
-| src/new.py | — | 5  | — | 🆕 new |
-
-_2 files changed, 1 worsened, 1 improved, 1 new._
-```
+> **Does this PR Lower the Energy State? Diff vs `origin/main`**
+>
+> | File | Base | Head | Δ | Status |
+> | --- | --- | --- | --- | --- |
+> | src/foo.py | 4 | 13 | +9 | 🔴 worsened |
+> | src/bar.ts | 9 | 0 | -9 | 🟢 improved |
+> | src/new.py | — | 5 | — | 🆕 new |
+>
+> _3 files changed, 1 worsened, 1 improved, 1 new._
 
 Single-file and scan modes exit `1` for any medium/high-severity violation (`0` otherwise); [`--fail-on`](#choosing-what-fails-the-run---fail-on) moves that line.
 Diff mode exits `1` for a score regression in a changed file relative to its base revision, so pre-existing
