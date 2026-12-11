@@ -164,7 +164,8 @@ fn callback_swap_risks(document: &Document, typed: &[TypedParameterNode]) -> Vec
 /// A medium finding at the first boolean when a signature takes two or more positional booleans,
 /// adjacent or not.
 ///
-/// decision: a keyword-only boolean is not counted — every call already has to name it.
+/// decision: a keyword-only boolean is not counted — every call already has to name it — so
+/// where the language has that boundary the message advises it first, as `flag_argument` does.
 fn boolean_blindness(document: &Document, typed: &[TypedParameterNode]) -> Option<Violation> {
     let booleans: Vec<&TypedParameterNode> = typed
         .iter()
@@ -182,11 +183,18 @@ fn boolean_blindness(document: &Document, typed: &[TypedParameterNode]) -> Optio
     } else {
         ""
     };
+    let closed_set = document.language.closed_set_advice;
+    let advice = if document.language.keyword_only_boundary_kinds.is_empty() {
+        format!("{closed_set} for the valid combinations instead of independent booleans")
+    } else {
+        format!(
+            "making them keyword-only (after a bare '*'), so every call names them; or {closed_set} for the valid combinations instead of independent booleans"
+        )
+    };
     let message = format!(
-        "Boolean blindness: this signature takes {} boolean parameters ({}), adjacent or not — a call site like f(true, false{suffix}) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider {} for the valid combinations instead of independent booleans.",
+        "Boolean blindness: this signature takes {} boolean parameters ({}), adjacent or not — a call site like f(true, false{suffix}) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider {advice}.",
         booleans.len(),
-        names.join(", "),
-        document.language.closed_set_advice
+        names.join(", ")
     );
     Some(finding(document, first.node, Severity::Medium, message))
 }
@@ -457,6 +465,15 @@ mod tests {
     }
 
     #[test]
+    fn the_boolean_blindness_message_advises_keyword_only_parameters_where_the_language_has_them() {
+        let source = "def f(a: bool, b: bool):\n    pass\n";
+
+        assert!(
+            messages(source)[0].contains("Consider making them keyword-only (after a bare '*')")
+        );
+    }
+
+    #[test]
     fn the_flag_message_advises_a_keyword_only_parameter_where_the_language_has_one() {
         let source =
             "def f(verbose: bool):\n    if verbose:\n        g()\n    else:\n        h()\n";
@@ -604,7 +621,7 @@ mod tests {
         assert_eq!(
             found,
             [
-                "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an Enum or Literal type for the valid combinations instead of independent booleans."
+                "Boolean blindness: this signature takes 3 boolean parameters (a, b, c), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider making them keyword-only (after a bare '*'), so every call names them; or an Enum or Literal type for the valid combinations instead of independent booleans."
             ]
         );
         assert!(
