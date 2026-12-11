@@ -1,68 +1,37 @@
 # Energy State Analyzer
 
-Visualizes "energy states" in Python, F#, TypeScript, Kotlin, C++, C#, Erlang, and Rust code as you edit: parts of a file that are complex, deeply nested, or otherwise harder to understand and maintain get highlighted with colored gutter icons, inline decorations, and entries in the Problems panel.
+**Give your AI coding agent a feedback loop for code quality, so it writes code that is easier to understand, change, and test.**
+
+Coding agents produce working code quickly, but often with deep nesting, long functions, sprawling signatures, magic values, and `if` chains that should be a `match`. Energy State Analyzer turns those patterns into concrete, line-numbered findings with remediation guidance. An agent can read them as JSON, fix the valid ones, and verify the result. It does this inside its own edit-and-verify loop, before a human sees the code.
+
+The fixes the analyzer asks for tend to make code easier to test. Splitting a many-path function into named steps, narrowing a long parameter list, replacing a flag with a distinct type, and flattening nested conditionals each leave smaller units with explicit inputs and fewer paths to cover. Easier testing is the mechanism behind the robustness: an agent that writes testable code is more likely to cover it, and so to catch its own mistakes.
+
+The same detectors also run in your editor and in CI, with the same configuration, so humans and agents work to one standard.
+
+Supports **Python, F#, TypeScript (including TSX), Kotlin, C++, C#, Erlang, and Rust**. It bundles its own parsers, so no compiler or external tooling is needed, and analysis runs locally. Your source code is not uploaded anywhere.
 
 ![Energy State Analyzer screenshot](https://raw.githubusercontent.com/cardamomcode/energy-state-analyzer/99f806f/images/energy-state-analyzer.png)
 
-## Features
+## How an agent uses it
 
-Real-time analysis of the active Python, F#, TypeScript, Kotlin, C++, C#, Erlang, or Rust file, re-run when typing pauses and on editor focus change, via these detectors (see [docs/detectors](docs/detectors/README.md) for full detail on each):
-
-- [Cyclomatic complexity](docs/detectors/cyclomatic-complexity.md), too many independent execution paths.
-- [Cognitive complexity](docs/detectors/cognitive-complexity.md), too hard to read due to nesting.
-- [Excessive nesting](docs/detectors/excessive-nesting.md), control-flow blocks nested too deep.
-- [File coherence](docs/detectors/file-coherence.md), files that have lost a single responsibility.
-- [Magic numbers](docs/detectors/magic-numbers.md), unnamed numeric literals.
-- [Magic strings](docs/detectors/magic-strings.md), unnamed string literals at decision points.
-- [Parameter explosion](docs/detectors/parameter-explosion.md), functions with too many parameters.
-- [Oversized Block](docs/detectors/oversized-block.md), a nested block that holds too many steps of its own: a match arm, an `if` branch, a loop body, a `try` body, a handler, or an anonymous function.
-- [Inversion opportunities](docs/detectors/inversion-opportunities.md), nested conditionals that could be guard clauses.
-- [Primitive obsession](docs/detectors/primitive-obsession.md), strings/numbers standing in for a real type, and boolean blindness.
-- [Match opportunities](docs/detectors/match-opportunities.md), if/elif chains that could be a match/switch.
-- [Logical operator as control flow](docs/detectors/logical-operator-control-flow.md), an `if` hidden behind `&&`/`||`.
-- [Parse, don't validate](docs/detectors/parse-dont-validate.md), checks whose successful result does not preserve the domain constraint.
-- [Opaque boolean literal](docs/detectors/opaque-boolean-literal.md), an unlabeled `true`/`false` at a call site.
-
-Violations are shown three ways:
-
-- A colored background + gutter lightning-bolt icon on the affected lines (orange = high severity, gold = medium, green = low; colors are configurable, see Extension Settings).
-- A hover tooltip explaining the specific violation.
-- An entry in the Problems panel, sourced as "Energy State Analyzer".
-
-For functions flagged as too complex (cyclomatic or cognitive), a progressive heatmap in the configured high-energy color (orange by default) is also painted across the function body: each contributing line (an `if`, `for`, `and`, etc.) is shaded from light to dark based on how much it drives up that function's complexity relative to its own worst line, so you can see exactly which branches to break apart first, instead of just knowing the function as a whole is complex.
-
-## Energy and Entropy
-
-The energy-state model asks which possibilities a maintainer must distinguish, what knowledge
-they need, and how relationships in a design allow a change to have unintended consequences.
-The analyzer highlights selected signs of that work: branching, nesting, broad signatures,
-implicit meanings, and dependency breadth. These are related signals, not interchangeable
-quantities on a common scale, and source code has no thermodynamic unit.
-
-Use findings to remove unnecessary possibilities, preserve domain knowledge, and keep
-change local. Severity communicates the seriousness of the detected readability and
-maintainability risks under the configured rules. Fix valid findings and document legitimate
-exceptions; verify that each change improves the code rather than merely lowering a score. See
-[Energy and Entropy](docs/energy-and-entropy.md) for the model, the maintainer's role in
-interpreting code, and what the metrics reveal.
-
-The analyzer grew out of the NDC Oslo 2026 talk
-[Does This PR Lower the Energy State?](https://www.youtube.com/watch?v=E2w9qOGNJtA) by Dag Brattli,
-which introduces the model and the reasoning behind it.
-
-## Command-Line Usage
-
-The same detectors also run headlessly, without VS Code, useful for CI or for an AI coding agent fixing findings in code it just generated and verifying the result:
-
-```bash
-npx energy-state-analyzer path/to/file.py   # or .fs / .fsx / .ts / .tsx / .kt / .cpp / .cs / .erl / .rs
+```text
+write or edit code  →  analyze  →  triage findings  →  fix valid findings  →  verify and re-analyze
 ```
 
-Coming from an earlier version? See [Upgrading](docs/upgrading.md). See [docs/cli.md](docs/cli.md) for scanning a whole repo, aggregated markdown/JSON/human reports, and diffing a PR against a base branch. See [docs/agent-integration.md](docs/agent-integration.md) for wiring the CLI into an AI coding agent's edit-and-verify loop.
+1. The agent writes code, then runs the CLI on the files it touched.
+2. The CLI returns findings as JSON: location, rule, severity, and a concrete suggested fix.
+3. The agent fixes the valid findings, checks that behavior is unchanged, and scans again.
+4. The exit code gates the loop. A scan exits `1` when it finds a medium- or high-severity finding, and `--fail-on` moves that line.
 
-### Agent skill
+```bash
+npx energy-state-analyzer path/to/file.py --report json   # or .fs / .fsx / .ts / .tsx / .kt / .cpp / .cs / .erl / .rs
+```
 
-Install the companion skill globally for Claude Code, Pi, and Codex directly from this repository:
+Findings are advice to review, not a score to game. A finding can be a false positive, and a lower number can still hide a worse design. The agent skill below teaches this distinction explicitly. See [docs/agent-integration.md](docs/agent-integration.md) for output formats, exit codes, and example workflows.
+
+### Install the agent skill
+
+A companion skill teaches Claude Code, Pi, and Codex how to shape new code for a clean first scan, interpret the JSON report, fix findings without gaming metrics, and verify the outcome:
 
 ```bash
 npx skills add cardamomcode/energy-state-analyzer \
@@ -70,23 +39,126 @@ npx skills add cardamomcode/energy-state-analyzer \
   --agent claude-code --agent pi --agent codex
 ```
 
-The skill teaches agents how to shape new code for a clean first scan, interpret the JSON report,
-fix valid findings without gaming metrics, and verify the result. Omit `--global` to install it only
-for the current project, or run the command without agent flags to choose targets interactively.
+Omit `--global` to install it for the current project only, or omit the agent flags to choose targets interactively.
 
-## Requirements
+## Command line and CI
 
-The extension activates automatically when you open a Python, F#, TypeScript, Kotlin, C++, C#, Erlang, or Rust file; it bundles its own tree-sitter grammars for parsing, so no compiler or external parser is required. F# files only get a `fsharp` language ID (and so trigger analysis) if you have an F# language extension installed (e.g. [Ionide](https://ionide.io/)), VS Code otherwise treats `.fs` files as plain text. Erlang `.erl` and `.hrl` files and Rust `.rs` files are registered by this extension. The CLI recognizes the full VS Code C++ suffix set, including compound template suffixes such as `.hpp.in`; see [Command-Line Usage](docs/cli.md#supported-file-suffixes).
+The CLI scans a single file, a directory, or a whole repository. It produces JSON, Markdown, SARIF, or human-readable reports, and can compare a pull request against its base branch.
 
-TSX (`.tsx`) uses a dedicated JSX-aware grammar and the same detectors as TypeScript.
-The extension analyzes VS Code’s `typescriptreact` documents, including expressions and callbacks
-inside JSX. JSX markup itself does not count as control-flow nesting.
+```bash
+npx energy-state-analyzer src                      # scan a directory
+npx energy-state-analyzer --base-ref origin/main   # compare against a base branch
+```
 
-## Development
+The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. This lets a team review whether a change raised or lowered the complexity of the code it touches. See [docs/cli.md](docs/cli.md).
 
-The analyzer is a Rust workspace in `crates/`; the extension's host code and its tests are F#.
-Install Rust, the pinned .NET tools (Fable and Fantomas) and npm dependencies, then use the
-wrapped commands:
+## In the editor
+
+The VS Code extension shows the same findings as you type, so you can see where code is hard to understand. It re-runs when typing pauses and when you switch editors. Install **Energy State Analyzer** from the Visual Studio Code Marketplace (publisher `cardamom-code`). It activates when you open a supported file.
+
+- A colored background and a gutter icon on the affected lines: orange for high severity, gold for medium, green for low. The colors are configurable.
+- A hover tooltip that explains the specific finding.
+- An entry in the Problems panel, sourced as "Energy State Analyzer".
+- For functions flagged as too complex, a heatmap across the body. Each contributing line is shaded by how much it adds to that function's complexity, relative to its worst line.
+
+F# files only receive a language ID if an F# extension such as [Ionide](https://ionide.io/) is installed. Otherwise VS Code treats `.fs` files as plain text. Erlang (`.erl`, `.hrl`) and Rust (`.rs`) files are registered by this extension.
+
+## What it detects
+
+Each detector has its own page with examples, rationale, and known limitations. Every finding includes remediation guidance, and SARIF output adds stable `ESA###` rule IDs. See [docs/detectors](docs/detectors/README.md).
+
+| Detector | Flags |
+| --- | --- |
+| [Cyclomatic complexity](docs/detectors/cyclomatic-complexity.md) | Too many independent execution paths |
+| [Cognitive complexity](docs/detectors/cognitive-complexity.md) | Code that is hard to read because of nesting |
+| [Excessive nesting](docs/detectors/excessive-nesting.md) | Control-flow blocks nested too deep |
+| [Oversized block](docs/detectors/oversized-block.md) | A match arm, branch, loop body, `try` body, handler, or anonymous function holding too many steps |
+| [Parameter explosion](docs/detectors/parameter-explosion.md) | Functions with too many parameters |
+| [File coherence](docs/detectors/file-coherence.md) | Files that have lost a single responsibility |
+| [Inversion opportunities](docs/detectors/inversion-opportunities.md) | Nested conditionals that could be guard clauses |
+| [Match opportunities](docs/detectors/match-opportunities.md) | `if`/`elif` chains that could be a `match` or `switch` |
+| [Logical operator as control flow](docs/detectors/logical-operator-control-flow.md) | An `if` hidden behind `&&` or `\|\|` |
+| [Magic numbers](docs/detectors/magic-numbers.md) | Unnamed numeric literals |
+| [Magic strings](docs/detectors/magic-strings.md) | Unnamed string literals at decision points |
+| [Primitive obsession](docs/detectors/primitive-obsession.md) | Strings or numbers standing in for a real type, and boolean blindness |
+| [Parse, don't validate](docs/detectors/parse-dont-validate.md) | Checks whose successful result does not preserve the domain constraint |
+| [Opaque boolean literal](docs/detectors/opaque-boolean-literal.md) | An unlabeled `true` or `false` at a call site |
+
+## The idea behind it
+
+The energy-state model asks which possibilities a maintainer must distinguish, what knowledge they need, and how the relationships in a design allow a change to have unintended consequences. The analyzer highlights selected signs of that work: branching, nesting, broad signatures, implicit meanings, and dependency breadth.
+
+These are related signals, not interchangeable quantities on a common scale, and source code has no thermodynamic unit. Use findings to remove unnecessary possibilities, preserve domain knowledge, and keep change local. Fix valid findings and document legitimate exceptions. Check that each change improves the code and does not merely lower a score.
+
+See [Energy and Entropy](docs/energy-and-entropy.md) for the full model. It grew out of the NDC Oslo 2026 talk [Does This PR Lower the Energy State?](https://www.youtube.com/watch?v=E2w9qOGNJtA) by Dag Brattli.
+
+## Configuration
+
+Settings are split by purpose. Editor behavior lives in VS Code. Strictness lives in a project file that the editor and the CLI share.
+
+### Project rules: `.esaconfig.json`
+
+Thresholds, ratios, and allowlists go in `.esaconfig.json`, so local analysis and CI always agree. Every key is optional, and an absent key keeps its default. A nested file can build on another with [`extends`](docs/configuration.md#building-on-another-file-extends). See [docs/configuration.md](docs/configuration.md) for the schema and [guidance on choosing thresholds](docs/configuration.md#choosing-thresholds).
+
+| Key | Default |
+| --- | --- |
+| `nesting.mediumThreshold` / `highThreshold` | `3` / `5` |
+| `cognitiveComplexity.mediumThreshold` / `highThreshold` | `15` / `25` |
+| `coherence.largeFunctionLines` / `maxLargeFunctions` / `singleDomainNameShare` | `20` / `5` / `0.7` |
+| `matchOpportunity.minBranches` | `3` |
+| `parameterCount.mediumThreshold` / `highThreshold` | `5` / `8` |
+| `oversizedBlock.lowThreshold` / `mediumThreshold` / `highThreshold` | `10` / `15` / `25` |
+| `magicNumber.allowlist` | `[0, 1, -1, 2]` |
+| `magicString.minDuplicates` / `allowlist` | `2` / `["", "utf-8", "__main__"]` |
+
+Changes take effect immediately in the active editor.
+
+### Editor settings (VS Code)
+
+Every detector has an `enabled` toggle that defaults to `true`. Enabling or disabling a detector is an editor-only convenience, so it stays out of the shared project file.
+
+| Setting | Default |
+| --- | --- |
+| `energyStateAnalyzer.<detector>.enabled` | `true` |
+| `energyStateAnalyzer.colors.highEnergy` / `mediumEnergy` / `lowEnergy` | `#fb8500` / `#ffb703` / `#99dd99` |
+| `energyStateAnalyzer.colors.backgroundOpacity` | `0.1` |
+
+The `<detector>` segment is one of: `nesting`, `cyclomaticComplexity`, `cognitiveComplexity`, `coherence`, `matchOpportunity`, `parameterCount`, `primitiveObsession`, `parseDontValidate`, `opaqueBoolean`, `logicalControlFlow`, `inversion`, `oversizedBlock`, `magicNumber`, `magicString`.
+
+### Excluding files
+
+To exclude test fixtures, generated code, or other paths from both the editor and the CLI, add an `.esaignore` file at the workspace root. See [docs/cli.md](docs/cli.md#excluding-files-and-folders-esaignore).
+
+## Commands
+
+- **Energy State Analyzer: Analyze Energy State** (`energy-state-analyzer.analyze`) re-runs analysis on the active editor.
+- **Energy State Analyzer: Export SARIF Report** (`energy-state-analyzer.exportSarif`) scans the workspace and writes `.energy-state/latest.sarif` for SARIF-compatible tools.
+
+## Language notes and known limitations
+
+Analysis is syntax-based. It does not compile, resolve imports, or perform type checking.
+
+- **All languages.** Cyclomatic complexity, cognitive complexity, and parameter count cover anonymous callables. File-coherence analysis still counts only named definitions and methods.
+- **TypeScript.** TSX uses a dedicated JSX-aware grammar and the same detectors as TypeScript. JSX markup itself does not count as control-flow nesting.
+- **C++.** The analyzer does not preprocess macros, resolve includes, or instantiate templates, so macro-generated callable syntax is invisible. The CLI recognizes the full VS Code C++ suffix set, including compound suffixes such as `.hpp.in`; see [supported file suffixes](docs/cli.md#supported-file-suffixes).
+- **Erlang.** Each named function clause is analyzed independently, so complexity and parameter count are reported per clause. Type-based parameter checks are not implemented. Parse-don't-validate recognizes local `case`/`if` validators with an explicit rejecting clause, but not validation spread across function clauses. The oversized-block rule skips `try ... of` because its success clauses continue the protected work.
+- **Rust.** The analyzer recognizes functions, closures, typed parameters, `use` imports, and branch expressions including `match`. Macro-expanded code and type resolution are outside the parser. `Result` and `Option` validation and error propagation do not yet participate in the parse-don't-validate rule.
+
+Several detectors have further per-language gaps. See the "Known limitations" section of each [detector page](docs/detectors/README.md).
+
+## Documentation
+
+- [Detector reference](docs/detectors/README.md)
+- [Configuration](docs/configuration.md)
+- [Command-line usage](docs/cli.md)
+- [Agent integration](docs/agent-integration.md)
+- [Energy and Entropy](docs/energy-and-entropy.md)
+- [Upgrading from an earlier version](docs/upgrading.md)
+- [Changelog](CHANGELOG.md)
+
+## Contributing and development
+
+The analyzer is a Rust workspace in `crates/`. The extension's host code and its tests are F#. Install Rust, the pinned .NET tools (Fable and Fantomas), and the npm dependencies, then use the wrapped commands:
 
 ```bash
 just setup
@@ -95,77 +167,17 @@ just build
 just test
 ```
 
-Fable emits JavaScript with `--lang javascript --noCache` into ignored `fable-out/`; webpack then
-creates `dist/extension.js`. `just lint` checks F# formatting, `just format` formats it,
-`just rust-check` formats, lints, and tests the Rust workspace, and `just analyze` builds the
-analyzer with cargo and runs it against `src/`. Press `F5`
-for the Extension Development Host, after `npm run modules` has built the analysis modules once
-(this needs Rust with the `wasm32-unknown-unknown` target and clang).
+Fable emits JavaScript with `--lang javascript --noCache` into the ignored `fable-out/` directory, and webpack then creates `dist/extension.js`.
 
-## Extension Settings
+| Command | Purpose |
+| --- | --- |
+| `just lint` | Check F# formatting |
+| `just format` | Format F# code |
+| `just rust-check` | Format, lint, and test the Rust workspace |
+| `just analyze` | Build the analyzer with cargo and run it against `src/` |
 
-Settings split into two concerns: **which detectors run and how they look** live in VS Code (editor-only toggles and colors), while **how strict each detector is** belongs in a project `.esaconfig.json` shared with the CLI/CI.
+To debug the extension, press `F5` for the Extension Development Host after running `npm run modules` once. This builds the analysis modules and needs Rust with the `wasm32-unknown-unknown` target and clang. Architecture notes are in [docs/architecture.md](docs/architecture.md) and [docs/source-guide.md](docs/source-guide.md).
 
-### Enable/disable detectors and pick colors (VS Code settings)
+## License
 
-Every detector has an `enabled` toggle, plus the magic-number/string switches and the color palette. All toggles default to `true`. See each detector's doc (linked under Features above) for what it flags:
-
-- `energyStateAnalyzer.nesting.enabled` (`true`)
-- `energyStateAnalyzer.cyclomaticComplexity.enabled` (`true`)
-- `energyStateAnalyzer.cognitiveComplexity.enabled` (`true`)
-- `energyStateAnalyzer.coherence.enabled` (`true`)
-- `energyStateAnalyzer.matchOpportunity.enabled` (`true`)
-- `energyStateAnalyzer.parameterCount.enabled` (`true`)
-- `energyStateAnalyzer.primitiveObsession.enabled` (`true`)
-- `energyStateAnalyzer.parseDontValidate.enabled` (`true`)
-- `energyStateAnalyzer.opaqueBoolean.enabled` (`true`)
-- `energyStateAnalyzer.logicalControlFlow.enabled` (`true`)
-- `energyStateAnalyzer.inversion.enabled` (`true`)
-- `energyStateAnalyzer.oversizedBlock.enabled` (`true`)
-- `energyStateAnalyzer.magicNumber.enabled` (`true`)
-- `energyStateAnalyzer.magicString.enabled` (`true`)
-- `energyStateAnalyzer.colors.highEnergy` / `.mediumEnergy` / `.lowEnergy` (`#fb8500` / `#ffb703` / `#99dd99`)
-- `energyStateAnalyzer.colors.backgroundOpacity` (`0.1`)
-
-### Thresholds and allowlists (`.esaconfig.json`)
-
-Set thresholds, ratios, and magic-number/string allowlists in an `.esaconfig.json` file to share them between the editor and CLI/CI — see [docs/configuration.md](docs/configuration.md) for the schema, per-key defaults, and [guidance on choosing thresholds](docs/configuration.md#choosing-thresholds). A nested file can build on another with [`extends`](docs/configuration.md#building-on-another-file-extends). The keys (all optional; an absent key keeps its default) include:
-
-- `nesting.mediumThreshold` / `highThreshold` (`3` / `5`)
-- `cognitiveComplexity.mediumThreshold` / `highThreshold` (`15` / `25`)
-- `coherence.largeFunctionLines` (`20`), `maxLargeFunctions` (`5`), `singleDomainNameShare` (`0.7`)
-- `matchOpportunity.minBranches` (`3`)
-- `parameterCount.mediumThreshold` / `highThreshold` (`5` / `8`)
-- `oversizedBlock.lowThreshold` / `mediumThreshold` / `highThreshold` (`10` / `15` / `25`)
-- `magicNumber.allowlist` (`[0, 1, -1, 2]`)
-- `magicString.minDuplicates` (`2`), `allowlist` (`["", "utf-8", "__main__"]`)
-
-The magic-number/string `enabled` toggles above remain in VS Code — enabling or disabling a detector is an editor-only convenience, so it stays out of the shared project file.
-
-Changes take effect immediately on the active editor.
-
-To exclude files/folders (e.g. test fixtures, generated code) from both the extension's live analysis and the CLI, add a `.esaignore` file to your workspace root — see [`docs/cli.md`](docs/cli.md#excluding-files-and-folders-esaignore).
-
-## Commands
-
-- **Energy State Analyzer: Analyze Energy State** (`energy-state-analyzer.analyze`), manually re-run analysis on the active editor.
-- **Energy State Analyzer: Export SARIF Report** (`energy-state-analyzer.exportSarif`), scan the workspace and write `.energy-state/latest.sarif` for SARIF-compatible tools.
-
-## Known Issues
-
-- Cyclomatic complexity, cognitive complexity, and parameter count analyze anonymous callables in
-  all supported languages. File-coherence analysis still counts only named definitions and methods;
-  direct anonymous-callable bindings are not yet treated as file or class responsibilities.
-- C++ analysis is syntax-only: it does not preprocess macros, resolve includes, instantiate
-  templates, or perform type checking. Macro-generated callable syntax is therefore invisible.
-- Erlang analysis is syntax-only. Each named function clause is analyzed independently; a
-  multi-clause function's complexity and parameter count are reported per clause. Type-based
-  parameter checks are not implemented for Erlang. Parse-don't-validate recognizes local
-  `case`/`if` validators with an explicit rejecting clause, but not validation spread across
-  function clauses. The oversized-block rule skips `try ... of` because its success clauses
-  continue the protected work.
-- Rust analysis is syntax-only. It recognizes functions, closures, typed parameters, `use`
-  imports, and branch expressions, including `match`. Macro-expanded code and type resolution
-  are outside the parser. Rust `Result`/`Option` validation and error propagation do not yet
-  participate in the parse-don't-validate rule.
-- Several detectors have per-language gaps beyond the above, see the "Known limitations" section of the relevant [detector doc](docs/detectors/README.md).
+Released under the [MIT License](LICENSE).
