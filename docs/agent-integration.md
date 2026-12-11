@@ -48,7 +48,7 @@ refinement loop; `2` and `3` are errors, not findings:
 
 ```bash
 npx energy-state-analyzer path/to/file.py --report json   # or .fs / .ts / .kt / .cpp / .cs / .erl / .rs
-echo $?   # 0 = no blocking findings; 1 = blocking findings or analysis failure
+echo $?   # 0 = no blocking findings; 1 = blocking findings; 2 = usage error; 3 = analysis failure
 ```
 
 See [supported file suffixes](cli.md#supported-file-suffixes) for the complete list, including
@@ -217,7 +217,8 @@ See [`action.yml`](../action.yml).
 ## Local git hooks
 
 The same exit-code contract gates a commit: the CLI exits `1` on any medium/high violation, so a
-hook that runs it before `git commit` blocks commits with those findings or analysis failures.
+hook that runs it before `git commit` blocks commits with those findings. Exit codes `2` and `3`
+(usage error, analysis failure) also block the commit, but they are not findings to fix.
 Two options, both run only on staged files:
 
 ### pre-commit
