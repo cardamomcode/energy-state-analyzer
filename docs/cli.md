@@ -233,7 +233,7 @@ With no path arguments, changed files are discovered via `git diff --name-only -
 The base ref is checked before any file is read. A ref that names no commit, a directory outside a repository, and a `git` that cannot be started fail the run (exit `3`) and print no comparison, with or without path arguments.
 
 ```text
-# Energy State Diff vs `origin/main`
+# Does this PR Lower the Energy State? Diff vs `origin/main`
 
 | File | Base | Head | Δ | Status |
 | --- | --- | --- | --- | --- |
