@@ -4929,7 +4929,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -4953,7 +4953,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'value: float' and 'low: float' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'value: float' and 'low: float' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -4977,7 +4977,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'low: float' and 'high: float' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'low: float' and 'high: float' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -5049,7 +5049,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'to: str' and 'body: str' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -5073,7 +5073,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'number: str' and 'message: str' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'number: str' and 'message: str' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14234,7 +14234,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14258,7 +14258,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14282,7 +14282,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14306,7 +14306,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14330,7 +14330,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14354,7 +14354,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14378,7 +14378,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14402,7 +14402,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14426,7 +14426,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'amount: int' and 'limit: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14810,7 +14810,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
@@ -14882,7 +14882,7 @@
           "ruleId": "ESA009",
           "level": "warning",
           "message": {
-            "text": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider NewType or a dataclass so the type checker catches it."
+            "text": "Primitive obsession: consecutive parameters 'x: int' and 'y: int' share the same primitive type — a caller can swap them and nothing will complain. Consider making both keyword-only (after a bare '*'), so every call names them; or NewType or a dataclass so the type checker catches it."
           },
           "locations": [
             {
