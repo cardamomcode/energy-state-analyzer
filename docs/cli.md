@@ -230,7 +230,7 @@ npx energy-state-analyzer --base-ref origin/main --report md
 
 With no path arguments, changed files are discovered via `git diff --name-only --relative <ref>...HEAD`; pass explicit paths to override that. A path is read as a scan reads it: a directory stands for the supported files beneath it and a wildcard for the files it matches, and each file is listed once, in report order, under its path from the working directory. Run inside a subdirectory of the repository, it compares the changed files beneath that directory, and paths are read and reported relative to it. Each file's pre-PR content is read with `git show <ref>:<path>` and re-analyzed in memory, a file that doesn't exist at the base ref (new file, or a rename `git diff` didn't resolve) is reported as `new` rather than erroring out.
 
-The base ref is checked before any file is read. A ref that names no commit, a directory outside a repository, and a `git` that cannot be started fail the run (exit `1`) and print no comparison, with or without path arguments.
+The base ref is checked before any file is read. A ref that names no commit, a directory outside a repository, and a `git` that cannot be started fail the run (exit `3`) and print no comparison, with or without path arguments.
 
 ```text
 # Energy State Diff vs `origin/main`
