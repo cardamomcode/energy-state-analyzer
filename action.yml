@@ -39,6 +39,11 @@ inputs:
     required: false
     default: 'energy-state-report'
 
+  footer:
+    description: 'Append a one-line "Analyzed by Energy State Analyzer" link to a Markdown report. Set to false to leave the report as the analyzer wrote it.'
+    required: false
+    default: 'true'
+
 outputs:
   report-path:
     description: 'Path to the generated report file.'
@@ -66,6 +71,13 @@ runs:
           npx --yes "energy-state-analyzer@${{ inputs.version }}" ${{ inputs.path }} --report "${{ inputs.report-format }}" > energy-state-report.md
         fi
         code=$?
+        # decision: the link is appended to the report file, not to the comment step, so a
+        # workflow that posts the uploaded report itself (a fork-safe two-workflow setup) shows
+        # it too. Only a non-empty Markdown report gets one: JSON would be corrupted, and a
+        # failed run leaves an empty file that must not turn into a comment of just a link.
+        if [ "${{ inputs.footer }}" = "true" ] && [ "${{ inputs.report-format }}" = "md" ] && [ -s energy-state-report.md ]; then
+          printf '\n\n<sub>Analyzed by [Energy State Analyzer](https://github.com/cardamomcode/energy-state-analyzer) · [how to read this report](https://github.com/cardamomcode/energy-state-analyzer/blob/main/docs/cli.md#diffing-a-pr-against-a-base-branch)</sub>\n' >> energy-state-report.md
+        fi
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         echo "report-path=energy-state-report.md" >> "$GITHUB_OUTPUT"
         # decision: always exit 0 here regardless of the analyzer's own exit code — a blocking
