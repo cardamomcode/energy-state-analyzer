@@ -209,6 +209,8 @@ workflow with:
     fail-on-regression: true
 ```
 
+A Markdown report ends with a one-line link to the analyzer; set `footer: false` to leave it out.
+
 Replace `<tag>` with a published release tag. The job needs `contents: read` and
 `pull-requests: write` permissions to check out the code and post the PR comment.
 
