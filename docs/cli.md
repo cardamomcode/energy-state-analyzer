@@ -244,7 +244,7 @@ The base ref is checked before any file is read. A ref that names no commit, a d
 >
 > _3 files changed, 1 worsened, 1 improved, 1 new._
 >
-> **Codebase entropy: 1247** across 312 files, +9 with this PR.
+> **Codebase entropy: 1247** across 312 files, +5 with this PR.
 
 The line under the heading answers the question. Rises and falls are never added together: a file that scores 10 worse is not offset by another that scores 10 better, and one file that rises by 1 is not a win because ten others fall by 10. Only rises answer "No" with their total, only falls answer "Yes", and both read "Mixed" with both totals and the largest rise, which shows how concentrated the cost is. No change in any file reads "Unchanged", since zero is not an improvement. A new file is not counted, and a PR that changes no analyzable file gets a sentence instead of an empty table. The run still exits `1` when any file rose, whatever the verdict says.
 

@@ -89,7 +89,7 @@ The step fails when a changed file scores worse than on its base; set `fail-on-r
 >
 > _3 files changed, 1 worsened, 1 improved, 1 new._
 >
-> **Codebase entropy: 1247** across 312 files, +9 with this PR.
+> **Codebase entropy: 1247** across 312 files, +5 with this PR.
 
 ## In the editor
 

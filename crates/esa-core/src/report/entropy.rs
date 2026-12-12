@@ -4,9 +4,12 @@
 
 /// The additive score of every analyzed file of a codebase, at the base and at the head.
 ///
-/// decision: it is called the codebase's entropy and is shown beside the comparison, never in
-/// the verdict. A team that only keeps each pull request from rising can sit at a high total
-/// for good, because every comparison reads zero; the total is where that stays visible.
+/// decision: unlike the verdict, the total does net rises against falls (and counts new files):
+/// it is the level the codebase stands at, shown beside the verdict and never as an answer to
+/// it. A team that only keeps each pull request from rising can sit at a high level for good,
+/// because every comparison reads zero; the total is where that stays visible. The verdict
+/// refuses to net them because it judges one change, and a rise hidden by a fall elsewhere is
+/// still a worse file.
 /// invariant: it is the sum of the same additive file scores the table shows, so a file that
 /// rises in the table rises in the total by as much.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
