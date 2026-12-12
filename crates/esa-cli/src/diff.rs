@@ -635,4 +635,31 @@ mod tests {
         assert_eq!(entropy.base, 2 * entropy.head);
         assert_eq!(entropy_of(&directory, &["stays.py"]), None);
     }
+
+    #[test]
+    fn a_run_inside_a_subdirectory_measures_only_that_subdirectory() {
+        let directory = scratch_directory("diff-entropy-monorepo");
+        git(&directory, &["init", "-q", "-b", "main"]);
+        for name in ["a/x.py", "b/y.py", "b/gone.py"] {
+            fs::create_dir_all(directory.join(name).parent().unwrap()).unwrap();
+            write(&directory.join(name), DEEP);
+        }
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        fs::remove_file(directory.join("b/gone.py")).unwrap();
+        write(&directory.join("a/added.py"), FLAT);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+
+        let whole = entropy_of(&directory, &[]).unwrap();
+        let part_a = entropy_of(&directory.join("a"), &[]).unwrap();
+        let part_b = entropy_of(&directory.join("b"), &[]).unwrap();
+
+        // The deletion in `b` is not a change of `a`, and the file added in `a` is not one of `b`.
+        assert_eq!((whole.files, part_a.files, part_b.files), (3, 2, 1));
+        assert_eq!(part_a.base, part_a.head);
+        assert_eq!(part_b.base, 2 * part_b.head);
+        assert_eq!(whole.head, part_a.head + part_b.head);
+    }
 }
