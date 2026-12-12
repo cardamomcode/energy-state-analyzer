@@ -50,7 +50,7 @@ npx energy-state-analyzer src                      # scan a directory
 npx energy-state-analyzer --base-ref origin/main   # compare against a base branch
 ```
 
-The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. The diff comment is headed **Does this PR Lower the Energy State? Diff vs `origin/main`**, the question from the [talk](https://www.youtube.com/watch?v=E2w9qOGNJtA) behind the analyzer, and answers it per file: base score, head score, and whether the file improved, worsened, or is new. A team can review whether a change raised or lowered the complexity of the code it touches, and the action can fail the check when a file gets worse. See [docs/cli.md](docs/cli.md).
+The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. The diff comment is headed **Does this PR Lower the Energy State? Diff vs `origin/main`**, the question from the [talk](https://www.youtube.com/watch?v=E2w9qOGNJtA) behind the analyzer, and answers it in one line, then per file: base score, head score, and whether the file improved, worsened, or is new. Rises and falls are never added together: ten points gained in one file are not cancelled by ten lost in another, so a mix reads "Mixed" with both totals. A team can review whether a change raised or lowered the complexity of the code it touches, and the action can fail the check when a file gets worse. See [docs/cli.md](docs/cli.md).
 
 To add it to a repository, put this in `.github/workflows/energy-state.yml`:
 
@@ -78,6 +78,8 @@ jobs:
 The step fails when a changed file scores worse than on its base; set `fail-on-regression: "false"` to only report. Pull requests from forks get no write token, so there set `post-comment: "false"` and post the uploaded report from a second workflow. The comment renders like this:
 
 > **Does this PR Lower the Energy State? Diff vs `origin/main`**
+>
+> **Mixed:** +9 in 1 file, -9 in 1 file. The largest rise is `src/foo.py` (+9).
 >
 > | File | Base | Head | Δ | Status |
 > | --- | --- | --- | --- | --- |

@@ -100,10 +100,65 @@ pub fn diff_entries(bases: &[FileScore], heads: &[FileScore]) -> Vec<DiffEntry> 
         .collect()
 }
 
-/// The comparison as a Markdown table with its tallies, without a trailing newline.
+/// The sentence that answers the heading's question: does this PR lower the energy state?
+///
+/// decision: rises and falls are never added together. A file that gets 10 worse and another that
+/// gets 10 better is not a net zero, and 100 points gained over ten files do not make one file
+/// that got 1 worse a win either: a rise is a cost in one place, a fall is a debt paid in
+/// another, and scores are not on a common scale. When both occur the verdict is "Mixed" and
+/// gives both totals.
+/// decision: the largest rise is named when there is more than one rise or a fall beside it. It
+/// is how concentrated the cost is, which the totals hide. Ties go to the first file.
+/// decision: a new file is left out. It has no base to rise from, and its row shows its score.
+/// invariant: no entries, and entries that are all new or unchanged, are neither a rise nor a
+/// fall. Zero changes is not a win: only a fall alone answers yes.
+fn verdict(entries: &[DiffEntry]) -> String {
+    let files = |count: usize| format!("{count} file{}", if count == 1 { "" } else { "s" });
+    let rises: Vec<&DiffEntry> = entries.iter().filter(|entry| entry.is_worsened()).collect();
+    let falls: Vec<&DiffEntry> = entries
+        .iter()
+        .filter(|entry| matches!(entry.comparison, Comparison::Improved(_)))
+        .collect();
+    let risen: i64 = rises.iter().map(|entry| entry.delta()).sum();
+    let fallen: i64 = falls.iter().map(|entry| -entry.delta()).sum();
+    let largest = rises
+        .iter()
+        .rev()
+        .max_by_key(|entry| entry.delta())
+        .map(|entry| {
+            format!(
+                " The largest rise is `{}` (+{}).",
+                entry.file_path,
+                entry.delta()
+            )
+        })
+        .unwrap_or_default();
+    match (rises.len(), falls.len()) {
+        _ if entries.is_empty() => {
+            "No analyzable source files changed, so this PR neither raises nor lowers the energy state.".to_owned()
+        }
+        (0, 0) => "**Unchanged:** no changed file scores higher or lower than on the base.".to_owned(),
+        (0, fell) => format!(
+            "**Yes: this PR lowers the energy state by {fallen}** across {}.",
+            files(fell)
+        ),
+        (1, 0) => format!("**No: this PR raises the energy state by {risen}** in 1 file."),
+        (rose, 0) => format!(
+            "**No: this PR raises the energy state by {risen}** across {}.{largest}",
+            files(rose)
+        ),
+        (rose, fell) => format!(
+            "**Mixed:** +{risen} in {}, -{fallen} in {}.{largest}",
+            files(rose),
+            files(fell)
+        ),
+    }
+}
+
+/// The comparison as a Markdown verdict, table and tallies, without a trailing newline.
 ///
 /// invariant: a new file shows a dash for its base score and its delta, and a rise is written
-/// with a plus sign. No entries still give a table and zero tallies.
+/// with a plus sign. No entries give the verdict alone: a table with no rows says nothing.
 pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
     const ABSENT: &str = "—";
     let rows = entries.iter().map(|entry| {
@@ -130,8 +185,14 @@ pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
             .count()
     };
     let plural = if entries.len() == 1 { "" } else { "s" };
+    let title = format!("# Does this PR Lower the Energy State? Diff vs `{base_ref}`");
+    if entries.is_empty() {
+        return [title, String::new(), verdict(entries)].join("\n");
+    }
     let heading = [
-        format!("# Does this PR Lower the Energy State? Diff vs `{base_ref}`"),
+        title,
+        String::new(),
+        verdict(entries),
         String::new(),
         "| File | Base | Head | Δ | Status |".to_owned(),
         "| --- | --- | --- | --- | --- |".to_owned(),
@@ -220,11 +281,82 @@ mod tests {
     fn the_table_shows_signed_deltas_and_dashes_for_a_new_file() {
         assert_eq!(
             render_diff_markdown(&sample(), "origin/main"),
-            "# Does this PR Lower the Energy State? Diff vs `origin/main`\n\n| File | Base | Head | Δ | Status |\n| --- | --- | --- | --- | --- |\n| down.py | 6 | 0 | -6 | 🟢 improved |\n| up.py | 1 | 24 | +23 | 🔴 worsened |\n| new.py | — | 0 | — | 🆕 new |\n| same.py | 3 | 3 | 0 | ⚪ unchanged |\n\n_4 files changed, 1 worsened, 1 improved, 1 new._"
+            "# Does this PR Lower the Energy State? Diff vs `origin/main`\n\n**Mixed:** +23 in 1 file, -6 in 1 file. The largest rise is `up.py` (+23).\n\n| File | Base | Head | Δ | Status |\n| --- | --- | --- | --- | --- |\n| down.py | 6 | 0 | -6 | 🟢 improved |\n| up.py | 1 | 24 | +23 | 🔴 worsened |\n| new.py | — | 0 | — | 🆕 new |\n| same.py | 3 | 3 | 0 | ⚪ unchanged |\n\n_4 files changed, 1 worsened, 1 improved, 1 new._"
         );
-        assert!(render_diff_markdown(&[], "main").ends_with(
-            "| --- | --- | --- | --- | --- |\n\n_0 files changed, 0 worsened, 0 improved, 0 new._"
-        ));
+    }
+
+    fn entry(file_path: &str, head_score: usize, comparison: Comparison) -> DiffEntry {
+        DiffEntry {
+            file_path: file_path.to_owned(),
+            head_score,
+            comparison,
+        }
+    }
+
+    #[test]
+    fn no_entries_give_a_sentence_and_no_table() {
+        assert_eq!(
+            render_diff_markdown(&[], "main"),
+            "# Does this PR Lower the Energy State? Diff vs `main`\n\nNo analyzable source files changed, so this PR neither raises nor lowers the energy state."
+        );
+    }
+
+    #[test]
+    fn rises_and_falls_are_never_added_together_and_a_mix_gives_both_totals() {
+        let ten_each = [
+            entry("a.py", 0, Comparison::Improved(10)),
+            entry("b.py", 10, Comparison::Worsened(0)),
+        ];
+        assert_eq!(
+            verdict(&ten_each),
+            "**Mixed:** +10 in 1 file, -10 in 1 file. The largest rise is `b.py` (+10)."
+        );
+        let mut spread: Vec<DiffEntry> = (0..10)
+            .map(|index| entry(&format!("f{index}.py"), 0, Comparison::Improved(10)))
+            .collect();
+        spread.push(entry("g.py", 1, Comparison::Worsened(0)));
+        assert_eq!(
+            verdict(&spread),
+            "**Mixed:** +1 in 1 file, -100 in 10 files. The largest rise is `g.py` (+1)."
+        );
+    }
+
+    #[test]
+    fn the_largest_rise_is_named_for_several_rises_and_the_first_wins_a_tie() {
+        let rises = [
+            entry("a.py", 3, Comparison::Worsened(0)),
+            entry("b.py", 5, Comparison::Worsened(0)),
+            entry("c.py", 5, Comparison::Worsened(0)),
+        ];
+        assert_eq!(
+            verdict(&rises),
+            "**No: this PR raises the energy state by 13** across 3 files. The largest rise is `b.py` (+5)."
+        );
+        assert_eq!(
+            verdict(&rises[..1]),
+            "**No: this PR raises the energy state by 3** in 1 file."
+        );
+    }
+
+    #[test]
+    fn only_a_fall_answers_yes_and_no_change_is_not_a_win() {
+        let falls = [
+            entry("a.py", 0, Comparison::Improved(4)),
+            entry("b.py", 1, Comparison::Improved(6)),
+            entry("c.py", 3, Comparison::New),
+        ];
+        assert_eq!(
+            verdict(&falls),
+            "**Yes: this PR lowers the energy state by 9** across 2 files."
+        );
+        let still = [
+            entry("a.py", 3, Comparison::Unchanged(3)),
+            entry("b.py", 5, Comparison::New),
+        ];
+        assert_eq!(
+            verdict(&still),
+            "**Unchanged:** no changed file scores higher or lower than on the base."
+        );
     }
 
     #[test]
