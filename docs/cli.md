@@ -160,7 +160,7 @@ A file or directory that you name on the command line and that `.esaignore` excl
 
 ### A report for humans: `--report human`
 
-`--report md`/`--report json` are compact, built for scripts, PR comments, and coding agents. `--report sarif` is the interoperable code-scanning format. `--report human` produces a longer, prose-and-tables report meant to be read by a person auditing a repo or subtree: a section per flagged file, each with its findings translated into plain language, followed by a repo-wide "Total evaluation":
+`--report md`/`--report json` are compact, built for scripts, PR comments, and coding agents. `--report sarif` is the interoperable code-scanning format. `--report human` produces a longer, prose-and-tables report meant to be read by a person auditing a repo or subtree: a section per flagged file, each with its findings translated into plain language, followed by a repo-wide "Total evaluation". The report describes the 50 highest-scoring flagged files; see [Limiting the files](#limiting-the-files---top-and---full):
 
 ```bash
 npx energy-state-analyzer src --report human
@@ -202,6 +202,23 @@ npx energy-state-analyzer src --report human
 
 **51 total findings** (1 high, 25 medium, 25 low) — breadth of issues across the scan, independent of peak severity.
 ```
+
+#### Limiting the files: `--top` and `--full`
+
+A scan of a large codebase can flag thousands of files, and a section for each would bury the evaluation. The human report therefore gives a section to the 50 highest-scoring flagged files and says how many it left out:
+
+```bash
+npx energy-state-analyzer . --report human --top 10   # sections for the 10 worst files
+npx energy-state-analyzer . --report human --full     # a section for every flagged file
+```
+
+```text
+_Showing the 50 highest-scoring of 2927 flagged files; the evaluation below counts all of them. Use `--top N` for another number of files or `--full` for every file._
+```
+
+The limit decides which sections are printed and nothing else. The file counts, the repo score, the risk table, and the finding totals always cover every scanned file, and the exit code does not change. Of several files with the same score, the first scanned are kept. A scan with no more flagged files than the limit prints in full, as before.
+
+`--top` takes a positive integer. Both flags apply to scan mode with `--report human`; with another format, or with `--base-ref`, they are a usage error (exit `2`) instead of being ignored, and so is giving both. The JSON, Markdown, and SARIF reports are not limited.
 
 The human report uses a **0.0–10.0 complexity and maintainability score**, distinct from the
 weighted finding totals in JSON, compact Markdown, and diff reports. It adopts the familiar

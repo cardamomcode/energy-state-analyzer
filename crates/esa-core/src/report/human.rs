@@ -1,12 +1,14 @@
 //! # Human report
 //!
 //! The longer report for a person auditing a repository: a section per flagged file, worst
-//! first, with each kind of finding explained, and a total evaluation.
+//! first, with each kind of finding explained, and a total evaluation. On a large scan only the
+//! worst files get a section (see [`FileLimit`]); the evaluation always counts every file.
 //!
 //! It scores a file from 0.0 to 10.0. That score is separate from the additive score of the
 //! JSON and compact Markdown reports: it ranks files by their worst function and proves nothing
 //! about testing effort.
 
+use super::file_limit::{FileLimit, Omission};
 use super::{FileResult, SeverityCounts};
 use crate::grouping::group_in_order;
 use crate::rule::Rule;
@@ -395,8 +397,11 @@ fn repository_line(scores: &[(&str, f64)]) -> String {
 /// The human report for the given files, without a trailing newline.
 ///
 /// invariant: flagged files are listed by falling score, and files with the same score keep
-/// their scan order.
-pub fn render_human(results: &[FileResult]) -> String {
+/// their scan order. A limit keeps the first files of that order, so of several files with the
+/// score at the limit the first scanned are kept.
+/// invariant: a note after the sections says how many were left out. It is present exactly when
+/// the limit left some out.
+pub fn render_human(results: &[FileResult], limit: FileLimit) -> String {
     let scores: Vec<(&str, f64)> = results
         .iter()
         .map(|result| (result.file_path.as_str(), file_score(&result.violations)))
@@ -427,9 +432,18 @@ pub fn render_human(results: &[FileResult]) -> String {
         ),
         String::new(),
     ];
+    let omission = Omission::of(limit, flagged.len());
+    let shown = omission
+        .as_ref()
+        .map_or(flagged.len(), |omission| omission.shown);
     let sections = flagged
         .iter()
+        .take(shown)
         .flat_map(|(result, _)| [file_section(result), String::new()]);
+    let omission = omission
+        .map(|omission| [omission.note(), String::new()])
+        .into_iter()
+        .flatten();
     let evaluation = [
         "## Total evaluation".to_owned(),
         String::new(),
@@ -460,6 +474,7 @@ pub fn render_human(results: &[FileResult]) -> String {
     opening
         .into_iter()
         .chain(sections)
+        .chain(omission)
         .chain(evaluation)
         .chain(bands)
         .chain(closing)
@@ -577,7 +592,7 @@ mod tests {
             file("first.py", vec![complexity(60)]),
             file("second.py", vec![complexity(60)]),
         ];
-        let report = render_human(&results);
+        let report = render_human(&results, FileLimit::Every);
 
         let headings: Vec<&str> = report
             .lines()
@@ -605,7 +620,7 @@ mod tests {
 
     #[test]
     fn a_scan_without_findings_has_no_sections_and_a_zero_score() {
-        let report = render_human(&[file("clean.py", vec![])]);
+        let report = render_human(&[file("clean.py", vec![])], FileLimit::DEFAULT);
         assert!(
             report.contains(
                 "**1 file scanned** — 1 with no findings, 0 flagged\n\n## Total evaluation"
@@ -615,5 +630,79 @@ mod tests {
             "**Repo score: 0.0 (None)** — no violations were found anywhere in the scan."
         ));
         assert!(report.contains("**0 total findings**"));
+    }
+
+    fn flagged_files(count: usize) -> Vec<FileResult> {
+        (0..count)
+            .map(|index| file(&format!("f{index}.py"), vec![complexity(index as i64 + 1)]))
+            .collect()
+    }
+
+    fn headings(report: &str) -> Vec<&str> {
+        report
+            .lines()
+            .filter(|line| line.starts_with("## ") && line.contains(".py"))
+            .collect()
+    }
+
+    fn limit(files: usize) -> FileLimit {
+        FileLimit::Worst(std::num::NonZeroUsize::new(files).unwrap())
+    }
+
+    #[test]
+    fn a_limit_keeps_the_highest_scoring_files_and_counts_every_file_in_the_evaluation() {
+        let results = flagged_files(5);
+        let report = render_human(&results, limit(2));
+
+        assert_eq!(
+            headings(&report),
+            ["## f4.py — Low (score 2.0)", "## f3.py — Low (score 1.6)"]
+        );
+        assert!(report.contains("**5 files scanned** — 0 with no findings, 5 flagged"));
+        assert!(report.contains("| Low | 5 |"));
+        assert!(report.contains("**5 total findings**"));
+        assert!(report.contains("driven by the worst file in the scan, `f4.py`"));
+    }
+
+    #[test]
+    fn a_report_that_leaves_files_out_says_how_many_and_before_the_evaluation() {
+        let report = render_human(&flagged_files(5), limit(2));
+        let note = "_Showing the 2 highest-scoring of 5 flagged files; the evaluation below counts all of them. Use `--top N` for another number of files or `--full` for every file._";
+
+        assert!(report.contains(&format!("{note}\n\n## Total evaluation")));
+    }
+
+    #[test]
+    fn a_scan_within_the_limit_prints_what_every_file_would() {
+        let results = flagged_files(3);
+        let within = render_human(&results, limit(3));
+
+        assert_eq!(within, render_human(&results, FileLimit::Every));
+        assert!(!within.contains("Showing the"));
+        assert_eq!(render_human(&results, limit(9)), within);
+    }
+
+    #[test]
+    fn of_files_with_the_score_at_the_limit_the_first_scanned_is_kept() {
+        let results = [
+            file("first.py", vec![complexity(60)]),
+            file("second.py", vec![complexity(60)]),
+        ];
+        assert_eq!(
+            headings(&render_human(&results, limit(1))),
+            ["## first.py — Critical (score 9.1)"]
+        );
+    }
+
+    #[test]
+    fn the_default_limit_is_the_worst_fifty() {
+        let report = render_human(&flagged_files(51), FileLimit::DEFAULT);
+
+        assert_eq!(headings(&report).len(), 50);
+        assert!(report.contains("Showing the 50 highest-scoring of 51 flagged files"));
+        assert_eq!(
+            headings(&render_human(&flagged_files(50), FileLimit::DEFAULT)).len(),
+            50
+        );
     }
 }

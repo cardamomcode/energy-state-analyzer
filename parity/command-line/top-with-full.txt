@@ -1,0 +1,5 @@
+$ esa . --report human --top 3 --full
+exit code 2
+--- standard error ---
+energy-state-analyzer: --top and --full cannot be combined
+--- standard output ---

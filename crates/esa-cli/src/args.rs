@@ -4,8 +4,10 @@
 //! the one `docs/cli.md` describes.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 
 use esa_core::options::{RuleSelection, parse_rule_names};
+use esa_core::report::file_limit::FileLimit;
 use esa_core::violation::Severity;
 
 use crate::threshold_flags::{self, ThresholdFlags};
@@ -56,14 +58,18 @@ pub enum Invocation {
 }
 
 /// Flags that take the following token as their value, besides the threshold flags.
-const OTHER_VALUE_FLAGS: [&str; 6] = ["base-ref", "report", "config", "fail-on", "only", "disable"];
+const OTHER_VALUE_FLAGS: [&str; 7] = [
+    "base-ref", "report", "config", "fail-on", "only", "disable", "top",
+];
 
 /// Whether a flag takes the following token as its value.
 fn takes_value(name: &str) -> bool {
     OTHER_VALUE_FLAGS.contains(&name) || threshold_flags::names().iter().any(|flag| flag == name)
 }
 
-const BOOLEAN_FLAG: &str = "include-test-files";
+/// Flags that stand alone, with no value.
+const BOOLEAN_FLAGS: [&str; 2] = ["include-test-files", "full"];
+const INCLUDE_TEST_FILES: &str = "include-test-files";
 /// Flags whose value is a list of rule names.
 const LIST_FLAGS: [&str; 2] = ["only", "disable"];
 /// What separates the names of a list.
@@ -96,10 +102,12 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     }) {
         return Err(format!("Invalid integer for --{name}"));
     }
+    let files = file_limit(&flags)?;
     let report = flags
         .get("report")
-        .map(|name| Report::from_name(name))
+        .map(|name| Report::from_name(name, files.unwrap_or(FileLimit::DEFAULT)))
         .transpose()?;
+    refuse_file_limit_outside_human(&flags, report)?;
     let fail_on = fail_on(&flags)?;
     let rules = rules(&flags)?;
 
@@ -117,7 +125,7 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         Some(base_ref) => Mode::Diff {
             base_ref: base_ref.clone(),
             format: match report {
-                None | Some(Report::Markdown | Report::Human) => DiffFormat::Markdown,
+                None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
                 Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
             },
         },
@@ -140,7 +148,7 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         cyclomatic: thresholds("cyclomatic"),
         cognitive: thresholds("cognitive"),
         parameter_count: thresholds("parameter-count"),
-        include_test_files: flags.contains_key(BOOLEAN_FLAG),
+        include_test_files: flags.contains_key(INCLUDE_TEST_FILES),
         mode,
     })))
 }
@@ -152,18 +160,20 @@ pub enum Report {
     Json,
     /// The compact table of scores per file.
     Markdown,
-    /// The longer prioritized report for a reader.
-    Human,
+    /// The longer prioritized report for a reader, with a section for the files the limit names.
+    Human(FileLimit),
     /// The code-scanning interchange format.
     Sarif,
 }
 
 impl Report {
-    fn from_name(name: &str) -> Result<Self, String> {
+    /// The report a name asks for. `files` is the limit a human report applies and is unused by
+    /// the others.
+    fn from_name(name: &str, files: FileLimit) -> Result<Self, String> {
         match name {
             "json" => Ok(Self::Json),
             "md" | "markdown" => Ok(Self::Markdown),
-            "human" => Ok(Self::Human),
+            "human" => Ok(Self::Human(files)),
             "sarif" => Ok(Self::Sarif),
             other => Err(format!("Unsupported report format: {other}")),
         }
@@ -181,7 +191,9 @@ fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
     while let Some(argument) = remaining.next() {
         match argument.strip_prefix(FLAG_PREFIX) {
             None => paths.push(argument.clone()),
-            Some(BOOLEAN_FLAG) => drop(flags.insert(BOOLEAN_FLAG.to_owned(), "true".to_owned())),
+            Some(name) if BOOLEAN_FLAGS.contains(&name) => {
+                flags.insert(name.to_owned(), "true".to_owned());
+            }
             Some(name) if takes_value(name) => {
                 let value = remaining
                     .clone()
@@ -218,6 +230,39 @@ fn fail_on(flags: &Flags) -> Result<Option<Severity>, String> {
             format!("Unsupported --fail-on level: {value} (expected low, medium, or high)")
         }),
         (None, _) => Ok(None),
+    }
+}
+
+/// The limit `--top` or `--full` names, or `None` when neither is given.
+fn file_limit(flags: &Flags) -> Result<Option<FileLimit>, String> {
+    match (flags.get("top"), flags.contains_key("full")) {
+        (Some(_), true) => Err("--top and --full cannot be combined".to_owned()),
+        (None, true) => Ok(Some(FileLimit::Every)),
+        (Some(value), false) => value
+            .trim()
+            .parse::<NonZeroUsize>()
+            .map(|files| Some(FileLimit::Worst(files)))
+            .map_err(|_| format!("Invalid value for --top: {value} (expected a positive integer)")),
+        (None, false) => Ok(None),
+    }
+}
+
+/// Refuse `--top` and `--full` where no human report is printed.
+///
+/// decision: the limit is refused by name and not ignored, because a reader who asks for the
+/// worst 10 files from a JSON report would otherwise get all of them and assume 10 was the
+/// whole scan.
+fn refuse_file_limit_outside_human(flags: &Flags, report: Option<Report>) -> Result<(), String> {
+    let scan_with_human_report =
+        !flags.contains_key("base-ref") && matches!(report, Some(Report::Human(_)));
+    match ["top", "full"]
+        .into_iter()
+        .find(|name| flags.contains_key(*name))
+    {
+        Some(name) if !scan_with_human_report => {
+            Err(format!("--{name} applies to scan mode with --report human"))
+        }
+        _ => Ok(()),
     }
 }
 
@@ -331,6 +376,75 @@ mod tests {
     }
 
     #[test]
+    fn a_human_report_shows_the_worst_fifty_files_unless_top_or_full_says_otherwise() {
+        let files = |line: &str| match request(line).mode {
+            Mode::Scan {
+                report: Report::Human(files),
+                ..
+            } => files,
+            other => panic!("expected a human scan, got {other:?}"),
+        };
+        let top = |count: usize| FileLimit::Worst(NonZeroUsize::new(count).unwrap());
+        assert_eq!(files("src --report human"), top(50));
+        assert_eq!(files("src --report human --top 7"), top(7));
+        assert_eq!(files("src --top 7 --report human"), top(7));
+        assert_eq!(files("src --report human --top 1 --top 3"), top(3));
+        assert_eq!(files("src --report human --full"), FileLimit::Every);
+    }
+
+    #[test]
+    fn top_and_full_are_refused_when_they_cannot_be_honoured() {
+        for line in [
+            "src --top 3",
+            "src --full",
+            "src --report json --top 3",
+            "src --report md --full",
+            "src --report sarif --top 3",
+            "--base-ref main --report human --top 3",
+            "--base-ref main --full",
+        ] {
+            let flag = if line.contains("--top") {
+                "top"
+            } else {
+                "full"
+            };
+            assert_eq!(
+                parse_words(line),
+                Err(format!("--{flag} applies to scan mode with --report human")),
+                "{line}"
+            );
+        }
+        assert_eq!(
+            parse_words("src --report human --top 3 --full"),
+            Err("--top and --full cannot be combined".to_owned())
+        );
+        assert_eq!(
+            parse_words("src --top 3 --full"),
+            Err("--top and --full cannot be combined".to_owned())
+        );
+    }
+
+    #[test]
+    fn top_takes_a_positive_integer() {
+        for value in ["0", "-1", "many", "2.5"] {
+            let words = ["src", "--report", "human", "--top", value]
+                .map(str::to_owned)
+                .to_vec();
+            assert_eq!(
+                parse(&words),
+                Err(format!(
+                    "Invalid value for --top: {value} (expected a positive integer)"
+                )),
+                "{value:?}"
+            );
+        }
+        assert_eq!(
+            parse_words("src --report human --top"),
+            Err("Missing value for --top".to_owned())
+        );
+    }
+
+    #[test]
     fn the_report_format_is_read_by_name_or_alias_and_defaults_to_json() {
         let report = |line: &str| match request(line).mode {
             Mode::Scan { report, .. } => report,
@@ -339,7 +453,10 @@ mod tests {
         assert_eq!(report("src"), Report::Json);
         assert_eq!(report("src --report md"), Report::Markdown);
         assert_eq!(report("src --report markdown"), Report::Markdown);
-        assert_eq!(report("src --report human"), Report::Human);
+        assert_eq!(
+            report("src --report human"),
+            Report::Human(FileLimit::DEFAULT)
+        );
         assert_eq!(report("src --report sarif"), Report::Sarif);
     }
 
