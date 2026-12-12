@@ -46,6 +46,12 @@ const PRUNED_NAMES: [&str; 24] = [
     ".ruff_cache",
 ];
 
+/// Whether a walk skips a path, because a component of it is a dependency, build, or cache
+/// directory. `path` is relative and spelled with `/`.
+pub fn is_pruned(path: &str) -> bool {
+    path.split('/').any(|name| PRUNED_NAMES.contains(&name))
+}
+
 /// A separator accepted in a wildcard on every platform.
 const CURRENT_DIRECTORY: &str = ".";
 

@@ -50,7 +50,7 @@ npx energy-state-analyzer src                      # scan a directory
 npx energy-state-analyzer --base-ref origin/main   # compare against a base branch
 ```
 
-The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. The diff comment is headed **Does this PR Lower the Energy State? Diff vs `origin/main`**, the question from the [talk](https://www.youtube.com/watch?v=E2w9qOGNJtA) behind the analyzer, and answers it in one line, then per file: base score, head score, and whether the file improved, worsened, or is new. Rises and falls are never added together: ten points gained in one file are not cancelled by ten lost in another, so a mix reads "Mixed" with both totals. A team can review whether a change raised or lowered the complexity of the code it touches, and the action can fail the check when a file gets worse. See [docs/cli.md](docs/cli.md).
+The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. The diff comment is headed **Does this PR Lower the Energy State? Diff vs `origin/main`**, the question from the [talk](https://www.youtube.com/watch?v=E2w9qOGNJtA) behind the analyzer, and answers it in one line, then per file: base score, head score, and whether the file improved, worsened, or is new. Rises and falls are never added together: ten points gained in one file are not cancelled by ten lost in another, so a mix reads "Mixed" with both totals. Below the table, the comment also gives the **codebase entropy**, the total score of every analyzed file and what the PR did to it. It is not part of the verdict: it keeps a high total visible when every pull request on its own reads zero. A team can review whether a change raised or lowered the complexity of the code it touches, and the action can fail the check when a file gets worse. See [docs/cli.md](docs/cli.md).
 
 To add it to a repository, put this in `.github/workflows/energy-state.yml`:
 
@@ -88,6 +88,8 @@ The step fails when a changed file scores worse than on its base; set `fail-on-r
 > | src/new.py | — | 5 | — | 🆕 new |
 >
 > _3 files changed, 1 worsened, 1 improved, 1 new._
+>
+> **Codebase entropy: 1247** across 312 files, +9 with this PR.
 
 ## In the editor
 

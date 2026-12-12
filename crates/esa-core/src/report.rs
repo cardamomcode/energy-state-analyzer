@@ -6,6 +6,7 @@
 //! revision.
 
 pub mod diff;
+pub mod entropy;
 pub mod human;
 pub mod markdown;
 pub mod sarif;
