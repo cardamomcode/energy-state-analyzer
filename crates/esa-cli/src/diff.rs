@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use esa_core::report::SeverityCounts;
 use esa_core::report::diff::{DiffEntry, FileScore, diff_entries};
-use esa_core::report::entropy::CodebaseEntropy;
+use esa_core::report::total::CodebaseTotal;
 use esa_core::violation::Violation;
 
 use crate::NAME;
@@ -254,11 +254,11 @@ fn deleted_base_score(
 /// out that changed would make the base total wrong.
 /// invariant: a changed file counts only when the scan covers it. A path the walk prunes
 /// (`dist/`, `target/`) or an ignore pattern excludes is in neither total.
-pub fn codebase_entropy(
+pub fn codebase_total(
     comparison: &Comparison,
     projects: &mut Projects,
     entries: &[DiffEntry],
-) -> Result<Option<CodebaseEntropy>, Failure> {
+) -> Result<Option<CodebaseTotal>, Failure> {
     if !comparison.paths.is_empty() {
         return Ok(None);
     }
@@ -282,7 +282,7 @@ pub fn codebase_entropy(
     for reported in deleted_files(comparison.base_ref, directory)? {
         base += deleted_base_score(comparison, projects, reported)? as i64;
     }
-    Ok(Some(CodebaseEntropy {
+    Ok(Some(CodebaseTotal {
         base: usize::try_from(base).unwrap_or(0),
         head,
         files: results.len(),
@@ -563,7 +563,7 @@ mod tests {
         );
     }
 
-    fn entropy_of(directory: &Path, paths: &[&str]) -> Option<CodebaseEntropy> {
+    fn total_of(directory: &Path, paths: &[&str]) -> Option<CodebaseTotal> {
         let paths: Vec<String> = paths.iter().map(|path| path.to_string()).collect();
         let root = ScanRoot {
             directory,
@@ -576,12 +576,12 @@ mod tests {
             root: &root,
         };
         let entries = compare(&comparison, &mut projects).unwrap();
-        codebase_entropy(&comparison, &mut projects, &entries).unwrap()
+        codebase_total(&comparison, &mut projects, &entries).unwrap()
     }
 
     #[test]
     fn the_base_total_takes_back_a_change_and_adds_a_deleted_file_and_a_rename_is_neutral() {
-        let directory = scratch_directory("diff-entropy");
+        let directory = scratch_directory("diff-total");
         git(&directory, &["init", "-q", "-b", "main"]);
         for name in ["stays.py", "gone.py", "moved.py", "worse.py"] {
             write(&directory.join(name), DEEP);
@@ -611,15 +611,15 @@ mod tests {
         assert!(score > 0);
 
         // Base: stays, gone, moved and worse(FLAT = 0). Head: stays, renamed, worse(DEEP).
-        let entropy = entropy_of(&directory, &[]).unwrap();
-        assert_eq!(entropy.files, 3);
-        assert_eq!(entropy.head, 3 * score);
-        assert_eq!(entropy.base, 3 * score);
+        let total = total_of(&directory, &[]).unwrap();
+        assert_eq!(total.files, 3);
+        assert_eq!(total.head, 3 * score);
+        assert_eq!(total.base, 3 * score);
     }
 
     #[test]
     fn a_deleted_file_lowers_the_total_and_named_paths_give_none() {
-        let directory = scratch_directory("diff-entropy-deleted");
+        let directory = scratch_directory("diff-total-deleted");
         git(&directory, &["init", "-q", "-b", "main"]);
         write(&directory.join("stays.py"), DEEP);
         write(&directory.join("gone.py"), DEEP);
@@ -630,15 +630,15 @@ mod tests {
         git(&directory, &["add", "-A"]);
         git(&directory, &["commit", "-q", "-m", "head"]);
 
-        let entropy = entropy_of(&directory, &[]).unwrap();
-        assert!(entropy.head > 0);
-        assert_eq!(entropy.base, 2 * entropy.head);
-        assert_eq!(entropy_of(&directory, &["stays.py"]), None);
+        let total = total_of(&directory, &[]).unwrap();
+        assert!(total.head > 0);
+        assert_eq!(total.base, 2 * total.head);
+        assert_eq!(total_of(&directory, &["stays.py"]), None);
     }
 
     #[test]
     fn a_run_inside_a_subdirectory_measures_only_that_subdirectory() {
-        let directory = scratch_directory("diff-entropy-monorepo");
+        let directory = scratch_directory("diff-total-monorepo");
         git(&directory, &["init", "-q", "-b", "main"]);
         for name in ["a/x.py", "b/y.py", "b/gone.py"] {
             fs::create_dir_all(directory.join(name).parent().unwrap()).unwrap();
@@ -652,9 +652,9 @@ mod tests {
         git(&directory, &["add", "-A"]);
         git(&directory, &["commit", "-q", "-m", "head"]);
 
-        let whole = entropy_of(&directory, &[]).unwrap();
-        let part_a = entropy_of(&directory.join("a"), &[]).unwrap();
-        let part_b = entropy_of(&directory.join("b"), &[]).unwrap();
+        let whole = total_of(&directory, &[]).unwrap();
+        let part_a = total_of(&directory.join("a"), &[]).unwrap();
+        let part_b = total_of(&directory.join("b"), &[]).unwrap();
 
         // The deletion in `b` is not a change of `a`, and the file added in `a` is not one of `b`.
         assert_eq!((whole.files, part_a.files, part_b.files), (3, 2, 1));

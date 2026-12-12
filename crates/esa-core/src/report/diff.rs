@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
 
-use super::entropy::CodebaseEntropy;
+use super::total::CodebaseTotal;
 
 /// A file's path as reported and its additive score at one revision.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -166,12 +166,12 @@ fn verdict(entries: &[DiffEntry]) -> String {
 ///
 /// invariant: a new file shows a dash for its base score and its delta, and a rise is written
 /// with a plus sign. No entries give the verdict alone: a table with no rows says nothing.
-/// invariant: the codebase's entropy, when it is known, is the last line, so with no entries it
+/// invariant: the codebase total, when it is known, is the last line, so with no entries it
 /// is the only thing under the verdict.
 pub fn render_diff_markdown(
     entries: &[DiffEntry],
     base_ref: &str,
-    entropy: Option<CodebaseEntropy>,
+    total: Option<CodebaseTotal>,
 ) -> String {
     const ABSENT: &str = "—";
     let rows = entries.iter().map(|entry| {
@@ -199,13 +199,13 @@ pub fn render_diff_markdown(
     };
     let plural = if entries.len() == 1 { "" } else { "s" };
     let title = format!("# Does this PR Lower the Energy State? Diff vs `{base_ref}`");
-    let entropy_lines: Vec<String> = entropy
-        .map(|entropy| vec![String::new(), entropy.sentence()])
+    let total_lines: Vec<String> = total
+        .map(|total| vec![String::new(), total.sentence()])
         .unwrap_or_default();
     if entries.is_empty() {
         return [title, String::new(), verdict(entries)]
             .into_iter()
-            .chain(entropy_lines)
+            .chain(total_lines)
             .collect::<Vec<_>>()
             .join("\n");
     }
@@ -231,7 +231,7 @@ pub fn render_diff_markdown(
         .into_iter()
         .chain(rows)
         .chain(footer)
-        .chain(entropy_lines)
+        .chain(total_lines)
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -404,24 +404,23 @@ mod tests {
 
     #[test]
     fn the_total_is_the_last_line_and_the_only_one_under_a_verdict_with_no_entries() {
-        let sample = CodebaseEntropy {
+        let sample = CodebaseTotal {
             base: 5,
             head: 5,
             files: 312,
         };
         assert!(render_diff_markdown(&[], "main", Some(sample)).ends_with(
-            "energy state.\n\n**Codebase entropy: 5** across 312 files, unchanged by this PR."
+            "energy state.\n\n**Total score: 5** across 312 files, unchanged by this PR."
         ));
         let entries = [DiffEntry {
             file_path: "a.py".to_owned(),
             head_score: 0,
             comparison: Comparison::Improved(5),
         }];
-        let lower = CodebaseEntropy { base: 10, ..sample };
+        let lower = CodebaseTotal { base: 10, ..sample };
         assert!(
-            render_diff_markdown(&entries, "main", Some(lower)).ends_with(
-                "0 new._\n\n**Codebase entropy: 5** across 312 files, 5 fewer with this PR."
-            )
+            render_diff_markdown(&entries, "main", Some(lower))
+                .ends_with("0 new._\n\n**Total score: 5** across 312 files, 5 fewer with this PR.")
         );
     }
 }

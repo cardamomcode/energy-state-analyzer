@@ -1,4 +1,4 @@
-//! # Codebase entropy
+//! # Total score
 //!
 //! The total score of a whole codebase, shown beside a diff.
 
@@ -13,14 +13,14 @@
 /// invariant: it is the sum of the same additive file scores the table shows, so a file that
 /// rises in the table rises in the total by as much.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CodebaseEntropy {
+pub struct CodebaseTotal {
     pub base: usize,
     pub head: usize,
     /// How many files the head total covers.
     pub files: usize,
 }
 
-impl CodebaseEntropy {
+impl CodebaseTotal {
     /// The sentence that reports the total and what the pull request did to it.
     pub(super) fn sentence(self) -> String {
         let files = format!(
@@ -33,10 +33,7 @@ impl CodebaseEntropy {
             delta if delta > 0 => format!("+{delta} with this PR"),
             delta => format!("{} fewer with this PR", -delta),
         };
-        format!(
-            "**Codebase entropy: {}** across {files}, {change}.",
-            self.head
-        )
+        format!("**Total score: {}** across {files}, {change}.", self.head)
     }
 }
 
@@ -44,7 +41,7 @@ impl CodebaseEntropy {
 mod tests {
     use super::*;
 
-    const SAMPLE: CodebaseEntropy = CodebaseEntropy {
+    const SAMPLE: CodebaseTotal = CodebaseTotal {
         base: 1240,
         head: 1247,
         files: 312,
@@ -54,23 +51,23 @@ mod tests {
     fn the_total_says_what_the_pull_request_did_to_it() {
         assert_eq!(
             SAMPLE.sentence(),
-            "**Codebase entropy: 1247** across 312 files, +7 with this PR."
+            "**Total score: 1247** across 312 files, +7 with this PR."
         );
-        let lower = CodebaseEntropy {
+        let lower = CodebaseTotal {
             base: 1250,
             ..SAMPLE
         };
         assert_eq!(
             lower.sentence(),
-            "**Codebase entropy: 1247** across 312 files, 3 fewer with this PR."
+            "**Total score: 1247** across 312 files, 3 fewer with this PR."
         );
-        let same = CodebaseEntropy {
+        let same = CodebaseTotal {
             base: 1247,
             ..SAMPLE
         };
         assert_eq!(
             same.sentence(),
-            "**Codebase entropy: 1247** across 312 files, unchanged by this PR."
+            "**Total score: 1247** across 312 files, unchanged by this PR."
         );
     }
 }

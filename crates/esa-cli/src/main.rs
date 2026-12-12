@@ -32,10 +32,10 @@ use std::{env, fs};
 
 use args::{DiffFormat, Invocation, Mode, Report, Request};
 use esa_core::report::diff::{DiffEntry, diff_report, render_diff_markdown};
-use esa_core::report::entropy::CodebaseEntropy;
 use esa_core::report::human::render_human;
 use esa_core::report::markdown::render_markdown;
 use esa_core::report::sarif::sarif_report;
+use esa_core::report::total::CodebaseTotal;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
 use project::Projects;
 use scan::ScanRoot;
@@ -159,10 +159,10 @@ fn render_diff(
     format: DiffFormat,
     entries: &[DiffEntry],
     base_ref: &str,
-    entropy: Option<CodebaseEntropy>,
+    total: Option<CodebaseTotal>,
 ) -> String {
     match format {
-        DiffFormat::Markdown => render_diff_markdown(entries, base_ref, entropy),
+        DiffFormat::Markdown => render_diff_markdown(entries, base_ref, total),
         DiffFormat::Json => render_json(&diff_report(entries)),
     }
 }
@@ -219,14 +219,12 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
             };
             let entries = diff::compare(&comparison, &mut projects)?;
             // The total is read for the Markdown report only: the JSON rows are a list.
-            let entropy = match format {
-                DiffFormat::Markdown => {
-                    diff::codebase_entropy(&comparison, &mut projects, &entries)?
-                }
+            let total = match format {
+                DiffFormat::Markdown => diff::codebase_total(&comparison, &mut projects, &entries)?,
                 DiffFormat::Json => None,
             };
             Outcome {
-                report: render_diff(*format, &entries, base_ref, entropy),
+                report: render_diff(*format, &entries, base_ref, total),
                 blocking: entries.iter().any(DiffEntry::is_worsened),
             }
         }

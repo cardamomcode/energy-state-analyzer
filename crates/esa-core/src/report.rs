@@ -6,12 +6,12 @@
 //! revision.
 
 pub mod diff;
-pub mod entropy;
 pub mod human;
 pub mod markdown;
 pub mod sarif;
 #[cfg(test)]
 mod test_support;
+pub mod total;
 
 use std::collections::BTreeMap;
 
