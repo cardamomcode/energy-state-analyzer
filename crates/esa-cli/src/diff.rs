@@ -3,11 +3,13 @@
 //! Diff mode: the scores of changed files compared with their scores at a base revision, which
 //! `git` supplies. A file without a base version is new, not an error.
 
+use std::collections::BTreeSet;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use esa_core::report::SeverityCounts;
 use esa_core::report::diff::{DiffEntry, FileScore, diff_entries};
+use esa_core::report::total::CodebaseTotal;
 use esa_core::violation::Violation;
 
 use crate::NAME;
@@ -63,7 +65,8 @@ fn verify_base(base_ref: &str, directory: &Path) -> Result<(), Failure> {
     )))
 }
 
-/// The paths changed between the merge base of `base_ref` and `HEAD`, without deleted files.
+/// The paths changed between the merge base of `base_ref` and `HEAD`, as `git diff` lists them
+/// with `filter` and `extra` flags.
 ///
 /// invariant: the paths are relative to `directory` and name only files beneath it
 /// (`--relative`), so a run inside a subdirectory of the repository compares that subdirectory,
@@ -73,16 +76,11 @@ fn verify_base(base_ref: &str, directory: &Path) -> Result<(), Failure> {
 /// flag `git` quotes a name that is not ASCII, and the quoted name is no file.
 /// invariant: a failing `git` fails the run. What it wrote to standard error is passed on, and
 /// the failure names the command.
-fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failure> {
+fn git_paths(base_ref: &str, directory: &Path, flags: &[&str]) -> Result<Vec<String>, Failure> {
     let range = format!("{base_ref}...HEAD");
-    let arguments = [
-        "diff",
-        "--name-only",
-        "-z",
-        "--relative",
-        "--diff-filter=d",
-        range.as_str(),
-    ];
+    let mut arguments = vec!["diff", "--name-only", "-z", "--relative"];
+    arguments.extend_from_slice(flags);
+    arguments.push(range.as_str());
     let output = run_git(&arguments, directory)?;
     if !output.success {
         // Passing on what git said is best effort; the failure below is reported either way.
@@ -98,6 +96,20 @@ fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failur
         .filter(|path| !path.is_empty())
         .map(str::to_owned)
         .collect())
+}
+
+/// The paths changed between the merge base and `HEAD`, without deleted files.
+fn changed_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failure> {
+    git_paths(base_ref, directory, &["--diff-filter=d"])
+}
+
+/// The paths that exist at the merge base and not at `HEAD`.
+///
+/// invariant: a rename is its old path deleted and its new path added (`--no-renames`), so the
+/// old path is listed here and the new one is a new file in the comparison. With rename
+/// detection the old path would be named by neither list.
+fn deleted_files(base_ref: &str, directory: &Path) -> Result<Vec<String>, Failure> {
+    git_paths(base_ref, directory, &["--no-renames", "--diff-filter=D"])
 }
 
 /// What tells `git show` that a path is relative to the working directory. Without it the path
@@ -201,6 +213,80 @@ pub fn compare(
         }
     }
     Ok(diff_entries(&bases, &heads))
+}
+
+/// The score a deleted file had at the base, or 0 when the scan would not have covered it.
+fn deleted_base_score(
+    comparison: &Comparison,
+    projects: &mut Projects,
+    reported: String,
+) -> Result<usize, Failure> {
+    let root = comparison.root;
+    let path = paths::resolve(root.directory, &reported);
+    let slashed = paths::slash_separated(&reported);
+    if !is_supported(&reported) || scan::is_pruned(&slashed) || root.ignores(&path) {
+        return Ok(0);
+    }
+    let project = projects.of(&path).map_err(Failure::Usage)?;
+    if project.ignores(&path) {
+        return Ok(0);
+    }
+    let file = Candidate { reported, path };
+    let Some(source) = read_at(comparison.base_ref, &file, root.directory)? else {
+        return Ok(0);
+    };
+    let names = FileNames {
+        given: &file.reported,
+        reported: &project.name_of(&file.path),
+    };
+    let violations = analyze_named(names, &source, &project.options).map_err(Failure::Analysis)?;
+    Ok(SeverityCounts::of(&violations).score())
+}
+
+/// The additive score of every file a scan of the working directory covers, at the base and at
+/// the head; `None` when the comparison names its own paths.
+///
+/// decision: the head total comes from one scan, and the base total from that and the changes:
+/// head, minus the head score of each changed file, plus its base score, plus the base score of
+/// each deleted file. A file that did not change scores the same on both sides, so no base
+/// checkout is read in full.
+/// decision: named paths give no total. The comparison then covers some files, and a file left
+/// out that changed would make the base total wrong.
+/// invariant: a changed file counts only when the scan covers it. A path the walk prunes
+/// (`dist/`, `target/`) or an ignore pattern excludes is in neither total.
+pub fn codebase_total(
+    comparison: &Comparison,
+    projects: &mut Projects,
+    entries: &[DiffEntry],
+) -> Result<Option<CodebaseTotal>, Failure> {
+    if !comparison.paths.is_empty() {
+        return Ok(None);
+    }
+    let root = comparison.root;
+    let directory = root.directory;
+    let results = crate::scan_files(&[".".to_owned()], root, projects)?;
+    let covered: BTreeSet<String> = results
+        .iter()
+        .map(|result| result.file_path.clone())
+        .collect();
+    let head: usize = results
+        .iter()
+        .map(|result| SeverityCounts::of(&result.violations).score())
+        .sum();
+    let mut base = head as i64;
+    for entry in entries {
+        if covered.contains(&paths::slash_separated(&entry.file_path)) {
+            base += entry.base_score().unwrap_or(0) as i64 - entry.head_score as i64;
+        }
+    }
+    for reported in deleted_files(comparison.base_ref, directory)? {
+        base += deleted_base_score(comparison, projects, reported)? as i64;
+    }
+    Ok(Some(CodebaseTotal {
+        base: usize::try_from(base).unwrap_or(0),
+        head,
+        files: results.len(),
+    }))
 }
 
 #[cfg(test)]
@@ -475,5 +561,105 @@ mod tests {
             problem,
             "--base-ref must name a revision, not an option: -p"
         );
+    }
+
+    fn total_of(directory: &Path, paths: &[&str]) -> Option<CodebaseTotal> {
+        let paths: Vec<String> = paths.iter().map(|path| path.to_string()).collect();
+        let root = ScanRoot {
+            directory,
+            ignore_patterns: &[],
+        };
+        let mut projects = Projects::new(directory, Options::default(), None);
+        let comparison = Comparison {
+            base_ref: "main",
+            paths: &paths,
+            root: &root,
+        };
+        let entries = compare(&comparison, &mut projects).unwrap();
+        codebase_total(&comparison, &mut projects, &entries).unwrap()
+    }
+
+    #[test]
+    fn the_base_total_takes_back_a_change_and_adds_a_deleted_file_and_a_rename_is_neutral() {
+        let directory = scratch_directory("diff-total");
+        git(&directory, &["init", "-q", "-b", "main"]);
+        for name in ["stays.py", "gone.py", "moved.py", "worse.py"] {
+            write(&directory.join(name), DEEP);
+        }
+        write(&directory.join("worse.py"), FLAT);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        fs::remove_file(directory.join("gone.py")).unwrap();
+        git(&directory, &["mv", "moved.py", "renamed.py"]);
+        write(&directory.join("worse.py"), DEEP);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+
+        let score = esa_core::report::SeverityCounts::of(
+            &analyze_named(
+                FileNames {
+                    given: "a.py",
+                    reported: "a.py",
+                },
+                DEEP.as_bytes(),
+                &Options::default(),
+            )
+            .unwrap(),
+        )
+        .score();
+        assert!(score > 0);
+
+        // Base: stays, gone, moved and worse(FLAT = 0). Head: stays, renamed, worse(DEEP).
+        let total = total_of(&directory, &[]).unwrap();
+        assert_eq!(total.files, 3);
+        assert_eq!(total.head, 3 * score);
+        assert_eq!(total.base, 3 * score);
+    }
+
+    #[test]
+    fn a_deleted_file_lowers_the_total_and_named_paths_give_none() {
+        let directory = scratch_directory("diff-total-deleted");
+        git(&directory, &["init", "-q", "-b", "main"]);
+        write(&directory.join("stays.py"), DEEP);
+        write(&directory.join("gone.py"), DEEP);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        fs::remove_file(directory.join("gone.py")).unwrap();
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+
+        let total = total_of(&directory, &[]).unwrap();
+        assert!(total.head > 0);
+        assert_eq!(total.base, 2 * total.head);
+        assert_eq!(total_of(&directory, &["stays.py"]), None);
+    }
+
+    #[test]
+    fn a_run_inside_a_subdirectory_measures_only_that_subdirectory() {
+        let directory = scratch_directory("diff-total-monorepo");
+        git(&directory, &["init", "-q", "-b", "main"]);
+        for name in ["a/x.py", "b/y.py", "b/gone.py"] {
+            fs::create_dir_all(directory.join(name).parent().unwrap()).unwrap();
+            write(&directory.join(name), DEEP);
+        }
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "base"]);
+        git(&directory, &["checkout", "-q", "-b", "feature"]);
+        fs::remove_file(directory.join("b/gone.py")).unwrap();
+        write(&directory.join("a/added.py"), FLAT);
+        git(&directory, &["add", "-A"]);
+        git(&directory, &["commit", "-q", "-m", "head"]);
+
+        let whole = total_of(&directory, &[]).unwrap();
+        let part_a = total_of(&directory.join("a"), &[]).unwrap();
+        let part_b = total_of(&directory.join("b"), &[]).unwrap();
+
+        // The deletion in `b` is not a change of `a`, and the file added in `a` is not one of `b`.
+        assert_eq!((whole.files, part_a.files, part_b.files), (3, 2, 1));
+        assert_eq!(part_a.base, part_a.head);
+        assert_eq!(part_b.base, 2 * part_b.head);
+        assert_eq!(whole.head, part_a.head + part_b.head);
     }
 }

@@ -35,6 +35,7 @@ use esa_core::report::diff::{DiffEntry, diff_report, render_diff_markdown};
 use esa_core::report::human::render_human;
 use esa_core::report::markdown::render_markdown;
 use esa_core::report::sarif::sarif_report;
+use esa_core::report::total::CodebaseTotal;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
 use project::Projects;
 use scan::ScanRoot;
@@ -154,9 +155,14 @@ fn render(report: Report, results: &[FileResult]) -> String {
     }
 }
 
-fn render_diff(format: DiffFormat, entries: &[DiffEntry], base_ref: &str) -> String {
+fn render_diff(
+    format: DiffFormat,
+    entries: &[DiffEntry],
+    base_ref: &str,
+    total: Option<CodebaseTotal>,
+) -> String {
     match format {
-        DiffFormat::Markdown => render_diff_markdown(entries, base_ref),
+        DiffFormat::Markdown => render_diff_markdown(entries, base_ref, total),
         DiffFormat::Json => render_json(&diff_report(entries)),
     }
 }
@@ -206,16 +212,19 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
         // invariant: only a file that got worse fails a comparison. Existing debt and new
         // files are reported and do not fail it.
         Mode::Diff { base_ref, format } => {
-            let entries = diff::compare(
-                &diff::Comparison {
-                    base_ref,
-                    paths: &request.paths,
-                    root: &root,
-                },
-                &mut projects,
-            )?;
+            let comparison = diff::Comparison {
+                base_ref,
+                paths: &request.paths,
+                root: &root,
+            };
+            let entries = diff::compare(&comparison, &mut projects)?;
+            // The total is read for the Markdown report only: the JSON rows are a list.
+            let total = match format {
+                DiffFormat::Markdown => diff::codebase_total(&comparison, &mut projects, &entries)?,
+                DiffFormat::Json => None,
+            };
             Outcome {
-                report: render_diff(*format, &entries, base_ref),
+                report: render_diff(*format, &entries, base_ref, total),
                 blocking: entries.iter().any(DiffEntry::is_worsened),
             }
         }

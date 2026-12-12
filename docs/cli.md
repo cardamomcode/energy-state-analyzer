@@ -243,8 +243,12 @@ The base ref is checked before any file is read. A ref that names no commit, a d
 > | src/new.py | — | 5 | — | 🆕 new |
 >
 > _3 files changed, 1 worsened, 1 improved, 1 new._
+>
+> **Total score: 1247** across 312 files, +5 with this PR.
 
 The line under the heading answers the question. Rises and falls are never added together: a file that scores 10 worse is not offset by another that scores 10 better, and one file that rises by 1 is not a win because ten others fall by 10. Only rises answer "No" with their total, only falls answer "Yes", and both read "Mixed" with both totals and the largest rise, which shows how concentrated the cost is. No change in any file reads "Unchanged", since zero is not an improvement. A new file is not counted, and a PR that changes no analyzable file gets a sentence instead of an empty table. The run still exits `1` when any file rose, whatever the verdict says.
+
+The last line gives the **total score**: the sum of the scores of every file a scan of the working directory covers, and what this PR did to it. It is not part of the verdict and never changes the exit code. A team that only stops pull requests from rising can sit at a high total for good, because each comparison reads zero; the total keeps that visible. The base total is computed from the head total and the changed files, so no second scan is made: a deleted file is taken back in, a rename changes nothing, and a path the scan skips (`node_modules`, `dist`, `target`, `.esaignore`) is in neither total. Run from a subdirectory of a monorepo, the total covers that subdirectory alone: files, changes, and deletions elsewhere are in neither total. A comparison that names its own paths, and `--report json`, give no total.
 
 Single-file and scan modes exit `1` for any medium/high-severity violation (`0` otherwise); [`--fail-on`](#choosing-what-fails-the-run---fail-on) moves that line.
 Diff mode exits `1` for a score regression in a changed file relative to its base revision, so pre-existing

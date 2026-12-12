@@ -11,6 +11,7 @@ pub mod markdown;
 pub mod sarif;
 #[cfg(test)]
 mod test_support;
+pub mod total;
 
 use std::collections::BTreeMap;
 
