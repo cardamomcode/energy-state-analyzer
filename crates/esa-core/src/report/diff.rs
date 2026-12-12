@@ -142,9 +142,7 @@ fn verdict(entries: &[DiffEntry]) -> String {
             "**Yes: this PR lowers the energy state by {fallen}** across {}.",
             files(fell)
         ),
-        (rose, 0) if rose == 1 => format!(
-            "**No: this PR raises the energy state by {risen}** in 1 file."
-        ),
+        (1, 0) => format!("**No: this PR raises the energy state by {risen}** in 1 file."),
         (rose, 0) => format!(
             "**No: this PR raises the energy state by {risen}** across {}.{largest}",
             files(rose)
