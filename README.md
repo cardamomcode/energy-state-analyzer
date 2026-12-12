@@ -50,7 +50,7 @@ npx energy-state-analyzer src                      # scan a directory
 npx energy-state-analyzer --base-ref origin/main   # compare against a base branch
 ```
 
-The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. The diff comment is headed **Does this PR Lower the Energy State? Diff vs `origin/main`**, the question from the [talk](https://www.youtube.com/watch?v=E2w9qOGNJtA) behind the analyzer, and answers it in one line, then per file: base score, head score, and whether the file improved, worsened, or is new. Only rises count towards the answer, so ten points gained in one file are not cancelled by ten lost in another. A team can review whether a change raised or lowered the complexity of the code it touches, and the action can fail the check when a file gets worse. See [docs/cli.md](docs/cli.md).
+The repository also ships a GitHub Action that posts a sticky pull request comment, either as a full scan or as a diff against the base branch. The diff comment is headed **Does this PR Lower the Energy State? Diff vs `origin/main`**, the question from the [talk](https://www.youtube.com/watch?v=E2w9qOGNJtA) behind the analyzer, and answers it in one line, then per file: base score, head score, and whether the file improved, worsened, or is new. Rises and falls are never added together: ten points gained in one file are not cancelled by ten lost in another, so a mix reads "Mixed" with both totals. A team can review whether a change raised or lowered the complexity of the code it touches, and the action can fail the check when a file gets worse. See [docs/cli.md](docs/cli.md).
 
 To add it to a repository, put this in `.github/workflows/energy-state.yml`:
 
@@ -79,7 +79,7 @@ The step fails when a changed file scores worse than on its base; set `fail-on-r
 
 > **Does this PR Lower the Energy State? Diff vs `origin/main`**
 >
-> **No: this PR raises the energy state by 9** in 1 file. Lowering it by 9 in 1 file does not offset that.
+> **Mixed:** +9 in 1 file, -9 in 1 file. The largest rise is `src/foo.py` (+9).
 >
 > | File | Base | Head | Δ | Status |
 > | --- | --- | --- | --- | --- |
