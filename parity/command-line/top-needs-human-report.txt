@@ -1,0 +1,5 @@
+$ esa . --top 3
+exit code 2
+--- standard error ---
+energy-state-analyzer: --top applies to scan mode with --report human
+--- standard output ---

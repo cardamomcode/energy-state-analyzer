@@ -47,6 +47,7 @@ Usage: energy-state-analyzer <path...> [--report json|md|human|sarif] [options] 
 Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N
 Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)
          --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)
+         --top N | --full (scan mode, --report human: sections for the N highest-scoring files, default 50, or for every flagged file)
          --only <rules> | --disable <rules> (comma-separated report types, e.g. magic,coherence)
          --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)
          --help, --version
@@ -150,7 +151,7 @@ fn render(report: Report, results: &[FileResult]) -> String {
     match report {
         Report::Json => render_json(&scan_report(results)),
         Report::Markdown => render_markdown(results),
-        Report::Human => render_human(results),
+        Report::Human(files) => render_human(results, files),
         Report::Sarif => render_json(&sarif_report(results, VERSION)),
     }
 }

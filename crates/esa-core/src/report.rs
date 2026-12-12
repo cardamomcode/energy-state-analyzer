@@ -2,10 +2,11 @@
 //!
 //! Per-file findings as the published scan reports. This file holds the additive score, the
 //! severity counts, and the JSON report; `markdown` is the compact table, `human` the longer
-//! prioritized report, `sarif` the code-scanning format, and `diff` the comparison with a base
+//! prioritized report and `file_limit` how many files it describes, `sarif` the code-scanning format, and `diff` the comparison with a base
 //! revision.
 
 pub mod diff;
+pub mod file_limit;
 pub mod human;
 pub mod markdown;
 pub mod sarif;
