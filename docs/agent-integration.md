@@ -209,6 +209,8 @@ workflow with:
     fail-on-regression: true
 ```
 
+To check one part of a monorepo, set `working-directory: services/api`: a diff then compares, and totals the codebase entropy of, only the files beneath it, and `path` is read from there. The report is still written to the checkout root, so `report-path` does not change.
+
 A Markdown report ends with a one-line link to the analyzer; set `footer: false` to leave it out.
 
 Replace `<tag>` with a published release tag. The job needs `contents: read` and
