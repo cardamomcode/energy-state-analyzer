@@ -4,6 +4,8 @@ exit code 0
 --- standard output ---
 # Does this PR Lower the Energy State? Diff vs `HEAD`
 
+**Unchanged:** no changed file scores higher or lower than on the base.
+
 | File | Base | Head | Δ | Status |
 | --- | --- | --- | --- | --- |
 | rust/magic_number_hex_suffix.rs | 2 | 2 | 0 | ⚪ unchanged |

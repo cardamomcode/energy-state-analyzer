@@ -100,10 +100,56 @@ pub fn diff_entries(bases: &[FileScore], heads: &[FileScore]) -> Vec<DiffEntry> 
         .collect()
 }
 
-/// The comparison as a Markdown table with its tallies, without a trailing newline.
+/// The sentence that answers the heading's question: does this PR lower the energy state?
+///
+/// decision: only rises count, and a fall elsewhere does not offset them. A file that gets 10
+/// worse and another that gets 10 better is not a net zero: the worse file is still worse, and
+/// it is the one that fails the check. Scores are also not on a common scale, so a sum of falls
+/// and rises would mean nothing.
+/// decision: a new file is left out. It has no base to rise from, and its row shows its score.
+/// invariant: no entries, and entries that are all new or unchanged, are neither a rise nor a
+/// fall. Zero changes is not a win: only a fall answers yes.
+fn verdict(entries: &[DiffEntry]) -> String {
+    let files = |count: usize| format!("{count} file{}", if count == 1 { "" } else { "s" });
+    let rises: Vec<i64> = entries
+        .iter()
+        .filter(|entry| entry.is_worsened())
+        .map(DiffEntry::delta)
+        .collect();
+    let falls: Vec<i64> = entries
+        .iter()
+        .filter(|entry| matches!(entry.comparison, Comparison::Improved(_)))
+        .map(|entry| -entry.delta())
+        .collect();
+    match (rises.is_empty(), falls.is_empty()) {
+        _ if entries.is_empty() => {
+            "No analyzable source files changed, so this PR neither raises nor lowers the energy state.".to_owned()
+        }
+        (false, true) => format!(
+            "**No: this PR raises the energy state by {}** in {}.",
+            rises.iter().sum::<i64>(),
+            files(rises.len())
+        ),
+        (false, false) => format!(
+            "**No: this PR raises the energy state by {}** in {}. Lowering it by {} in {} does not offset that.",
+            rises.iter().sum::<i64>(),
+            files(rises.len()),
+            falls.iter().sum::<i64>(),
+            files(falls.len())
+        ),
+        (true, false) => format!(
+            "**Yes: this PR lowers the energy state by {}** across {}.",
+            falls.iter().sum::<i64>(),
+            files(falls.len())
+        ),
+        (true, true) => "**Unchanged:** no changed file scores higher or lower than on the base.".to_owned(),
+    }
+}
+
+/// The comparison as a Markdown verdict, table and tallies, without a trailing newline.
 ///
 /// invariant: a new file shows a dash for its base score and its delta, and a rise is written
-/// with a plus sign. No entries still give a table and zero tallies.
+/// with a plus sign. No entries give the verdict alone: a table with no rows says nothing.
 pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
     const ABSENT: &str = "—";
     let rows = entries.iter().map(|entry| {
@@ -130,8 +176,14 @@ pub fn render_diff_markdown(entries: &[DiffEntry], base_ref: &str) -> String {
             .count()
     };
     let plural = if entries.len() == 1 { "" } else { "s" };
+    let title = format!("# Does this PR Lower the Energy State? Diff vs `{base_ref}`");
+    if entries.is_empty() {
+        return [title, String::new(), verdict(entries)].join("\n");
+    }
     let heading = [
-        format!("# Does this PR Lower the Energy State? Diff vs `{base_ref}`"),
+        title,
+        String::new(),
+        verdict(entries),
         String::new(),
         "| File | Base | Head | Δ | Status |".to_owned(),
         "| --- | --- | --- | --- | --- |".to_owned(),
@@ -220,11 +272,57 @@ mod tests {
     fn the_table_shows_signed_deltas_and_dashes_for_a_new_file() {
         assert_eq!(
             render_diff_markdown(&sample(), "origin/main"),
-            "# Does this PR Lower the Energy State? Diff vs `origin/main`\n\n| File | Base | Head | Δ | Status |\n| --- | --- | --- | --- | --- |\n| down.py | 6 | 0 | -6 | 🟢 improved |\n| up.py | 1 | 24 | +23 | 🔴 worsened |\n| new.py | — | 0 | — | 🆕 new |\n| same.py | 3 | 3 | 0 | ⚪ unchanged |\n\n_4 files changed, 1 worsened, 1 improved, 1 new._"
+            "# Does this PR Lower the Energy State? Diff vs `origin/main`\n\n**No: this PR raises the energy state by 23** in 1 file. Lowering it by 6 in 1 file does not offset that.\n\n| File | Base | Head | Δ | Status |\n| --- | --- | --- | --- | --- |\n| down.py | 6 | 0 | -6 | 🟢 improved |\n| up.py | 1 | 24 | +23 | 🔴 worsened |\n| new.py | — | 0 | — | 🆕 new |\n| same.py | 3 | 3 | 0 | ⚪ unchanged |\n\n_4 files changed, 1 worsened, 1 improved, 1 new._"
         );
-        assert!(render_diff_markdown(&[], "main").ends_with(
-            "| --- | --- | --- | --- | --- |\n\n_0 files changed, 0 worsened, 0 improved, 0 new._"
-        ));
+    }
+
+    fn entry(file_path: &str, head_score: usize, comparison: Comparison) -> DiffEntry {
+        DiffEntry {
+            file_path: file_path.to_owned(),
+            head_score,
+            comparison,
+        }
+    }
+
+    #[test]
+    fn no_entries_give_a_sentence_and_no_table() {
+        assert_eq!(
+            render_diff_markdown(&[], "main"),
+            "# Does this PR Lower the Energy State? Diff vs `main`\n\nNo analyzable source files changed, so this PR neither raises nor lowers the energy state."
+        );
+    }
+
+    #[test]
+    fn the_verdict_counts_only_rises_and_a_fall_elsewhere_does_not_offset_one() {
+        let mixed = [
+            entry("a.py", 0, Comparison::Improved(10)),
+            entry("b.py", 10, Comparison::Worsened(0)),
+        ];
+        assert_eq!(
+            verdict(&mixed),
+            "**No: this PR raises the energy state by 10** in 1 file. Lowering it by 10 in 1 file does not offset that."
+        );
+    }
+
+    #[test]
+    fn only_a_fall_answers_yes_and_no_change_is_not_a_win() {
+        let falls = [
+            entry("a.py", 0, Comparison::Improved(4)),
+            entry("b.py", 1, Comparison::Improved(6)),
+            entry("c.py", 3, Comparison::New),
+        ];
+        assert_eq!(
+            verdict(&falls),
+            "**Yes: this PR lowers the energy state by 9** across 2 files."
+        );
+        let still = [
+            entry("a.py", 3, Comparison::Unchanged(3)),
+            entry("b.py", 5, Comparison::New),
+        ];
+        assert_eq!(
+            verdict(&still),
+            "**Unchanged:** no changed file scores higher or lower than on the base."
+        );
     }
 
     #[test]
