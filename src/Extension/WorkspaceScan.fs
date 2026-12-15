@@ -32,15 +32,28 @@ type Scan =
 /// A file's analysis, with what it was made from.
 type private Cached = { Stamp: string; Result: FileResult }
 
-/// The analyses of earlier scans, by file path. The scan that uses it keeps it up to date.
+/// The analyses of earlier scans, by workspace folder and then by file path. The scans that use it keep it
+/// up to date.
 type ScanCache =
     private
         {
-            Entries: Dictionary<string, Cached>
+            Folders: Dictionary<string, Dictionary<string, Cached>>
         }
 
 /// An empty cache.
-let createCache () : ScanCache = { Entries = Dictionary() }
+let createCache () : ScanCache = { Folders = Dictionary() }
+
+/// The analyses of one folder's earlier scans.
+///
+/// invariant: each folder has its own, so that forgetting the files a scan no longer finds does not forget
+/// those of another folder.
+let private entriesOf (cache: ScanCache) (Path folder) : Dictionary<string, Cached> =
+    match cache.Folders.TryGetValue folder with
+    | true, entries -> entries
+    | false, _ ->
+        let entries = Dictionary()
+        cache.Folders[folder] <- entries
+        entries
 
 [<Emit("JSON.stringify($0)")>]
 let private fingerprint (value: obj) : string = nativeOnly
@@ -68,20 +81,20 @@ let private skip (file: Path) (error: AnalysisError) : SkippedFile =
     }
 
 /// Analyze one file, or take its earlier analysis when nothing it is made from has changed.
-let private analyzeCached (cache: ScanCache) workspaceDir grammar (export: ExportFile) =
+let private analyzeCached (entries: Dictionary<string, Cached>) workspaceDir grammar (export: ExportFile) =
     task {
         let file = export.File.File
         let (Path key) = file
         let stamp = stampOf export.Settings file
 
-        match cache.Entries.TryGetValue key, stamp with
+        match entries.TryGetValue key, stamp with
         | (true, cached), Some current when cached.Stamp = current -> return Ok cached.Result
         | _ ->
             let! analysis = analyzeFile workspaceDir grammar export
 
             match analysis, stamp with
-            | Ok result, Some current -> cache.Entries[key] <- { Stamp = current; Result = result }
-            | _ -> cache.Entries.Remove key |> ignore
+            | Ok result, Some current -> entries[key] <- { Stamp = current; Result = result }
+            | _ -> entries.Remove key |> ignore
 
             return analysis |> Result.mapError (skip file)
     }
@@ -111,14 +124,14 @@ let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) 
     exports |> List.sortBy (fun export -> export.File.File), unreadable
 
 /// Forget the analyses of files that are no longer in the workspace.
-let private prune (cache: ScanCache) (exports: ExportFile list) =
+let private prune (entries: Dictionary<string, Cached>) (exports: ExportFile list) =
     let present =
         HashSet(exports |> List.map (fun export -> let (Path key) = export.File.File in key))
 
-    cache.Entries.Keys
+    entries.Keys
     |> Seq.filter (present.Contains >> not)
     |> Seq.toList
-    |> List.iter (cache.Entries.Remove >> ignore)
+    |> List.iter (entries.Remove >> ignore)
 
 /// Scan a workspace folder. `settingsFor` reads the analysis settings that govern one file.
 ///
@@ -131,14 +144,15 @@ let scanWorkspace (cache: ScanCache) (workspaceDir: Path) grammar settingsFor : 
         | Error error -> return Error error
         | Ok files ->
             let exports, unreadable = withSettings settingsFor files
-            prune cache exports
+            let entries = entriesOf cache workspaceDir
+            prune entries exports
             let analyzed = ResizeArray<FileResult>()
             let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
 
             for export in exports do
                 do! yieldToHost ()
 
-                match! analyzeCached cache workspaceDir grammar export with
+                match! analyzeCached entries workspaceDir grammar export with
                 | Ok result -> analyzed.Add result
                 | Error left -> skipped.Add left
 

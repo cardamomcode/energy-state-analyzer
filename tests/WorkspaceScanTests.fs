@@ -120,5 +120,28 @@ let tests =
                         }
                     )
             )
+            testAsync (
+                "a scan of one folder keeps the analyses of another",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let one = workspaceFolder ()
+                            let other = workspaceFolder ()
+                            let cache = createCache ()
+                            let grammar = context ()
+
+                            let! first = scanWorkspace cache one grammar settingsExceptBroken
+                            let! _ = scanWorkspace cache other grammar settingsExceptBroken
+                            let! again = scanWorkspace cache one grammar settingsExceptBroken
+
+                            // A cached analysis is the same object, and a new one is not.
+                            match first, again with
+                            | Ok before, Ok after ->
+                                let kept = obj.ReferenceEquals(List.head before.Files, List.head after.Files)
+                                assertThat kept isTrue
+                            | _ -> failwith "expected both scans to succeed"
+                        }
+                    )
+            )
         ]
     )

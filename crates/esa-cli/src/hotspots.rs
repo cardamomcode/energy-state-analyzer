@@ -24,6 +24,8 @@ use crate::{Failure, scan_files};
 
 /// The file that lists revisions that are not to be counted, as `git blame` reads it.
 const IGNORE_REVISIONS: &str = ".git-blame-ignore-revs";
+/// The entry that makes a directory the top of a repository: a directory, or a file in a submodule.
+const REPOSITORY_ENTRY: &str = ".git";
 /// What `git rev-parse` prints for a yes.
 const YES: &str = "true";
 
@@ -103,15 +105,14 @@ fn ignored_in(root: &Path) -> BTreeSet<String> {
     ignored_revisions(&fs::read_to_string(root.join(IGNORE_REVISIONS)).unwrap_or_default())
 }
 
-/// The root of the repository that holds a path, or `None` when `git` finds none.
-fn repository_of(path: &Path) -> Option<std::path::PathBuf> {
-    let directory = if path.is_dir() { path } else { path.parent()? };
-    let output = host::git_output(&["rev-parse", "--show-toplevel"], directory).ok()?;
-    if !output.success {
-        return None;
-    }
-    let text = String::from_utf8_lossy(&output.stdout);
-    Path::new(text.trim()).canonicalize().ok()
+/// Whether a repository nested below `root`, such as a submodule, holds a path under it.
+///
+/// decision: the `.git` entry is looked for and `git` is not asked, because with `GIT_DIR` set, as in
+/// a hook, `git rev-parse --show-toplevel` names whichever directory it runs in.
+fn in_nested_repository(path: &Path, root: &Path) -> bool {
+    path.ancestors()
+        .take_while(|ancestor| *ancestor != root)
+        .any(|ancestor| ancestor.join(REPOSITORY_ENTRY).exists())
 }
 
 /// Refuse an input that is not in the repository whose history is read.
@@ -127,8 +128,7 @@ fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure>
         let Ok(resolved) = directory.join(input).canonicalize() else {
             continue;
         };
-        let nested = repository_of(&resolved).is_some_and(|holder| holder != root);
-        if !resolved.starts_with(&root) || nested {
+        if !resolved.starts_with(&root) || in_nested_repository(&resolved, &root) {
             return Err(Failure::Usage(format!(
                 "{input} is outside the repository whose history is read ({}); \
                  run --hotspots from inside the repository you want ranked",
@@ -291,7 +291,9 @@ mod tests {
         assert!(
             matches!(&problem, Failure::Usage(text) if text.contains("outside the repository"))
         );
-        assert!(inside_repository(&[".".to_owned()], &outer).is_ok());
+        fs::create_dir_all(outer.join("sub")).unwrap();
+        let ordinary = [".".to_owned(), "sub".to_owned()];
+        assert!(inside_repository(&ordinary, &outer).is_ok());
     }
 
     #[test]
