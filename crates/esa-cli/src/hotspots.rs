@@ -103,11 +103,23 @@ fn ignored_in(root: &Path) -> BTreeSet<String> {
     ignored_revisions(&fs::read_to_string(root.join(IGNORE_REVISIONS)).unwrap_or_default())
 }
 
+/// The root of the repository that holds a path, or `None` when `git` finds none.
+fn repository_of(path: &Path) -> Option<std::path::PathBuf> {
+    let directory = if path.is_dir() { path } else { path.parent()? };
+    let output = host::git_output(&["rev-parse", "--show-toplevel"], directory).ok()?;
+    if !output.success {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    Path::new(text.trim()).canonicalize().ok()
+}
+
 /// Refuse an input that is not in the repository whose history is read.
 ///
-/// decision: history comes from the working directory's repository, so a file of another repository
-/// would be ranked against commits that never touched it, and the report would say that nothing
-/// changes. An input that does not exist is left to the scan, which names it.
+/// decision: history comes from the working directory's repository, so a file of another repository,
+/// or of a nested one such as a submodule, would be ranked against commits that never touched it, and
+/// the report would say that nothing changes. An input that does not exist is left to the scan, which
+/// names it. A directory that holds a nested repository is let through: its other files are ranked.
 fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure> {
     let checkout = checkout(directory)?;
     let root = checkout.root.canonicalize().unwrap_or(checkout.root);
@@ -115,7 +127,8 @@ fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure>
         let Ok(resolved) = directory.join(input).canonicalize() else {
             continue;
         };
-        if !resolved.starts_with(&root) {
+        let nested = repository_of(&resolved).is_some_and(|holder| holder != root);
+        if !resolved.starts_with(&root) || nested {
             return Err(Failure::Usage(format!(
                 "{input} is outside the repository whose history is read ({}); \
                  run --hotspots from inside the repository you want ranked",
@@ -263,6 +276,22 @@ mod tests {
             matches!(&problem, Failure::Usage(text) if text.contains("outside the repository"))
         );
         assert!(inside_repository(&["..".to_owned(), "missing.py".to_owned()], &inside).is_ok());
+    }
+
+    #[test]
+    fn an_input_in_a_nested_repository_is_refused() {
+        let outer = scratch_directory("hotspots-outer");
+        git(&outer, &["init", "-q"]);
+        let nested = outer.join("vendor/lib");
+        fs::create_dir_all(&nested).unwrap();
+        git(&nested, &["init", "-q"]);
+        fs::write(nested.join("a.py"), "x = 1\n").unwrap();
+
+        let problem = inside_repository(&["vendor/lib/a.py".to_owned()], &outer).unwrap_err();
+        assert!(
+            matches!(&problem, Failure::Usage(text) if text.contains("outside the repository"))
+        );
+        assert!(inside_repository(&[".".to_owned()], &outer).is_ok());
     }
 
     #[test]

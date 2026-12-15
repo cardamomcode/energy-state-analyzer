@@ -1,11 +1,11 @@
 // # Views
 //
 // This narrow VS Code facade exposes what a contributed view and the Explorer's file decorations need:
-// change events, the two providers, the progress indicator on a view, the workspace folders, the saving of
-// a document, the path of the editor's `git`, and a watch on the current commit of the repositories that
-// hold the folders. Values are native host objects carried through Fable bindings; callers supply the
-// appropriate live objects and handle host failures. ../Hotspots/View.fs owns what is shown, and the pure
-// rows and badges are decided in ../Hotspots/Model.fs.
+// change events, the two providers, the progress indicator on a view, the workspace folders and their
+// changes, the saving of a document, the path of the editor's `git`, and a watch on the current commit of
+// the repositories that hold the folders. Values are native host objects carried through Fable bindings;
+// callers supply the appropriate live objects and handle host failures. ../Hotspots/View.fs owns what is
+// shown, and the pure rows and badges are decided in ../Hotspots/Model.fs.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -78,6 +78,10 @@ let listWorkspaceFolders () : (string * string) array = folderList workspace
 /// Subscribe to the saving of a document and return the disposable subscription.
 [<Emit("$0.onDidSaveTextDocument($1)")>]
 let onDidSaveTextDocument (hostWorkspace: obj) (handler: obj -> unit) : obj = nativeOnly
+
+/// Subscribe to the adding and removing of workspace folders and return the disposable subscription.
+[<Emit("$0.onDidChangeWorkspaceFolders($1)")>]
+let onDidChangeWorkspaceFolders (hostWorkspace: obj) (handler: obj -> unit) : obj = nativeOnly
 
 /// The language identifier of a document the host reported.
 [<Emit("$0.languageId")>]

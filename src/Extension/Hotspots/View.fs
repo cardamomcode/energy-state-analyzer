@@ -1,11 +1,13 @@
 // # View
 //
 // The hotspots view and the Explorer badges: files that change often and score badly, ranked by commits
-// times score. The first workspace folder is read when the view is first shown, when the reader asks, when
-// its settings change, and when its repository moves to another commit; never on a keystroke, as findings
-// of unsaved edits would be ranked against history they are not part of. Reading scans the folder on disk
-// (SarifExport.analyzeWorkspace), runs `git` (Hotspots/History.fs), and has the hotspots module rank the
-// two. Failures show in the view as a row and never as a notification.
+// times score. Every workspace folder is read when the view is first shown, when the reader asks, when its
+// settings change, when the workspace folders change, when a repository moves to another commit, and a few
+// seconds after a supported file is saved (unless `refreshOnSave` is off); never on a keystroke, as findings
+// of unsaved edits would be ranked against history they are not part of. Reading scans a folder on disk
+// (WorkspaceScan.fs, which analyzes only the files that changed since the last reading), runs `git`
+// (Hotspots/History.fs), and has the hotspots module rank the two. Failures show in the view as a row and
+// never as a notification.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -188,6 +190,11 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
     |> addSubscription context
 
     // A reading is not started until the view is shown, so what changes before then costs nothing.
+    onDidChangeWorkspaceFolders workspace (fun _ ->
+        if view.Phase <> NotStarted then
+            startReading ())
+    |> addSubscription context
+
     onDidSaveTextDocument workspace (fun document ->
         if
             view.Phase <> NotStarted

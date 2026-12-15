@@ -1,7 +1,7 @@
 // # Reading
 //
 // Reads the hotspots of a workspace folder: asks the hotspots module which `git` commands to run, runs them
-// (Hotspots/History.fs), scans the folder on disk (SarifExport.analyzeWorkspace), and has the module rank
+// (Hotspots/History.fs), scans the folder on disk (WorkspaceScan.fs, tolerant of files it cannot analyze), and has the module rank
 // the two. Each step that fails ends the reading with its reason, in words for the reader.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
