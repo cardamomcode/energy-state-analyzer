@@ -39,9 +39,31 @@ pub enum Mode {
         base_ref: String,
         format: DiffFormat,
     },
+    /// Rank the files that score badly and also changed often in a window of history.
+    Hotspots(HotspotsRequest),
 }
 
-/// The format a comparison is printed in.
+/// What a hotspots run asks of the history.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HotspotsRequest {
+    /// How far back the window reaches, in the words `git log --since` reads.
+    pub since: String,
+    /// The fewest commits a file needs to be a hotspot.
+    pub min_commits: usize,
+    /// A commit that changes more files than this is a bulk change and is not counted.
+    pub max_files_per_commit: usize,
+    pub limit: FileLimit,
+    pub format: DiffFormat,
+}
+
+/// The window a hotspots run reads when the reader names none.
+const DEFAULT_SINCE: &str = "6.months";
+const DEFAULT_MIN_COMMITS: usize = 2;
+const DEFAULT_MAX_FILES_PER_COMMIT: usize = 50;
+/// How many hotspots a report lists when the reader names no limit.
+const DEFAULT_HOTSPOTS: NonZeroUsize = NonZeroUsize::new(20).unwrap();
+
+/// The format a comparison or a hotspots list is printed in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiffFormat {
     /// The table for a pull-request comment; the default.
@@ -58,9 +80,20 @@ pub enum Invocation {
 }
 
 /// Flags that take the following token as their value, besides the threshold flags.
-const OTHER_VALUE_FLAGS: [&str; 7] = [
-    "base-ref", "report", "config", "fail-on", "only", "disable", "top",
+const OTHER_VALUE_FLAGS: [&str; 10] = [
+    "base-ref",
+    "report",
+    "config",
+    "fail-on",
+    "only",
+    "disable",
+    "top",
+    "since",
+    "min-commits",
+    "max-files-per-commit",
 ];
+/// The flags that only a hotspots run reads.
+const HOTSPOTS_FLAGS: [&str; 3] = ["since", "min-commits", "max-files-per-commit"];
 
 /// Whether a flag takes the following token as its value.
 fn takes_value(name: &str) -> bool {
@@ -68,7 +101,7 @@ fn takes_value(name: &str) -> bool {
 }
 
 /// Flags that stand alone, with no value.
-const BOOLEAN_FLAGS: [&str; 2] = ["include-test-files", "full"];
+const BOOLEAN_FLAGS: [&str; 3] = ["include-test-files", "full", "hotspots"];
 const INCLUDE_TEST_FILES: &str = "include-test-files";
 /// Flags whose value is a list of rule names.
 const LIST_FLAGS: [&str; 2] = ["only", "disable"];
@@ -121,15 +154,17 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
                 .to_owned(),
         );
     }
-    let mode = match flags.get("base-ref") {
-        Some(base_ref) => Mode::Diff {
+    let hotspots = hotspots_request(&flags, report, files)?;
+    let mode = match (hotspots, flags.get("base-ref")) {
+        (Some(request), _) => Mode::Hotspots(request),
+        (None, Some(base_ref)) => Mode::Diff {
             base_ref: base_ref.clone(),
             format: match report {
                 None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
                 Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
             },
         },
-        None => Mode::Scan {
+        (None, None) => Mode::Scan {
             fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
             report: report.unwrap_or(Report::Json),
         },
@@ -226,11 +261,81 @@ fn fail_on(flags: &Flags) -> Result<Option<Severity>, String> {
             "--fail-on applies to scan mode; with --base-ref the run fails on a worsened file"
                 .to_owned(),
         ),
+        (Some(_), false) if flags.contains_key("hotspots") => {
+            Err("--fail-on applies to scan mode; --hotspots never fails the run".to_owned())
+        }
         (Some(value), false) => Severity::from_name(value).map(Some).ok_or_else(|| {
             format!("Unsupported --fail-on level: {value} (expected low, medium, or high)")
         }),
         (None, _) => Ok(None),
     }
+}
+
+/// A positive integer flag, or its default when the flag is absent.
+fn count_flag(flags: &Flags, name: &str, default: usize) -> Result<usize, String> {
+    match flags.get(name) {
+        None => Ok(default),
+        Some(value) => value
+            .trim()
+            .parse::<NonZeroUsize>()
+            .map(NonZeroUsize::get)
+            .map_err(|_| {
+                format!("Invalid value for --{name}: {value} (expected a positive integer)")
+            }),
+    }
+}
+
+/// The request `--hotspots` makes, or `None` when the flag is absent.
+///
+/// decision: a hotspots run is a mode of its own, like a comparison, and not a report format:
+/// it reads the history besides the files. The flags that shape the window are refused without
+/// `--hotspots`, where they would be ignored without a word.
+/// decision: it cannot be combined with `--base-ref` (two ways to say what to compare), and
+/// SARIF has no form for a ranking, so asking for it is an error.
+fn hotspots_request(
+    flags: &Flags,
+    report: Option<Report>,
+    limit: Option<FileLimit>,
+) -> Result<Option<HotspotsRequest>, String> {
+    if !flags.contains_key("hotspots") {
+        return match HOTSPOTS_FLAGS
+            .iter()
+            .find(|name| flags.contains_key(**name))
+        {
+            Some(name) => Err(format!("--{name} applies to --hotspots")),
+            None => Ok(None),
+        };
+    }
+    if flags.contains_key("base-ref") {
+        return Err("--hotspots and --base-ref cannot be combined".to_owned());
+    }
+    if report == Some(Report::Sarif) {
+        return Err(
+            "--report sarif applies to scan mode; with --hotspots use --report json or md"
+                .to_owned(),
+        );
+    }
+    let since = flags
+        .get("since")
+        .map_or(DEFAULT_SINCE, String::as_str)
+        .trim();
+    if since.is_empty() {
+        return Err("--since must name a point in history, such as 6.months".to_owned());
+    }
+    Ok(Some(HotspotsRequest {
+        since: since.to_owned(),
+        min_commits: count_flag(flags, "min-commits", DEFAULT_MIN_COMMITS)?,
+        max_files_per_commit: count_flag(
+            flags,
+            "max-files-per-commit",
+            DEFAULT_MAX_FILES_PER_COMMIT,
+        )?,
+        limit: limit.unwrap_or(FileLimit::Worst(DEFAULT_HOTSPOTS)),
+        format: match report {
+            None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
+            Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
+        },
+    }))
 }
 
 /// The limit `--top` or `--full` names, or `None` when neither is given.
@@ -253,8 +358,8 @@ fn file_limit(flags: &Flags) -> Result<Option<FileLimit>, String> {
 /// worst 10 files from a JSON report would otherwise get all of them and assume 10 was the
 /// whole scan.
 fn refuse_file_limit_outside_human(flags: &Flags, report: Option<Report>) -> Result<(), String> {
-    let scan_with_human_report =
-        !flags.contains_key("base-ref") && matches!(report, Some(Report::Human(_)));
+    let scan_with_human_report = !flags.contains_key("base-ref")
+        && (flags.contains_key("hotspots") || matches!(report, Some(Report::Human(_))));
     match ["top", "full"]
         .into_iter()
         .find(|name| flags.contains_key(*name))
@@ -448,7 +553,7 @@ mod tests {
     fn the_report_format_is_read_by_name_or_alias_and_defaults_to_json() {
         let report = |line: &str| match request(line).mode {
             Mode::Scan { report, .. } => report,
-            Mode::Diff { .. } => panic!("expected a scan"),
+            Mode::Diff { .. } | Mode::Hotspots(_) => panic!("expected a scan"),
         };
         assert_eq!(report("src"), Report::Json);
         assert_eq!(report("src --report md"), Report::Markdown);
@@ -535,5 +640,67 @@ mod tests {
             parse_words("src --base-ref"),
             Err("Missing value for --base-ref".to_owned())
         );
+    }
+
+    fn hotspots(line: &str) -> HotspotsRequest {
+        match request(line).mode {
+            Mode::Hotspots(request) => request,
+            other => panic!("expected hotspots mode, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn hotspots_mode_has_defaults_and_reads_its_flags() {
+        let defaults = hotspots("--hotspots");
+        assert_eq!(defaults.since, "6.months");
+        assert_eq!(
+            (defaults.min_commits, defaults.max_files_per_commit),
+            (2, 50)
+        );
+        assert_eq!(defaults.format, DiffFormat::Markdown);
+        assert_eq!(defaults.limit, FileLimit::Worst(DEFAULT_HOTSPOTS));
+        let named = hotspots(
+            "src --hotspots --since 2025-01-01 --min-commits 5 --max-files-per-commit 9 --full --report json",
+        );
+        assert_eq!(named.since, "2025-01-01");
+        assert_eq!((named.min_commits, named.max_files_per_commit), (5, 9));
+        assert_eq!(
+            (named.limit, named.format),
+            (FileLimit::Every, DiffFormat::Json)
+        );
+        assert_eq!(
+            hotspots("--hotspots --top 3").limit,
+            FileLimit::Worst(NonZeroUsize::new(3).unwrap())
+        );
+    }
+
+    #[test]
+    fn hotspots_mode_refuses_what_does_not_apply_to_it() {
+        for (line, problem) in [
+            (
+                "--hotspots --base-ref main",
+                "--hotspots and --base-ref cannot be combined",
+            ),
+            (
+                "--hotspots --report sarif",
+                "--report sarif applies to scan mode; with --hotspots use --report json or md",
+            ),
+            (
+                "--hotspots --fail-on low",
+                "--fail-on applies to scan mode; --hotspots never fails the run",
+            ),
+            ("src --since 1.week", "--since applies to --hotspots"),
+            ("src --min-commits 3", "--min-commits applies to --hotspots"),
+            (
+                "--hotspots --min-commits 0",
+                "Invalid value for --min-commits: 0 (expected a positive integer)",
+            ),
+            (
+                "--hotspots --max-files-per-commit x",
+                "Invalid value for --max-files-per-commit: x (expected a positive integer)",
+            ),
+        ] {
+            assert_eq!(parse_words(line), Err(problem.to_owned()), "{line}");
+        }
     }
 }

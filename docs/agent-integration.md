@@ -154,6 +154,19 @@ mode exits `1` for a score regression in a changed file relative to its base rev
 pre-existing debt and new files are reported without blocking the PR. See
 [docs/cli.md](cli.md#diffing-a-pr-against-a-base-branch).
 
+## Choosing what to refactor first
+
+`--hotspots` ranks files by how often they changed in the last months times their score, so an
+agent that cannot fix everything starts where maintenance costs the most:
+
+```bash
+npx energy-state-analyzer --hotspots --report json --top 5
+```
+
+Each entry has `filePath`, `commits`, `linesChanged`, `score`, `hotspot`, and its `topFinding`; run a
+scan on a file to get all its findings. It needs the full git history. See
+[docs/cli.md](cli.md#where-the-cost-is---hotspots).
+
 ## Example workflows
 
 ### Refinement loop (generic agent)

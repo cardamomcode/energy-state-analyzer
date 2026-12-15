@@ -10,12 +10,13 @@
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `project`
 //! (which of them govern a file) → `scan` (which files) → `source` (reading and analyzing one file) → `diff` (comparing with a base
-//! revision) → this file (the two modes, printing, and the exit code).
+//! revision) → `hotspots` (ranking by history) → this file (the two modes, printing, and the exit code).
 
 mod args;
 mod config;
 mod diff;
 mod host;
+mod hotspots;
 mod ignore;
 mod paths;
 mod project;
@@ -44,10 +45,12 @@ use source::FileNames;
 const USAGE: &str = "\
 Usage: energy-state-analyzer <path...> [--report json|md|human|sarif] [options]              (scan files, directories, or dir/**/*.ext)
        energy-state-analyzer --base-ref <ref> [<path...>] [--report md|human|json] [options]  (diff HEAD against a base ref; md and human print the table)
+       energy-state-analyzer --hotspots [<path...>] [--since 6.months] [--report md|json] [options]  (rank files by commits x score)
 Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N
 Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)
          --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)
          --top N | --full (scan mode, --report human: sections for the N highest-scoring files, default 50, or for every flagged file)
+         --hotspots [--since <when>] [--min-commits N] [--max-files-per-commit N] (rank files that score badly and change often; --top N | --full apply, default 20)
          --only <rules> | --disable <rules> (comma-separated report types, e.g. magic,coherence)
          --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)
          --help, --version
@@ -210,6 +213,11 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
                 blocking: SeverityCounts::total(&results).has_at_or_above(*fail_on),
             }
         }
+        // invariant: a hotspots run reports and never fails: a ranking is not a gate.
+        Mode::Hotspots(hotspots) => Outcome {
+            report: hotspots::report(hotspots, &request.paths, &root, &mut projects)?,
+            blocking: false,
+        },
         // invariant: only a file that got worse fails a comparison. Existing debt and new
         // files are reported and do not fail it.
         Mode::Diff { base_ref, format } => {

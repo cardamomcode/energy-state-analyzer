@@ -237,6 +237,33 @@ messages to identify what to fix. Verify behavior and re-analyze after each chan
 
 Both the per-file score and the repo-wide "Repo score" are the **maximum** found, not an average. Averaging a file's (or a repo's) scores lets one severely complex function or file hide behind many trivial ones, nine functions at complexity 2 and one at 60 average to about 8 (which itself would still misleadingly read as "Low"), hiding exactly the function most worth fixing. Total finding counts are reported separately as a breadth indicator, deliberately not folded into the same number. Flagged files are listed worst-first.
 
+## Where the cost is: `--hotspots`
+
+A file that scores badly is worth fixing first when it also changes often. `--hotspots` reads the git history and ranks the scanned files by **commits × score**, so the files that cost the most to maintain come first:
+
+```bash
+energy-state-analyzer --hotspots                      # the working directory, the last 6 months, the top 20
+energy-state-analyzer src --hotspots --since 3.months --top 10
+energy-state-analyzer --hotspots --report json        # for scripts and agents
+```
+
+```markdown
+# Hotspots: Files That Change Often and Score Badly (since `6.months`)
+
+| File | Commits | Score | Hotspot | Top finding |
+| --- | ---: | ---: | ---: | --- |
+| src/billing/invoice.py | 31 | 27 | 837 | cognitive (high) |
+| src/api/routes.ts | 18 | 22 | 396 | parameters (medium) |
+```
+
+- **Score** is the additive score of the file now (`1×low + 4×medium + 9×high`). A file with a score of 0 is never a hotspot. **Commits** counts the commits in the window that changed the file, following renames. Lines changed are reported in the JSON and do not rank, so one large generated diff does not outrank a file edited every week.
+- `--since <when>` takes what `git log --since` takes (`6.months`, `2025-06-01`); the default is `6.months`. A value `git` reads as the present, which is what it does with one it cannot read at all, is refused: no commit can fall in that window, and a ranking of nothing would read as good news. `--min-commits N` (default 2) is the fewest commits a hotspot needs: a file changed once has no churn to speak of.
+- A commit that changes more than `--max-files-per-commit N` files (default 50) is a bulk change, such as a formatting run, and is not counted. So is a commit listed in `.git-blame-ignore-revs`. The report says how many commits were skipped.
+- `--top N` and `--full` choose how many hotspots are listed, as for the human report; the JSON's `hotspotsFound` counts all of them.
+- The paths, `.esaconfig.json`, `.esaignore`, and `--only`/`--disable` work as in a scan. With no path the run covers the working directory. A path above the working directory is ranked too, under the name the scan reports it by (`../billing/invoice.py`).
+- It reads history, so a shallow clone is refused: in GitHub Actions use `fetch-depth: 0` on `actions/checkout`.
+- A hotspots run reports and never fails: the exit code is `0` unless the run itself fails. It cannot be combined with `--base-ref`, `--fail-on`, or `--report sarif`.
+
 ## Diffing a PR against a base branch
 
 `--base-ref <ref>` compares the current working tree against a git ref, so a GitHub Actions job can report changes in weighted finding scores relative to its base branch:

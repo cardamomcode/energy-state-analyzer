@@ -101,6 +101,14 @@ check diff-unknown-ref-named $fixtures --base-ref no-such-ref python/nesting.py
 check diff-option-ref $fixtures --base-ref -p python/nesting.py
 check diff-directory $fixtures --base-ref HEAD python/coherence --report md
 check diff-wildcard $fixtures --base-ref HEAD 'rust/magic_*.rs' ./rust/magic_string.rs
+# The refusals a hotspots run is decided by, which are settled while the arguments are read and
+# so depend on neither the history nor the clock. What --hotspots itself prints does depend on
+# both, and on the checkout's depth, so it is not recorded here.
+check hotspots-with-base-ref $fixtures . --hotspots --base-ref HEAD
+check hotspots-with-fail-on $fixtures . --hotspots --fail-on low
+check hotspots-report-sarif $fixtures . --hotspots --report sarif
+check since-without-hotspots $fixtures . --since 1.week
+
 check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'
 check scan-wildcard-md $scans 'ignored-directories/**/*.py' --report md
 

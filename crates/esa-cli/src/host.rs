@@ -8,8 +8,10 @@
 //! decision: the WASI build is the whole command line, not a reduced one. Diff mode needs `git`,
 //! so the host runs it and hands the result back, and the two builds print the same reports.
 
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+
+use crate::Failure;
 
 /// The program diff mode runs, by the name it is found under on the search path.
 pub const GIT: &str = "git";
@@ -119,6 +121,31 @@ pub fn working_directory() -> io::Result<PathBuf> {
 ///
 /// invariant: an error means `git` could not be started; a `git` that ran and failed is an
 /// output with `success` false.
-pub fn git(arguments: &[&str], directory: &Path) -> io::Result<GitOutput> {
+fn git(arguments: &[&str], directory: &Path) -> io::Result<GitOutput> {
     system::git(arguments, directory)
+}
+
+/// What one `git` command gave, or the failure that it could not be started.
+///
+/// decision: every caller of `git` goes through this or `git_text`, so a `git` that is not on
+/// the search path is reported the same way wherever it was needed.
+pub fn git_output(arguments: &[&str], directory: &Path) -> Result<GitOutput, Failure> {
+    git(arguments, directory)
+        .map_err(|error| Failure::Analysis(format!("could not run {GIT}: {error}")))
+}
+
+/// The standard output of one `git` command, or the failure that names the command and what
+/// `git` said about it.
+pub fn git_text(arguments: &[&str], directory: &Path) -> Result<Vec<u8>, Failure> {
+    let output = git_output(arguments, directory)?;
+    if output.success {
+        return Ok(output.stdout);
+    }
+    // Passing on what git said is best effort; the failure below is reported either way.
+    let _ = io::stderr().write_all(&output.stderr);
+    Err(Failure::Analysis(format!(
+        "Error: Command failed: {GIT} {}\n{}",
+        arguments.join(" "),
+        String::from_utf8_lossy(&output.stderr)
+    )))
 }

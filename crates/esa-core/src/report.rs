@@ -7,6 +7,8 @@
 
 pub mod diff;
 pub mod file_limit;
+pub mod history;
+pub mod hotspots;
 pub mod human;
 pub mod markdown;
 pub mod sarif;
