@@ -1,12 +1,12 @@
-// # HotspotsRequests
+// # Requests
 //
 // How the hotspots module is asked and read: the JSON requests, and the responses read into hotspots. The
 // ranking itself is the module's (crates/esa-wasm/src/hotspots.rs), the same code the command line runs. It
 // knows nothing of the editor, so it is tested under plain Node.
 //
-// Reading path: [Source guide](../../docs/source-guide.md).
+// Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HotspotsRequests
+module Energy.Extension.Hotspots.Requests
 
 open Fable.Core
 open Fable.Core.JsInterop

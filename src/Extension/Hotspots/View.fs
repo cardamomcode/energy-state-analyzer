@@ -1,15 +1,15 @@
-// # HotspotsView
+// # View
 //
 // The hotspots view and the Explorer badges: files that change often and score badly, ranked by commits
 // times score. The first workspace folder is read when the view is first shown, when the reader asks, when
 // its settings change, and when its repository moves to another commit; never on a keystroke, as findings
 // of unsaved edits would be ranked against history they are not part of. Reading scans the folder on disk
-// (SarifExport.analyzeWorkspace), runs `git` (HotspotsHistory.fs), and has the hotspots module rank the
+// (SarifExport.analyzeWorkspace), runs `git` (Hotspots/History.fs), and has the hotspots module rank the
 // two. Failures show in the view as a row and never as a notification.
 //
-// Reading path: [Source guide](../../docs/source-guide.md).
+// Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HotspotsView
+module Energy.Extension.Hotspots.View
 
 open System.Threading.Tasks
 
@@ -17,8 +17,8 @@ open Fable.Core.JsInterop
 
 open Energy.Extension.Debounce
 open Energy.Extension.Grammar
-open Energy.Extension.HotspotsModel
-open Energy.Extension.HotspotsProviders
+open Energy.Extension.Hotspots.Model
+open Energy.Extension.Hotspots.Providers
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
@@ -100,7 +100,7 @@ let private readFolder cache grammar (folder: Folder) : Task<FolderView> =
         let! outcome =
             task {
                 try
-                    return! HotspotsReading.readHotspots cache grammar folder.Root (readSettings ())
+                    return! Reading.readHotspots cache grammar folder.Root (readSettings ())
                 with error ->
                     return Error(string<exn> error)
             }
@@ -151,7 +151,7 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
             Badges = createEmitter ()
         }
 
-    let cache = WorkspaceScan.createCache ()
+    let cache = Energy.Extension.WorkspaceScan.createCache ()
 
     // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
     let requestReading =

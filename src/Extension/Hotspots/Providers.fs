@@ -1,18 +1,18 @@
-// # HotspotsProviders
+// # Providers
 //
 // What the editor asks of the hotspots view: the rows of its tree, and the badges the Explorer shows beside
-// hotspot files. Both read the same state, `View`, which HotspotsView.fs fills; the rows and badges
-// themselves are decided in HotspotsModel.fs.
+// hotspot files. Both read the same state, `View`, which Hotspots/View.fs fills; the rows and badges
+// themselves are decided in Hotspots/Model.fs.
 //
-// Reading path: [Source guide](../../docs/source-guide.md).
+// Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HotspotsProviders
+module Energy.Extension.Hotspots.Providers
 
 open Fable.Core.JsInterop
 
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Extension.HotspotsModel
+open Energy.Extension.Hotspots.Model
 open Energy.Extension.Vscode.Document
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views

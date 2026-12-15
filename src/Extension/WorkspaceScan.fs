@@ -19,7 +19,7 @@ open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Core.Report
 open Energy.Extension.ConfigurationValues
-open Energy.Extension.HotspotsRequests
+open Energy.Extension.Hotspots.Requests
 open Energy.Extension.WorkspaceAnalysis
 
 /// What a scan found: the files it analyzed, and those it left out.

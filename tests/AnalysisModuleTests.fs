@@ -19,7 +19,7 @@ open Energy.Core.Violation
 open Energy.Extension.ConfigurationValues
 open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Grammar
-open Energy.Extension.HotspotsRequests
+open Energy.Extension.Hotspots.Requests
 open Energy.Extension.LoadedLanguage
 
 /// A context that loads modules from the repository's `modules/` directory.

@@ -14,9 +14,9 @@ open type Scriptorium.Quill.Test
 open Energy.Core.Paths
 open Energy.Core.Report
 open Energy.Core.Violation
-open Energy.Extension.HotspotsHistory
-open Energy.Extension.HotspotsModel
-open Energy.Extension.HotspotsRequests
+open Energy.Extension.Hotspots.History
+open Energy.Extension.Hotspots.Model
+open Energy.Extension.Hotspots.Requests
 
 let private nesting = { Type = "nesting"; Severity = "high" }
 

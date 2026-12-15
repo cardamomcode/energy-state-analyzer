@@ -1,12 +1,12 @@
-// # HotspotsReading
+// # Reading
 //
 // Reads the hotspots of a workspace folder: asks the hotspots module which `git` commands to run, runs them
-// (HotspotsHistory.fs), scans the folder on disk (SarifExport.analyzeWorkspace), and has the module rank
+// (Hotspots/History.fs), scans the folder on disk (SarifExport.analyzeWorkspace), and has the module rank
 // the two. Each step that fails ends the reading with its reason, in words for the reader.
 //
-// Reading path: [Source guide](../../docs/source-guide.md).
+// Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HotspotsReading
+module Energy.Extension.Hotspots.Reading
 
 open System.Threading.Tasks
 
@@ -15,8 +15,8 @@ open Fable.Core
 open Energy.Core.AnalysisError
 open Energy.Core.Paths
 open Energy.Extension.Grammar
-open Energy.Extension.HotspotsModel
-open Energy.Extension.HotspotsRequests
+open Energy.Extension.Hotspots.Model
+open Energy.Extension.Hotspots.Requests
 open Energy.Extension.LoadedLanguage
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
@@ -63,7 +63,7 @@ let private readHistory (loaded: LoadedLanguage) (settings: HotspotSettings) (ro
 
     task {
         let! git = resolvedGitPath ()
-        return! HotspotsHistory.read git root arguments checkWindow
+        return! History.read git root arguments checkWindow
     }
 
 /// Scan the workspace folder with the settings of each file's project.
@@ -80,7 +80,7 @@ let private scanFolder cache grammar (root: string) : Task<Result<Scan, string>>
 let private rank
     (loaded: LoadedLanguage)
     (settings: HotspotSettings)
-    (history: HotspotsHistory.History)
+    (history: History.History)
     (scan: Scan)
     : Result<HotspotReport, string> =
     rankRequest

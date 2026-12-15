@@ -1,4 +1,4 @@
-// # HotspotsHistory
+// # History
 //
 // Reads what the hotspots module asks of git: where the workspace folder is in its repository, the log of
 // a window of history, and the revisions the repository asks not to count. The module says which `git log`
@@ -6,9 +6,9 @@
 // a file, so a history is read the same way as by the command line. It runs `git` without blocking the
 // editor.
 //
-// Reading path: [Source guide](../../docs/source-guide.md).
+// Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HotspotsHistory
+module Energy.Extension.Hotspots.History
 
 open System.Threading.Tasks
 
@@ -18,7 +18,7 @@ open Fable.Core.JsInterop
 open Energy.Core.FsPath
 open Energy.Core.NodeInterop
 open Energy.Core.Paths
-open Energy.Extension.HotspotsRequests
+open Energy.Extension.Hotspots.Requests
 
 /// What the log of a window of history is ranked with.
 type History =

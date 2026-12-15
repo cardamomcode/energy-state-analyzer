@@ -1,16 +1,16 @@
-// # HotspotsModel
+// # Model
 //
 // What the hotspots view and the Explorer badges show: the state of each workspace folder, the view's
-// settings, and the rows, badges, and tooltips decided from a ranking (HotspotsRequests.fs reads that from
+// settings, and the rows, badges, and tooltips decided from a ranking (Hotspots/Requests.fs reads that from
 // the hotspots module). It knows nothing of the editor, so it is tested under plain Node.
 //
-// Reading path: [Source guide](../../docs/source-guide.md).
+// Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HotspotsModel
+module Energy.Extension.Hotspots.Model
 
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Extension.HotspotsRequests
+open Energy.Extension.Hotspots.Requests
 
 /// What the view knows of one workspace folder.
 type HotspotsState =
@@ -68,16 +68,9 @@ let private plural (count: int) (word: string) = if count = 1 then word else wor
 
 /// The tooltip of a hotspot: why it is one, in the numbers it is ranked by.
 let private tooltipOf (report: HotspotReport) (hotspot: Hotspot) : string =
-    sprintf
-        "Hotspot: %d %s since %s × score %d = %d\n%d lines changed. Top finding: %s (%s)."
-        hotspot.Commits
-        (plural hotspot.Commits "commit")
-        report.Since
-        hotspot.Score
-        hotspot.Weight
-        hotspot.LinesChanged
-        hotspot.TopFinding.Type
-        hotspot.TopFinding.Severity
+    let commits = plural hotspot.Commits "commit"
+
+    $"Hotspot: %d{hotspot.Commits} %s{commits} since %s{report.Since} × score %d{hotspot.Score} = %d{hotspot.Weight}\n%d{hotspot.LinesChanged} lines changed. Top finding: %s{hotspot.TopFinding.Type} (%s{hotspot.TopFinding.Severity})."
 
 /// The Explorer decoration of each hotspot file, by its path from the workspace folder.
 let decorationsOf (report: HotspotReport) : Map<string, Decoration> =
@@ -197,7 +190,7 @@ let private splitPath (path: string) : string * string =
 /// The row of one hotspot.
 let private rowOf (root: string) (report: HotspotReport) (hotspot: Hotspot) : Row =
     let name, directory = splitPath hotspot.FilePath
-    let numbers = sprintf "%d × %d = %d" hotspot.Commits hotspot.Score hotspot.Weight
+    let numbers = $"%d{hotspot.Commits} × %d{hotspot.Score} = %d{hotspot.Weight}"
 
     {
         Label = name
@@ -224,6 +217,7 @@ let private skippedRows (report: HotspotReport) : Row list =
     | [] -> []
     | skipped ->
         let count = List.length skipped
+        let files = plural count "file"
 
         let named =
             skipped
@@ -232,13 +226,13 @@ let private skippedRows (report: HotspotReport) : Row list =
 
         let more =
             if count > namedSkipped then
-                [ sprintf "… and %d more" (count - namedSkipped) ]
+                [ $"… and %d{count - namedSkipped} more" ]
             else
                 []
 
         [
             {
-                Label = sprintf "%d %s could not be analyzed" count (plural count "file")
+                Label = $"%d{count} %s{files} could not be analyzed"
                 Description = "left out of the ranking"
                 Tooltip = String.concat "\n" (named @ more)
                 Target = Message
@@ -252,12 +246,8 @@ let rowsOf (root: string) (state: HotspotsState) : Row list =
     | Loading -> [ message "Reading the history…" ]
     | Unavailable reason -> [ message reason ]
     | Ranked report when List.isEmpty report.Hotspots ->
-        message (
-            sprintf
-                "No hotspots: no file with findings changed in at least %d commits since %s."
-                report.MinCommits
-                report.Since
-        )
+        message
+            $"No hotspots: no file with findings changed in at least %d{report.MinCommits} commits since %s{report.Since}."
         :: skippedRows report
     | Ranked report -> (report.Hotspots |> List.map (rowOf root report)) @ skippedRows report
 
@@ -269,7 +259,8 @@ let private summaryOf (state: HotspotsState) : string =
     | Unavailable _ -> "unavailable"
     | Ranked report ->
         let count = List.length report.Hotspots
-        sprintf "%d %s" count (plural count "hotspot")
+        let hotspots = plural count "hotspot"
+        $"%d{count} %s{hotspots}"
 
 /// The rows at the top of the view. One workspace folder shows its rows directly; several each get a row
 /// that holds theirs.
