@@ -1,6 +1,6 @@
 // # HotspotsReading
 //
-// Reads the hotspots of a workspace folder: asks the hotspots module which `git log` to run, runs it
+// Reads the hotspots of a workspace folder: asks the hotspots module which `git` commands to run, runs them
 // (HotspotsHistory.fs), scans the folder on disk (SarifExport.analyzeWorkspace), and has the module rank
 // the two. Each step that fails ends the reading with its reason, in words for the reader.
 //
@@ -10,6 +10,8 @@ module Energy.Extension.HotspotsReading
 
 open System.Threading.Tasks
 
+open Fable.Core
+
 open Energy.Core.AnalysisError
 open Energy.Core.Paths
 open Energy.Extension.Grammar
@@ -17,6 +19,7 @@ open Energy.Extension.HotspotsModel
 open Energy.Extension.HotspotsRequests
 open Energy.Extension.LoadedLanguage
 open Energy.Extension.Vscode.Presentation
+open Energy.Extension.Vscode.Views
 
 /// Continue with the next step when this one succeeded, and keep its failure when it did not.
 let private thenAsync (next: 'a -> Task<Result<'b, string>>) (result: Task<Result<'a, string>>) =
@@ -26,18 +29,41 @@ let private thenAsync (next: 'a -> Task<Result<'b, string>>) (result: Task<Resul
         | Ok value -> return! next value
     }
 
+/// Put an analysis failure in words for the reader.
 let private failureText = analysisErrorMessage
 
+/// Load the hotspots module.
 let private loadHotspotsModule grammar : Task<Result<LoadedLanguage, string>> =
     task {
         let! loaded = getOrLoadHotspots grammar
         return loaded |> Result.mapError failureText
     }
 
-/// Ask the hotspots module which `git log` to run.
-let private logArgumentsOf (loaded: LoadedLanguage) (since: string) : Result<string list, string> =
+/// Ask the hotspots module which `git` commands to run.
+let private gitArgumentsOf (loaded: LoadedLanguage) (since: string) : Result<GitArguments, string> =
     requestHistory loaded (argumentsRequest since)
     |> Result.bind argumentsFromResponse
+
+/// The time in whole seconds since the Unix epoch, which the module cannot read for itself.
+[<Emit("Math.floor(Date.now() / 1000)")>]
+let private nowSeconds () : float = nativeOnly
+
+/// Read the history of the workspace folder, refusing a window that `git` could not read.
+let private readHistory (loaded: LoadedLanguage) (settings: HotspotSettings) (root: string) (arguments: GitArguments) =
+    let checkWindow output =
+        windowRequest
+            {
+                Since = settings.Since
+                Output = output
+                Now = nowSeconds ()
+            }
+        |> requestHistory loaded
+        |> Result.bind windowFromResponse
+
+    task {
+        let! git = resolvedGitPath ()
+        return! HotspotsHistory.read git root arguments checkWindow
+    }
 
 /// Scan the workspace folder with the settings of each file's project.
 let private scanWorkspace grammar (root: string) : Task<Result<ScannedFile list, string>> =
@@ -75,9 +101,9 @@ let private rank
 let readHotspots grammar (root: string) (settings: HotspotSettings) : Task<Result<HotspotReport, string>> =
     loadHotspotsModule grammar
     |> thenAsync (fun loaded ->
-        logArgumentsOf loaded settings.Since
+        gitArgumentsOf loaded settings.Since
         |> Task.FromResult
-        |> thenAsync (HotspotsHistory.read root)
+        |> thenAsync (readHistory loaded settings root)
         |> thenAsync (fun history ->
             scanWorkspace grammar root
             |> thenAsync (fun files -> rank loaded settings history files |> Task.FromResult)))

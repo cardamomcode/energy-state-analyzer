@@ -72,6 +72,13 @@ let private analyzeFile workspaceDir grammar (export: ExportFile) =
                         fileResult)
     }
 
+/// Let the editor's other work run before going on.
+///
+/// decision: a timer phase is waited for and not a resolved task, which resumes before any event is
+/// handled. Without it a large workspace holds the extension host until the whole scan has ended.
+[<Emit("new Promise((resolve) => setImmediate(resolve))")>]
+let private yieldToHost () : Task<unit> = nativeOnly
+
 /// Analyze export files sequentially in input order. Stop on the first error and return no partial report;
 /// an empty list succeeds with no rows.
 let rec private analyzeFiles workspaceDir grammar files =
@@ -79,6 +86,7 @@ let rec private analyzeFiles workspaceDir grammar files =
         match files with
         | [] -> return Ok []
         | file :: remaining ->
+            do! yieldToHost ()
             let! current = analyzeFile workspaceDir grammar file
 
             match current with

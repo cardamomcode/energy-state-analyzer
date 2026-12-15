@@ -10,7 +10,8 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use esa_core::report::history::{
-    Counting, FileChurn, ignored_revisions, log_arguments, read_history,
+    Counting, FileChurn, ignored_revisions, log_arguments, names_window, read_history,
+    window_arguments,
 };
 use esa_core::report::hotspots::{Window, hotspots, hotspots_report, render_hotspots_markdown};
 use esa_core::report::render_json;
@@ -25,8 +26,6 @@ use crate::{Failure, scan_files};
 const IGNORE_REVISIONS: &str = ".git-blame-ignore-revs";
 /// What `git rev-parse` prints for a yes.
 const YES: &str = "true";
-/// What `git rev-parse --since` prints before the point in time it read the value as.
-const MAX_AGE: &str = "--max-age=";
 
 /// Where the working directory is in its repository.
 struct Checkout {
@@ -78,26 +77,16 @@ fn checkout(directory: &Path) -> Result<Checkout, Failure> {
 
 /// Refuse a `--since` value that names no window, and say how one is written.
 ///
-/// decision: `git` refuses no `--since` value: what it cannot read as a point in history it
-/// reads as the present, which leaves a window with nothing in it. A ranking of nothing reads
-/// as good news, as a shallow clone's would, so a window that cannot hold a commit is refused
-/// rather than reported on.
-/// decision: a clock or an output this cannot read lets the value through. The check exists to
-/// catch a misspelled window, not to stand between the reader and a report.
+/// decision: a clock this cannot read lets the value through, as an output of `git` it cannot
+/// read does (`names_window`).
 fn window_holds_history(since: &str, directory: &Path) -> Result<(), Failure> {
-    let option = format!("--since={since}");
-    let output = host::git_text(&["rev-parse", &option], directory)?;
-    let text = String::from_utf8_lossy(&output);
-    let Some(start) = text
-        .lines()
-        .find_map(|line| line.strip_prefix(MAX_AGE)?.parse::<u64>().ok())
-    else {
-        return Ok(());
-    };
+    let arguments = window_arguments(since);
+    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
+    let output = host::git_text(&arguments, directory)?;
     let Ok(now) = SystemTime::now().duration_since(UNIX_EPOCH) else {
         return Ok(());
     };
-    if start < now.as_secs() {
+    if names_window(&String::from_utf8_lossy(&output), now.as_secs()) {
         return Ok(());
     }
     Err(Failure::Usage(format!(

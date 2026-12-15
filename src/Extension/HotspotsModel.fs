@@ -59,6 +59,7 @@ type Decoration =
 /// The badge on a hotspot; hot and warm differ in color, not in shape.
 let private badge = "🔥"
 
+/// A word in the singular or plural, as the count asks.
 let private plural (count: int) (word: string) = if count = 1 then word else word + "s"
 
 /// The tooltip of a hotspot: why it is one, in the numbers it is ranked by.
@@ -112,6 +113,7 @@ let private splitPath (path: string) : string * string =
     | -1 -> path, ""
     | at -> path.Substring(at + 1), path.Substring(0, at)
 
+/// The row of one hotspot.
 let private rowOf (report: HotspotReport) (hotspot: Hotspot) : Row =
     let name, directory = splitPath hotspot.FilePath
     let numbers = sprintf "%d × %d = %d" hotspot.Commits hotspot.Score hotspot.Weight

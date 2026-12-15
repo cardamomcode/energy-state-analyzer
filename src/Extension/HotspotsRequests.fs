@@ -59,6 +59,24 @@ type RankInput =
         Files: ScannedFile list
     }
 
+/// The arguments of the `git` commands the module asks for.
+type GitArguments =
+    {
+        /// Asks how `git` reads the window.
+        Window: string list
+        Log: string list
+    }
+
+/// What the module is asked about the window.
+type WindowCheck =
+    {
+        Since: string
+        /// What `git` wrote for the window arguments.
+        Output: string
+        /// The time in whole seconds since the Unix epoch.
+        Now: float
+    }
+
 /// A file's findings as the module is told of them.
 let scannedFileOf (result: FileResult) : ScannedFile =
     {
@@ -72,12 +90,24 @@ let scannedFileOf (result: FileResult) : ScannedFile =
                 })
     }
 
+/// A finding as the module's request spells it.
 let private findingJson (finding: Finding) : obj =
     createObj [ "type" ==> finding.Type; "severity" ==> finding.Severity ]
 
 /// The request that asks for the arguments to give `git`.
 let argumentsRequest (since: string) : string =
     createObj [ "action" ==> "logArguments"; "since" ==> since ]
+    |> Fable.Core.JS.JSON.stringify
+
+/// The request that checks what `git` made of the window.
+let windowRequest (check: WindowCheck) : string =
+    createObj
+        [
+            "action" ==> "checkWindow"
+            "since" ==> check.Since
+            "output" ==> check.Output
+            "now" ==> check.Now
+        ]
     |> Fable.Core.JS.JSON.stringify
 
 /// The request that ranks scanned files by the history `git` gave.
@@ -125,9 +155,21 @@ let private readResponse (read: obj -> 'a) (responseText: string) : Result<'a, s
         Error("the hotspots module returned an unreadable response: " + string<exn> error)
 
 /// The arguments to give `git`, from the module's answer.
-let argumentsFromResponse (responseText: string) : Result<string list, string> =
-    readResponse (fun response -> items response?arguments |> Array.map string<obj> |> Array.toList) responseText
+let argumentsFromResponse (responseText: string) : Result<GitArguments, string> =
+    let texts (value: obj) =
+        items value |> Array.map string<obj> |> Array.toList
 
+    responseText
+    |> readResponse (fun response ->
+        {
+            Window = texts response?windowArguments
+            Log = texts response?arguments
+        })
+
+/// Whether the module accepts the window, with its reason when it does not.
+let windowFromResponse (responseText: string) : Result<unit, string> = readResponse ignore responseText
+
+/// One hotspot of the module's report.
 let private hotspotOf (item: obj) : Hotspot =
     {
         FilePath = item?filePath

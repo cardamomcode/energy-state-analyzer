@@ -8,7 +8,7 @@
 //! 3. `esa_analyze` returns the address and length of the response, packed into one number.
 //! 4. The host releases every buffer, its own and the response, with `esa_free`.
 //!
-//! decision: no binding generator is used. Four functions over bytes need none, and the module
+//! decision: no binding generator is used. A few functions over bytes need none, and the module
 //! then imports nothing from its host.
 //! invariant: a panic aborts the module. A host must discard an instance that trapped; its
 //! memory is not in a usable state.

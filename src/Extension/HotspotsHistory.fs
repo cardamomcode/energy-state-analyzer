@@ -18,6 +18,7 @@ open Fable.Core.JsInterop
 open Energy.Core.FsPath
 open Energy.Core.NodeInterop
 open Energy.Core.Paths
+open Energy.Extension.HotspotsRequests
 
 /// What the log of a window of history is ranked with.
 type History =
@@ -45,10 +46,29 @@ let private maxBuffer = 512 * 1024 * 1024
 let private execFile: obj = nativeOnly
 
 /// Run `git` in a directory without blocking: whether it succeeded, and what it wrote.
-[<Emit("""new Promise((resolve) => $0('git', $1, { cwd: $2, encoding: 'utf8', maxBuffer: $3 },
+[<Emit("""new Promise((resolve) => $0($1, $2, { cwd: $3, encoding: 'utf8', maxBuffer: $4 },
     (error, stdout, stderr) => resolve({ ok: !error, stdout: stdout ?? '', stderr: String(stderr ?? '') })))""")>]
-let private runGit (execFile: obj) (arguments: string array) (directory: string) (maxBuffer: int) : Task<obj> =
+let private runGit
+    (execFile: obj)
+    (git: string)
+    (arguments: string array)
+    (directory: string)
+    (maxBuffer: int)
+    : Task<obj> =
     nativeOnly
+
+[<Emit("process.platform === 'win32'")>]
+let private isWindows () : bool = nativeOnly
+
+/// The `git` to run, given the one the editor's git extension resolved.
+///
+/// decision: a bare `git` is never run on Windows. The lookup there searches the working directory before
+/// `PATH`, so a `git.exe` committed to the workspace would be run in place of the installed one.
+let gitCommand (onWindows: bool) (resolved: string option) : Result<string, string> =
+    match resolved with
+    | Some path -> Ok path
+    | None when onWindows -> Error "Enable the built-in Git extension to see hotspots."
+    | None -> Ok "git"
 
 /// The arguments that ask where a directory is in its repository.
 let private checkoutArguments =
@@ -86,31 +106,56 @@ let private gitFailure (result: obj) : string =
 let private textOrEmpty (path: Path) : string =
     readFileSyncSafe path (Encoding "utf8") |> Result.defaultValue ""
 
-/// Read the history of a workspace folder for the `git log` arguments the hotspots module gave.
+/// The `git` that is run, and the directory it is run in.
+type private Runner = { Git: string; Directory: string }
+
+/// Run one `git` command: what it wrote, or why it failed.
+let private output (runner: Runner) (arguments: string array) : Task<Result<string, string>> =
+    task {
+        let! result = runGit execFile runner.Git arguments runner.Directory maxBuffer
+
+        if result?ok then
+            return Ok result?stdout
+        else
+            return Error(gitFailure result)
+    }
+
+/// Read the history of a workspace folder with the `git` arguments the hotspots module gave. `checkWindow`
+/// judges what `git` wrote for the window before the log is read. `resolvedGit` is the path of the editor's
+/// `git`, when it has one.
 ///
 /// invariant: nothing is read of the repository but what `git` prints for these commands.
-let read (workspaceDir: string) (logArguments: string list) : Task<Result<History, string>> =
+let read
+    (resolvedGit: string option)
+    (workspaceDir: string)
+    (arguments: GitArguments)
+    (checkWindow: string -> Result<unit, string>)
+    : Task<Result<History, string>> =
     task {
-        let! checkout = runGit execFile checkoutArguments workspaceDir maxBuffer
-
-        match
-            (if checkout?ok then
-                 checkoutOf checkout?stdout
-             else
-                 Error(gitFailure checkout))
-        with
+        match gitCommand (isWindows ()) resolvedGit with
         | Error reason -> return Error reason
-        | Ok located ->
-            let! log = runGit execFile (List.toArray logArguments) workspaceDir maxBuffer
+        | Ok git ->
+            let run = output { Git = git; Directory = workspaceDir }
 
-            if not log?ok then
-                return Error(gitFailure log)
-            else
-                return
-                    Ok
-                        {
-                            Log = log?stdout
-                            Prefix = located.Prefix
-                            IgnoredRevisions = textOrEmpty (joinPath (Path located.Root) (Path ignoreRevisionsFile))
-                        }
+            let! checkout = run checkoutArguments
+
+            match checkout |> Result.bind checkoutOf with
+            | Error reason -> return Error reason
+            | Ok located ->
+                let! window = run (List.toArray arguments.Window)
+
+                match window |> Result.bind checkWindow with
+                | Error reason -> return Error reason
+                | Ok() ->
+                    let! log = run (List.toArray arguments.Log)
+
+                    return
+                        log
+                        |> Result.map (fun text ->
+                            {
+                                Log = text
+                                Prefix = located.Prefix
+                                IgnoredRevisions =
+                                    textOrEmpty (joinPath (Path located.Root) (Path ignoreRevisionsFile))
+                            })
     }

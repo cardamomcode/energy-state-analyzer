@@ -15,10 +15,12 @@ open System.Threading.Tasks
 
 open Fable.Core.JsInterop
 
+open Energy.Extension.Debounce
 open Energy.Extension.Grammar
 open Energy.Extension.HotspotsModel
 open Energy.Extension.HotspotsProviders
 open Energy.Extension.Vscode.Host
+open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
 
@@ -37,6 +39,7 @@ let private refreshCommand = "energy-state-analyzer.refreshHotspots"
 /// The command that shows the view.
 let private showCommand = "energy-state-analyzer.showHotspots"
 
+/// The view's settings as the editor holds them now.
 let private readSettings () : HotspotSettings =
     let configuration = getConfiguration workspace settingsSection
 
@@ -59,13 +62,8 @@ let private show (view: View) outcome =
     announce view
 
 /// Read the hotspots of the first workspace folder and show them.
-///
-/// invariant: a reading that another one overtook while it ran is dropped, so a slow one never replaces
-/// the result of a newer one.
 let private read (getGrammar: unit -> GrammarContext option) (view: View) : Task<unit> =
     task {
-        view.Reading <- view.Reading + 1
-        let reading = view.Reading
         view.Root <- Energy.Extension.SarifExport.workspaceRoot ()
 
         match view.Root, getGrammar () with
@@ -75,15 +73,28 @@ let private read (getGrammar: unit -> GrammarContext option) (view: View) : Task
             view.State <- Loading
             announce view
 
+            // invariant: a reading that throws or rejects is shown as a row, so the view never stays on the
+            // message that it is reading.
             let! outcome =
-                try
-                    HotspotsReading.readHotspots grammar root (readSettings ())
-                with error ->
-                    Task.FromResult(Error(string<exn> error))
+                task {
+                    try
+                        return! HotspotsReading.readHotspots grammar root (readSettings ())
+                    with error ->
+                        return Error(string<exn> error)
+                }
 
-            if reading = view.Reading then
-                show view outcome
+            show view outcome
     }
+
+/// How long the repository has to stay at a commit before it is read again, in milliseconds. A rebase
+/// moves it many times in quick succession.
+let private settleMilliseconds = 1000
+
+/// The first workspace folder as the host names it, or the host's absent value.
+let private folderUri () : obj =
+    Energy.Extension.SarifExport.workspaceRoot ()
+    |> Option.map uriFromFilePath
+    |> Option.toObj
 
 /// Register the view, the Explorer badges, their commands, and what makes them read again.
 let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
@@ -93,13 +104,22 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
             Root = None
             ExplorerBadges = (readSettings ()).ExplorerBadges
             Decorations = Map.empty
-            Reading = 0
             Rows = createEmitter ()
             Badges = createEmitter ()
         }
 
+    // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
+    let requestReading =
+        coalesce (fun () -> withViewProgress window viewId (fun () -> read getGrammar view))
+
     let startReading () =
-        withViewProgress window viewId (fun () -> read getGrammar view) |> ignore
+        // The view asks for its rows again while the progress indicator is still starting.
+        if view.State = NotLoaded then
+            view.State <- Loading
+
+        requestReading ()
+
+    let settling = createDebouncer ()
 
     registerTreeDataProvider window viewId (treeProvider startReading view)
     |> addSubscription context
@@ -123,9 +143,9 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
     // A reading is not started until the view is shown, so a repository that moves before then costs nothing.
     let repositoryMoved () =
         if view.State <> NotLoaded then
-            startReading ()
+            schedule hostTimers settleMilliseconds settling startReading
 
-    watchRepositoryCommits repositoryMoved
+    watchRepositoryCommits folderUri repositoryMoved
     |> fun registration ->
         task {
             let! watch = registration
@@ -139,6 +159,7 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
             [
                 "dispose"
                 ==> (fun () ->
+                    cancelPending hostTimers settling
                     disposeEmitter view.Rows
                     disposeEmitter view.Badges)
             ])

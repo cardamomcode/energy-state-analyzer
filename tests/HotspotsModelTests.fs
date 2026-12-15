@@ -67,12 +67,40 @@ let tests =
                 "the arguments for git are read from the module's answer, and its error is passed on",
                 fun _ ->
                     assertThat
-                        (argumentsFromResponse """{"arguments":["log","--since=3.months"]}""")
-                        (isEqualTo (Ok [ "log"; "--since=3.months" ]))
+                        (argumentsFromResponse
+                            """{"arguments":["log","--since=3.months"],"windowArguments":["rev-parse"]}""")
+                        (isEqualTo (
+                            Ok
+                                {
+                                    Window = [ "rev-parse" ]
+                                    Log = [ "log"; "--since=3.months" ]
+                                }
+                        ))
 
                     assertThat
                         (argumentsFromResponse """{"error":"since must be a string"}""")
                         (isEqualTo (Error "since must be a string"))
+            )
+            test (
+                "a window the module refuses is passed on with its reason",
+                fun _ ->
+                    let accepted = windowFromResponse """{"namesWindow":true}""" = Ok()
+
+                    let refused =
+                        windowFromResponse """{"error":"names no window"}""" = Error "names no window"
+
+                    assertThat accepted isTrue
+                    assertThat refused isTrue
+            )
+            test (
+                "a bare git is never run on Windows",
+                fun _ ->
+                    let resolved = gitCommand true (Some "C:/git.exe") = Ok "C:/git.exe"
+                    let bare = gitCommand false None = Ok "git"
+
+                    assertThat resolved isTrue
+                    assertThat (gitCommand true None) Result.isError
+                    assertThat bare isTrue
             )
             test (
                 "a ranking request carries the history, the limits, and each file's findings",

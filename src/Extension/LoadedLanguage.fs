@@ -82,6 +82,7 @@ type private Export =
     | Analysis
     | History
 
+/// The name a module exports a request's entry point by.
 let private exportName (export: Export) : ExportName =
     match export with
     | Analysis -> ExportName "esa_analyze"

@@ -112,8 +112,21 @@ let tests =
                                 |> Result.bind argumentsFromResponse
 
                             assertThat
-                                (arguments |> Result.map (List.take 2))
+                                (arguments |> Result.map (fun git -> List.take 2 git.Log))
                                 (isEqualTo (Ok [ "log"; "--since=3.months" ]))
+
+                            let present =
+                                requestHistory
+                                    history
+                                    (windowRequest
+                                        {
+                                            Since = "3.mnths"
+                                            Output = "--max-age=100\n"
+                                            Now = 100.0
+                                        })
+                                |> Result.bind windowFromResponse
+
+                            assertThat present Result.isError
 
                             let log = "\u0001bb\u0000\n3\t1\ta.py\u0000\u0001aa\u0000\n1\t0\ta.py\u0000"
 

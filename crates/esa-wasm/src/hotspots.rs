@@ -10,8 +10,16 @@
 //! { "action": "logArguments", "since": "6.months" }
 //! ```
 //!
-//! and is answered `{ "arguments": ["log", "--since=6.months", …] }`. `rank` carries the output of
-//! that `git` command and the scanned files:
+//! and is answered `{ "arguments": ["log", "--since=6.months", …], "windowArguments": […] }`.
+//! `checkWindow` carries what `git` printed for `windowArguments` and the host's clock, in seconds
+//! since the Unix epoch:
+//!
+//! ```json
+//! { "action": "checkWindow", "since": "6.months", "output": "--max-age=…", "now": 1765756800 }
+//! ```
+//!
+//! and is answered `{ "namesWindow": true }`, or with an error when `git` read `since` as the
+//! present. `rank` carries the output of the `git log` command and the scanned files:
 //!
 //! ```json
 //! { "action": "rank", "since": "6.months", "log": "…", "prefix": "sub/",
@@ -28,7 +36,9 @@ use std::collections::BTreeSet;
 
 use esa_core::report::SeverityCounts;
 use esa_core::report::file_limit::FileLimit;
-use esa_core::report::history::{Counting, ignored_revisions, log_arguments, read_history};
+use esa_core::report::history::{
+    Counting, ignored_revisions, log_arguments, names_window, read_history, window_arguments,
+};
 use esa_core::report::hotspots::{ScoredFile, TopFinding, Window, hotspots_of, hotspots_report};
 use esa_core::violation::{Rule, Severity};
 use serde_json::{Value, json};
@@ -132,14 +142,37 @@ fn rank(request: &Value) -> Result<Value, String> {
     Ok(json!({ "report": hotspots_report(&found, &window, FileLimit::Every) }))
 }
 
+/// Refuse a window that cannot hold a commit, as the command line does.
+fn check_window(request: &Value) -> Result<Value, String> {
+    let since = text_of(request, "since")?;
+    let now = request
+        .get("now")
+        .and_then(Value::as_u64)
+        .ok_or("now must be a whole number of seconds")?;
+    if names_window(text_of(request, "output")?, now) {
+        return Ok(json!({ "namesWindow": true }));
+    }
+    Err(format!(
+        "\"{since}\" names no window of history: git read it as the present. Write it as, for \
+         example, 6.months or 2025-06-01."
+    ))
+}
+
 fn answer(request_text: &str) -> Result<Value, String> {
     let request: Value = serde_json::from_str(request_text)
         .map_err(|error| format!("The request is not JSON: {error}"))?;
     match text_of(&request, "action")? {
-        "logArguments" => Ok(json!({ "arguments": log_arguments(text_of(&request, "since")?) })),
+        "logArguments" => {
+            let since = text_of(&request, "since")?;
+            Ok(json!({
+                "arguments": log_arguments(since),
+                "windowArguments": window_arguments(since),
+            }))
+        }
+        "checkWindow" => check_window(&request),
         "rank" => rank(&request),
         other => Err(format!(
-            "Unknown action \"{other}\" (expected logArguments or rank)"
+            "Unknown action \"{other}\" (expected logArguments, checkWindow or rank)"
         )),
     }
 }
@@ -189,6 +222,22 @@ mod tests {
         let answer = ask(&json!({ "action": "logArguments", "since": "3.months" }));
         assert_eq!(answer["arguments"][0], "log");
         assert_eq!(answer["arguments"][1], "--since=3.months");
+    }
+
+    #[test]
+    fn a_window_git_reads_as_the_present_is_refused() {
+        let check = |output: &str| {
+            ask(&json!({
+                "action": "checkWindow", "since": "6.mnths", "output": output, "now": 100,
+            }))
+        };
+        assert_eq!(check("--max-age=50\n")["namesWindow"], true);
+        assert!(
+            check("--max-age=100\n")["error"]
+                .as_str()
+                .unwrap()
+                .contains("names no window")
+        );
     }
 
     #[test]

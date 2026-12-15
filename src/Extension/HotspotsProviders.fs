@@ -31,8 +31,6 @@ type View =
         mutable ExplorerBadges: bool
         /// The Explorer decorations of the ranked files, by path from the workspace folder.
         mutable Decorations: Map<string, Decoration>
-        /// Counts the readings, so that one that was overtaken does not replace a newer one.
-        mutable Reading: int
         Rows: obj
         Badges: obj
     }
