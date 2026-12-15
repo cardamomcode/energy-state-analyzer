@@ -105,6 +105,12 @@ Install **Energy State Analyzer** (publisher `cardamom-code`) from the editor's 
 - An entry in the Problems panel, sourced as "Energy State Analyzer".
 - For functions flagged as too complex, a heatmap across the body. Each contributing line is shaded by how much it adds to that function's complexity, relative to its worst line.
 
+### Hotspots
+
+A file that scores badly matters most when it also changes often. The **Energy State** side bar has a **Hotspots** view that ranks the files of the first workspace folder by **commits × score** over the last six months of git history, the same ranking as the CLI's [`--hotspots`](docs/cli.md#where-the-cost-is---hotspots). Each row shows the file, its directory, and the numbers it is ranked by; click one to open it. The same files are marked in the Explorer with a badge, in a warmer color the closer they are to the heaviest, and the folders above them take the color.
+
+The view reads the history when you first open it, when you press its refresh button, when its settings change, and when the repository moves to another commit (a commit, a checkout, a pull). It does not follow your edits: it ranks the files as they are on disk. A shallow clone has no history to read, and the view says so.
+
 F# files only receive a language ID if an F# extension such as [Ionide](https://ionide.io/) is installed. Otherwise VS Code treats `.fs` files as plain text. Erlang (`.erl`, `.hrl`) and Rust (`.rs`) files are registered by this extension.
 
 ## What it detects
@@ -166,6 +172,10 @@ Every detector has an `enabled` toggle that defaults to `true`. Enabling or disa
 | `energyStateAnalyzer.<detector>.enabled` | `true` |
 | `energyStateAnalyzer.colors.highEnergy` / `mediumEnergy` / `lowEnergy` | `#fb8500` / `#ffb703` / `#99dd99` |
 | `energyStateAnalyzer.colors.backgroundOpacity` | `0.1` |
+| `energyStateAnalyzer.hotspots.since` | `6.months` (anything `git log --since` reads) |
+| `energyStateAnalyzer.hotspots.minCommits` | `2` |
+| `energyStateAnalyzer.hotspots.maxFilesPerCommit` | `50` (a bigger commit is a bulk change and is not counted) |
+| `energyStateAnalyzer.hotspots.explorerBadges` | `true` |
 
 The `<detector>` segment is one of: `nesting`, `cyclomaticComplexity`, `cognitiveComplexity`, `coherence`, `matchOpportunity`, `parameterCount`, `primitiveObsession`, `parseDontValidate`, `opaqueBoolean`, `logicalControlFlow`, `inversion`, `oversizedBlock`, `magicNumber`, `magicString`.
 
@@ -177,6 +187,8 @@ To exclude test fixtures, generated code, or other paths from both the editor an
 
 - **Energy State Analyzer: Analyze Energy State** (`energy-state-analyzer.analyze`) re-runs analysis on the active editor.
 - **Energy State Analyzer: Export SARIF Report** (`energy-state-analyzer.exportSarif`) scans the workspace and writes `.energy-state/latest.sarif` for SARIF-compatible tools.
+- **Energy State Analyzer: Show Hotspots** (`energy-state-analyzer.showHotspots`) opens the Hotspots view.
+- **Energy State Analyzer: Refresh Hotspots** (`energy-state-analyzer.refreshHotspots`) reads the history again.
 
 ## Language notes and known limitations
 

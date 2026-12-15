@@ -97,6 +97,23 @@ let private awaitLoad moduleName (context: GrammarContext) (pending: Task<Result
         return loaded |> Result.map Some
     }
 
+/// Return the cached module of that name, share an in-flight load, or begin a new one.
+let private getOrLoadModule (moduleName: string) (context: GrammarContext) =
+    match context.LoadedLanguages.TryGetValue moduleName with
+    | true, loaded -> Task.FromResult(Ok loaded)
+    | false, _ ->
+        task {
+            let! loaded = pendingLoad moduleName context |> awaitLoad moduleName context
+            return loaded |> Result.map Option.get
+        }
+
+/// The module that reads history for the hotspots view. It holds no grammar, so it belongs to no language.
+let hotspotsModuleName = "hotspots"
+
+/// Return the hotspots module, loading it the first time it is asked for.
+let getOrLoadHotspots (context: GrammarContext) : Task<Result<LoadedLanguage, AnalysisError>> =
+    getOrLoadModule hotspotsModuleName context
+
 /// Return the cached module for a language, share an in-flight load, or begin a new one.
 ///
 /// Unknown language IDs produce Ok None. Completed loads enter the completed cache before the pending

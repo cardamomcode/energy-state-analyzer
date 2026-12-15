@@ -70,3 +70,19 @@ pub unsafe extern "C" fn esa_handles(address: *const u8, length: usize) -> i32 {
     // SAFETY: guaranteed by the caller.
     i32::from(handles(&unsafe { host_text(address, length) }))
 }
+
+/// Answer the JSON history request at `address` (see `hotspots`), as `esa_analyze` answers an
+/// analysis request. Only the module built with the `hotspots` feature has it.
+///
+/// # Safety
+/// `address` must point at `length` initialized bytes.
+#[cfg(feature = "hotspots")]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn esa_hotspots(address: *const u8, length: usize) -> u64 {
+    // SAFETY: guaranteed by the caller.
+    let response =
+        crate::hotspots::respond(&unsafe { host_text(address, length) }).into_boxed_str();
+    let response_length = response.len() as u64;
+    let response_address = Box::into_raw(response).cast::<u8>() as u64;
+    (response_address << ADDRESS_SHIFT) | response_length
+}

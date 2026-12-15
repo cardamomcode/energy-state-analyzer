@@ -187,7 +187,7 @@ pub fn respond(request_text: &str) -> String {
     .to_string()
 }
 
-/// What holds in a module built with any set of languages, and so in each of the eight shipped.
+/// What holds in a module built with any set of languages, and so in each of the nine shipped.
 #[cfg(test)]
 mod tests_in_any_build {
     use super::*;
@@ -224,7 +224,21 @@ mod tests_in_any_build {
                 );
             }
         }
-        assert!(analyzed > 0, "the build holds no language");
+        // The module that only reads history holds no grammar, and refuses every language.
+        let holds_a_language = cfg!(any(
+            feature = "cpp",
+            feature = "csharp",
+            feature = "erlang",
+            feature = "fsharp",
+            feature = "kotlin",
+            feature = "python",
+            feature = "rust",
+            feature = "typescript"
+        ));
+        assert!(
+            analyzed > 0 || !holds_a_language,
+            "the build holds a language and analyzed nothing"
+        );
     }
 }
 

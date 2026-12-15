@@ -74,8 +74,44 @@
       {
         "command": "energy-state-analyzer.exportSarif",
         "title": "Energy State Analyzer: Export SARIF Report"
+      },
+      {
+        "command": "energy-state-analyzer.showHotspots",
+        "title": "Energy State Analyzer: Show Hotspots"
+      },
+      {
+        "command": "energy-state-analyzer.refreshHotspots",
+        "title": "Energy State Analyzer: Refresh Hotspots",
+        "icon": "$(refresh)"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "energyStateAnalyzer",
+          "title": "Energy State",
+          "icon": "images/hotspots.svg"
+        }
+      ]
+    },
+    "views": {
+      "energyStateAnalyzer": [
+        {
+          "id": "energyStateAnalyzer.hotspots",
+          "name": "Hotspots",
+          "contextualTitle": "Energy State Hotspots"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "energy-state-analyzer.refreshHotspots",
+          "when": "view == energyStateAnalyzer.hotspots",
+          "group": "navigation"
+        }
+      ]
+    },
     "configuration": {
       "title": "Energy State Analyzer",
       "properties": {
@@ -180,6 +216,28 @@
           "type": "boolean",
           "default": true,
           "description": "Whether to flag nested blocks that hold too many steps of their own: match arms, if branches, loop bodies, try bodies, handlers, cleanup blocks, and anonymous functions. Thresholds are set in .esaconfig.json."
+        },
+        "energyStateAnalyzer.hotspots.since": {
+          "type": "string",
+          "default": "6.months",
+          "description": "How far back the Hotspots view reads git history, in the words `git log --since` reads, such as `6.months` or `2025-06-01`."
+        },
+        "energyStateAnalyzer.hotspots.minCommits": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "description": "The fewest commits in that window a file needs to be a hotspot. A file changed once has no churn to speak of."
+        },
+        "energyStateAnalyzer.hotspots.maxFilesPerCommit": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "description": "A commit that changes more files than this is a bulk change, such as a formatting run, and is not counted."
+        },
+        "energyStateAnalyzer.hotspots.explorerBadges": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark hotspot files in the Explorer with a badge, and the folders above them with its color."
         }
       }
     }

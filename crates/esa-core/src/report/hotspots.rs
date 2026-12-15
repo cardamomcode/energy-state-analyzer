@@ -52,6 +52,15 @@ impl Hotspot {
     }
 }
 
+/// A file with the score and the most serious finding that a ranking needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScoredFile {
+    pub file_path: String,
+    pub score: usize,
+    /// `None` for a file without findings, which scores 0.
+    pub top_finding: Option<TopFinding>,
+}
+
 /// The most serious finding of a file; the first of the most serious severity.
 fn top_finding(result: &FileResult) -> Option<TopFinding> {
     let mut top: Option<TopFinding> = None;
@@ -69,27 +78,46 @@ fn top_finding(result: &FileResult) -> Option<TopFinding> {
     top
 }
 
+/// The score and top finding of an analyzed file.
+pub fn scored(result: &FileResult) -> ScoredFile {
+    ScoredFile {
+        file_path: result.file_path.clone(),
+        score: SeverityCounts::of(&result.violations).score(),
+        top_finding: top_finding(result),
+    }
+}
+
 /// The hotspots among `results`, heaviest first.
-///
-/// invariant: a file with a score of 0 is never a hotspot, and neither is a file that changed
-/// in fewer than `min_commits` commits, or whose path has no churn. Files of equal weight are
-/// in path order.
 pub fn hotspots(
     results: &[FileResult],
     churn: &BTreeMap<String, FileChurn>,
     min_commits: usize,
 ) -> Vec<Hotspot> {
-    let mut found: Vec<Hotspot> = results
+    let files: Vec<ScoredFile> = results.iter().map(scored).collect();
+    hotspots_of(&files, churn, min_commits)
+}
+
+/// The hotspots among scored files, heaviest first.
+///
+/// invariant: a file with a score of 0 is never a hotspot, and neither is a file that changed
+/// in fewer than `min_commits` commits, or whose path has no churn. Files of equal weight are
+/// in path order.
+pub fn hotspots_of(
+    files: &[ScoredFile],
+    churn: &BTreeMap<String, FileChurn>,
+    min_commits: usize,
+) -> Vec<Hotspot> {
+    let mut found: Vec<Hotspot> = files
         .iter()
-        .filter_map(|result| {
-            let changes = churn.get(&result.file_path)?;
-            let score = SeverityCounts::of(&result.violations).score();
-            (score > 0 && changes.commits >= min_commits).then(|| Hotspot {
-                file_path: result.file_path.clone(),
+        .filter_map(|file| {
+            let changes = churn.get(&file.file_path)?;
+            let top_finding = file.top_finding.clone()?;
+            (file.score > 0 && changes.commits >= min_commits).then(|| Hotspot {
+                file_path: file.file_path.clone(),
                 commits: changes.commits,
                 lines_changed: changes.lines_changed,
-                score,
-                top_finding: top_finding(result).expect("a scored file has a finding"),
+                score: file.score,
+                top_finding,
             })
         })
         .collect();

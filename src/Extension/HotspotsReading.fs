@@ -1,0 +1,83 @@
+// # HotspotsReading
+//
+// Reads the hotspots of a workspace folder: asks the hotspots module which `git log` to run, runs it
+// (HotspotsHistory.fs), scans the folder on disk (SarifExport.analyzeWorkspace), and has the module rank
+// the two. Each step that fails ends the reading with its reason, in words for the reader.
+//
+// Reading path: [Source guide](../../docs/source-guide.md).
+
+module Energy.Extension.HotspotsReading
+
+open System.Threading.Tasks
+
+open Energy.Core.AnalysisError
+open Energy.Core.Paths
+open Energy.Extension.Grammar
+open Energy.Extension.HotspotsModel
+open Energy.Extension.HotspotsRequests
+open Energy.Extension.LoadedLanguage
+open Energy.Extension.Vscode.Presentation
+
+/// Continue with the next step when this one succeeded, and keep its failure when it did not.
+let private thenAsync (next: 'a -> Task<Result<'b, string>>) (result: Task<Result<'a, string>>) =
+    task {
+        match! result with
+        | Error reason -> return Error reason
+        | Ok value -> return! next value
+    }
+
+let private failureText = analysisErrorMessage
+
+let private loadHotspotsModule grammar : Task<Result<LoadedLanguage, string>> =
+    task {
+        let! loaded = getOrLoadHotspots grammar
+        return loaded |> Result.mapError failureText
+    }
+
+/// Ask the hotspots module which `git log` to run.
+let private logArgumentsOf (loaded: LoadedLanguage) (since: string) : Result<string list, string> =
+    requestHistory loaded (argumentsRequest since)
+    |> Result.bind argumentsFromResponse
+
+/// Scan the workspace folder with the settings of each file's project.
+let private scanWorkspace grammar (root: string) : Task<Result<ScannedFile list, string>> =
+    task {
+        let settingsFor (Path file) =
+            uriFromFilePath file |> Energy.Extension.Configuration.readAnalysisSettingsFor
+
+        let! analysis =
+            Energy.Extension.SarifExport.analyzeWorkspace (Path root) grammar settingsFor
+
+        return analysis |> Result.map (List.map scannedFileOf) |> Result.mapError failureText
+    }
+
+/// Have the module rank the scanned files by the history.
+let private rank
+    (loaded: LoadedLanguage)
+    (settings: HotspotSettings)
+    (history: HotspotsHistory.History)
+    (files: ScannedFile list)
+    : Result<HotspotReport, string> =
+    rankRequest
+        {
+            Since = settings.Since
+            Log = history.Log
+            Prefix = history.Prefix
+            IgnoredRevisions = history.IgnoredRevisions
+            MinCommits = settings.MinCommits
+            MaxFilesPerCommit = settings.MaxFilesPerCommit
+            Files = files
+        }
+    |> requestHistory loaded
+    |> Result.bind rankFromResponse
+
+/// The hotspots of a workspace folder.
+let readHotspots grammar (root: string) (settings: HotspotSettings) : Task<Result<HotspotReport, string>> =
+    loadHotspotsModule grammar
+    |> thenAsync (fun loaded ->
+        logArgumentsOf loaded settings.Since
+        |> Task.FromResult
+        |> thenAsync (HotspotsHistory.read root)
+        |> thenAsync (fun history ->
+            scanWorkspace grammar root
+            |> thenAsync (fun files -> rank loaded settings history files |> Task.FromResult)))

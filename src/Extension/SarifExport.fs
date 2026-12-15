@@ -128,19 +128,30 @@ let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) 
         (Ok [])
     |> Result.map (List.sortBy (fun export -> export.File.File))
 
+/// Scan a workspace and analyze every supported file with the settings of its project, in path order. The
+/// report names each file by its path from the workspace folder, written with `/`. `settingsFor` reads the
+/// analysis settings that govern one file. The first failure fails the scan; no partial result is returned.
+let analyzeWorkspace
+    (workspaceDir: Path)
+    grammar
+    settingsFor
+    : Task<Result<Energy.Core.Report.FileResult list, AnalysisError>> =
+    task {
+        match resolveFiles workspaceDir |> Result.bind (withSettings settingsFor) with
+        | Error error -> return Error error
+        | Ok files -> return! analyzeFiles workspaceDir grammar files
+    }
+
 /// Scan a workspace and write the report beneath its root, so relative SARIF locations resolve there.
 /// `settingsFor` reads the analysis settings that govern one file.
 let export (workspaceDir: Path) grammar settingsFor : Task<Result<Path, AnalysisError>> =
     task {
-        match resolveFiles workspaceDir |> Result.bind (withSettings settingsFor) with
-        | Error error -> return Error error
-        | Ok files ->
-            let! analysis = analyzeFiles workspaceDir grammar files
-            return analysis |> Result.bind (writeReport workspaceDir)
+        let! analysis = analyzeWorkspace workspaceDir grammar settingsFor
+        return analysis |> Result.bind (writeReport workspaceDir)
     }
 
-/// Select the first workspace folder for explicit SARIF export, or None if no folder is open.
-let private workspaceRoot () =
+/// The first workspace folder's filesystem path, or None when no folder is open.
+let workspaceRoot () =
     Energy.Extension.Vscode.Workspace.workspaceFolders workspace
     |> Option.ofObj
     |> Option.map (fun folders -> unbox<obj array> folders)
