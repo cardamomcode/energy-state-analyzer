@@ -103,6 +103,29 @@ fn ignored_in(root: &Path) -> BTreeSet<String> {
     ignored_revisions(&fs::read_to_string(root.join(IGNORE_REVISIONS)).unwrap_or_default())
 }
 
+/// Refuse an input that is not in the repository whose history is read.
+///
+/// decision: history comes from the working directory's repository, so a file of another repository
+/// would be ranked against commits that never touched it, and the report would say that nothing
+/// changes. An input that does not exist is left to the scan, which names it.
+fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure> {
+    let checkout = checkout(directory)?;
+    let root = checkout.root.canonicalize().unwrap_or(checkout.root);
+    for input in inputs {
+        let Ok(resolved) = directory.join(input).canonicalize() else {
+            continue;
+        };
+        if !resolved.starts_with(&root) {
+            return Err(Failure::Usage(format!(
+                "{input} is outside the repository whose history is read ({}); \
+                 run --hotspots from inside the repository you want ranked",
+                root.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// The hotspots report: the files of `inputs` ranked by how often they changed and how they score.
 ///
 /// decision: with no path the report covers the working directory, as a ranking of the whole
@@ -115,6 +138,7 @@ pub fn report(
     root: &ScanRoot,
     projects: &mut Projects,
 ) -> Result<String, Failure> {
+    inside_repository(inputs, root.directory)?;
     let (churn, window) = read(request, root.directory)?;
     let whole_directory = [".".to_owned()];
     let inputs = if inputs.is_empty() {
@@ -221,6 +245,24 @@ mod tests {
         let (files, _) = read(&request(), &directory.join("sub/deep")).unwrap();
         assert_eq!(files["../bad.py"].commits, 2);
         assert_eq!(files["worse.py"].commits, 1);
+    }
+
+    #[test]
+    fn an_input_in_another_repository_is_refused_and_one_above_the_directory_is_not() {
+        let repository = scratch_directory("hotspots-inside");
+        git(&repository, &["init", "-q"]);
+        fs::create_dir_all(repository.join("sub")).unwrap();
+        let other = scratch_directory("hotspots-other");
+        git(&other, &["init", "-q"]);
+        fs::write(other.join("a.py"), "x = 1\n").unwrap();
+        let inside = repository.join("sub");
+        let elsewhere = other.join("a.py").to_string_lossy().into_owned();
+
+        let problem = inside_repository(&[elsewhere], &inside).unwrap_err();
+        assert!(
+            matches!(&problem, Failure::Usage(text) if text.contains("outside the repository"))
+        );
+        assert!(inside_repository(&["..".to_owned(), "missing.py".to_owned()], &inside).is_ok());
     }
 
     #[test]
