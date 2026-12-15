@@ -12,18 +12,30 @@ const NUL: char = '\0';
 const COMMIT_MARK: char = '\u{1}';
 /// The parts of a change in the log: lines added, lines deleted, and the path.
 const CHANGE_PARTS: usize = 3;
-/// The length of a full object name.
-const OBJECT_NAME_LENGTH: usize = 40;
+/// The lengths a full object name has: SHA-1 and SHA-256. A repository built either way lists
+/// the revisions it ignores by full name, so both are read.
+const OBJECT_NAME_LENGTHS: [usize; 2] = [40, 64];
+/// What separates the parts of a path in a repository.
+const SLASH: &str = "/";
+/// What names the directory above one, in a path from the directory the report is from.
+const PARENT: &str = "..";
 
 /// The arguments to `git` that print the log this module reads, for the commits since `since`.
 ///
 /// invariant: the value is joined to the option, so a value that starts with `-` is not read
 /// as an option by `git`.
+/// invariant: `--topo-order` is what lets a rename be followed. By commit date, `git log` can
+/// print a commit before a rename made by one of its descendants, when the two branches' clocks
+/// disagree; the churn of that commit would then stay under a name no file has today and be
+/// dropped. Topological order shows no commit before any of its descendants. A change
+/// concurrent with the rename, neither one an ancestor of the other, has no such order and
+/// stays under the old name.
 pub fn log_arguments(since: &str) -> Vec<String> {
     [
         "log".to_owned(),
         format!("--since={since}"),
         "--no-merges".to_owned(),
+        "--topo-order".to_owned(),
         "-M".to_owned(),
         "--numstat".to_owned(),
         "-z".to_owned(),
@@ -51,7 +63,7 @@ pub struct History {
 #[derive(Debug, Clone, Copy)]
 pub struct Counting<'a> {
     /// The path from the repository's root to the directory the report is from, ending in `/`;
-    /// empty at the root.
+    /// empty at the root. Every path is named from there.
     pub prefix: &'a str,
     /// A commit that changes more files than this is a bulk change and is not counted.
     pub max_files_per_commit: usize,
@@ -65,7 +77,7 @@ pub fn ignored_revisions(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter_map(|line| line.split('#').next()?.split_whitespace().next())
         .filter(|name| {
-            name.len() == OBJECT_NAME_LENGTH && name.chars().all(|c| c.is_ascii_hexdigit())
+            OBJECT_NAME_LENGTHS.contains(&name.len()) && name.chars().all(|c| c.is_ascii_hexdigit())
         })
         .map(str::to_ascii_lowercase)
         .collect()
@@ -142,10 +154,12 @@ fn change_of<'a>(token: &str, rest: &mut impl Iterator<Item = &'a str>) -> Optio
 /// older commits' name for the file is today. A commit that changes more than
 /// `counting.max_files_per_commit` files, or is named in `counting.ignored`, is not counted at all.
 /// invariant: `counting.prefix` is the path from the repository's root to the directory the report is
-/// from. A path outside it is dropped, and the others lose the prefix, so they are named as a
-/// scan names them. The files of a commit are counted before this, so a bulk change is one
-/// wherever it landed.
+/// from, and every path is named from there, as a scan names it: a path outside that directory
+/// leads up to it rather than being dropped, so a scan given a path above its directory finds
+/// the churn of the files it reports. The files of a commit are counted before this, so a bulk
+/// change is one wherever it landed.
 fn churn(commits: &[Commit], counting: &Counting) -> History {
+    let directory = directory_parts(counting.prefix);
     let mut names = Names::default();
     let mut history = History::default();
     for commit in commits.iter().filter(|commit| !commit.changes.is_empty()) {
@@ -157,7 +171,7 @@ fn churn(commits: &[Commit], counting: &Counting) -> History {
             history.commits_skipped += 1;
         } else {
             history.commits += 1;
-            count(commit, &names, counting.prefix, &mut history.files);
+            count(commit, &names, &directory, &mut history.files);
         }
     }
     history
@@ -181,13 +195,45 @@ impl<'a> Names<'a> {
     }
 }
 
+/// The names of the directories a prefix leads through, from the repository's root.
+fn directory_parts(prefix: &str) -> Vec<&str> {
+    prefix
+        .split(SLASH)
+        .filter(|part| !part.is_empty())
+        .collect()
+}
+
+/// A repository path as the directory the report is from names it: `..` for each step from that
+/// directory up to the one the two share, then the path down from there.
+fn from_directory(path: &str, directory: &[&str]) -> String {
+    if directory.is_empty() {
+        return path.to_owned();
+    }
+    let parts: Vec<&str> = path.split(SLASH).collect();
+    let shared = directory
+        .iter()
+        .zip(&parts)
+        .take_while(|(mine, theirs)| mine == theirs)
+        .count();
+    directory[shared..]
+        .iter()
+        .map(|_| PARENT)
+        .chain(parts[shared..].iter().copied())
+        .collect::<Vec<_>>()
+        .join(SLASH)
+}
+
 /// Add the changes of one commit to the files' churn, under their names from the directory.
-fn count(commit: &Commit, names: &Names, prefix: &str, files: &mut BTreeMap<String, FileChurn>) {
+fn count(
+    commit: &Commit,
+    names: &Names,
+    directory: &[&str],
+    files: &mut BTreeMap<String, FileChurn>,
+) {
     for change in &commit.changes {
-        let Some(local) = names.of(&change.path).strip_prefix(prefix) else {
-            continue;
-        };
-        let entry = files.entry(local.to_owned()).or_default();
+        let entry = files
+            .entry(from_directory(names.of(&change.path), directory))
+            .or_default();
         entry.commits += 1;
         entry.lines_changed += change.lines;
     }
@@ -210,11 +256,12 @@ mod tests {
     }
 
     #[test]
-    fn the_log_arguments_join_the_window_to_its_option() {
+    fn the_log_arguments_join_the_window_to_its_option_and_order_the_log_for_renames() {
         let arguments = log_arguments("-1.day");
         assert_eq!(arguments[0], "log");
         assert_eq!(arguments[1], "--since=-1.day");
         assert!(arguments.contains(&"--numstat".to_owned()));
+        assert!(arguments.contains(&"--topo-order".to_owned()));
     }
 
     #[test]
@@ -295,7 +342,7 @@ mod tests {
     }
 
     #[test]
-    fn paths_are_named_from_the_directory_and_those_outside_it_are_dropped() {
+    fn paths_are_named_from_the_directory_and_those_outside_it_lead_up_to_it() {
         let output = log(&["\u{1}bb", "\n1\t1\tsub/a.py", "1\t1\tother/b.py", ""]);
         let ignored = BTreeSet::new();
         let counting = Counting {
@@ -303,7 +350,30 @@ mod tests {
             ..counting(&ignored)
         };
         let history = read_history(&output, &counting);
-        assert_eq!(history.files.keys().collect::<Vec<_>>(), ["a.py"]);
+        assert_eq!(
+            history.files.keys().collect::<Vec<_>>(),
+            ["../other/b.py", "a.py"]
+        );
+    }
+
+    #[test]
+    fn a_path_beside_the_directory_is_named_with_the_steps_up_to_it() {
+        let output = log(&[
+            "\u{1}bb",
+            "\n1\t1\tsub/bad.py",
+            "1\t1\tsub/deep/worse.py",
+            "",
+        ]);
+        let ignored = BTreeSet::new();
+        let counting = Counting {
+            prefix: "sub/deep/",
+            ..counting(&ignored)
+        };
+        let history = read_history(&output, &counting);
+        assert_eq!(
+            history.files.keys().collect::<Vec<_>>(),
+            ["../bad.py", "worse.py"]
+        );
     }
 
     #[test]
@@ -313,6 +383,16 @@ mod tests {
         assert_eq!(
             ignored_revisions(&text),
             BTreeSet::from([name.to_ascii_lowercase()])
+        );
+    }
+
+    #[test]
+    fn a_full_name_is_read_whether_the_repository_hashes_with_sha_1_or_sha_256() {
+        let sha256 = "a".repeat(64);
+        let text = format!("{sha256}\n{}\n{}\n", "b".repeat(40), "c".repeat(50));
+        assert_eq!(
+            ignored_revisions(&text),
+            BTreeSet::from([sha256, "b".repeat(40)])
         );
     }
 }

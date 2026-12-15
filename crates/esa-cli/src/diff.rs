@@ -33,12 +33,6 @@ pub struct Comparison<'a> {
     pub root: &'a ScanRoot<'a>,
 }
 
-/// Run `git`, or say that it could not be started.
-fn run_git(arguments: &[&str], directory: &Path) -> Result<host::GitOutput, Failure> {
-    host::git(arguments, directory)
-        .map_err(|error| Failure::Analysis(format!("could not run {GIT}: {error}")))
-}
-
 /// Refuse a base revision that cannot be compared with.
 ///
 /// decision: the revision is checked once, before any file is read. Without the check a
@@ -54,7 +48,7 @@ fn verify_base(base_ref: &str, directory: &Path) -> Result<(), Failure> {
         )));
     }
     let commit = format!("{base_ref}^{{commit}}");
-    let output = run_git(&["rev-parse", "--verify", "--quiet", &commit], directory)?;
+    let output = host::git_output(&["rev-parse", "--verify", "--quiet", &commit], directory)?;
     if output.success {
         return Ok(());
     }
@@ -81,17 +75,8 @@ fn git_paths(base_ref: &str, directory: &Path, flags: &[&str]) -> Result<Vec<Str
     let mut arguments = vec!["diff", "--name-only", "-z", "--relative"];
     arguments.extend_from_slice(flags);
     arguments.push(range.as_str());
-    let output = run_git(&arguments, directory)?;
-    if !output.success {
-        // Passing on what git said is best effort; the failure below is reported either way.
-        let _ = io::stderr().write_all(&output.stderr);
-        return Err(Failure::Analysis(format!(
-            "Error: Command failed: {GIT} {}\n{}",
-            arguments.join(" "),
-            String::from_utf8_lossy(&output.stderr)
-        )));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout)
+    let output = host::git_text(&arguments, directory)?;
+    Ok(String::from_utf8_lossy(&output)
         .split(NUL)
         .filter(|path| !path.is_empty())
         .map(str::to_owned)
@@ -134,7 +119,7 @@ struct Candidate {
 fn read_at(base_ref: &str, file: &Candidate, directory: &Path) -> Result<Option<Vec<u8>>, Failure> {
     let from_directory = paths::slash_separated(&paths::relative(directory, &file.path));
     let object = format!("{base_ref}:{FROM_WORKING_DIRECTORY}{from_directory}");
-    let output = run_git(&["show", &object], directory)?;
+    let output = host::git_output(&["show", &object], directory)?;
     if !output.success {
         eprintln!(
             "{NAME}: could not read {} at {base_ref} (new file or rename) — treating as new",

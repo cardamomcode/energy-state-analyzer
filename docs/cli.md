@@ -257,10 +257,10 @@ energy-state-analyzer --hotspots --report json        # for scripts and agents
 ```
 
 - **Score** is the additive score of the file now (`1×low + 4×medium + 9×high`). A file with a score of 0 is never a hotspot. **Commits** counts the commits in the window that changed the file, following renames. Lines changed are reported in the JSON and do not rank, so one large generated diff does not outrank a file edited every week.
-- `--since <when>` takes what `git log --since` takes (`6.months`, `2025-06-01`); the default is `6.months`. `--min-commits N` (default 2) is the fewest commits a hotspot needs: a file changed once has no churn to speak of.
+- `--since <when>` takes what `git log --since` takes (`6.months`, `2025-06-01`); the default is `6.months`. A value `git` reads as the present, which is what it does with one it cannot read at all, is refused: no commit can fall in that window, and a ranking of nothing would read as good news. `--min-commits N` (default 2) is the fewest commits a hotspot needs: a file changed once has no churn to speak of.
 - A commit that changes more than `--max-files-per-commit N` files (default 50) is a bulk change, such as a formatting run, and is not counted. So is a commit listed in `.git-blame-ignore-revs`. The report says how many commits were skipped.
 - `--top N` and `--full` choose how many hotspots are listed, as for the human report; the JSON's `hotspotsFound` counts all of them.
-- The paths, `.esaconfig.json`, `.esaignore`, and `--only`/`--disable` work as in a scan. With no path the run covers the working directory.
+- The paths, `.esaconfig.json`, `.esaignore`, and `--only`/`--disable` work as in a scan. With no path the run covers the working directory. A path above the working directory is ranked too, under the name the scan reports it by (`../billing/invoice.py`).
 - It reads history, so a shallow clone is refused: in GitHub Actions use `fetch-depth: 0` on `actions/checkout`.
 - A hotspots run reports and never fails: the exit code is `0` unless the run itself fails. It cannot be combined with `--base-ref`, `--fail-on`, or `--report sarif`.
 
