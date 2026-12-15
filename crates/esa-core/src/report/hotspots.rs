@@ -8,15 +8,9 @@ use std::collections::BTreeMap;
 use serde_json::{Map, Value, json};
 
 use super::file_limit::FileLimit;
+use super::history::FileChurn;
 use super::{FileResult, SeverityCounts};
 use crate::violation::Severity;
-
-/// How often one file changed in the window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct FileChurn {
-    pub commits: usize,
-    pub lines_changed: usize,
-}
 
 /// The window of history a report covers, and what was read from it.
 #[derive(Debug, Clone, PartialEq, Eq)]
