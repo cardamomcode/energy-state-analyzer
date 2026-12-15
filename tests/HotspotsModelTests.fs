@@ -11,6 +11,7 @@ module Energy.Tests.HotspotsModelTests
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
+open Energy.Core.Paths
 open Energy.Core.Report
 open Energy.Core.Violation
 open Energy.Extension.HotspotsHistory
@@ -36,6 +37,7 @@ let private report hotspots : HotspotReport =
         CommitsRead = 40
         CommitsSkipped = 3
         Hotspots = hotspots
+        Skipped = []
     }
 
 /// A response of the module with the given hotspots, written as the module writes it.
@@ -49,7 +51,7 @@ let private wireHotspot =
     """{"filePath":"src/a.py","commits":9,"linesChanged":120,"score":4,"hotspot":36,"topFinding":{"type":"nesting","severity":"high"}}"""
 
 /// The labels of the rows of a state.
-let private labels state = rowsOf state |> List.map _.Label
+let private labels state = rowsOf "/w" state |> List.map _.Label
 
 /// Run the named hotspots scenarios below.
 let tests =
@@ -187,7 +189,7 @@ let tests =
             test (
                 "a hotspot is a row of its file name, its directory, and the numbers it is ranked by",
                 fun _ ->
-                    let rows = rowsOf (Ranked(report [ hotspot "src/billing/invoice.py" 31 27 ]))
+                    let rows = rowsOf "/w" (Ranked(report [ hotspot "src/billing/invoice.py" 31 27 ]))
 
                     assertThat
                         rows
@@ -198,14 +200,19 @@ let tests =
                                     Description = "src/billing · 31 × 27 = 837"
                                     Tooltip =
                                         "Hotspot: 31 commits since 6.months × score 27 = 837\n310 lines changed. Top finding: nesting (high)."
-                                    FilePath = Some "src/billing/invoice.py"
+                                    Target =
+                                        File
+                                            {
+                                                InFolder = "/w"
+                                                RelativePath = "src/billing/invoice.py"
+                                            }
                                 }
                             ])
             )
             test (
                 "a file at the top of the tree has no directory to show",
                 fun _ ->
-                    let rows = rowsOf (Ranked(report [ hotspot "main.py" 1 5 ]))
+                    let rows = rowsOf "/w" (Ranked(report [ hotspot "main.py" 1 5 ]))
                     assertThat (rows |> List.map _.Description) (isEqualTo [ "1 × 5 = 5" ])
 
                     assertThat
@@ -232,7 +239,7 @@ let tests =
                                 "No hotspots: no file with findings changed in at least 2 commits since 6.months."
                             ])
 
-                    assertThat (rowsOf Loading |> List.map _.FilePath) (isEqualTo [ None ])
+                    assertThat (rowsOf "/w" Loading |> List.map _.Target) (isEqualTo [ Message ])
             )
             test (
                 "a file at least half as heavy as the heaviest is hot, and the rest are warm",
@@ -255,6 +262,104 @@ let tests =
                     assertThat (found.Tooltip.StartsWith "Hotspot: 9 commits since 6.months") (isEqualTo true)
             )
             test ("no hotspots decorate nothing", fun _ -> assertThat (decorationsOf (report [])) (isEqualTo Map.empty))
+            test (
+                "files the scan could not analyze are named in a row after the hotspots, with the reasons in its tooltip",
+                fun _ ->
+                    let skipped =
+                        { report [ hotspot "a.py" 2 3 ] with
+                            Skipped =
+                                [
+                                    {
+                                        FileName = "b.py"
+                                        Reason = "unreadable"
+                                    }
+                                    {
+                                        FileName = "c.py"
+                                        Reason = "bad config"
+                                    }
+                                ]
+                        }
+
+                    let rows = rowsOf "/w" (Ranked skipped)
+                    assertThat (rows |> List.map _.Label) (isEqualTo [ "a.py"; "2 files could not be analyzed" ])
+
+                    assertThat (rows |> List.last |> _.Tooltip) (isEqualTo "b.py: unreadable\nc.py: bad config")
+            )
+            test (
+                "skipped files are named even when there are no hotspots, and a tooltip names at most ten",
+                fun _ ->
+                    let many =
+                        [ 1..12 ]
+                        |> List.map (fun number ->
+                            {
+                                FileName = $"f{number}.py"
+                                Reason = "x"
+                            })
+
+                    let rows = rowsOf "/w" (Ranked { report [] with Skipped = many })
+                    assertThat (rows |> List.length) (isEqualTo 2)
+                    assertThat (rows |> List.last |> _.Label) (isEqualTo "12 files could not be analyzed")
+                    assertThat (rows |> List.last |> _.Tooltip |> _.EndsWith("… and 2 more")) (isEqualTo true)
+            )
+            test (
+                "one workspace folder shows its rows directly, and several each hold theirs",
+                fun _ ->
+                    let one =
+                        folderView { Name = "app"; Root = "/w/app" } (Ranked(report [ hotspot "a.py" 2 3 ]))
+
+                    let two = folderView { Name = "lib"; Root = "/w/lib" } (Ranked(report []))
+
+                    assertThat (topRows (Showing [ one ]) |> List.map _.Label) (isEqualTo [ "a.py" ])
+
+                    let groups = topRows (Showing [ one; two ])
+                    assertThat (groups |> List.map _.Label) (isEqualTo [ "app"; "lib" ])
+                    assertThat (groups |> List.map _.Description) (isEqualTo [ "1 hotspot"; "0 hotspots" ])
+                    assertThat (groups |> List.map _.Target) (isEqualTo [ Group "/w/app"; Group "/w/lib" ])
+                    assertThat (rowsInGroup (Showing [ one; two ]) "/w/app" |> List.map _.Label) (isEqualTo [ "a.py" ])
+                    assertThat (rowsInGroup NotStarted "/w/app") (isEqualTo [])
+            )
+            test (
+                "before a reading the view says so, and with no folder it says to open one",
+                fun _ ->
+                    assertThat (topRows NotStarted |> List.map _.Label) (isEqualTo [ "Reading the history…" ])
+
+                    assertThat
+                        (topRows (Showing []) |> List.map _.Label)
+                        (isEqualTo [ "Open a folder to see its hotspots." ])
+            )
+            test (
+                "a file is beneath a folder by its path from it, and a name that starts with two dots still is",
+                fun _ ->
+                    let beneath file = pathFromFolder (Path "/w") (Path file)
+                    assertThat (beneath "/w/a/b.py") (isEqualTo (Some "a/b.py"))
+                    assertThat (beneath "/w/..hidden.py") (isEqualTo (Some "..hidden.py"))
+                    assertThat (beneath "/w/a/../b.py") (isEqualTo (Some "b.py"))
+            )
+            test (
+                "the folder itself, a path above it, and another tree are not beneath it",
+                fun _ ->
+                    let beneath file = pathFromFolder (Path "/w") (Path file)
+                    assertThat (beneath "/w") (isEqualTo None)
+                    assertThat (beneath "/x/b.py") (isEqualTo None)
+                    assertThat (beneath "/b.py") (isEqualTo None)
+                    assertThat (beneath "/w/../b.py") (isEqualTo None)
+            )
+            test (
+                "a file's folder is the one that holds it, with its path from there",
+                fun _ ->
+                    let app = folderView { Name = "app"; Root = "/w/app" } Loading
+                    let lib = folderView { Name = "lib"; Root = "/w/lib" } Loading
+
+                    assertThat
+                        (folderHolding [ app; lib ] (Path "/w/lib/src/a.py")
+                         |> Option.map (fun (folder, path) -> folder.Folder.Name, path))
+                        (isEqualTo (Some("lib", "src/a.py")))
+
+                    assertThat
+                        (folderHolding [ app; lib ] (Path "/elsewhere/a.py")
+                         |> Option.map (fun (folder, _) -> folder.Folder.Name))
+                        (isEqualTo None)
+            )
             test (
                 "git says a folder is in a repository: where, and under what path",
                 fun _ ->

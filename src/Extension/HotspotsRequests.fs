@@ -30,6 +30,9 @@ type Hotspot =
         TopFinding: Finding
     }
 
+/// A file left out of a scan, and why.
+type SkippedFile = { FileName: string; Reason: string }
+
 /// The hotspots of a workspace folder, heaviest first, and the window of history they come from.
 type HotspotReport =
     {
@@ -38,6 +41,9 @@ type HotspotReport =
         CommitsRead: int
         CommitsSkipped: int
         Hotspots: Hotspot list
+        /// The files the scan could not analyze, which the ranking leaves out. The host fills it: the
+        /// module never sees these files.
+        Skipped: SkippedFile list
     }
 
 /// A scanned file as the module is told of it: its path from the workspace folder and its findings.
@@ -199,4 +205,5 @@ let rankFromResponse (responseText: string) : Result<HotspotReport, string> =
             CommitsRead = report?commitsScanned
             CommitsSkipped = report?commitsSkipped
             Hotspots = items report?hotspots |> Array.map hotspotOf |> Array.toList
+            Skipped = []
         })

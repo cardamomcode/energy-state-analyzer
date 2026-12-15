@@ -1,8 +1,9 @@
 // # Views
 //
 // This narrow VS Code facade exposes what a contributed view and the Explorer's file decorations need:
-// change events, the two providers, the progress indicator on a view, the path of the editor's `git`,
-// and a watch on a repository's current commit. Values are native host objects carried through Fable bindings; callers supply the
+// change events, the two providers, the progress indicator on a view, the workspace folders, the saving of
+// a document, the path of the editor's `git`, and a watch on the current commit of the repositories that
+// hold the folders. Values are native host objects carried through Fable bindings; callers supply the
 // appropriate live objects and handle host failures. ../HotspotsView.fs owns what is shown, and the pure
 // rows and badges are decided in ../HotspotsModel.fs.
 //
@@ -22,6 +23,9 @@ let private themeColorConstructor: obj = nativeOnly
 
 [<Import("extensions", "vscode")>]
 let private extensions: obj = nativeOnly
+
+[<Import("workspace", "vscode")>]
+let private workspace: obj = nativeOnly
 
 [<Emit("new $0()")>]
 let private construct (constructor: obj) : obj = nativeOnly
@@ -64,6 +68,21 @@ let withViewProgress (hostWindow: obj) (viewId: string) (work: unit -> Task<unit
 [<Emit("$0.executeCommand($1)")>]
 let executeCommand (hostCommands: obj) (command: string) : Task<obj> = nativeOnly
 
+/// The workspace folders as the editor lists them: each one's name and filesystem path.
+[<Emit("($0.workspaceFolders ?? []).map((folder) => [folder.name, folder.uri.fsPath])")>]
+let private folderList (hostWorkspace: obj) : (string * string) array = nativeOnly
+
+/// The workspace folders as the editor lists them: each one's name and filesystem path.
+let listWorkspaceFolders () : (string * string) array = folderList workspace
+
+/// Subscribe to the saving of a document and return the disposable subscription.
+[<Emit("$0.onDidSaveTextDocument($1)")>]
+let onDidSaveTextDocument (hostWorkspace: obj) (handler: obj -> unit) : obj = nativeOnly
+
+/// The language identifier of a document the host reported.
+[<Emit("$0.languageId")>]
+let documentLanguage (document: obj) : string = nativeOnly
+
 /// The path of the `git` the built-in git extension runs, which honors the `git.path` setting; `None`
 /// without that extension.
 [<Emit("""(async () => {
@@ -81,8 +100,8 @@ let private gitPathOf (hostExtensions: obj) : Task<string option> = nativeOnly
 /// The path of the editor's `git`; see `gitPathOf`.
 let resolvedGitPath () : Task<string option> = gitPathOf extensions
 
-/// Call `onMoved` when the commit changes in the repository that holds the folder `folder` gives: a commit,
-/// a checkout, a pull. The built-in git extension reports it; without that extension nothing is watched. The
+/// Call `onMoved` when the commit changes in a repository that holds one of the folders `folders` gives, as
+/// URIs: a commit, a checkout, a pull. The built-in git extension reports it; without that extension nothing is watched. The
 /// result is a registration that stops the watch.
 ///
 /// decision: the git extension's own events are used and not a watcher on `.git`, which is not a directory in
@@ -98,10 +117,8 @@ let resolvedGitPath () : Task<string option> = gitPathOf extensions
         const api = exports.getAPI(1);
         const commits = new Map();
         const subscriptions = [];
-        const holdsFolder = (repository) => {
-            const uri = $1();
-            return !!uri && api.getRepository(uri)?.rootUri.toString() === repository.rootUri.toString();
-        };
+        const holdsFolder = (repository) => $1().some(
+            (uri) => api.getRepository(uri)?.rootUri.toString() === repository.rootUri.toString());
         const watch = (repository) => {
             const moved = () => {
                 const head = repository.state.HEAD;
@@ -123,8 +140,9 @@ let resolvedGitPath () : Task<string option> = gitPathOf extensions
         return none;
     }
 })()""")>]
-let private watchCommits (hostExtensions: obj) (folder: unit -> obj) (onMoved: unit -> unit) : Task<obj> = nativeOnly
+let private watchCommits (hostExtensions: obj) (folders: unit -> obj array) (onMoved: unit -> unit) : Task<obj> =
+    nativeOnly
 
-/// Watch the commit of the repository that holds a folder; see `watchCommits`.
-let watchRepositoryCommits (folder: unit -> obj) (onMoved: unit -> unit) : Task<obj> =
-    watchCommits extensions folder onMoved
+/// Watch the commit of the repositories that hold folders; see `watchCommits`.
+let watchRepositoryCommits (folders: unit -> obj array) (onMoved: unit -> unit) : Task<obj> =
+    watchCommits extensions folders onMoved

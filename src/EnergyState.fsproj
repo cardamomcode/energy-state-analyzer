@@ -38,11 +38,13 @@
     <Compile Include="Extension/ModuleAnalysis.fs" />
     <Compile Include="Extension/Analysis.fs" />
     <Compile Include="Extension/Grammar.fs" />
+    <Compile Include="Extension/WorkspaceAnalysis.fs" />
     <Compile Include="Extension/SarifExport.fs" />
     <Compile Include="Extension/Debounce.fs" />
     <Compile Include="Extension/HotspotsRequests.fs" />
     <Compile Include="Extension/HotspotsModel.fs" />
     <Compile Include="Extension/HotspotsHistory.fs" />
+    <Compile Include="Extension/WorkspaceScan.fs" />
     <Compile Include="Extension/HotspotsReading.fs" />
     <Compile Include="Extension/HotspotsProviders.fs" />
     <Compile Include="Extension/HotspotsView.fs" />

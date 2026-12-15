@@ -49,7 +49,7 @@ syntax. Rust files carry them in `//!` and `///` comments, F# files in `//` and 
 | [SupportedFiles](../src/Core/SupportedFiles.fs) | Longest matching filename suffixes and the language each names, for the extension's scan. |
 | [Scan](../src/Core/Scan.fs) | Supported files, ignore patterns, limited wildcards, and deterministic path ordering, for the extension's SARIF export. |
 | [NodeInterop](../src/Core/NodeInterop.fs) | Selected throwing Node operations converted to typed results; no rollback guarantee. |
-| [Hotspots view](../src/Extension/HotspotsView.fs) | The Hotspots view and Explorer badges: [Reading](../src/Extension/HotspotsReading.fs) scans, runs `git` ([History](../src/Extension/HotspotsHistory.fs)) and has the grammar-less module in [esa-wasm](../crates/esa-wasm/src/hotspots.rs) rank; [Requests](../src/Extension/HotspotsRequests.fs) and [Model](../src/Extension/HotspotsModel.fs) are pure. |
+| [Hotspots view](../src/Extension/HotspotsView.fs) | The Hotspots view and Explorer badges: [Reading](../src/Extension/HotspotsReading.fs) scans ([WorkspaceScan](../src/Extension/WorkspaceScan.fs), tolerant and cached), runs `git` ([History](../src/Extension/HotspotsHistory.fs)) and has the grammar-less module in [esa-wasm](../crates/esa-wasm/src/hotspots.rs) rank; [Requests](../src/Extension/HotspotsRequests.fs) and [Model](../src/Extension/HotspotsModel.fs) are pure. |
 | [SARIF export](../src/Extension/SarifExport.fs) | Disk-based workspace scan followed by report writing; writes are not atomic. |
 | [Parity harness](../parity/README.md) | Recorded output for every fixture and for a set of command lines; the acceptance test for any change to the analyzer. |
 
@@ -113,6 +113,8 @@ outcome, with helper contracts beside their definitions.
 - [ModuleAnalysis.fs](../src/Extension/ModuleAnalysis.fs)
 - [ModuleReport.fs](../src/Extension/ModuleReport.fs)
 - [SarifExport.fs](../src/Extension/SarifExport.fs)
+- [WorkspaceAnalysis.fs](../src/Extension/WorkspaceAnalysis.fs)
+- [WorkspaceScan.fs](../src/Extension/WorkspaceScan.fs)
 
 ### src/Extension/Vscode
 
@@ -139,3 +141,4 @@ outcome, with helper contracts beside their definitions.
 - [ModuleReportTests.fs](../tests/ModuleReportTests.fs)
 - [ReportTests.fs](../tests/ReportTests.fs)
 - [ScanTests.fs](../tests/ScanTests.fs)
+- [WorkspaceScanTests.fs](../tests/WorkspaceScanTests.fs)

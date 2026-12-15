@@ -238,6 +238,11 @@
           "type": "boolean",
           "default": true,
           "description": "Mark hotspot files in the Explorer with a badge, and the folders above them with its color."
+        },
+        "energyStateAnalyzer.hotspots.refreshOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read the hotspots again a few seconds after you save a supported file. Only files that changed are analyzed again, but the git history is read each time."
         }
       }
     }

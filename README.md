@@ -109,7 +109,7 @@ Install **Energy State Analyzer** (publisher `cardamom-code`) from the editor's 
 
 A file that scores badly matters most when it also changes often. The **Energy State** side bar has a **Hotspots** view that ranks the files of the first workspace folder by **commits × score** over the last six months of git history, the same ranking as the CLI's [`--hotspots`](docs/cli.md#where-the-cost-is---hotspots). Each row shows the file, its directory, and the numbers it is ranked by; click one to open it. The same files are marked in the Explorer with a badge, in a warmer color the closer they are to the heaviest, and the folders above them take the color.
 
-The view reads the history when you first open it, when you press its refresh button, when its settings change, and when the repository moves to another commit (a commit, a checkout, a pull). It does not follow your edits: it ranks the files as they are on disk. A shallow clone has no history to read, and the view says so.
+The view reads the history when you first open it, when you press its refresh button, when its settings change, when the repository moves to another commit (a commit, a checkout, a pull), and a few seconds after you save a supported file. It does not follow unsaved edits: it ranks the files as they are on disk. Only files that changed since the last reading are analyzed again. A shallow clone has no history to read, and the view says so. A file that cannot be analyzed is left out of the ranking and named in a row of the view. With several workspace folders, each gets a row that holds its own hotspots.
 
 F# files only receive a language ID if an F# extension such as [Ionide](https://ionide.io/) is installed. Otherwise VS Code treats `.fs` files as plain text. Erlang (`.erl`, `.hrl`) and Rust (`.rs`) files are registered by this extension.
 
@@ -176,6 +176,7 @@ Every detector has an `enabled` toggle that defaults to `true`. Enabling or disa
 | `energyStateAnalyzer.hotspots.minCommits` | `2` |
 | `energyStateAnalyzer.hotspots.maxFilesPerCommit` | `50` (a bigger commit is a bulk change and is not counted) |
 | `energyStateAnalyzer.hotspots.explorerBadges` | `true` |
+| `energyStateAnalyzer.hotspots.refreshOnSave` | `true` (read again a few seconds after you save) |
 
 The `<detector>` segment is one of: `nesting`, `cyclomaticComplexity`, `cognitiveComplexity`, `coherence`, `matchOpportunity`, `parameterCount`, `primitiveObsession`, `parseDontValidate`, `opaqueBoolean`, `logicalControlFlow`, `inversion`, `oversizedBlock`, `magicNumber`, `magicString`.
 

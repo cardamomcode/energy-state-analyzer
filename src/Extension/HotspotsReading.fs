@@ -20,6 +20,7 @@ open Energy.Extension.HotspotsRequests
 open Energy.Extension.LoadedLanguage
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
+open Energy.Extension.WorkspaceScan
 
 /// Continue with the next step when this one succeeded, and keep its failure when it did not.
 let private thenAsync (next: 'a -> Task<Result<'b, string>>) (result: Task<Result<'a, string>>) =
@@ -66,15 +67,13 @@ let private readHistory (loaded: LoadedLanguage) (settings: HotspotSettings) (ro
     }
 
 /// Scan the workspace folder with the settings of each file's project.
-let private scanWorkspace grammar (root: string) : Task<Result<ScannedFile list, string>> =
+let private scanFolder cache grammar (root: string) : Task<Result<Scan, string>> =
     task {
         let settingsFor (Path file) =
             uriFromFilePath file |> Energy.Extension.Configuration.readAnalysisSettingsFor
 
-        let! analysis =
-            Energy.Extension.SarifExport.analyzeWorkspace (Path root) grammar settingsFor
-
-        return analysis |> Result.map (List.map scannedFileOf) |> Result.mapError failureText
+        let! scanned = scanWorkspace cache (Path root) grammar settingsFor
+        return scanned |> Result.mapError failureText
     }
 
 /// Have the module rank the scanned files by the history.
@@ -82,7 +81,7 @@ let private rank
     (loaded: LoadedLanguage)
     (settings: HotspotSettings)
     (history: HotspotsHistory.History)
-    (files: ScannedFile list)
+    (scan: Scan)
     : Result<HotspotReport, string> =
     rankRequest
         {
@@ -92,18 +91,19 @@ let private rank
             IgnoredRevisions = history.IgnoredRevisions
             MinCommits = settings.MinCommits
             MaxFilesPerCommit = settings.MaxFilesPerCommit
-            Files = files
+            Files = scan.Files |> List.map scannedFileOf
         }
     |> requestHistory loaded
     |> Result.bind rankFromResponse
+    |> Result.map (fun report -> { report with Skipped = scan.Skipped })
 
-/// The hotspots of a workspace folder.
-let readHotspots grammar (root: string) (settings: HotspotSettings) : Task<Result<HotspotReport, string>> =
+/// The hotspots of a workspace folder. The cache holds the analyses of the scans before it.
+let readHotspots cache grammar (root: string) (settings: HotspotSettings) : Task<Result<HotspotReport, string>> =
     loadHotspotsModule grammar
     |> thenAsync (fun loaded ->
         gitArgumentsOf loaded settings.Since
         |> Task.FromResult
         |> thenAsync (readHistory loaded settings root)
         |> thenAsync (fun history ->
-            scanWorkspace grammar root
-            |> thenAsync (fun files -> rank loaded settings history files |> Task.FromResult)))
+            scanFolder cache grammar root
+            |> thenAsync (fun scan -> rank loaded settings history scan |> Task.FromResult)))
