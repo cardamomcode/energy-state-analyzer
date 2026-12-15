@@ -9,10 +9,13 @@
 module Energy.Tests.DebounceTests
 
 open System.Collections.Generic
+open System.Threading.Tasks
+open Fable.Core
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
 open Energy.Extension.Debounce
+open Energy.Tests.Helpers
 
 /// Recorded timers: scheduled callbacks are kept by handle until fired or cancelled.
 type private FakeClock =
@@ -43,6 +46,11 @@ let private elapse (clock: FakeClock) =
     clock.Scheduled.Clear()
     due |> List.iter (fun action -> action ())
 
+/// Let the continuations of finished work run.
+[<Emit("new Promise((resolve) => setImmediate(resolve))")>]
+let private settle () : Task<unit> = nativeOnly
+
+/// The debouncer and the coalesced request.
 let tests =
     testList (
         "Editor debounce",
@@ -106,6 +114,34 @@ let tests =
 
                     elapse clock
                     assertThat runs (isEqualTo 0)
+            )
+            testAsync (
+                "requests made while work runs are answered by one more run, never two at once",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let finishers = Queue<unit -> unit>()
+
+                            let request =
+                                coalesce (fun () ->
+                                    let finished = TaskCompletionSource<unit>()
+                                    finishers.Enqueue(fun () -> finished.SetResult())
+                                    finished.Task)
+
+                            request ()
+                            request ()
+                            request ()
+                            assertThat finishers.Count (isEqualTo 1)
+
+                            finishers.Dequeue () ()
+                            do! settle ()
+                            assertThat finishers.Count (isEqualTo 1)
+
+                            finishers.Dequeue () ()
+                            do! settle ()
+                            assertThat finishers.Count (isEqualTo 0)
+                        }
+                    )
             )
         ]
     )

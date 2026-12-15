@@ -19,6 +19,8 @@ open Energy.Core.Violation
 open Energy.Extension.ConfigurationValues
 open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Grammar
+open Energy.Extension.Hotspots.Requests
+open Energy.Extension.LoadedLanguage
 
 /// A context that loads modules from the repository's `modules/` directory.
 let private context () : GrammarContext =
@@ -89,6 +91,72 @@ let tests =
                             assertThat (types [ "parameterCount" ]) (isEqualTo [ Magic; Magic ])
                             assertThat (types [ "magicNumber" ]) (isEqualTo [ Parameters; Magic ])
                             assertThat (types [ "magicNumber"; "magicString"; "parameterCount" ]) (isEqualTo [])
+                        }
+                    )
+            )
+            testAsync (
+                "the hotspots module says which git log to run and ranks what it returns",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! loaded = getOrLoadHotspots (context ())
+
+                            let history =
+                                match loaded with
+                                | Ok module' -> module'
+                                | Error error ->
+                                    failwith (analysisErrorMessage error + " (run `npm run modules` first)")
+
+                            let arguments =
+                                requestHistory history (argumentsRequest "3.months")
+                                |> Result.bind argumentsFromResponse
+
+                            assertThat
+                                (arguments |> Result.map (fun git -> List.take 2 git.Log))
+                                (isEqualTo (Ok [ "log"; "--since=3.months" ]))
+
+                            let present =
+                                requestHistory
+                                    history
+                                    (windowRequest
+                                        {
+                                            Since = "3.mnths"
+                                            Output = "--max-age=100\n"
+                                            Now = 100.0
+                                        })
+                                |> Result.bind windowFromResponse
+
+                            assertThat present Result.isError
+
+                            let log = "\u0001bb\u0000\n3\t1\ta.py\u0000\u0001aa\u0000\n1\t0\ta.py\u0000"
+
+                            let files =
+                                [
+                                    {
+                                        File = "a.py"
+                                        Findings = [ { Type = "nesting"; Severity = "high" } ]
+                                    }
+                                ]
+
+                            let ranked =
+                                requestHistory
+                                    history
+                                    (rankRequest
+                                        {
+                                            Since = "3.months"
+                                            Log = log
+                                            Prefix = ""
+                                            IgnoredRevisions = ""
+                                            MinCommits = 2
+                                            MaxFilesPerCommit = 50
+                                            Files = files
+                                        })
+                                |> Result.bind rankFromResponse
+                                |> Result.map (fun report ->
+                                    report.Hotspots
+                                    |> List.map (fun found -> found.FilePath, found.Commits, found.Weight))
+
+                            assertThat ranked (isEqualTo (Ok [ "a.py", 2, 18 ]))
                         }
                     )
             )

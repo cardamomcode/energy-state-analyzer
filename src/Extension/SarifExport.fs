@@ -20,57 +20,11 @@ open Energy.Extension.ConfigurationValues
 open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Grammar
 open Energy.Extension.Vscode.Host
+open Energy.Extension.WorkspaceAnalysis
 
 /// Serialize the SARIF object as two-space-indented JSON before writing the report.
 [<Emit("JSON.stringify($0, null, 2)")>]
 let private stringify (value: obj) : string = nativeOnly
-
-/// Read a workspace file as UTF-8, mapping filesystem failure to SourceReadFailed with the file identity.
-let private readSource (Path fileName as filePath) =
-    Energy.Core.NodeInterop.readFileSyncSafe filePath (Encoding "utf8")
-    |> Result.mapError (fun message -> SourceReadFailed(fileName, message))
-
-/// One export file with the settings of its project.
-type private ExportFile =
-    {
-        File: Energy.Core.Scan.ProjectFile
-        Settings: AnalysisSettings
-    }
-
-/// Resolve, read, and analyze one workspace file for the export report.
-///
-/// decision: the analysis knows the file by its path from its project root, as the open editor does, and
-/// the report names it by its path from the workspace folder, where the report is written.
-let private analyzeFile workspaceDir grammar (export: ExportFile) =
-    let (Path fileName as file) = export.File.File
-
-    task {
-        match Energy.Core.SupportedFiles.languageIdForFile fileName with
-        | None -> return Error(UnsupportedLanguage fileName)
-        | Some languageId ->
-            match readSource file with
-            | Error error -> return Error error
-            | Ok source ->
-                let! loaded = getOrLoadLanguage languageId grammar
-
-                return
-                    loaded
-                    |> Result.bind (function
-                        | None -> Error(UnsupportedLanguage fileName)
-                        | Some language ->
-                            let root = Energy.Core.Config.namingRoot export.File.Project
-                            analyzeSourceWith export.Settings language (relativePath root file) source)
-                    |> Result.map (fun violations ->
-                        let fileResult: Energy.Core.Report.FileResult =
-                            {
-                                // invariant: a SARIF location is a URI, so it is spelled with `/` on
-                                // every platform.
-                                FilePath = (relativePath workspaceDir file).Replace(pathSeparator, "/")
-                                Violations = violations
-                            }
-
-                        fileResult)
-    }
 
 /// Analyze export files sequentially in input order. Stop on the first error and return no partial report;
 /// an empty list succeeds with no rows.
@@ -79,6 +33,7 @@ let rec private analyzeFiles workspaceDir grammar files =
         match files with
         | [] -> return Ok []
         | file :: remaining ->
+            do! yieldToHost ()
             let! current = analyzeFile workspaceDir grammar file
 
             match current with
@@ -103,15 +58,6 @@ let private writeReport rootDir results =
         let (Path fileName) = reportPath
         Error(ReportWriteFailed(fileName, string<exn> error))
 
-/// Resolve workspace files and their projects without letting a directory read reject the command task.
-let private resolveFiles (Path root as workspaceDir) =
-    try
-        Energy.Core.Scan.resolveSupportedFiles [ root ] root
-        |> Result.bind (Energy.Core.Scan.withProjects workspaceDir)
-        |> Result.mapError ConfigurationFailed
-    with error ->
-        Error(SourceReadFailed(root, string<exn> error))
-
 /// Give every file the settings of its project, reading each project's settings once, from its first
 /// file. The first project whose settings cannot be read fails the export. File order is kept.
 let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) =
@@ -128,15 +74,26 @@ let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) 
         (Ok [])
     |> Result.map (List.sortBy (fun export -> export.File.File))
 
+/// Scan a workspace and analyze every supported file with the settings of its project, in path order. The
+/// report names each file by its path from the workspace folder, written with `/`. `settingsFor` reads the
+/// analysis settings that govern one file. The first failure fails the scan; no partial result is returned.
+let analyzeWorkspace
+    (workspaceDir: Path)
+    grammar
+    settingsFor
+    : Task<Result<Energy.Core.Report.FileResult list, AnalysisError>> =
+    task {
+        match resolveFiles workspaceDir |> Result.bind (withSettings settingsFor) with
+        | Error error -> return Error error
+        | Ok files -> return! analyzeFiles workspaceDir grammar files
+    }
+
 /// Scan a workspace and write the report beneath its root, so relative SARIF locations resolve there.
 /// `settingsFor` reads the analysis settings that govern one file.
 let export (workspaceDir: Path) grammar settingsFor : Task<Result<Path, AnalysisError>> =
     task {
-        match resolveFiles workspaceDir |> Result.bind (withSettings settingsFor) with
-        | Error error -> return Error error
-        | Ok files ->
-            let! analysis = analyzeFiles workspaceDir grammar files
-            return analysis |> Result.bind (writeReport workspaceDir)
+        let! analysis = analyzeWorkspace workspaceDir grammar settingsFor
+        return analysis |> Result.bind (writeReport workspaceDir)
     }
 
 /// Select the first workspace folder for explicit SARIF export, or None if no folder is open.

@@ -15,7 +15,9 @@
     <Compile Include="ExtensionPresentationTests.fs" />
     <Compile Include="GrammarTests.fs" />
     <Compile Include="ModuleReportTests.fs" />
+    <Compile Include="HotspotsModelTests.fs" />
     <Compile Include="AnalysisModuleTests.fs" />
+    <Compile Include="WorkspaceScanTests.fs" />
     <Compile Include="DebounceTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

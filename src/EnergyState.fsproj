@@ -27,6 +27,7 @@
     <Compile Include="Extension/Vscode/Document.fs" />
     <Compile Include="Extension/Vscode/Workspace.fs" />
     <Compile Include="Extension/Vscode/Presentation.fs" />
+    <Compile Include="Extension/Vscode/Views.fs" />
     <Compile Include="Extension/Vscode/Diagnostics.fs" />
     <Compile Include="Extension/Vscode/DiagnosticValues.fs" />
     <Compile Include="Extension/Vscode/Identity.fs" />
@@ -37,12 +38,20 @@
     <Compile Include="Extension/ModuleAnalysis.fs" />
     <Compile Include="Extension/Analysis.fs" />
     <Compile Include="Extension/Grammar.fs" />
+    <Compile Include="Extension/WorkspaceAnalysis.fs" />
     <Compile Include="Extension/SarifExport.fs" />
+    <Compile Include="Extension/Debounce.fs" />
+    <Compile Include="Extension/Hotspots/Requests.fs" />
+    <Compile Include="Extension/Hotspots/Model.fs" />
+    <Compile Include="Extension/Hotspots/History.fs" />
+    <Compile Include="Extension/WorkspaceScan.fs" />
+    <Compile Include="Extension/Hotspots/Reading.fs" />
+    <Compile Include="Extension/Hotspots/Providers.fs" />
+    <Compile Include="Extension/Hotspots/View.fs" />
     <Compile Include="Extension/DecorationModel.fs" />
     <Compile Include="Extension/Decorations.fs" />
     <Compile Include="Extension/DiagnosticModel.fs" />
     <Compile Include="Extension/Diagnostics.fs" />
-    <Compile Include="Extension/Debounce.fs" />
     <Compile Include="Extension/Extension.fs" />
   </ItemGroup>
   <ItemGroup>

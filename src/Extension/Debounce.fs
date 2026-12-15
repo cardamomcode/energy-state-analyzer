@@ -9,6 +9,8 @@
 
 module Energy.Extension.Debounce
 
+open System.Threading.Tasks
+
 open Fable.Core
 
 /// The two timer operations a debouncer needs. Schedule returns an opaque handle that Cancel accepts.
@@ -55,3 +57,29 @@ let schedule (timers: Timers) (delayMilliseconds: int) (debouncer: Debouncer) (a
                 debouncer.Pending <- None
                 action ())
         )
+
+/// Turn a piece of work into a request for it that never runs two at once: the requests made while it runs
+/// are answered together, by one more run after it.
+///
+/// invariant: work that fails leaves the request usable; the failure is the work's own to report.
+let coalesce (work: unit -> Task<unit>) : unit -> unit =
+    let mutable running = false
+    let mutable requested = false
+
+    let run () =
+        task {
+            running <- true
+
+            try
+                while requested do
+                    requested <- false
+                    do! work ()
+            finally
+                running <- false
+        }
+
+    fun () ->
+        requested <- true
+
+        if not running then
+            run () |> ignore

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build the analysis core as WebAssembly modules, one per language, into target/wasm-modules/.
 #
-# Each module holds the core and one grammar, so a host loads only the languages it meets.
+# Each module holds the core and one grammar, so a host loads only the languages it meets. One more
+# module, `hotspots`, holds no grammar: it reads git history for the editor's hotspots view.
 # Run from the repository root. Needs the Rust target `wasm32-unknown-unknown`
 # (`rustup target add wasm32-unknown-unknown`), a `clang` that can emit WebAssembly, and Node.
 set -eu
@@ -9,6 +10,7 @@ set -eu
 target=wasm32-unknown-unknown
 out=target/wasm-modules
 languages="cpp csharp erlang fsharp kotlin python rust typescript"
+modules="$languages hotspots"
 
 # The grammars are C, and this target has no C library. The tree-sitter runtime links the subset
 # the grammars use; what the grammars still need to compile is its headers, which the
@@ -39,13 +41,13 @@ if [ "$(uname -s)" = Darwin ] && [ -z "${AR_wasm32_unknown_unknown:-}" ]; then
 fi
 
 mkdir -p "$out"
-for language in $languages; do
+for module in $modules; do
   cargo build --quiet --package esa-wasm --target "$target" --profile wasm \
-    --no-default-features --features "$language" \
+    --no-default-features --features "$module" \
     --config "target.$target.tree-sitter-language.wasm-headers=\"$headers\"" \
     --config "target.$target.tree-sitter-language.wasm-src=\"$empty_libc\"" \
     --config "env.CFLAGS_wasm32_unknown_unknown=\"$cflags\""
-  cp "target/$target/wasm/esa_wasm.wasm" "$out/esa-$language.wasm"
+  cp "target/$target/wasm/esa_wasm.wasm" "$out/esa-$module.wasm"
 done
 
 ls -l "$out"/esa-*.wasm | awk '{ printf "%6.1f MB  %s\n", $5 / 1048576, $9 }'

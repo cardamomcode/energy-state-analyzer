@@ -10,7 +10,8 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use esa_core::report::history::{
-    Counting, FileChurn, ignored_revisions, log_arguments, read_history,
+    Counting, FileChurn, ignored_revisions, log_arguments, names_window, read_history,
+    window_arguments,
 };
 use esa_core::report::hotspots::{Window, hotspots, hotspots_report, render_hotspots_markdown};
 use esa_core::report::render_json;
@@ -23,10 +24,10 @@ use crate::{Failure, scan_files};
 
 /// The file that lists revisions that are not to be counted, as `git blame` reads it.
 const IGNORE_REVISIONS: &str = ".git-blame-ignore-revs";
+/// The entry that makes a directory the top of a repository: a directory, or a file in a submodule.
+const REPOSITORY_ENTRY: &str = ".git";
 /// What `git rev-parse` prints for a yes.
 const YES: &str = "true";
-/// What `git rev-parse --since` prints before the point in time it read the value as.
-const MAX_AGE: &str = "--max-age=";
 
 /// Where the working directory is in its repository.
 struct Checkout {
@@ -78,26 +79,16 @@ fn checkout(directory: &Path) -> Result<Checkout, Failure> {
 
 /// Refuse a `--since` value that names no window, and say how one is written.
 ///
-/// decision: `git` refuses no `--since` value: what it cannot read as a point in history it
-/// reads as the present, which leaves a window with nothing in it. A ranking of nothing reads
-/// as good news, as a shallow clone's would, so a window that cannot hold a commit is refused
-/// rather than reported on.
-/// decision: a clock or an output this cannot read lets the value through. The check exists to
-/// catch a misspelled window, not to stand between the reader and a report.
+/// decision: a clock this cannot read lets the value through, as an output of `git` it cannot
+/// read does (`names_window`).
 fn window_holds_history(since: &str, directory: &Path) -> Result<(), Failure> {
-    let option = format!("--since={since}");
-    let output = host::git_text(&["rev-parse", &option], directory)?;
-    let text = String::from_utf8_lossy(&output);
-    let Some(start) = text
-        .lines()
-        .find_map(|line| line.strip_prefix(MAX_AGE)?.parse::<u64>().ok())
-    else {
-        return Ok(());
-    };
+    let arguments = window_arguments(since);
+    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
+    let output = host::git_text(&arguments, directory)?;
     let Ok(now) = SystemTime::now().duration_since(UNIX_EPOCH) else {
         return Ok(());
     };
-    if start < now.as_secs() {
+    if names_window(&String::from_utf8_lossy(&output), now.as_secs()) {
         return Ok(());
     }
     Err(Failure::Usage(format!(
@@ -114,6 +105,40 @@ fn ignored_in(root: &Path) -> BTreeSet<String> {
     ignored_revisions(&fs::read_to_string(root.join(IGNORE_REVISIONS)).unwrap_or_default())
 }
 
+/// Whether a repository nested below `root`, such as a submodule, holds a path under it.
+///
+/// decision: the `.git` entry is looked for and `git` is not asked, because with `GIT_DIR` set, as in
+/// a hook, `git rev-parse --show-toplevel` names whichever directory it runs in.
+fn in_nested_repository(path: &Path, root: &Path) -> bool {
+    path.ancestors()
+        .take_while(|ancestor| *ancestor != root)
+        .any(|ancestor| ancestor.join(REPOSITORY_ENTRY).exists())
+}
+
+/// Refuse an input that is not in the repository whose history is read.
+///
+/// decision: history comes from the working directory's repository, so a file of another repository,
+/// or of a nested one such as a submodule, would be ranked against commits that never touched it, and
+/// the report would say that nothing changes. An input that does not exist is left to the scan, which
+/// names it. A directory that holds a nested repository is let through: its other files are ranked.
+fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure> {
+    let checkout = checkout(directory)?;
+    let root = checkout.root.canonicalize().unwrap_or(checkout.root);
+    for input in inputs {
+        let Ok(resolved) = directory.join(input).canonicalize() else {
+            continue;
+        };
+        if !resolved.starts_with(&root) || in_nested_repository(&resolved, &root) {
+            return Err(Failure::Usage(format!(
+                "{input} is outside the repository whose history is read ({}); \
+                 run --hotspots from inside the repository you want ranked",
+                root.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// The hotspots report: the files of `inputs` ranked by how often they changed and how they score.
 ///
 /// decision: with no path the report covers the working directory, as a ranking of the whole
@@ -126,6 +151,7 @@ pub fn report(
     root: &ScanRoot,
     projects: &mut Projects,
 ) -> Result<String, Failure> {
+    inside_repository(inputs, root.directory)?;
     let (churn, window) = read(request, root.directory)?;
     let whole_directory = [".".to_owned()];
     let inputs = if inputs.is_empty() {
@@ -232,6 +258,42 @@ mod tests {
         let (files, _) = read(&request(), &directory.join("sub/deep")).unwrap();
         assert_eq!(files["../bad.py"].commits, 2);
         assert_eq!(files["worse.py"].commits, 1);
+    }
+
+    #[test]
+    fn an_input_in_another_repository_is_refused_and_one_above_the_directory_is_not() {
+        let repository = scratch_directory("hotspots-inside");
+        git(&repository, &["init", "-q"]);
+        fs::create_dir_all(repository.join("sub")).unwrap();
+        let other = scratch_directory("hotspots-other");
+        git(&other, &["init", "-q"]);
+        fs::write(other.join("a.py"), "x = 1\n").unwrap();
+        let inside = repository.join("sub");
+        let elsewhere = other.join("a.py").to_string_lossy().into_owned();
+
+        let problem = inside_repository(&[elsewhere], &inside).unwrap_err();
+        assert!(
+            matches!(&problem, Failure::Usage(text) if text.contains("outside the repository"))
+        );
+        assert!(inside_repository(&["..".to_owned(), "missing.py".to_owned()], &inside).is_ok());
+    }
+
+    #[test]
+    fn an_input_in_a_nested_repository_is_refused() {
+        let outer = scratch_directory("hotspots-outer");
+        git(&outer, &["init", "-q"]);
+        let nested = outer.join("vendor/lib");
+        fs::create_dir_all(&nested).unwrap();
+        git(&nested, &["init", "-q"]);
+        fs::write(nested.join("a.py"), "x = 1\n").unwrap();
+
+        let problem = inside_repository(&["vendor/lib/a.py".to_owned()], &outer).unwrap_err();
+        assert!(
+            matches!(&problem, Failure::Usage(text) if text.contains("outside the repository"))
+        );
+        fs::create_dir_all(outer.join("sub")).unwrap();
+        let ordinary = [".".to_owned(), "sub".to_owned()];
+        assert!(inside_repository(&ordinary, &outer).is_ok());
     }
 
     #[test]

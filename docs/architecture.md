@@ -26,7 +26,7 @@ code-quality thresholds; this guide sets none.
 | `crates/esa-grammars` | The tree-sitter grammars, file suffix to grammar, parsing and positions | No |
 | `crates/esa-core` | Every rule, language adapter, suppression, configuration, and report format; no I/O | No |
 | `crates/esa-cli` | The `esa` command: arguments, the directory scan, `.esaignore`, diff mode, exit codes | No |
-| `crates/esa-wasm` | The core as one WebAssembly module per language, with a JSON interface | No |
+| `crates/esa-wasm` | The core as one WebAssembly module per language, with a JSON interface, and one without a grammar that ranks git history for the Hotspots view | No |
 | `crates/esa-parity` | The harness that compares the analyzer's output with `parity/golden/` | Development only |
 | `npm/` | The npm command's launcher, its WASI host, and the package build and check scripts | No |
 | `src/Core/` | What the extension shares: paths, configuration, finding and report types, scan, SARIF | No host state |
@@ -37,6 +37,7 @@ code-quality thresholds; this guide sets none.
 | `src/Extension/Analysis.fs` | Document analysis, `.esaignore`, and `includeFixtures` | No |
 | `src/Extension/DecorationModel.fs` / `Decorations.fs` | Pure decoration range/heatmap calculations and VS Code rendering | No |
 | `src/Extension/DiagnosticModel.fs` / `Diagnostics.fs` | Pure Problems mapping and VS Code diagnostic rendering | No |
+| `src/Extension/Hotspots/` | The Hotspots view and Explorer badges: reading git history and the workspace, the module's JSON requests, and the pure rows and badges | Yes (the view's state) |
 | `src/Extension/Extension.fs` | Activation, deactivation, lifecycle state, commands, events | Yes |
 | `tests/` | F# Scriptorium suites for the extension and the shared files | Test-only |
 

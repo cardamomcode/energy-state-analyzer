@@ -44,6 +44,30 @@ pub fn log_arguments(since: &str) -> Vec<String> {
     .into()
 }
 
+/// What `git rev-parse --since` prints before the point in time it read the value as.
+const MAX_AGE: &str = "--max-age=";
+
+/// The arguments to `git` that print how it reads `since`, for `names_window`.
+pub fn window_arguments(since: &str) -> Vec<String> {
+    ["rev-parse".to_owned(), format!("--since={since}")].into()
+}
+
+/// Whether the output of `window_arguments` shows a point in history, at `now` in seconds since
+/// the Unix epoch.
+///
+/// decision: `git` refuses no `--since` value: what it cannot read as a point in history it
+/// reads as the present, which leaves a window with nothing in it. A ranking of nothing reads
+/// as good news, as a shallow clone's would, so a window that cannot hold a commit is refused
+/// rather than reported on.
+/// decision: an output this cannot read lets the value through. The check exists to catch a
+/// misspelled window, not to stand between the reader and a report.
+pub fn names_window(output: &str, now: u64) -> bool {
+    output
+        .lines()
+        .find_map(|line| line.strip_prefix(MAX_AGE)?.parse::<u64>().ok())
+        .is_none_or(|start| start < now)
+}
+
 /// How often one file changed in the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct FileChurn {

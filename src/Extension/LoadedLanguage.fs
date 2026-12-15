@@ -38,8 +38,13 @@ let private compile (bytes: obj) : Task<obj> = nativeOnly
 [<Emit("new WebAssembly.Instance($0, {}).exports")>]
 let private instantiate (compiled: obj) : obj = nativeOnly
 
-/// Copy the request into the module's memory, call it, and copy the response out, releasing both buffers.
-/// The memory rules are documented in crates/esa-wasm/src/abi.rs.
+/// The name of an export of a module, erased to its text so that `exchange` cannot be given it in place of
+/// the request.
+[<Erase>]
+type private ExportName = ExportName of string
+
+/// Copy the request into the module's memory, call the named export, and copy the response out, releasing
+/// both buffers. The memory rules are documented in crates/esa-wasm/src/abi.rs.
 ///
 /// decision: the memory view is created after each call into the module, never held across one, because
 /// a call can grow the memory and detach every earlier view.
@@ -48,7 +53,7 @@ let private instantiate (compiled: obj) : obj = nativeOnly
     const request = new TextEncoder().encode($1);
     const requestAddress = wasm.esa_alloc(request.length);
     new Uint8Array(wasm.memory.buffer, requestAddress, request.length).set(request);
-    const packed = wasm.esa_analyze(requestAddress, request.length);
+    const packed = wasm[$2](requestAddress, request.length);
     wasm.esa_free(requestAddress, request.length);
     const address = Number(packed >> 32n);
     const length = Number(packed & 0xffffffffn);
@@ -56,7 +61,7 @@ let private instantiate (compiled: obj) : obj = nativeOnly
     wasm.esa_free(address, length);
     return response;
 })()""")>]
-let private exchange (instance: obj) (request: string) : string = nativeOnly
+let private exchange (instance: obj) (request: string) (entry: ExportName) : string = nativeOnly
 
 /// Read and compile the module at a path. A missing or invalid file fails the task.
 let loadModule (moduleName: string) (path: Path) : Task<LoadedLanguage> =
@@ -72,11 +77,31 @@ let loadModule (moduleName: string) (path: Path) : Task<LoadedLanguage> =
             }
     }
 
-/// Send one JSON request and return the JSON response, or the message of the failure that stopped the
-/// module.
-let request (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
+/// The export of a module that a request goes to.
+type private Export =
+    | Analysis
+    | History
+
+/// The name a module exports a request's entry point by.
+let private exportName (export: Export) : ExportName =
+    match export with
+    | Analysis -> ExportName "esa_analyze"
+    | History -> ExportName "esa_hotspots"
+
+/// Send one JSON request to an export and return the JSON response, or the message of the failure
+/// that stopped the module.
+let private requestTo (export: Export) (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
     try
-        Ok(exchange loaded.Instance requestText)
+        Ok(exchange loaded.Instance requestText (exportName export))
     with error ->
         loaded.Instance <- instantiate loaded.Compiled
         Error(string<exn> error)
+
+/// Send one analysis request and return the JSON response, or the message of the failure that stopped the
+/// module.
+let request (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
+    requestTo Analysis loaded requestText
+
+/// Send one history request to the hotspots module, which has no grammar, and return the JSON response.
+let requestHistory (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
+    requestTo History loaded requestText

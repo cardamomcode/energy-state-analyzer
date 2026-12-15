@@ -32,11 +32,12 @@ let private extensionSuites =
         ExtensionPresentationTests.tests
         GrammarTests.tests
         ModuleReportTests.tests
+        HotspotsModelTests.tests
         DebounceTests.tests
     ]
 
-/// The suite that needs the analysis modules built into `modules/`.
-let private moduleSuites = [ AnalysisModuleTests.tests ]
+/// The suites that need the analysis modules built into `modules/`.
+let private moduleSuites = [ AnalysisModuleTests.tests; WorkspaceScanTests.tests ]
 
 /// Run the suites the first argument names: `extension` or `modules`. Without an argument every suite
 /// runs.

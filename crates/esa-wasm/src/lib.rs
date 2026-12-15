@@ -7,8 +7,13 @@
 //! The host writes a JSON request into the module's memory, calls `esa_analyze`, and reads a
 //! JSON response back. `request` defines both documents; `abi` moves the bytes.
 //!
-//! Reading path: `request` (what is asked and answered) → `abi` (the exported functions).
+//! One more module holds no grammar and answers the history requests of `hotspots`: the editor's
+//! hotspots view loads it (`--features hotspots`).
+//!
+//! Reading path: `request` (what is asked and answered) → `hotspots` (history requests) → `abi` (the
+//! exported functions).
 
 #[cfg(target_arch = "wasm32")]
 mod abi;
+pub mod hotspots;
 pub mod request;
