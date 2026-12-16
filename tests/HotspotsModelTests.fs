@@ -18,7 +18,6 @@ open Energy.Extension.Hotspots.History
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
 open Energy.Extension.Tree.Rows
-open Energy.Extension.WorkspaceAnalysis
 open Energy.Extension.Hotspots.Exchange
 
 let private nesting = { Type = "nesting"; Severity = "high" }
@@ -281,45 +280,6 @@ let tests =
                     assertThat (found.Tooltip.StartsWith "Hotspot: 9 commits since 6.months") (isEqualTo true)
             )
             test ("no hotspots decorate nothing", fun _ -> assertThat (decorationsOf (report [])) (isEqualTo Map.empty))
-            test (
-                "files the scan could not analyze are named in a row after the hotspots, with the reasons in its tooltip",
-                fun _ ->
-                    let skipped =
-                        { report [ hotspot "a.py" 2 3 ] with
-                            Skipped =
-                                [
-                                    {
-                                        FileName = "b.py"
-                                        Reason = "unreadable"
-                                    }
-                                    {
-                                        FileName = "c.py"
-                                        Reason = "bad config"
-                                    }
-                                ]
-                        }
-
-                    let rows = rowsOf "/w" (Ranked skipped)
-                    assertThat (rows |> List.map _.Label) (isEqualTo [ "a.py"; "2 files could not be analyzed" ])
-
-                    assertThat (rows |> List.last |> _.Tooltip) (isEqualTo "b.py: unreadable\nc.py: bad config")
-            )
-            test (
-                "skipped files are named even when there are no hotspots, and a tooltip names at most ten",
-                fun _ ->
-                    let many =
-                        [ 1..12 ]
-                        |> List.map (fun number ->
-                            {
-                                FileName = $"f{number}.py"
-                                Reason = "x"
-                            })
-
-                    let rows = rowsOf "/w" (Ranked { report [] with Skipped = many })
-                    assertThat (rows |> List.length) (isEqualTo 2)
-                    assertThat (rows |> List.last |> _.Label) (isEqualTo "12 files could not be analyzed")
-                    assertThat (rows |> List.last |> _.Tooltip |> _.EndsWith("… and 2 more")) (isEqualTo true)
-            )
             test (
                 "one workspace folder shows its rows directly, and several each hold theirs",
                 fun _ ->

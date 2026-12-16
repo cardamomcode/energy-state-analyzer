@@ -158,5 +158,6 @@ outcome, with helper contracts beside their definitions.
 - [ModuleReportTests.fs](../tests/ModuleReportTests.fs)
 - [ReportTests.fs](../tests/ReportTests.fs)
 - [ScanTests.fs](../tests/ScanTests.fs)
+- [SkippedRowsTests.fs](../tests/SkippedRowsTests.fs)
 - [WorkspaceScanTests.fs](../tests/WorkspaceScanTests.fs)
 - [WorstFilesModelTests.fs](../tests/WorstFilesModelTests.fs)
