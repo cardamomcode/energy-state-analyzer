@@ -1,5 +1,7 @@
 # Energy State Analyzer
 
+![Energy state](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/cardamomcode/energy-state-analyzer/badges/energy-state.json)
+
 **Give your AI coding agent a feedback loop for code quality, so it writes code that is easier to understand, change, and test.**
 
 Coding agents produce working code quickly, but often with deep nesting, long functions, sprawling signatures, magic values, and `if` chains that should be a `match`. Energy State Analyzer turns those patterns into concrete, line-numbered findings with remediation guidance. An agent can read them as JSON, fix the valid ones, and verify the result. It does this inside its own edit-and-verify loop, before a human sees the code.
@@ -90,6 +92,8 @@ The step fails when a changed file scores worse than on its base; set `fail-on-r
 > _3 files changed, 1 worsened, 1 improved, 1 new._
 >
 > **Total score: 1247** across 312 files, +5 with this PR.
+
+A repository can also show a status badge in its README, with the share of files that have no medium or high findings. See [docs/badge.md](docs/badge.md).
 
 ## In the editor
 
@@ -234,6 +238,7 @@ Several detectors have further per-language gaps. See the "Known limitations" se
 - [Detector reference](docs/detectors/README.md)
 - [Configuration](docs/configuration.md)
 - [Command-line usage](docs/cli.md)
+- [Status badge](docs/badge.md)
 - [Agent integration](docs/agent-integration.md)
 - [Energy and Entropy](docs/energy-and-entropy.md)
 - [Upgrading from an earlier version](docs/upgrading.md)

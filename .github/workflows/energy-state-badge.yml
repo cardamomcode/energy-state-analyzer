@@ -1,0 +1,13 @@
+name: Energy state badge
+
+# Publishes the badge in README.md, through the workflow other repositories call.
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  badge:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/badge.yml
