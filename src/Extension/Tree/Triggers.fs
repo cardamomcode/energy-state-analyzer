@@ -47,7 +47,7 @@ let private folderUris () : obj array =
     |> List.toArray
 
 /// A disposable that cancels what a debouncer has pending.
-let private cancels (debouncer: Debouncer) : obj =
+let cancels (debouncer: Debouncer) : obj =
     createObj [ "dispose" ==> (fun () -> cancelPending hostTimers debouncer) ]
 
 /// Call `changed` once changes to the files a scan depends on have paused, unless `refreshOnSave` is off.

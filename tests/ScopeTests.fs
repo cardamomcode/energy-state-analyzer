@@ -105,9 +105,37 @@ let tests =
                     assertThat paths (isEqualTo [ "services/billing/api.py"; "services/billing/src/deep/round.py" ])
 
                     let expected =
-                        Scoped([ "services/billing" ], [ "services/billing: 1 subfolders not scanned" ])
+                        Scoped([ "services/billing" ], [ "services/billing: 1 subfolder not scanned" ])
 
                     assertThat (coverage = expected) isTrue
+            )
+            test (
+                "a package inside another is not counted as unscanned when it is in scope itself",
+                fun _ ->
+                    let _, coverage =
+                        collectedFrom
+                            large
+                            (repository ())
+                            [ "services/billing/api.py"; "services/billing/plugins/tax/rate.py" ]
+
+                    let expected = Scoped([ "services/billing"; "services/billing/plugins/tax" ], [])
+                    assertThat (coverage = expected) isTrue
+            )
+            test (
+                "a folder that cannot be listed is reported",
+                fun _ ->
+                    let missing = joinPath (repository ()) (Path "gone")
+                    let collected = collect large { Directory = missing; Patterns = [] } []
+                    assertThat collected.Unreadable (isEqualTo [ "" ])
+            )
+            test (
+                "a path above the folder or on another drive is outside it, a name starting with dots is not",
+                fun _ ->
+                    let inside =
+                        [ ".."; "../a.py"; "D:/other/a.py"; "..data/a.py"; "src/a.py" ]
+                        |> List.filter isInside
+
+                    assertThat inside (isEqualTo [ "..data/a.py"; "src/a.py" ])
             )
             test (
                 "outside a package an open file brings its folder and one level below",

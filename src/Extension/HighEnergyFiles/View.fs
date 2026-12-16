@@ -110,9 +110,9 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
             Rows = createEmitter ()
         }
 
-    // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
     let mutable tree: obj = null
 
+    // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
     let requestReading =
         coalesce (fun () ->
             withViewProgress window viewId (fun () ->
@@ -161,6 +161,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     |> addSubscription context
 
     let settling = createDebouncer ()
+    addSubscription context (Triggers.cancels settling)
 
     onDidChangeTabs window (fun () ->
         schedule hostTimers tabSettleMilliseconds settling (fun () ->

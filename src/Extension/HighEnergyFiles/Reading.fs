@@ -71,18 +71,24 @@ let readFolder cache grammar (root: string) : Task<FolderState> =
                     }
                     (openPaths ())
 
-            let! files, leftOut = sorted root collected.Files
-            let! scanned = scanListed cache grammar root files
+            // decision: a workspace folder that cannot be listed has nothing to rank, so it says why instead.
+            if List.contains "" collected.Unreadable then
+                return Unavailable "The workspace folder could not be read."
+            else
 
-            return
-                match scanned with
-                | Error reason -> Unavailable reason
-                | Ok scan ->
-                    Scanned
-                        {
-                            Files = scan.Files
-                            Skipped = scan.Skipped
-                            LeftOut = leftOut
-                            Coverage = collected.Coverage
-                        }
+                let! files, leftOut = sorted root collected.Files
+                let! scanned = scanListed cache grammar root files
+
+                return
+                    match scanned with
+                    | Error reason -> Unavailable reason
+                    | Ok scan ->
+                        Scanned
+                            {
+                                Files = scan.Files
+                                Skipped = scan.Skipped
+                                LeftOut = leftOut
+                                Unreadable = collected.Unreadable
+                                Coverage = collected.Coverage
+                            }
     }

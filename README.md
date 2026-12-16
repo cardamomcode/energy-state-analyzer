@@ -115,7 +115,7 @@ The view reads the history when you first open it, when you press its refresh bu
 
 Below Hotspots, the side bar has a **High Energy Files** view, collapsed until you open it. It lists files with findings, highest score first, whether or not anyone has changed them lately, and needs no git repository. The score is the additive one of the reports: 1 for each low, 4 for each medium, and 9 for each high finding. The 50 highest-scoring files are listed, and a row says how many more have findings. The CLI's human report ranks its files by a different score, from 0 to 10, so the two orders can differ.
 
-It analyzes every supported file, so it scans only while it is open: when you first open it, when you press its refresh button, and after files change on disk, a commit or checkout, or a change of settings. What changes while it is closed is scanned when you open it again. It shares its analyses with Hotspots, so a file is analyzed once for both.
+Scanning takes time, so it scans only while it is open: when you first open it, when you press its refresh button, and after files change on disk, a commit or checkout, or a change of settings. What changes while it is closed is scanned when you open it again. It shares its analyses with Hotspots, so a file is analyzed once for both.
 
 F# files only receive a language ID if an F# extension such as [Ionide](https://ionide.io/) is installed. Otherwise VS Code treats `.fs` files as plain text. Erlang (`.erl`, `.hrl`) and Rust (`.rs`) files are registered by this extension.
 

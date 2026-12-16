@@ -111,21 +111,8 @@ type Listing =
         Directories: Path list
     }
 
-/// List one directory as a scan of `rootDir` sees it: without what it prunes or `patterns` exclude. A
-/// directory that cannot be read lists nothing.
-let listDirectory (rootDir: Path) (patterns: string list) (directory: Path) : Listing =
-    let ignore =
-        {
-            RootDir = rootDir
-            Patterns = patterns
-        }
-
-    let entries =
-        try
-            readDirectory readdirSync directory
-        with _ ->
-            [||]
-
+/// What a directory's entries list, without what a scan prunes or ignores.
+let private listingOf (directory: Path) (ignore: IgnoreContext) (entries: obj array) : Listing =
     let kept =
         entries
         |> Array.choose (fun entry ->
@@ -151,6 +138,19 @@ let listDirectory (rootDir: Path) (patterns: string list) (directory: Path) : Li
                         path
             ]
     }
+
+/// List one directory as a scan of `rootDir` sees it: without what it prunes or `patterns` exclude.
+let listDirectory (rootDir: Path) (patterns: string list) (directory: Path) : Result<Listing, string> =
+    let rules =
+        {
+            RootDir = rootDir
+            Patterns = patterns
+        }
+
+    try
+        readDirectory readdirSync directory |> listingOf directory rules |> Ok
+    with error ->
+        Error error.Message
 
 /// Expand a single-level `**/*.suffix` wildcard into an explicit list of matching files.
 ///
