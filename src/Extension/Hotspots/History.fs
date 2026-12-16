@@ -63,8 +63,9 @@ let private runGit
     : Task<obj> =
     nativeOnly
 
+/// Whether the editor runs on Windows.
 [<Emit("process.platform === 'win32'")>]
-let private isWindows () : bool = nativeOnly
+let isWindows () : bool = nativeOnly
 
 /// The `git` to run, given the one the editor's git extension resolved.
 ///

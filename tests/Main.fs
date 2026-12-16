@@ -34,6 +34,7 @@ let private extensionSuites =
         ModuleReportTests.tests
         HotspotsModelTests.tests
         HighEnergyFilesModelTests.tests
+        ScopeTests.tests
         SkippedRowsTests.tests
         DebounceTests.tests
     ]

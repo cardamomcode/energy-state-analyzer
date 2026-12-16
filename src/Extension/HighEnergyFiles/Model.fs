@@ -9,18 +9,31 @@ module Energy.Extension.HighEnergyFiles.Model
 
 open Energy.Core.Report
 open Energy.Core.Violation
+open Energy.Extension.HighEnergyFiles.Scope
 open Energy.Extension.Tree.Rows
 open Energy.Extension.WorkspaceAnalysis
 
 /// How many files a folder lists, as the command line's report does.
 let listedFiles = 50
 
+/// What a scan of a folder gave.
+type Ranking =
+    {
+        Files: FileResult list
+        Skipped: SkippedFile list
+        /// The generated and very large files that were not analyzed, each with why.
+        LeftOut: string list
+        /// The folders in scope that could not be read.
+        Unreadable: string list
+        Coverage: Coverage
+    }
+
 /// What the view knows of one workspace folder.
 type FolderState =
     | Loading
     /// The folder cannot be read, and why, in words for the reader.
     | Unavailable of string
-    | Scanned of files: FileResult list * skipped: SkippedFile list
+    | Scanned of Ranking
 
 /// A workspace folder with what the view knows of it.
 type FolderFiles = { Folder: Folder; State: FolderState }
@@ -71,21 +84,70 @@ let private rowOf (root: string) (summary: FileSummary, file: FileResult) : Row 
                 $"Score %d{summary.Score}: %d{counts.High} high, %d{counts.Medium} medium, %d{counts.Low} low.\nTop finding: %s{topFinding file}."
         }
 
-/// The rows for a folder in a state: its highest-scoring files, or a message, then the files that were left out.
+/// How many left-out files or unread folders a tooltip names.
+let private namedInTooltip = 10
+
+/// The notes of what a scope did not reach.
+let private notesOf (coverage: Coverage) : string list =
+    match coverage with
+    | Whole -> []
+    | Scoped(_, notes) -> notes
+
+/// A row that counts what was left out and names it in its tooltip, or none when nothing was.
+let private countRow (label: int -> string) (names: string list) : Row list =
+    match names with
+    | [] -> []
+    | _ ->
+        [
+            {
+                Label = label (List.length names)
+                Description = ""
+                Tooltip = names |> List.truncate namedInTooltip |> String.concat "\n"
+                Target = Message
+            }
+        ]
+
+/// The rows that say what a ranking does not cover.
+let private coverageRows (ranking: Ranking) : Row list =
+    let leftOut count =
+        let files = plural count "file"
+        $"%d{count} generated or very large %s{files} left out"
+
+    let unread count =
+        let folders = plural count "folder"
+        $"%d{count} %s{folders} could not be read"
+
+    (notesOf ranking.Coverage |> List.map message)
+    @ countRow leftOut ranking.LeftOut
+    @ countRow unread ranking.Unreadable
+
+/// What stands in place of the files when none has a finding.
+///
+/// decision: a ranking says that no supported file has findings only when it analyzed every one.
+let private noneFlagged (ranking: Ranking) : Row list =
+    let complete =
+        List.isEmpty ranking.Skipped
+        && List.isEmpty ranking.LeftOut
+        && List.isEmpty ranking.Unreadable
+
+    match ranking.Coverage with
+    | Scoped([], _) -> [ message "Open a file to rank the files of its package." ]
+    | Whole when complete -> [ message "No findings in any supported file." ]
+    | _ when List.isEmpty ranking.Files && not complete -> []
+    | _ -> [ message "No findings in the files that were analyzed." ]
+
+/// The rows for a folder in a state: its highest-scoring files, or a message, then what was left out.
 let private rowsOf (root: string) (state: FolderState) : Row list =
     match state with
     | Loading -> [ message "Scanning the files…" ]
     | Unavailable reason -> [ message reason ]
-    | Scanned(files, skipped) ->
-        let flagged = ranked files
+    | Scanned ranking ->
+        let flagged = ranked ranking.Files
         let unlisted = List.length flagged - listedFiles
 
         let rows =
             match flagged with
-            // A scan that left files out cannot say that there are no findings.
-            | [] when not (List.isEmpty skipped) && List.isEmpty files -> []
-            | [] when not (List.isEmpty skipped) -> [ message "No findings in the files that could be analyzed." ]
-            | [] -> [ message "No findings in any supported file." ]
+            | [] -> noneFlagged ranking
             | _ -> flagged |> List.truncate listedFiles |> List.map (rowOf root)
 
         let more =
@@ -95,15 +157,16 @@ let private rowsOf (root: string) (state: FolderState) : Row list =
             else
                 []
 
-        rows @ more @ skippedRows skipped
+        rows @ more @ coverageRows ranking @ skippedRows ranking.Skipped
 
 /// What a folder's row says of it.
 let private summaryOf (state: FolderState) : string =
     match state with
     | Loading -> "scanning…"
     | Unavailable _ -> "unavailable"
-    | Scanned(files, _) ->
-        let count = List.length (ranked files)
+    | Scanned { Coverage = Scoped([], _) } -> "nothing in scope"
+    | Scanned ranking ->
+        let count = List.length (ranked ranking.Files)
         let flagged = plural count "file"
         $"%d{count} %s{flagged} with findings"
 
@@ -116,3 +179,13 @@ let sectionsOf (folders: FolderFiles list) : Section list =
             Summary = summaryOf folder.State
             Rows = rowsOf folder.Folder.Root folder.State
         })
+
+/// What the header of the view says it covers: the scopes of the open files, or nothing when every folder
+/// was taken whole.
+let scopeOf (states: FolderState list) : string =
+    states
+    |> List.collect (fun state ->
+        match state with
+        | Scanned { Coverage = Scoped(scopes, _) } -> scopes
+        | _ -> [])
+    |> String.concat ", "

@@ -255,6 +255,12 @@
           "default": true,
           "description": "Mark hotspot files in the Explorer with a badge, and the folders above them with its color."
         },
+        "energyStateAnalyzer.highEnergyFiles.maxFilesPerScope": {
+          "type": "integer",
+          "default": 500,
+          "minimum": 1,
+          "description": "In a workspace folder with more than 1000 supported files, the High Energy Files view ranks the packages of your open files. This is the most files it analyzes of each."
+        },
         "energyStateAnalyzer.hotspots.refreshOnSave": {
           "type": "boolean",
           "default": true,

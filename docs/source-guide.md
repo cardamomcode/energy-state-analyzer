@@ -50,7 +50,7 @@ syntax. Rust files carry them in `//!` and `///` comments, F# files in `//` and 
 | [Scan](../src/Core/Scan.fs) | Supported files, ignore patterns, limited wildcards, and deterministic path ordering, for the extension's SARIF export. |
 | [NodeInterop](../src/Core/NodeInterop.fs) | Selected throwing Node operations converted to typed results; no rollback guarantee. |
 | [Hotspots view](../src/Extension/Hotspots/View.fs) | The Hotspots view and Explorer badges: [Reading](../src/Extension/Hotspots/Reading.fs) scans the files with enough churn ([WorkspaceScan](../src/Extension/WorkspaceScan.fs), tolerant and cached), runs `git` ([History](../src/Extension/Hotspots/History.fs)) and has the grammar-less module in [esa-wasm](../crates/esa-wasm/src/hotspots.rs) rank; [Requests](../src/Extension/Hotspots/Requests.fs), [Exchange](../src/Extension/Hotspots/Exchange.fs) and [Model](../src/Extension/Hotspots/Model.fs) are pure. |
-| [High Energy Files view](../src/Extension/HighEnergyFiles/View.fs) | Every supported file of each folder, by additive score ([Model](../src/Extension/HighEnergyFiles/Model.fs)); scans only while in sight. Both side-bar views share their [rows](../src/Extension/Tree/Rows.fs), [tree items](../src/Extension/Tree/Items.fs), [refresh triggers](../src/Extension/Tree/Triggers.fs), and cache of scans. |
+| [High Energy Files view](../src/Extension/HighEnergyFiles/View.fs) | Files by additive score, a large folder scoped by the open files ([Model](../src/Extension/HighEnergyFiles/Model.fs)); scans only while in sight. Both side-bar views share their [rows](../src/Extension/Tree/Rows.fs), [tree items](../src/Extension/Tree/Items.fs), [refresh triggers](../src/Extension/Tree/Triggers.fs), and cache of scans. |
 | [SARIF export](../src/Extension/SarifExport.fs) | Disk-based workspace scan followed by report writing; writes are not atomic. |
 | [Parity harness](../parity/README.md) | Recorded output for every fixture and for a set of command lines; the acceptance test for any change to the analyzer. |
 
@@ -131,7 +131,11 @@ outcome, with helper contracts beside their definitions.
 
 ### src/Extension/HighEnergyFiles
 
+- [Scope.fs](../src/Extension/HighEnergyFiles/Scope.fs)
 - [Model.fs](../src/Extension/HighEnergyFiles/Model.fs)
+- [Generated.fs](../src/Extension/HighEnergyFiles/Generated.fs)
+- [Editor.fs](../src/Extension/HighEnergyFiles/Editor.fs)
+- [Reading.fs](../src/Extension/HighEnergyFiles/Reading.fs)
 - [View.fs](../src/Extension/HighEnergyFiles/View.fs)
 
 ### src/Extension/Vscode
@@ -162,3 +166,4 @@ outcome, with helper contracts beside their definitions.
 - [SkippedRowsTests.fs](../tests/SkippedRowsTests.fs)
 - [WorkspaceScanTests.fs](../tests/WorkspaceScanTests.fs)
 - [HighEnergyFilesModelTests.fs](../tests/HighEnergyFilesModelTests.fs)
+- [ScopeTests.fs](../tests/ScopeTests.fs)

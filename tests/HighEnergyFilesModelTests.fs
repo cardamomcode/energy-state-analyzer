@@ -16,6 +16,7 @@ open Energy.Extension.Tree.Changes
 open Energy.Extension.Tree.Rows
 open Energy.Extension.WorkspaceAnalysis
 open Energy.Extension.HighEnergyFiles.Model
+open Energy.Extension.HighEnergyFiles.Scope
 
 /// One finding of a type and severity; the rest of it plays no part in the ranking.
 let private finding (kind: ViolationType) (severity: Severity) : EnergyViolation =
@@ -34,13 +35,23 @@ let private file path findings : FileResult =
         Violations = findings
     }
 
+/// A ranking of a folder that was taken whole.
+let private ranking files skipped : Ranking =
+    {
+        Files = files
+        Skipped = skipped
+        LeftOut = []
+        Unreadable = []
+        Coverage = Whole
+    }
+
 /// The rows of one folder that holds these files.
 let private rowsFor files =
     sectionsOf
         [
             {
                 Folder = { Name = "app"; Root = "/app" }
-                State = Scanned(files, [])
+                State = Scanned(ranking files [])
             }
         ]
     |> topOf "no folder"
@@ -111,7 +122,7 @@ let tests =
                             [
                                 {
                                     Folder = { Name = "app"; Root = "/app" }
-                                    State = Scanned(files, skipped)
+                                    State = Scanned(ranking files skipped)
                                 }
                             ]
                         |> topOf "no folder"
@@ -123,9 +134,71 @@ let tests =
                         (labels [ file "a.py" [] ])
                         (isEqualTo
                             [
-                                "No findings in the files that could be analyzed."
+                                "No findings in the files that were analyzed."
                                 "1 file could not be analyzed"
                             ])
+            )
+            test (
+                "a ranking that left anything out says what, and not that no supported file has findings",
+                fun _ ->
+                    let labels ranked =
+                        sectionsOf
+                            [
+                                {
+                                    Folder = { Name = "app"; Root = "/app" }
+                                    State = Scanned ranked
+                                }
+                            ]
+                        |> topOf "no folder"
+                        |> List.map _.Label
+
+                    let analyzed = ranking [ file "a.py" [] ] []
+                    let none = "No findings in the files that were analyzed."
+
+                    assertThat
+                        (labels
+                            { analyzed with
+                                Coverage = Scoped([ "svc" ], [ "svc: stopped at 1 files" ])
+                            })
+                        (isEqualTo [ none; "svc: stopped at 1 files" ])
+
+                    assertThat
+                        (labels
+                            { analyzed with
+                                LeftOut = [ "b.py: generated" ]
+                            })
+                        (isEqualTo [ none; "1 generated or very large file left out" ])
+
+                    assertThat
+                        (labels
+                            { analyzed with
+                                Unreadable = [ "secret" ]
+                            })
+                        (isEqualTo [ none; "1 folder could not be read" ])
+            )
+            test (
+                "the header names the scopes, and a folder with none says to open a file",
+                fun _ ->
+                    let scoped scopes =
+                        Scanned
+                            { ranking [] [] with
+                                Coverage = Scoped(scopes, [])
+                            }
+
+                    assertThat (scopeOf [ scoped [ "a"; "b" ]; Loading; scoped [ "c" ] ]) (isEqualTo "a, b, c")
+
+                    let labels =
+                        sectionsOf
+                            [
+                                {
+                                    Folder = { Name = "app"; Root = "/app" }
+                                    State = scoped []
+                                }
+                            ]
+                        |> topOf "no folder"
+                        |> List.map _.Label
+
+                    assertThat labels (isEqualTo [ "Open a file to rank the files of its package." ])
             )
             test (
                 "writing a supported or configuring file starts a reading, unless every scan skips its directory",
