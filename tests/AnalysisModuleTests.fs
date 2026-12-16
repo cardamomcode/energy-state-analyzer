@@ -20,6 +20,7 @@ open Energy.Extension.ConfigurationValues
 open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Grammar
 open Energy.Extension.Hotspots.Requests
+open Energy.Extension.Hotspots.Exchange
 open Energy.Extension.LoadedLanguage
 
 /// A context that loads modules from the repository's `modules/` directory.
@@ -137,6 +138,23 @@ let tests =
                                         Findings = [ { Type = "nesting"; Severity = "high" } ]
                                     }
                                 ]
+
+                            let asked =
+                                candidatesRequest
+                                    {
+                                        Since = "3.months"
+                                        Log = log
+                                        Prefix = ""
+                                        IgnoredRevisions = ""
+                                        MinCommits = 2
+                                        MaxFilesPerCommit = 50
+                                        Files = []
+                                    }
+
+                            let candidates = requestHistory history asked |> Result.bind candidatesFromResponse
+
+                            let onlyChanged = candidates = Ok(Set.singleton "a.py")
+                            assertThat onlyChanged isTrue
 
                             let ranked =
                                 requestHistory

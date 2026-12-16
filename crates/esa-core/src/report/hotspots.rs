@@ -97,6 +97,17 @@ pub fn hotspots(
     hotspots_of(&files, churn, min_commits)
 }
 
+/// Whether a file changed in enough commits to be a hotspot. A host need not analyze any other.
+pub fn changed_enough(
+    churn: &BTreeMap<String, FileChurn>,
+    file_path: &str,
+    min_commits: usize,
+) -> bool {
+    churn
+        .get(file_path)
+        .is_some_and(|changes| changes.commits >= min_commits)
+}
+
 /// The hotspots among scored files, heaviest first.
 ///
 /// invariant: a file with a score of 0 is never a hotspot, and neither is a file that changed
@@ -112,12 +123,14 @@ pub fn hotspots_of(
         .filter_map(|file| {
             let changes = churn.get(&file.file_path)?;
             let top_finding = file.top_finding.clone()?;
-            (file.score > 0 && changes.commits >= min_commits).then(|| Hotspot {
-                file_path: file.file_path.clone(),
-                commits: changes.commits,
-                lines_changed: changes.lines_changed,
-                score: file.score,
-                top_finding,
+            (file.score > 0 && changed_enough(churn, &file.file_path, min_commits)).then(|| {
+                Hotspot {
+                    file_path: file.file_path.clone(),
+                    commits: changes.commits,
+                    lines_changed: changes.lines_changed,
+                    score: file.score,
+                    top_finding,
+                }
             })
         })
         .collect();

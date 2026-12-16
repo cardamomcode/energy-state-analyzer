@@ -1,8 +1,8 @@
 // # Reading
 //
 // Reads the hotspots of a workspace folder: asks the hotspots module which `git` commands to run, runs them
-// (Hotspots/History.fs), scans the folder on disk (WorkspaceScan.fs, tolerant of files it cannot analyze), and has the module rank
-// the two. Each step that fails ends the reading with its reason, in words for the reader.
+// (Hotspots/History.fs), analyzes the files that changed often enough to be hotspots (WorkspaceScan.fs, which
+// is tolerant of files it cannot analyze), and has the module rank them. Each step that fails ends the reading with its reason, in words for the reader.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -17,7 +17,7 @@ open Energy.Core.Paths
 open Energy.Extension.Grammar
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
-open Energy.Extension.LoadedLanguage
+open Energy.Extension.Hotspots.Exchange
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
 open Energy.Extension.WorkspaceScan
@@ -34,76 +34,76 @@ let private thenAsync (next: 'a -> Task<Result<'b, string>>) (result: Task<Resul
 let private failureText = analysisErrorMessage
 
 /// Load the hotspots module.
-let private loadHotspotsModule grammar : Task<Result<LoadedLanguage, string>> =
+let private loadHotspotsModule grammar =
     task {
         let! loaded = getOrLoadHotspots grammar
         return loaded |> Result.mapError failureText
     }
-
-/// Ask the hotspots module which `git` commands to run.
-let private gitArgumentsOf (loaded: LoadedLanguage) (since: string) : Result<GitArguments, string> =
-    requestHistory loaded (argumentsRequest since)
-    |> Result.bind argumentsFromResponse
 
 /// The time in whole seconds since the Unix epoch, which the module cannot read for itself.
 [<Emit("Math.floor(Date.now() / 1000)")>]
 let private nowSeconds () : float = nativeOnly
 
 /// Read the history of the workspace folder, refusing a window that `git` could not read.
-let private readHistory (loaded: LoadedLanguage) (settings: HotspotSettings) (root: string) (arguments: GitArguments) =
+let private readHistory loaded (settings: HotspotSettings) (root: string) (arguments: GitArguments) =
     let checkWindow output =
-        windowRequest
+        askWindow
+            loaded
             {
                 Since = settings.Since
                 Output = output
                 Now = nowSeconds ()
             }
-        |> requestHistory loaded
-        |> Result.bind windowFromResponse
 
     task {
         let! git = resolvedGitPath ()
         return! History.read git root arguments checkWindow
     }
 
-/// Scan the workspace folder with the settings of each file's project.
-let private scanFolder cache grammar (root: string) : Task<Result<Scan, string>> =
+/// Scan the wanted files of the workspace folder with the settings of each file's project.
+let private scanFolder cache grammar (root: string) wanted : Task<Result<Scan, string>> =
     task {
         let settingsFor (Path file) =
             uriFromFilePath file |> Energy.Extension.Configuration.readAnalysisSettingsFor
 
-        let! scanned = scanWorkspace cache (Path root) grammar settingsFor
+        let! scanned = scanWorkspace cache (Path root) grammar settingsFor wanted
         return scanned |> Result.mapError failureText
     }
 
+/// What the module is told of a history; the scanned files are added once they are known.
+let private historyInput (settings: HotspotSettings) (history: History.History) : RankInput =
+    {
+        Since = settings.Since
+        Log = history.Log
+        Prefix = history.Prefix
+        IgnoredRevisions = history.IgnoredRevisions
+        MinCommits = settings.MinCommits
+        MaxFilesPerCommit = settings.MaxFilesPerCommit
+        Files = []
+    }
+
 /// Have the module rank the scanned files by the history.
-let private rank
-    (loaded: LoadedLanguage)
-    (settings: HotspotSettings)
-    (history: History.History)
-    (scan: Scan)
-    : Result<HotspotReport, string> =
-    rankRequest
-        {
-            Since = settings.Since
-            Log = history.Log
-            Prefix = history.Prefix
-            IgnoredRevisions = history.IgnoredRevisions
-            MinCommits = settings.MinCommits
-            MaxFilesPerCommit = settings.MaxFilesPerCommit
+let private rank loaded (input: RankInput) (scan: Scan) : Result<HotspotReport, string> =
+    askRanking
+        loaded
+        { input with
             Files = scan.Files |> List.map scannedFileOf
         }
-    |> requestHistory loaded
-    |> Result.bind rankFromResponse
     |> Result.map (fun report -> { report with Skipped = scan.Skipped })
+
+/// Analyze the files that changed often enough to be hotspots, and rank them.
+let private rankCandidates cache grammar (root: string) loaded (input: RankInput) =
+    askCandidates loaded input
+    |> Task.FromResult
+    |> thenAsync (fun candidates ->
+        scanFolder cache grammar root candidates.Contains
+        |> thenAsync (fun scan -> rank loaded input scan |> Task.FromResult))
 
 /// The hotspots of a workspace folder. The cache holds the analyses of the scans before it.
 let readHotspots cache grammar (root: string) (settings: HotspotSettings) : Task<Result<HotspotReport, string>> =
     loadHotspotsModule grammar
     |> thenAsync (fun loaded ->
-        gitArgumentsOf loaded settings.Since
+        askArguments loaded settings.Since
         |> Task.FromResult
         |> thenAsync (readHistory loaded settings root)
-        |> thenAsync (fun history ->
-            scanFolder cache grammar root
-            |> thenAsync (fun scan -> rank loaded settings history scan |> Task.FromResult)))
+        |> thenAsync (fun history -> historyInput settings history |> rankCandidates cache grammar root loaded))

@@ -13,7 +13,9 @@ use esa_core::report::history::{
     Counting, FileChurn, ignored_revisions, log_arguments, names_window, read_history,
     window_arguments,
 };
-use esa_core::report::hotspots::{Window, hotspots, hotspots_report, render_hotspots_markdown};
+use esa_core::report::hotspots::{
+    Window, changed_enough, hotspots, hotspots_report, render_hotspots_markdown,
+};
 use esa_core::report::render_json;
 
 use crate::args::{DiffFormat, HotspotsRequest};
@@ -145,6 +147,8 @@ fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure>
 /// codebase is what it is for.
 /// invariant: the history is read before any file, so a directory without usable history fails
 /// at once.
+/// decision: only files with enough churn to be a hotspot are analyzed, so a large repository costs
+/// what changed in it. A file left out this way cannot fail the run.
 pub fn report(
     request: &HotspotsRequest,
     inputs: &[String],
@@ -159,7 +163,9 @@ pub fn report(
     } else {
         inputs
     };
-    let results = scan_files(inputs, root, projects)?;
+    let results = scan_files(inputs, root, projects, &|path| {
+        changed_enough(&churn, path, request.min_commits)
+    })?;
     let found = hotspots(&results, &churn, request.min_commits);
     Ok(match request.format {
         DiffFormat::Markdown => render_hotspots_markdown(&found, &window, request.limit),

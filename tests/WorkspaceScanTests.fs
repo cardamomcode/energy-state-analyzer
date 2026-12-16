@@ -64,6 +64,9 @@ let private settingsExceptBroken (Path file) =
     else
         Ok defaultSettings
 
+/// Ask for every file.
+let private everyFile (_: string) = true
+
 /// The findings of each scanned file, by its path from the folder.
 let private findingsOf scanned =
     match scanned with
@@ -81,7 +84,12 @@ let tests =
                     toAsync (
                         task {
                             let! scanned =
-                                scanWorkspace (createCache ()) (workspaceFolder ()) (context ()) settingsExceptBroken
+                                scanWorkspace
+                                    (createCache ())
+                                    (workspaceFolder ())
+                                    (context ())
+                                    settingsExceptBroken
+                                    everyFile
 
                             assertThat (findingsOf scanned) (isEqualTo [ "a.py", 0 ])
 
@@ -104,19 +112,40 @@ let tests =
                             let cache = createCache ()
                             let grammar = context ()
 
-                            let! first = scanWorkspace cache root grammar settingsExceptBroken
+                            let! first = scanWorkspace cache root grammar settingsExceptBroken everyFile
                             assertThat (findingsOf first) (isEqualTo [ "a.py", 0 ])
 
                             writeTextFile
                                 (joinPath root (Path "a.py"))
                                 "def f(a):\n    if a == 42:\n        return 42\n    return 0\n"
 
-                            let! second = scanWorkspace cache root grammar settingsExceptBroken
+                            let! second = scanWorkspace cache root grammar settingsExceptBroken everyFile
                             assertThat (findingsOf second |> List.map fst) (isEqualTo [ "a.py" ])
                             assertThat (findingsOf second |> List.map snd |> List.head > 0) (isEqualTo true)
 
-                            let! third = scanWorkspace cache root grammar settingsExceptBroken
+                            let! third = scanWorkspace cache root grammar settingsExceptBroken everyFile
                             assertThat (findingsOf third) (isEqualTo (findingsOf second))
+                        }
+                    )
+            )
+            testAsync (
+                "a file that is not asked for is neither analyzed nor reported as left out",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! scanned =
+                                scanWorkspace
+                                    (createCache ())
+                                    (workspaceFolder ())
+                                    (context ())
+                                    settingsExceptBroken
+                                    ((=) "a.py")
+
+                            match scanned with
+                            | Error error -> failwith (analysisErrorMessage error)
+                            | Ok scan ->
+                                assertThat (scan.Files |> List.map _.FilePath) (isEqualTo [ "a.py" ])
+                                assertThat (List.isEmpty scan.Skipped) isTrue
                         }
                     )
             )
@@ -130,9 +159,9 @@ let tests =
                             let cache = createCache ()
                             let grammar = context ()
 
-                            let! first = scanWorkspace cache one grammar settingsExceptBroken
-                            let! _ = scanWorkspace cache other grammar settingsExceptBroken
-                            let! again = scanWorkspace cache one grammar settingsExceptBroken
+                            let! first = scanWorkspace cache one grammar settingsExceptBroken everyFile
+                            let! _ = scanWorkspace cache other grammar settingsExceptBroken everyFile
+                            let! again = scanWorkspace cache one grammar settingsExceptBroken everyFile
 
                             // A cached analysis is the same object, and a new one is not.
                             match first, again with

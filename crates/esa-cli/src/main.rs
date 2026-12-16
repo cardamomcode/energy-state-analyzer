@@ -207,7 +207,7 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     };
     let outcome = match &request.mode {
         Mode::Scan { fail_on, report } => {
-            let results = scan_files(&request.paths, &root, &mut projects)?;
+            let results = scan_files(&request.paths, &root, &mut projects, &|_| true)?;
             Outcome {
                 report: render(*report, &results),
                 blocking: SeverityCounts::total(&results).has_at_or_above(*fail_on),
@@ -241,8 +241,9 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     Ok(Some(outcome))
 }
 
-/// Every supported file the inputs name, analyzed, in report order and under its path relative
-/// to the scan's directory.
+/// Every supported file the inputs name that `wanted` accepts, analyzed, in report order and under
+/// its path relative to the scan's directory. `wanted` is asked about that path, written with `/`,
+/// before the file or its project is read.
 ///
 /// invariant: a file is analyzed with the options of its project and under its path from that
 /// project's root, and left out when that project's `.esaignore` excludes it. The report still
@@ -251,15 +252,20 @@ fn scan_files(
     inputs: &[String],
     root: &ScanRoot,
     projects: &mut Projects,
+    wanted: &dyn Fn(&str) -> bool,
 ) -> Result<Vec<FileResult>, Failure> {
     let files = scan::supported_files(inputs, root).map_err(Failure::Analysis)?;
     let mut results = Vec::new();
     for file in &files {
+        let file_path = paths::relative(root.directory, file);
+        let slashed = paths::slash_separated(&file_path);
+        if !wanted(&slashed) {
+            continue;
+        }
         let project = projects.of(file).map_err(Failure::Usage)?;
         if project.ignores(file) {
             continue;
         }
-        let file_path = paths::relative(root.directory, file);
         let names = FileNames {
             given: &file_path,
             reported: &project.name_of(file),
@@ -267,7 +273,7 @@ fn scan_files(
         let violations =
             source::read_and_analyze(names, file, &project.options).map_err(Failure::Analysis)?;
         results.push(FileResult {
-            file_path: paths::slash_separated(&file_path),
+            file_path: slashed,
             violations,
         });
     }

@@ -19,7 +19,10 @@
 //! ```
 //!
 //! and is answered `{ "namesWindow": true }`, or with an error when `git` read `since` as the
-//! present. `rank` carries the output of the `git log` command and the scanned files:
+//! present. `candidates` carries the output of the `git log` command, with the `prefix`,
+//! `ignoredRevisions` and limits of `rank` below, and is answered `{ "files": ["a.py", …] }`: the
+//! files with enough churn to be a hotspot, so that the host analyzes no others. `rank` carries the
+//! same output and the scanned files:
 //!
 //! ```json
 //! { "action": "rank", "since": "6.months", "log": "…", "prefix": "sub/",
@@ -37,9 +40,12 @@ use std::collections::BTreeSet;
 use esa_core::report::SeverityCounts;
 use esa_core::report::file_limit::FileLimit;
 use esa_core::report::history::{
-    Counting, ignored_revisions, log_arguments, names_window, read_history, window_arguments,
+    Counting, History, ignored_revisions, log_arguments, names_window, read_history,
+    window_arguments,
 };
-use esa_core::report::hotspots::{ScoredFile, TopFinding, Window, hotspots_of, hotspots_report};
+use esa_core::report::hotspots::{
+    ScoredFile, TopFinding, Window, changed_enough, hotspots_of, hotspots_report,
+};
 use esa_core::violation::{Rule, Severity};
 use serde_json::{Value, json};
 
@@ -109,8 +115,8 @@ fn scored_file(file: &Value) -> Result<ScoredFile, String> {
     })
 }
 
-fn rank(request: &Value) -> Result<Value, String> {
-    let since = text_of(request, "since")?;
+/// The history a request carries, counted as it asks, and its fewest commits for a hotspot.
+fn counted_history(request: &Value) -> Result<(History, usize), String> {
     let ignored: BTreeSet<String> = ignored_revisions(optional_text(request, "ignoredRevisions")?);
     let min_commits = count_of(request, "minCommits", DEFAULT_MIN_COMMITS)?;
     let history = read_history(
@@ -125,6 +131,23 @@ fn rank(request: &Value) -> Result<Value, String> {
             ignored: &ignored,
         },
     );
+    Ok((history, min_commits))
+}
+
+/// The files with enough churn to be a hotspot, which are the only ones worth analyzing.
+fn candidates(request: &Value) -> Result<Value, String> {
+    let (history, min_commits) = counted_history(request)?;
+    let files: Vec<&String> = history
+        .files
+        .keys()
+        .filter(|path| changed_enough(&history.files, path, min_commits))
+        .collect();
+    Ok(json!({ "files": files }))
+}
+
+fn rank(request: &Value) -> Result<Value, String> {
+    let since = text_of(request, "since")?;
+    let (history, min_commits) = counted_history(request)?;
     let files = request
         .get("files")
         .and_then(Value::as_array)
@@ -170,9 +193,10 @@ fn answer(request_text: &str) -> Result<Value, String> {
             }))
         }
         "checkWindow" => check_window(&request),
+        "candidates" => candidates(&request),
         "rank" => rank(&request),
         other => Err(format!(
-            "Unknown action \"{other}\" (expected logArguments, checkWindow or rank)"
+            "Unknown action \"{other}\" (expected logArguments, checkWindow, candidates or rank)"
         )),
     }
 }
@@ -255,6 +279,17 @@ mod tests {
         assert_eq!(report["hotspots"][0]["hotspot"], 10);
         assert_eq!(report["hotspots"][0]["topFinding"]["type"], "nesting");
         assert_eq!(report["hotspots"][0]["topFinding"]["severity"], "medium");
+    }
+
+    #[test]
+    fn the_candidates_are_the_files_with_enough_churn() {
+        let request = |min_commits: usize| {
+            json!({
+                "action": "candidates", "log": log(), "prefix": "sub/", "minCommits": min_commits,
+            })
+        };
+        assert_eq!(ask(&request(2))["files"], json!(["a.py"]));
+        assert_eq!(ask(&request(1))["files"], json!(["a.py", "b.py"]));
     }
 
     #[test]
