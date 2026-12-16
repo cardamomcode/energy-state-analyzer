@@ -124,6 +124,7 @@ outcome, with helper contracts beside their definitions.
 
 ### src/Extension/Tree
 
+- [Changes.fs](../src/Extension/Tree/Changes.fs)
 - [Items.fs](../src/Extension/Tree/Items.fs)
 - [Rows.fs](../src/Extension/Tree/Rows.fs)
 - [Triggers.fs](../src/Extension/Tree/Triggers.fs)

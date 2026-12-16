@@ -44,7 +44,7 @@ let private statIsDirectory (stat: obj) : bool = nativeOnly
 let private statIsFile (stat: obj) : bool = nativeOnly
 
 /// Generated-output, dependency, cache, and environment names pruned during recursive directory walks.
-let private ignoredDirectoryNames =
+let ignoredDirectoryNames =
     Set.ofList
         [
             "node_modules"

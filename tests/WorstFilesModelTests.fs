@@ -12,7 +12,9 @@ open type Scriptorium.Quill.Test
 
 open Energy.Core.Report
 open Energy.Core.Violation
+open Energy.Extension.Tree.Changes
 open Energy.Extension.Tree.Rows
+open Energy.Extension.WorkspaceAnalysis
 open Energy.Extension.WorstFiles.Model
 
 /// One finding of a type and severity; the rest of it plays no part in the ranking.
@@ -92,6 +94,63 @@ let tests =
                     assertThat
                         (rowsFor [ file "a.py" [] ] |> List.map _.Label)
                         (isEqualTo [ "No findings in any supported file." ])
+            )
+            test (
+                "a folder with files that could not be analyzed does not claim there are no findings",
+                fun _ ->
+                    let skipped =
+                        [
+                            {
+                                FileName = "b.py"
+                                Reason = "unreadable"
+                            }
+                        ]
+
+                    let labels files =
+                        sectionsOf
+                            [
+                                {
+                                    Folder = { Name = "app"; Root = "/app" }
+                                    State = Scanned(files, skipped)
+                                }
+                            ]
+                        |> topOf "no folder"
+                        |> List.map _.Label
+
+                    assertThat (labels []) (isEqualTo [ "1 file could not be analyzed" ])
+
+                    assertThat
+                        (labels [ file "a.py" [] ])
+                        (isEqualTo
+                            [
+                                "No findings in the files that could be analyzed."
+                                "1 file could not be analyzed"
+                            ])
+            )
+            test (
+                "writing a supported or configuring file starts a reading, unless every scan skips its directory",
+                fun _ ->
+                    let written =
+                        [
+                            "a.py"
+                            "src/.esaconfig.json"
+                            ".esaignore"
+                            "notes.txt"
+                            "obj/x.fs"
+                            "a/dist/b.ts"
+                        ]
+                        |> List.filter changedByWriting
+
+                    assertThat written (isEqualTo [ "a.py"; "src/.esaconfig.json"; ".esaignore" ])
+            )
+            test (
+                "deleting a file or a folder starts a reading, unless every scan skips it",
+                fun _ ->
+                    let deleted =
+                        [ "src"; "src/a.py"; "node_modules"; "bin/a.dll" ]
+                        |> List.filter changedByDeleting
+
+                    assertThat deleted (isEqualTo [ "src"; "src/a.py" ])
             )
         ]
     )

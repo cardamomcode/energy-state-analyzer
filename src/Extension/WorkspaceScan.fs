@@ -1,7 +1,7 @@
 // # WorkspaceScan
 //
-// Scans a workspace folder for the hotspots view: the supported files it is asked for, analyzed with the settings of its
-// project, as the SARIF export does (SarifExport.fs). Unlike the export, a file that cannot be analyzed is
+// Scans a workspace folder for the views of the side bar: the supported files asked for, each analyzed with the
+// settings of its project, as the SARIF export does (SarifExport.fs). Unlike the export, a file that cannot be analyzed is
 // left out and reported, and not a reason to show nothing: a ranking of what could be read beats none. A
 // file is analyzed again only when it, or what governs it, has changed since the last scan.
 //

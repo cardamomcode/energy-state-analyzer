@@ -145,7 +145,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     |> addSubscription context
 
     registerCommand commands refreshCommand startReading |> addSubscription context
-    Triggers.onSupportedSave context changed
+    Triggers.onFilesChanged context changed
     Triggers.onWorkspaceMoved context changed
 
     onDidChangeConfiguration workspace (fun event ->

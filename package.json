@@ -258,7 +258,7 @@
         "energyStateAnalyzer.hotspots.refreshOnSave": {
           "type": "boolean",
           "default": true,
-          "description": "Read the hotspots again a few seconds after you save a supported file. Only files that changed are analyzed again, but the git history is read each time."
+          "description": "Update the Hotspots and Worst Files views a few seconds after a supported file, `.esaconfig.json`, or `.esaignore` is saved, deleted, renamed, or changed on disk. Only files that changed are analyzed again, but Hotspots reads the git history each time."
         }
       }
     }

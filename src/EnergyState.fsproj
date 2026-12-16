@@ -50,6 +50,7 @@
     <Compile Include="Extension/EditorScan.fs" />
     <Compile Include="Extension/Hotspots/Reading.fs" />
     <Compile Include="Extension/Tree/Items.fs" />
+    <Compile Include="Extension/Tree/Changes.fs" />
     <Compile Include="Extension/Tree/Triggers.fs" />
     <Compile Include="Extension/Hotspots/Providers.fs" />
     <Compile Include="Extension/Hotspots/View.fs" />

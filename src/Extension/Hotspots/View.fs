@@ -3,7 +3,7 @@
 // The hotspots view and the Explorer badges: files that change often and score badly, ranked by commits
 // times score. Every workspace folder is read when the view is first shown, when the reader asks, when its
 // settings change, when the workspace folders change, when a repository moves to another commit, and a few
-// seconds after a supported file is saved (unless `refreshOnSave` is off); never on a keystroke, as findings
+// seconds after a file it depends on changes on disk (unless `refreshOnSave` is off); never on a keystroke, as findings
 // of unsaved edits would be ranked against history they are not part of. Reading scans a folder on disk
 // (WorkspaceScan.fs, which analyzes only the files that changed since the last reading), runs `git`
 // (Hotspots/History.fs), and has the hotspots module rank the two. Failures show in the view as a row and
@@ -33,6 +33,9 @@ let private viewId = "energyStateAnalyzer.hotspots"
 /// The settings section of the view.
 let private settingsSection = "energyStateAnalyzer.hotspots"
 
+/// The settings section of the extension, whose checks decide what is found.
+let private analysisSection = "energyStateAnalyzer"
+
 /// The identifier of the view container, which a command of the host focuses.
 let private containerCommand = "workbench.view.extension.energyStateAnalyzer"
 
@@ -51,7 +54,6 @@ let private readSettings () : HotspotSettings =
         MinCommits = getConfigurationValue configuration "minCommits" defaultSettings.MinCommits
         MaxFilesPerCommit = getConfigurationValue configuration "maxFilesPerCommit" defaultSettings.MaxFilesPerCommit
         ExplorerBadges = getConfigurationValue configuration "explorerBadges" defaultSettings.ExplorerBadges
-        RefreshOnSave = getConfigurationValue configuration "refreshOnSave" defaultSettings.RefreshOnSave
     }
 
 /// Tell the view and the Explorer that what they show has changed.
@@ -157,7 +159,8 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     |> addSubscription context
 
     onDidChangeConfiguration workspace (fun event ->
-        if affectsConfiguration event settingsSection then
+        // decision: any of the extension's settings reads again, as the checks they switch decide the scores.
+        if affectsConfiguration event analysisSection then
             view.ExplorerBadges <- (readSettings ()).ExplorerBadges
             fire view.Badges null
 
@@ -170,9 +173,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         if view.Phase <> NotStarted then
             startReading ()
 
-    Triggers.onSupportedSave context (fun () ->
-        if (readSettings ()).RefreshOnSave then
-            changed ())
+    Triggers.onFilesChanged context changed
 
     Triggers.onWorkspaceMoved context changed
 

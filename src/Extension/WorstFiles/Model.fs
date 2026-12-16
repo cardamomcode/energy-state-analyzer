@@ -82,6 +82,9 @@ let private rowsOf (root: string) (state: FolderState) : Row list =
 
         let rows =
             match flagged with
+            // A scan that left files out cannot say that there are no findings.
+            | [] when not (List.isEmpty skipped) && List.isEmpty files -> []
+            | [] when not (List.isEmpty skipped) -> [ message "No findings in the files that could be analyzed." ]
             | [] -> [ message "No findings in any supported file." ]
             | _ -> flagged |> List.truncate listedFiles |> List.map (rowOf root)
 

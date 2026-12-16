@@ -1,7 +1,7 @@
 // # Triggers
 //
-// When a tree of the side bar reads the workspace again: a supported file is saved, the workspace folders
-// change, or a repository moves to another commit. Each is given time to settle first.
+// When a tree of the side bar reads the workspace again: a file that a scan depends on changes on disk, the
+// workspace folders change, or a repository moves to another commit. Each is given time to settle first.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -10,19 +10,29 @@ module Energy.Extension.Tree.Triggers
 open Fable.Core.JsInterop
 
 open Energy.Extension.Debounce
-open Energy.Extension.Grammar
+open Energy.Extension.Tree.Changes
 open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
+open Energy.Extension.Vscode.Workspace
 
 /// How long the repository has to stay at a commit before it is read again, in milliseconds. A rebase
 /// moves it many times in quick succession.
 let private settleMilliseconds = 1000
 
-/// How long saving has to pause before the workspace is read again, in milliseconds. A reading scans every
-/// file that changed, and saving all files at once is one change.
-let private saveSettleMilliseconds = 3000
+/// How long writing to files has to pause before the workspace is read again, in milliseconds. A reading
+/// scans every file that changed, and saving all files at once is one change.
+let private fileSettleMilliseconds = 3000
+
+/// The settings section that says whether changed files start a reading, of both views.
+///
+/// decision: the setting keeps its name from when only the hotspots view read on a save, so that a reader
+/// who turned it off stays heard.
+let private refreshSection = "energyStateAnalyzer.hotspots"
+
+/// What `refreshOnSave` is when the editor holds no value.
+let private refreshesByDefault = true
 
 /// The workspace folders as the editor lists them now.
 let foldersOf () : Folder list =
@@ -40,14 +50,20 @@ let private folderUris () : obj array =
 let private cancels (debouncer: Debouncer) : obj =
     createObj [ "dispose" ==> (fun () -> cancelPending hostTimers debouncer) ]
 
-/// Call `saved` once saving supported files has paused.
-let onSupportedSave (context: obj) (saved: unit -> unit) : unit =
-    let saving = createDebouncer ()
-    addSubscription context (cancels saving)
+/// Call `changed` once changes to the files a scan depends on have paused, unless `refreshOnSave` is off.
+/// Saves, deletions, renames, discarded changes and writes by other programs are all seen.
+let onFilesChanged (context: obj) (changed: unit -> unit) : unit =
+    let settling = createDebouncer ()
+    addSubscription context (cancels settling)
 
-    onDidSaveTextDocument workspace (fun document ->
-        if Map.containsKey (documentLanguage document) moduleNames then
-            schedule hostTimers saveSettleMilliseconds saving saved)
+    let report (matters: string -> bool) (path: string) =
+        let refreshes =
+            getConfigurationValue (getConfiguration workspace refreshSection) "refreshOnSave" refreshesByDefault
+
+        if refreshes && matters path then
+            schedule hostTimers fileSettleMilliseconds settling changed
+
+    watchFiles workspace (report changedByWriting) (report changedByDeleting)
     |> addSubscription context
 
 /// Call `moved` when the files of the workspace were replaced: a folder was added or removed, or a

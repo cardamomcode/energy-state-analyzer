@@ -28,7 +28,6 @@ type HotspotSettings =
         MinCommits: int
         MaxFilesPerCommit: int
         ExplorerBadges: bool
-        RefreshOnSave: bool
     }
 
 /// What a setting is when the editor holds none; the command line's defaults.
@@ -38,7 +37,6 @@ let defaultSettings: HotspotSettings =
         MinCommits = 2
         MaxFilesPerCommit = 50
         ExplorerBadges = true
-        RefreshOnSave = true
     }
 
 /// How hot a hotspot is next to the heaviest.
