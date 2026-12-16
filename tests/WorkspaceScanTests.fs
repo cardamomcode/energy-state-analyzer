@@ -150,6 +150,27 @@ let tests =
                     )
             )
             testAsync (
+                "a file that is not asked for keeps its analysis for when it is again",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let root = workspaceFolder ()
+                            let cache = createCache ()
+                            let grammar = context ()
+
+                            let! first = scanWorkspace cache root grammar settingsExceptBroken everyFile
+                            let! _ = scanWorkspace cache root grammar settingsExceptBroken (fun _ -> false)
+                            let! again = scanWorkspace cache root grammar settingsExceptBroken everyFile
+
+                            match first, again with
+                            | Ok before, Ok after ->
+                                let kept = obj.ReferenceEquals(List.head before.Files, List.head after.Files)
+                                assertThat kept isTrue
+                            | _ -> failwith "expected both scans to succeed"
+                        }
+                    )
+            )
+            testAsync (
                 "a scan of one folder keeps the analyses of another",
                 fun _ ->
                     toAsync (

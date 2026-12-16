@@ -124,9 +124,12 @@ let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) 
     exports |> List.sortBy (fun export -> export.File.File), unreadable
 
 /// Forget the analyses of files that are no longer in the workspace.
-let private prune (entries: Dictionary<string, Cached>) (exports: ExportFile list) =
+///
+/// invariant: `files` is every file of the folder and not only the wanted ones, so a file that stops being
+/// wanted and is wanted again is not analyzed anew.
+let private prune (entries: Dictionary<string, Cached>) (files: Energy.Core.Scan.ProjectFile list) =
     let present =
-        HashSet(exports |> List.map (fun export -> let (Path key) = export.File.File in key))
+        HashSet(files |> List.map (fun file -> let (Path key) = file.File in key))
 
     entries.Keys
     |> Seq.filter (present.Contains >> not)
@@ -155,7 +158,7 @@ let scanWorkspace
         | Ok files ->
             let exports, unreadable = files |> List.filter isWanted |> withSettings settingsFor
             let entries = entriesOf cache workspaceDir
-            prune entries exports
+            prune entries files
             let analyzed = ResizeArray<FileResult>()
             let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
 

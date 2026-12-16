@@ -148,7 +148,8 @@ fn inside_repository(inputs: &[String], directory: &Path) -> Result<(), Failure>
 /// invariant: the history is read before any file, so a directory without usable history fails
 /// at once.
 /// decision: only files with enough churn to be a hotspot are analyzed, so a large repository costs
-/// what changed in it. A file left out this way cannot fail the run.
+/// what changed in it. A file left out this way is not read, so it cannot fail the run; the
+/// configuration of its project still can.
 pub fn report(
     request: &HotspotsRequest,
     inputs: &[String],

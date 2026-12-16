@@ -243,11 +243,13 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
 
 /// Every supported file the inputs name that `wanted` accepts, analyzed, in report order and under
 /// its path relative to the scan's directory. `wanted` is asked about that path, written with `/`,
-/// before the file or its project is read.
+/// before the file is read.
 ///
 /// invariant: a file is analyzed with the options of its project and under its path from that
 /// project's root, and left out when that project's `.esaignore` excludes it. The report still
 /// names it by its path from the scan's directory.
+/// invariant: every file's project is read, wanted or not, so an unusable nested configuration
+/// fails the run whatever `wanted` answers.
 fn scan_files(
     inputs: &[String],
     root: &ScanRoot,
@@ -257,13 +259,13 @@ fn scan_files(
     let files = scan::supported_files(inputs, root).map_err(Failure::Analysis)?;
     let mut results = Vec::new();
     for file in &files {
+        let project = projects.of(file).map_err(Failure::Usage)?;
+        if project.ignores(file) {
+            continue;
+        }
         let file_path = paths::relative(root.directory, file);
         let slashed = paths::slash_separated(&file_path);
         if !wanted(&slashed) {
-            continue;
-        }
-        let project = projects.of(file).map_err(Failure::Usage)?;
-        if project.ignores(file) {
             continue;
         }
         let names = FileNames {
@@ -314,6 +316,28 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
+    use crate::args::{Invocation, parse};
+    use crate::test_support::scratch_directory;
+
+    #[test]
+    fn a_broken_nested_configuration_fails_a_scan_that_wants_none_of_its_files() {
+        let directory = scratch_directory("unwanted-project");
+        fs::create_dir_all(directory.join("app")).unwrap();
+        fs::write(directory.join("app/.esaconfig.json"), "{").unwrap();
+        fs::write(directory.join("app/a.py"), "x = 1\n").unwrap();
+        let Ok(Invocation::Run(request)) = parse(&[".".to_owned()]) else {
+            panic!("not a run");
+        };
+        let mut projects = project::for_run(&request, &directory).unwrap();
+        let root = ScanRoot {
+            directory: &directory,
+            ignore_patterns: &[],
+        };
+
+        let scanned = scan_files(&[".".to_owned()], &root, &mut projects, &|_| false);
+
+        assert!(matches!(scanned, Err(Failure::Usage(_))));
+    }
 
     #[test]
     fn the_version_is_the_one_in_package_json() {
