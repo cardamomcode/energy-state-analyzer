@@ -21,8 +21,9 @@ open Energy.Extension.Debounce
 open Energy.Extension.Grammar
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Providers
+open Energy.Extension.Tree
+open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
-open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
 
@@ -52,12 +53,6 @@ let private readSettings () : HotspotSettings =
         ExplorerBadges = getConfigurationValue configuration "explorerBadges" defaultSettings.ExplorerBadges
         RefreshOnSave = getConfigurationValue configuration "refreshOnSave" defaultSettings.RefreshOnSave
     }
-
-/// The workspace folders as the editor lists them now.
-let private foldersOf () : Folder list =
-    listWorkspaceFolders ()
-    |> Array.map (fun (name, root) -> { Name = name; Root = root })
-    |> Array.toList
 
 /// Tell the view and the Explorer that what they show has changed.
 let private announce (view: View) =
@@ -113,7 +108,7 @@ let private readFolder cache grammar (folder: Folder) : Task<FolderView> =
 /// Read the hotspots of every workspace folder and show them, each as soon as it is read.
 let private read cache (getGrammar: unit -> GrammarContext option) (view: View) : Task<unit> =
     task {
-        let folders = foldersOf ()
+        let folders = Triggers.foldersOf ()
         view.Phase <- Showing(folders |> List.map (whileReading view))
         announce view
 
@@ -129,22 +124,8 @@ let private read cache (getGrammar: unit -> GrammarContext option) (view: View) 
                 showFolder view reading
     }
 
-/// How long the repository has to stay at a commit before it is read again, in milliseconds. A rebase
-/// moves it many times in quick succession.
-let private settleMilliseconds = 1000
-
-/// How long saving has to pause before the hotspots are read again, in milliseconds. A reading scans every
-/// file that changed, and saving all files at once is one change.
-let private saveSettleMilliseconds = 3000
-
-/// The workspace folders as the host names them.
-let private folderUris () : obj array =
-    foldersOf ()
-    |> List.map (fun folder -> uriFromFilePath folder.Root)
-    |> List.toArray
-
 /// Register the view, the Explorer badges, their commands, and what makes them read again.
-let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
+let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : unit =
     let view =
         {
             Phase = NotStarted
@@ -153,8 +134,6 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
             Badges = createEmitter ()
         }
 
-    let cache = Energy.Extension.WorkspaceScan.createCache ()
-
     // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
     let requestReading =
         coalesce (fun () -> withViewProgress window viewId (fun () -> read cache getGrammar view))
@@ -162,12 +141,9 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
     let startReading () =
         // The view asks for its rows again while the progress indicator is still starting.
         if view.Phase = NotStarted then
-            view.Phase <- Showing(foldersOf () |> List.map (fun folder -> folderView folder Loading))
+            view.Phase <- Showing(Triggers.foldersOf () |> List.map (fun folder -> folderView folder Loading))
 
         requestReading ()
-
-    let settling = createDebouncer ()
-    let saving = createDebouncer ()
 
     registerTreeDataProvider window viewId (treeProvider startReading view)
     |> addSubscription context
@@ -190,31 +166,15 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
     |> addSubscription context
 
     // A reading is not started until the view is shown, so what changes before then costs nothing.
-    onDidChangeWorkspaceFolders workspace (fun _ ->
+    let changed () =
         if view.Phase <> NotStarted then
-            startReading ())
-    |> addSubscription context
+            startReading ()
 
-    onDidSaveTextDocument workspace (fun document ->
-        if
-            view.Phase <> NotStarted
-            && (readSettings ()).RefreshOnSave
-            && Map.containsKey (documentLanguage document) moduleNames
-        then
-            schedule hostTimers saveSettleMilliseconds saving startReading)
-    |> addSubscription context
+    Triggers.onSupportedSave context (fun () ->
+        if (readSettings ()).RefreshOnSave then
+            changed ())
 
-    let repositoryMoved () =
-        if view.Phase <> NotStarted then
-            schedule hostTimers settleMilliseconds settling startReading
-
-    watchRepositoryCommits folderUris repositoryMoved
-    |> fun registration ->
-        task {
-            let! watch = registration
-            addSubscription context watch
-        }
-    |> ignore
+    Triggers.onWorkspaceMoved context changed
 
     addSubscription
         context
@@ -222,8 +182,6 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
             [
                 "dispose"
                 ==> (fun () ->
-                    cancelPending hostTimers settling
-                    cancelPending hostTimers saving
                     disposeEmitter view.Rows
                     disposeEmitter view.Badges)
             ])

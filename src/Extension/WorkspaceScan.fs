@@ -19,7 +19,6 @@ open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Core.Report
 open Energy.Extension.ConfigurationValues
-open Energy.Extension.Hotspots.Requests
 open Energy.Extension.WorkspaceAnalysis
 
 /// What a scan found: the files it analyzed, and those it left out.
@@ -38,10 +37,16 @@ type ScanCache =
     private
         {
             Folders: Dictionary<string, Dictionary<string, Cached>>
+            /// Settles when the latest scan that uses the cache has ended.
+            mutable Last: Task<unit>
         }
 
 /// An empty cache.
-let createCache () : ScanCache = { Folders = Dictionary() }
+let createCache () : ScanCache =
+    {
+        Folders = Dictionary()
+        Last = Task.FromResult(())
+    }
 
 /// The analyses of one folder's earlier scans.
 ///
@@ -142,6 +147,7 @@ let private prune (entries: Dictionary<string, Cached>) (files: Energy.Core.Scan
 /// invariant: only a folder that cannot be listed fails the scan. A file that cannot be analyzed, or whose
 /// project's settings cannot be read, is reported in `Skipped`, and the others are still analyzed.
 /// invariant: the editor is given the chance to run between files, so a large workspace does not hold it.
+/// invariant: the scans that share a cache take turns, so two of them never analyze the same file at once.
 let scanWorkspace
     (cache: ScanCache)
     (workspaceDir: Path)
@@ -152,27 +158,41 @@ let scanWorkspace
     let isWanted (file: Energy.Core.Scan.ProjectFile) =
         wanted ((relativePath workspaceDir file.File).Replace(pathSeparator, "/"))
 
+    let previous = cache.Last
+    let turn = TaskCompletionSource<unit>()
+    cache.Last <- turn.Task
+
+    let scan () =
+        task {
+            match resolveFiles workspaceDir with
+            | Error error -> return Error error
+            | Ok files ->
+                let exports, unreadable = files |> List.filter isWanted |> withSettings settingsFor
+                let entries = entriesOf cache workspaceDir
+                prune entries files
+                let analyzed = ResizeArray<FileResult>()
+                let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
+
+                for export in exports do
+                    do! yieldToHost ()
+
+                    match! analyzeCached entries workspaceDir grammar export with
+                    | Ok result -> analyzed.Add result
+                    | Error left -> skipped.Add left
+
+                return
+                    Ok
+                        {
+                            Files = List.ofSeq analyzed
+                            Skipped = List.ofSeq skipped
+                        }
+        }
+
     task {
-        match resolveFiles workspaceDir with
-        | Error error -> return Error error
-        | Ok files ->
-            let exports, unreadable = files |> List.filter isWanted |> withSettings settingsFor
-            let entries = entriesOf cache workspaceDir
-            prune entries files
-            let analyzed = ResizeArray<FileResult>()
-            let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
+        do! previous
 
-            for export in exports do
-                do! yieldToHost ()
-
-                match! analyzeCached entries workspaceDir grammar export with
-                | Ok result -> analyzed.Add result
-                | Error left -> skipped.Add left
-
-            return
-                Ok
-                    {
-                        Files = List.ofSeq analyzed
-                        Skipped = List.ofSeq skipped
-                    }
+        try
+            return! scan ()
+        finally
+            turn.SetResult(())
     }

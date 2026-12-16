@@ -18,8 +18,8 @@ open Energy.Extension.Grammar
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
 open Energy.Extension.Hotspots.Exchange
-open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
+open Energy.Extension.EditorScan
 open Energy.Extension.WorkspaceScan
 
 /// Continue with the next step when this one succeeded, and keep its failure when it did not.
@@ -60,16 +60,6 @@ let private readHistory loaded (settings: HotspotSettings) (root: string) (argum
         return! History.read git root arguments checkWindow
     }
 
-/// Scan the wanted files of the workspace folder with the settings of each file's project.
-let private scanFolder cache grammar (root: string) wanted : Task<Result<Scan, string>> =
-    task {
-        let settingsFor (Path file) =
-            uriFromFilePath file |> Energy.Extension.Configuration.readAnalysisSettingsFor
-
-        let! scanned = scanWorkspace cache (Path root) grammar settingsFor wanted
-        return scanned |> Result.mapError failureText
-    }
-
 /// What the module is told of a history; the scanned files are added once they are known.
 let private historyInput (settings: HotspotSettings) (history: History.History) : RankInput =
     {
@@ -96,7 +86,7 @@ let private rankCandidates cache grammar (root: string) loaded (input: RankInput
     askCandidates loaded input
     |> Task.FromResult
     |> thenAsync (fun candidates ->
-        scanFolder cache grammar root candidates.Contains
+        scanAsOpened cache grammar root candidates.Contains
         |> thenAsync (fun scan -> rank loaded input scan |> Task.FromResult))
 
 /// The hotspots of a workspace folder. The cache holds the analyses of the scans before it.

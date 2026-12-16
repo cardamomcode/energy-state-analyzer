@@ -111,6 +111,12 @@ A file that scores badly matters most when it also changes often. The **Energy S
 
 The view reads the history when you first open it, when you press its refresh button, when its settings change, when the repository moves to another commit (a commit, a checkout, a pull), and a few seconds after you save a supported file. It does not follow unsaved edits: it ranks the files as they are on disk. Only files with at least `minCommits` commits in the window are analyzed, and of those only the ones that changed since the last reading are analyzed again. A shallow clone has no history to read, and the view says so. A file that cannot be analyzed is left out of the ranking and named in a row of the view. With several workspace folders, each gets a row that holds its own hotspots.
 
+### Worst files
+
+Below Hotspots, the side bar has a **Worst Files** view, collapsed until you open it. It lists the files of each workspace folder with findings, highest score first, whether or not anyone has changed them lately, and needs no git repository. The score is the additive one of the reports: 1 for each low, 4 for each medium, and 9 for each high finding. The 50 worst files are listed, and a row says how many more have findings. The CLI's human report ranks its files by a different score, from 0 to 10, so the two orders can differ.
+
+It analyzes every supported file, so it scans only while it is open: when you first open it, when you press its refresh button, and after a save, a commit or checkout, or a change of settings. What changes while it is closed is scanned when you open it again. It shares its analyses with Hotspots, so a file is analyzed once for both.
+
 F# files only receive a language ID if an F# extension such as [Ionide](https://ionide.io/) is installed. Otherwise VS Code treats `.fs` files as plain text. Erlang (`.erl`, `.hrl`) and Rust (`.rs`) files are registered by this extension.
 
 ## What it detects
@@ -190,6 +196,7 @@ To exclude test fixtures, generated code, or other paths from both the editor an
 - **Energy State Analyzer: Export SARIF Report** (`energy-state-analyzer.exportSarif`) scans the workspace and writes `.energy-state/latest.sarif` for SARIF-compatible tools.
 - **Energy State Analyzer: Show Hotspots** (`energy-state-analyzer.showHotspots`) opens the Hotspots view.
 - **Energy State Analyzer: Refresh Hotspots** (`energy-state-analyzer.refreshHotspots`) reads the history again.
+- **Energy State Analyzer: Refresh Worst Files** (`energy-state-analyzer.refreshWorstFiles`) scans the files again.
 
 ## Language notes and known limitations
 

@@ -1,0 +1,97 @@
+// # WorstFilesModelTests
+//
+// This suite covers what the worst files view shows: the order of the files, what each row says, how many
+// are listed, and the rows several workspace folders get. It needs no module and no editor.
+//
+// Reading path: [Source guide](../docs/source-guide.md).
+
+module Energy.Tests.WorstFilesModelTests
+
+open Scriptorium.Nib.Assertion
+open type Scriptorium.Quill.Test
+
+open Energy.Core.Report
+open Energy.Core.Violation
+open Energy.Extension.Tree.Rows
+open Energy.Extension.WorstFiles.Model
+
+/// One finding of a type and severity; the rest of it plays no part in the ranking.
+let private finding (kind: ViolationType) (severity: Severity) : EnergyViolation =
+    {
+        Line = 1
+        Column = 0
+        Type = kind
+        Severity = severity
+        Message = ""
+        Hotspots = []
+    }
+
+let private file path findings : FileResult =
+    {
+        FilePath = path
+        Violations = findings
+    }
+
+/// The rows of one folder that holds these files.
+let private rowsFor files =
+    sectionsOf
+        [
+            {
+                Folder = { Name = "app"; Root = "/app" }
+                State = Scanned(files, [])
+            }
+        ]
+    |> topOf "no folder"
+
+/// Run the named worst-files scenarios below.
+let tests =
+    testList (
+        "Extension worst files",
+        [
+            test (
+                "files are listed by falling score, then by path, and clean files are left out",
+                fun _ ->
+                    let rows =
+                        rowsFor
+                            [
+                                file "b.py" [ finding Nesting Medium ]
+                                file "clean.py" []
+                                file "src/a.py" [ finding Magic Low; finding Nesting High ]
+                                file "a.py" [ finding Nesting Medium ]
+                            ]
+
+                    assertThat (rows |> List.map _.Label) (isEqualTo [ "a.py"; "a.py"; "b.py" ])
+
+                    assertThat (rows |> List.map _.Description) (isEqualTo [ "src · score 10"; "score 4"; "score 4" ])
+            )
+            test (
+                "a tooltip counts the findings and names the most serious",
+                fun _ ->
+                    let row =
+                        rowsFor [ file "a.py" [ finding Magic Low; finding Nesting High ] ] |> List.head
+
+                    assertThat
+                        row.Tooltip
+                        (isEqualTo "Score 10: 1 high, 0 medium, 1 low.\nTop finding: nesting (high).")
+            )
+            test (
+                "only the worst files are listed, and a row says how many more there are",
+                fun _ ->
+                    let files =
+                        [
+                            for index in 1 .. listedFiles + 2 -> file $"f%d{index}.py" [ finding Magic Low ]
+                        ]
+
+                    let rows = rowsFor files
+                    assertThat (List.length rows) (isEqualTo (listedFiles + 1))
+                    assertThat (List.last rows).Label (isEqualTo "… and 2 more files with findings")
+            )
+            test (
+                "a folder without findings says so",
+                fun _ ->
+                    assertThat
+                        (rowsFor [ file "a.py" [] ] |> List.map _.Label)
+                        (isEqualTo [ "No findings in any supported file." ])
+            )
+        ]
+    )

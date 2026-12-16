@@ -17,6 +17,8 @@ open Energy.Core.Violation
 open Energy.Extension.Hotspots.History
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
+open Energy.Extension.Tree.Rows
+open Energy.Extension.WorkspaceAnalysis
 open Energy.Extension.Hotspots.Exchange
 
 let private nesting = { Type = "nesting"; Severity = "high" }

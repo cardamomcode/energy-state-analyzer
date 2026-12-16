@@ -150,3 +150,15 @@ let private watchCommits (hostExtensions: obj) (folders: unit -> obj array) (onM
 /// Watch the commit of the repositories that hold folders; see `watchCommits`.
 let watchRepositoryCommits (folders: unit -> obj array) (onMoved: unit -> unit) : Task<obj> =
     watchCommits extensions folders onMoved
+
+/// Contribute the provider of a view and return the view, which tells whether it is in sight.
+[<Emit("$0.createTreeView($1, { treeDataProvider: $2 })")>]
+let createTreeView (hostWindow: obj) (viewId: string) (provider: obj) : obj = nativeOnly
+
+/// Whether a view is in sight.
+[<Emit("$0.visible")>]
+let isVisible (view: obj) : bool = nativeOnly
+
+/// Call `changed` when a view comes into sight or goes out of it, and return the disposable subscription.
+[<Emit("$0.onDidChangeVisibility(() => $1())")>]
+let onDidChangeVisibility (view: obj) (changed: unit -> unit) : obj = nativeOnly

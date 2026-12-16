@@ -243,7 +243,10 @@ let private start (context: obj) : Task<unit> =
             (Energy.Extension.SarifExport.createCommand (fun () -> state |> Option.map _.Grammar))
         |> addSubscription context
 
-        Energy.Extension.Hotspots.View.register context (fun () -> state |> Option.map _.Grammar)
+        let scans = Energy.Extension.WorkspaceScan.createCache ()
+        let grammar () = state |> Option.map _.Grammar
+        Energy.Extension.Hotspots.View.register context scans grammar
+        Energy.Extension.WorstFiles.View.register context scans grammar
 
         subscribeEvents context
         requestAnalysis ()
