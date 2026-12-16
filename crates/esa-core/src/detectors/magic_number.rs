@@ -49,7 +49,7 @@ fn binds_at_module_level(document: &Document, assignment: Node) -> Option<bool> 
 /// callable, not the literals computed when its body runs.
 fn is_in_constant_context(document: &Document, literal: Node) -> bool {
     let language = document.language;
-    for above in std::iter::successors(literal.parent(), Node::parent) {
+    for above in std::iter::successors(Some(literal), Node::parent) {
         if has_callable_view(document, above) {
             return false;
         }
@@ -227,6 +227,12 @@ mod tests {
     fn other_numbers_in_an_enum_and_unrecognized_bases_are_reported() {
         let source = "class A(Enum):\n    def f(self):\n        size = 30\nclass B(ProjectEnum):\n    X = 40\n";
         assert_eq!(reported(source), ["30", "40"]);
+    }
+
+    #[test]
+    fn a_name_an_enum_does_not_make_a_member_names_nothing() {
+        let source = "class A(Enum):\n    _ignore_ = 60\n    __hash_seed__ = 70\n    __private = 80\n    _X = 90\n    Y, Z = 40, 50\n";
+        assert_eq!(reported(source), ["60", "70", "80"]);
     }
 
     #[test]

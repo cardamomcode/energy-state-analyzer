@@ -38,6 +38,24 @@ fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
             .any(|above| above.kind() == "type_alias_statement")
 }
 
+/// Whether an enum class makes a member of an assignment to this target.
+///
+/// decision: `_sunder_`, `__dunder__` and private names are ordinary attributes, as `enum` treats
+/// them.
+fn is_member_name(target: Node, parsed: &ParsedSource) -> bool {
+    match target.kind() {
+        IDENTIFIER => {
+            let name = parsed.text_of(target);
+            let is_sunder_or_dunder = name.starts_with('_') && name.ends_with('_');
+            !is_sunder_or_dunder && !name.starts_with("__")
+        }
+        "pattern_list" | "tuple_pattern" => named_children(target)
+            .into_iter()
+            .all(|element| is_member_name(element, parsed)),
+        _ => false,
+    }
+}
+
 /// Whether a node is a member of an enum class: an assignment directly in the body of a class that
 /// names one of the standard enum types as a base.
 ///
@@ -53,6 +71,9 @@ pub fn is_enum_member(node: Node, parsed: &ParsedSource) -> bool {
         .and_then(|body| body.parent())
         .filter(|class| class.kind() == "class_definition");
     node.kind() == "assignment"
+        && node
+            .child_by_field_name("left")
+            .is_some_and(|target| is_member_name(target, parsed))
         && class.is_some_and(|class| {
             base_class_names(class, parsed).iter().any(|base| {
                 let name = base.rsplit('.').next().unwrap_or(base);
