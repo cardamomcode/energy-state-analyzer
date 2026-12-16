@@ -30,8 +30,13 @@ type Limits =
         FilesPerScope: int
         /// A folder with no more supported files than this is taken whole.
         SmallWorkspace: int
-        /// The most directories one walk lists.
+        /// The most directories the walk of one scope lists.
         Directories: int
+        /// The most directories listed to decide whether a folder is small.
+        ///
+        /// decision: far above `Directories`, as a small workspace may well have thousands of folders, and
+        /// taking it for a large one would leave it unranked until a file is opened.
+        SmallWorkspaceDirectories: int
     }
 
 /// The limits when the editor holds none.
@@ -40,6 +45,7 @@ let defaultLimits =
         FilesPerScope = 500
         SmallWorkspace = 1000
         Directories = 2000
+        SmallWorkspaceDirectories = 20_000
     }
 
 /// A workspace folder and the patterns its `.esaignore` excludes.
@@ -226,6 +232,7 @@ let private whole (limits: Limits) (root: Root) : Gathered option =
     walk
         { limits with
             FilesPerScope = limits.SmallWorkspace
+            Directories = limits.SmallWorkspaceDirectories
         }
         root
         (fun _ -> true)

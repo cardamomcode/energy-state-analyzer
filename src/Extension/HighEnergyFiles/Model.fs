@@ -86,14 +86,13 @@ let private rowOf (root: string) (summary: FileSummary, file: FileResult) : Row 
 /// decision: a ranking says that no supported file has findings only when it analyzed every one.
 let private noneFlagged (ranking: Ranking) : Row list =
     let complete = speaksForAll ranking.Cover && List.isEmpty ranking.Skipped
-    let ranksNothing = List.isEmpty ranking.Files && not complete
 
     if nothingInScope ranking.Cover then
         [ message "Open a file to rank the files of its package." ]
     elif complete then
         [ message "No findings in any supported file." ]
-    elif ranksNothing && ranking.Cover.Coverage = Whole then
-        []
+    elif List.isEmpty ranking.Files then
+        [ message "No files were analyzed." ]
     else
         [ message "No findings in the files that were analyzed." ]
 

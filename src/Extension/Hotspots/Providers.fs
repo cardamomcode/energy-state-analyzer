@@ -23,6 +23,8 @@ type View =
     {
         mutable Phase: Phase
         mutable ExplorerBadges: bool
+        /// Whether the scope changed while nothing showed the ranking.
+        mutable Stale: bool
         Rows: obj
         Badges: obj
     }
@@ -41,15 +43,14 @@ let headerOf (phase: Phase) : string =
     | NotStarted -> ""
     | Showing folders -> scopeOf (coversOf folders)
 
-/// Whether every folder shown is ranked, and was taken whole.
-let rankedWhole (phase: Phase) : bool =
+/// Whether a ranked folder was ranked by its open files, so that other open files would rank other files.
+///
+/// decision: a folder ranked whole, or one that cannot be read, is not read again for another open file, as
+/// that would read the git history for nothing.
+let rankedByOpenFiles (phase: Phase) : bool =
     match phase with
     | NotStarted -> false
-    | Showing folders ->
-        let covers = coversOf folders
-
-        List.length covers = List.length folders
-        && covers |> List.forall (fun cover -> cover.Coverage = Whole)
+    | Showing folders -> coversOf folders |> List.exists (fun cover -> cover.Coverage <> Whole)
 
 /// The provider of the rows. Showing the view for the first time starts the first reading.
 let treeProvider (startReading: unit -> unit) (view: View) : obj =

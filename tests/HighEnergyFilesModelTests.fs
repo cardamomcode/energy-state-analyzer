@@ -127,7 +127,7 @@ let tests =
                         |> topOf "no folder"
                         |> List.map _.Label
 
-                    assertThat (labels []) (isEqualTo [ "1 file could not be analyzed" ])
+                    assertThat (labels []) (isEqualTo [ "No files were analyzed."; "1 file could not be analyzed" ])
 
                     assertThat
                         (labels [ file "a.py" [] ])

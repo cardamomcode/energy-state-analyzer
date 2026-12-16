@@ -14,7 +14,6 @@ open Energy.Extension.Scoping.Editor
 open Energy.Extension.Tree.Changes
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Tree.Rows
-open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
@@ -70,6 +69,9 @@ let onFilesChanged (context: obj) (changed: unit -> unit) : unit =
 
 /// How long the open files have to stay as they are before a scope is read again, in milliseconds.
 let private tabSettleMilliseconds = 500
+
+/// The directories of the open files as they are now.
+let openedDirectories () : string list = openDirectories ()
 
 /// Call `changed` once the directories of the open files are others, as they decide the scope of a large
 /// workspace folder.

@@ -156,6 +156,16 @@ let tests =
                     assertThat (List.length collected.Files) (isEqualTo 1)
             )
             test (
+                "a small folder with more directories than one scope lists is still taken whole",
+                fun _ ->
+                    let files = [ for index in 1..30 -> $"folder%d{index}/a.py", "" ]
+
+                    let _, coverage =
+                        collectedFrom { defaultLimits with Directories = 10 } (folderWith files) []
+
+                    assertThat (coverage = Whole) isTrue
+            )
+            test (
                 "outside a package an open file brings its folder and one level below",
                 fun _ ->
                     let paths, _ = collectedFrom large (repository ()) [ "scripts/run.py" ]
