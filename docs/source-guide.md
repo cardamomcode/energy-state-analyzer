@@ -173,3 +173,4 @@ outcome, with helper contracts beside their definitions.
 - [HighEnergyFilesModelTests.fs](../tests/HighEnergyFilesModelTests.fs)
 - [ScopeTests.fs](../tests/ScopeTests.fs)
 - [HotspotsScopeTests.fs](../tests/HotspotsScopeTests.fs)
+- [HotspotsHistoryTests.fs](../tests/HotspotsHistoryTests.fs)
