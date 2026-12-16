@@ -50,6 +50,7 @@ syntax. Rust files carry them in `//!` and `///` comments, F# files in `//` and 
 | [Scan](../src/Core/Scan.fs) | Supported files, ignore patterns, limited wildcards, and deterministic path ordering, for the extension's SARIF export. |
 | [NodeInterop](../src/Core/NodeInterop.fs) | Selected throwing Node operations converted to typed results; no rollback guarantee. |
 | [Hotspots view](../src/Extension/Hotspots/View.fs) | The Hotspots view and Explorer badges: [Reading](../src/Extension/Hotspots/Reading.fs) scans the files with enough churn ([WorkspaceScan](../src/Extension/WorkspaceScan.fs), tolerant and cached), runs `git` ([History](../src/Extension/Hotspots/History.fs)) and has the grammar-less module in [esa-wasm](../crates/esa-wasm/src/hotspots.rs) rank; [Requests](../src/Extension/Hotspots/Requests.fs), [Exchange](../src/Extension/Hotspots/Exchange.fs) and [Model](../src/Extension/Hotspots/Model.fs) are pure. |
+| [High Energy Files view](../src/Extension/HighEnergyFiles/View.fs) | Every supported file of each folder, by additive score ([Model](../src/Extension/HighEnergyFiles/Model.fs)); scans only while in sight. Both side-bar views share their [rows](../src/Extension/Tree/Rows.fs), [tree items](../src/Extension/Tree/Items.fs), [refresh triggers](../src/Extension/Tree/Triggers.fs), and cache of scans. |
 | [SARIF export](../src/Extension/SarifExport.fs) | Disk-based workspace scan followed by report writing; writes are not atomic. |
 | [Parity harness](../parity/README.md) | Recorded output for every fixture and for a set of command lines; the acceptance test for any change to the analyzer. |
 
@@ -101,6 +102,7 @@ outcome, with helper contracts beside their definitions.
 - [Decorations.fs](../src/Extension/Decorations.fs)
 - [DiagnosticModel.fs](../src/Extension/DiagnosticModel.fs)
 - [Diagnostics.fs](../src/Extension/Diagnostics.fs)
+- [EditorScan.fs](../src/Extension/EditorScan.fs)
 - [Extension.fs](../src/Extension/Extension.fs)
 - [Grammar.fs](../src/Extension/Grammar.fs)
 - [LoadedLanguage.fs](../src/Extension/LoadedLanguage.fs)
@@ -119,6 +121,18 @@ outcome, with helper contracts beside their definitions.
 - [Reading.fs](../src/Extension/Hotspots/Reading.fs)
 - [Requests.fs](../src/Extension/Hotspots/Requests.fs)
 - [View.fs](../src/Extension/Hotspots/View.fs)
+
+### src/Extension/Tree
+
+- [Changes.fs](../src/Extension/Tree/Changes.fs)
+- [Items.fs](../src/Extension/Tree/Items.fs)
+- [Rows.fs](../src/Extension/Tree/Rows.fs)
+- [Triggers.fs](../src/Extension/Tree/Triggers.fs)
+
+### src/Extension/HighEnergyFiles
+
+- [Model.fs](../src/Extension/HighEnergyFiles/Model.fs)
+- [View.fs](../src/Extension/HighEnergyFiles/View.fs)
 
 ### src/Extension/Vscode
 
@@ -145,4 +159,6 @@ outcome, with helper contracts beside their definitions.
 - [ModuleReportTests.fs](../tests/ModuleReportTests.fs)
 - [ReportTests.fs](../tests/ReportTests.fs)
 - [ScanTests.fs](../tests/ScanTests.fs)
+- [SkippedRowsTests.fs](../tests/SkippedRowsTests.fs)
 - [WorkspaceScanTests.fs](../tests/WorkspaceScanTests.fs)
+- [HighEnergyFilesModelTests.fs](../tests/HighEnergyFilesModelTests.fs)

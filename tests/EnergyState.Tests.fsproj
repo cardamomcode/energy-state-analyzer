@@ -16,6 +16,8 @@
     <Compile Include="GrammarTests.fs" />
     <Compile Include="ModuleReportTests.fs" />
     <Compile Include="HotspotsModelTests.fs" />
+    <Compile Include="HighEnergyFilesModelTests.fs" />
+    <Compile Include="SkippedRowsTests.fs" />
     <Compile Include="AnalysisModuleTests.fs" />
     <Compile Include="WorkspaceScanTests.fs" />
     <Compile Include="DebounceTests.fs" />

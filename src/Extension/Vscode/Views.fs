@@ -1,11 +1,11 @@
 // # Views
 //
 // This narrow VS Code facade exposes what a contributed view and the Explorer's file decorations need:
-// change events, the two providers, the progress indicator on a view, the workspace folders and their
-// changes, the saving of a document, the path of the editor's `git`, and a watch on the current commit of
-// the repositories that hold the folders. Values are native host objects carried through Fable bindings;
-// callers supply the appropriate live objects and handle host failures. ../Hotspots/View.fs owns what is
-// shown, and the pure rows and badges are decided in ../Hotspots/Model.fs.
+// change events, the providers of the trees and badges, a view's progress indicator and visibility, the
+// workspace folders and their changes, a watch on their files, the path of the editor's `git`, and a watch on
+// the current commit of the repositories that hold the folders. Values are native host objects carried through Fable bindings;
+// callers supply the appropriate live objects and handle host failures. ../Hotspots/View.fs and
+// ../HighEnergyFiles/View.fs own what is shown, and their rows are decided in the Model.fs beside each.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -75,17 +75,22 @@ let private folderList (hostWorkspace: obj) : (string * string) array = nativeOn
 /// The workspace folders as the editor lists them: each one's name and filesystem path.
 let listWorkspaceFolders () : (string * string) array = folderList workspace
 
-/// Subscribe to the saving of a document and return the disposable subscription.
-[<Emit("$0.onDidSaveTextDocument($1)")>]
-let onDidSaveTextDocument (hostWorkspace: obj) (handler: obj -> unit) : obj = nativeOnly
-
 /// Subscribe to the adding and removing of workspace folders and return the disposable subscription.
 [<Emit("$0.onDidChangeWorkspaceFolders($1)")>]
 let onDidChangeWorkspaceFolders (hostWorkspace: obj) (handler: obj -> unit) : obj = nativeOnly
 
-/// The language identifier of a document the host reported.
-[<Emit("$0.languageId")>]
-let documentLanguage (document: obj) : string = nativeOnly
+/// Watch every file of the workspace folders. `written` is called with the path, from its folder and written
+/// with `/`, of a file that was created or changed, and `deleted` with that of a file or folder that was
+/// deleted. A rename is a deletion and a creation. The result is the disposable watcher.
+[<Emit("""(() => {
+    const watcher = $0.createFileSystemWatcher('**/*');
+    const from = (uri) => $0.asRelativePath(uri, false);
+    watcher.onDidCreate((uri) => $1(from(uri)));
+    watcher.onDidChange((uri) => $1(from(uri)));
+    watcher.onDidDelete((uri) => $2(from(uri)));
+    return watcher;
+})()""")>]
+let watchFiles (hostWorkspace: obj) (written: string -> unit) (deleted: string -> unit) : obj = nativeOnly
 
 /// The path of the `git` the built-in git extension runs, which honors the `git.path` setting; `None`
 /// without that extension.
@@ -150,3 +155,15 @@ let private watchCommits (hostExtensions: obj) (folders: unit -> obj array) (onM
 /// Watch the commit of the repositories that hold folders; see `watchCommits`.
 let watchRepositoryCommits (folders: unit -> obj array) (onMoved: unit -> unit) : Task<obj> =
     watchCommits extensions folders onMoved
+
+/// Contribute the provider of a view and return the view, which tells whether it is in sight.
+[<Emit("$0.createTreeView($1, { treeDataProvider: $2 })")>]
+let createTreeView (hostWindow: obj) (viewId: string) (provider: obj) : obj = nativeOnly
+
+/// Whether a view is in sight.
+[<Emit("$0.visible")>]
+let isVisible (view: obj) : bool = nativeOnly
+
+/// Call `changed` when a view comes into sight or goes out of it, and return the disposable subscription.
+[<Emit("$0.onDidChangeVisibility(() => $1())")>]
+let onDidChangeVisibility (view: obj) (changed: unit -> unit) : obj = nativeOnly

@@ -13,6 +13,7 @@ open Fable.Core.JsInterop
 
 open Energy.Core.Report
 open Energy.Core.Violation
+open Energy.Extension.WorkspaceAnalysis
 
 /// A finding as the module is told of it and tells of it: the names of its type and severity.
 type Finding = { Type: string; Severity: string }
@@ -29,9 +30,6 @@ type Hotspot =
         Weight: int
         TopFinding: Finding
     }
-
-/// A file left out of a scan, and why.
-type SkippedFile = { FileName: string; Reason: string }
 
 /// The hotspots of a workspace folder, heaviest first, and the window of history they come from.
 type HotspotReport =

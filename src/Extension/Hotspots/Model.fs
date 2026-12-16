@@ -11,6 +11,7 @@ module Energy.Extension.Hotspots.Model
 open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Extension.Hotspots.Requests
+open Energy.Extension.Tree.Rows
 
 /// What the view knows of one workspace folder.
 type HotspotsState =
@@ -27,7 +28,6 @@ type HotspotSettings =
         MinCommits: int
         MaxFilesPerCommit: int
         ExplorerBadges: bool
-        RefreshOnSave: bool
     }
 
 /// What a setting is when the editor holds none; the command line's defaults.
@@ -37,7 +37,6 @@ let defaultSettings: HotspotSettings =
         MinCommits = 2
         MaxFilesPerCommit = 50
         ExplorerBadges = true
-        RefreshOnSave = true
     }
 
 /// How hot a hotspot is next to the heaviest.
@@ -63,9 +62,6 @@ type Decoration =
 /// The badge on a hotspot; hot and warm differ in color, not in shape.
 let private badge = "🔥"
 
-/// A word in the singular or plural, as the count asks.
-let private plural (count: int) (word: string) = if count = 1 then word else word + "s"
-
 /// The tooltip of a hotspot: why it is one, in the numbers it is ranked by.
 let private tooltipOf (report: HotspotReport) (hotspot: Hotspot) : string =
     let commits = plural hotspot.Commits "commit"
@@ -85,9 +81,6 @@ let decorationsOf (report: HotspotReport) : Map<string, Decoration> =
             Heat = heatOf heaviest hotspot
         })
     |> Map.ofList
-
-/// A workspace folder, by the name the editor shows for it and its path.
-type Folder = { Name: string; Root: string }
 
 /// A workspace folder with what the view knows of it.
 type FolderView =
@@ -148,96 +141,17 @@ let folderHolding (folders: FolderView list) (file: Path) : (FolderView * string
         pathFromFolder (Path folder.Folder.Root) file
         |> Option.map (fun path -> folder, path))
 
-/// What a row does when it is chosen, or shows when it is opened.
-type Target =
-    /// Nothing: a message.
-    | Message
-    /// A hotspot file, by the folder it is in and its path from it.
-    | File of FileTarget
-    /// A workspace folder, which holds the rows of its own, by its path.
-    | Group of string
-
-/// A file by the workspace folder that holds it and its path from there.
-and FileTarget =
-    {
-        InFolder: string
-        RelativePath: string
-    }
-
-/// One row of the view.
-type Row =
-    {
-        Label: string
-        Description: string
-        Tooltip: string
-        Target: Target
-    }
-
-let private message (text: string) : Row =
-    {
-        Label = text
-        Description = ""
-        Tooltip = text
-        Target = Message
-    }
-
-/// The file name and the directory of a path written with `/`.
-let private splitPath (path: string) : string * string =
-    match path.LastIndexOf '/' with
-    | -1 -> path, ""
-    | at -> path.Substring(at + 1), path.Substring(0, at)
-
 /// The row of one hotspot.
 let private rowOf (root: string) (report: HotspotReport) (hotspot: Hotspot) : Row =
-    let name, directory = splitPath hotspot.FilePath
-    let numbers = $"%d{hotspot.Commits} × %d{hotspot.Score} = %d{hotspot.Weight}"
-
-    {
-        Label = name
-        Description =
-            if directory = "" then
-                numbers
-            else
-                directory + " · " + numbers
-        Tooltip = tooltipOf report hotspot
-        Target =
-            File
-                {
-                    InFolder = root
-                    RelativePath = hotspot.FilePath
-                }
-    }
-
-/// How many skipped files a tooltip names.
-let private namedSkipped = 10
-
-/// The row that says which files the ranking leaves out, when there are any.
-let private skippedRows (report: HotspotReport) : Row list =
-    match report.Skipped with
-    | [] -> []
-    | skipped ->
-        let count = List.length skipped
-        let files = plural count "file"
-
-        let named =
-            skipped
-            |> List.truncate namedSkipped
-            |> List.map (fun left -> left.FileName + ": " + left.Reason)
-
-        let more =
-            if count > namedSkipped then
-                [ $"… and %d{count - namedSkipped} more" ]
-            else
-                []
-
-        [
-            {
-                Label = $"%d{count} %s{files} could not be analyzed"
-                Description = "left out of the ranking"
-                Tooltip = String.concat "\n" (named @ more)
-                Target = Message
-            }
-        ]
+    fileRow
+        {
+            InFolder = root
+            RelativePath = hotspot.FilePath
+        }
+        {
+            RankedBy = $"%d{hotspot.Commits} × %d{hotspot.Score} = %d{hotspot.Weight}"
+            Tooltip = tooltipOf report hotspot
+        }
 
 /// The rows for a folder in a state: its hotspots, or a message, then the files that were left out.
 let rowsOf (root: string) (state: HotspotsState) : Row list =
@@ -248,8 +162,8 @@ let rowsOf (root: string) (state: HotspotsState) : Row list =
     | Ranked report when List.isEmpty report.Hotspots ->
         message
             $"No hotspots: no file with findings changed in at least %d{report.MinCommits} commits since %s{report.Since}."
-        :: skippedRows report
-    | Ranked report -> (report.Hotspots |> List.map (rowOf root report)) @ skippedRows report
+        :: skippedRows report.Skipped
+    | Ranked report -> (report.Hotspots |> List.map (rowOf root report)) @ skippedRows report.Skipped
 
 /// What a folder's row says of it.
 let private summaryOf (state: HotspotsState) : string =
@@ -262,28 +176,24 @@ let private summaryOf (state: HotspotsState) : string =
         let hotspots = plural count "hotspot"
         $"%d{count} %s{hotspots}"
 
-/// The rows at the top of the view. One workspace folder shows its rows directly; several each get a row
-/// that holds theirs.
+/// The folders as the parts of a tree.
+let private sectionsOf (folders: FolderView list) : Section list =
+    folders
+    |> List.map (fun view ->
+        {
+            Folder = view.Folder
+            Summary = summaryOf view.State
+            Rows = rowsOf view.Folder.Root view.State
+        })
+
+/// The rows at the top of the view.
 let topRows (phase: Phase) : Row list =
     match phase with
     | NotStarted -> [ message "Reading the history…" ]
-    | Showing [] -> [ message "Open a folder to see its hotspots." ]
-    | Showing [ only ] -> rowsOf only.Folder.Root only.State
-    | Showing folders ->
-        folders
-        |> List.map (fun view ->
-            {
-                Label = view.Folder.Name
-                Description = summaryOf view.State
-                Tooltip = view.Folder.Root
-                Target = Group view.Folder.Root
-            })
+    | Showing folders -> topOf "Open a folder to see its hotspots." (sectionsOf folders)
 
 /// The rows inside the row of a workspace folder.
 let rowsInGroup (phase: Phase) (root: string) : Row list =
     match phase with
     | NotStarted -> []
-    | Showing folders ->
-        folders
-        |> List.filter (fun view -> view.Folder.Root = root)
-        |> List.collect (fun view -> rowsOf root view.State)
+    | Showing folders -> insideOf root (sectionsOf folders)

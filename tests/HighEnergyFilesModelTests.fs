@@ -1,0 +1,156 @@
+// # HighEnergyFilesModelTests
+//
+// This suite covers what the high energy files view shows: the order of the files, what each row says, how many
+// are listed, and the rows several workspace folders get. It needs no module and no editor.
+//
+// Reading path: [Source guide](../docs/source-guide.md).
+
+module Energy.Tests.HighEnergyFilesModelTests
+
+open Scriptorium.Nib.Assertion
+open type Scriptorium.Quill.Test
+
+open Energy.Core.Report
+open Energy.Core.Violation
+open Energy.Extension.Tree.Changes
+open Energy.Extension.Tree.Rows
+open Energy.Extension.WorkspaceAnalysis
+open Energy.Extension.HighEnergyFiles.Model
+
+/// One finding of a type and severity; the rest of it plays no part in the ranking.
+let private finding (kind: ViolationType) (severity: Severity) : EnergyViolation =
+    {
+        Line = 1
+        Column = 0
+        Type = kind
+        Severity = severity
+        Message = ""
+        Hotspots = []
+    }
+
+let private file path findings : FileResult =
+    {
+        FilePath = path
+        Violations = findings
+    }
+
+/// The rows of one folder that holds these files.
+let private rowsFor files =
+    sectionsOf
+        [
+            {
+                Folder = { Name = "app"; Root = "/app" }
+                State = Scanned(files, [])
+            }
+        ]
+    |> topOf "no folder"
+
+/// Run the named high-energy-files scenarios below.
+let tests =
+    testList (
+        "Extension high energy files",
+        [
+            test (
+                "files are listed by falling score, then by path, and clean files are left out",
+                fun _ ->
+                    let rows =
+                        rowsFor
+                            [
+                                file "b.py" [ finding Nesting Medium ]
+                                file "clean.py" []
+                                file "src/a.py" [ finding Magic Low; finding Nesting High ]
+                                file "a.py" [ finding Nesting Medium ]
+                            ]
+
+                    assertThat (rows |> List.map _.Label) (isEqualTo [ "a.py"; "a.py"; "b.py" ])
+
+                    assertThat (rows |> List.map _.Description) (isEqualTo [ "src · score 10"; "score 4"; "score 4" ])
+            )
+            test (
+                "a tooltip counts the findings and names the most serious",
+                fun _ ->
+                    let row =
+                        rowsFor [ file "a.py" [ finding Magic Low; finding Nesting High ] ] |> List.head
+
+                    assertThat
+                        row.Tooltip
+                        (isEqualTo "Score 10: 1 high, 0 medium, 1 low.\nTop finding: nesting (high).")
+            )
+            test (
+                "only the highest-scoring files are listed, and a row says how many more there are",
+                fun _ ->
+                    let files =
+                        [
+                            for index in 1 .. listedFiles + 2 -> file $"f%d{index}.py" [ finding Magic Low ]
+                        ]
+
+                    let rows = rowsFor files
+                    assertThat (List.length rows) (isEqualTo (listedFiles + 1))
+                    assertThat (List.last rows).Label (isEqualTo "… and 2 more files with findings")
+            )
+            test (
+                "a folder without findings says so",
+                fun _ ->
+                    assertThat
+                        (rowsFor [ file "a.py" [] ] |> List.map _.Label)
+                        (isEqualTo [ "No findings in any supported file." ])
+            )
+            test (
+                "a folder with files that could not be analyzed does not claim there are no findings",
+                fun _ ->
+                    let skipped =
+                        [
+                            {
+                                FileName = "b.py"
+                                Reason = "unreadable"
+                            }
+                        ]
+
+                    let labels files =
+                        sectionsOf
+                            [
+                                {
+                                    Folder = { Name = "app"; Root = "/app" }
+                                    State = Scanned(files, skipped)
+                                }
+                            ]
+                        |> topOf "no folder"
+                        |> List.map _.Label
+
+                    assertThat (labels []) (isEqualTo [ "1 file could not be analyzed" ])
+
+                    assertThat
+                        (labels [ file "a.py" [] ])
+                        (isEqualTo
+                            [
+                                "No findings in the files that could be analyzed."
+                                "1 file could not be analyzed"
+                            ])
+            )
+            test (
+                "writing a supported or configuring file starts a reading, unless every scan skips its directory",
+                fun _ ->
+                    let written =
+                        [
+                            "a.py"
+                            "src/.esaconfig.json"
+                            ".esaignore"
+                            "notes.txt"
+                            "obj/x.fs"
+                            "a/dist/b.ts"
+                        ]
+                        |> List.filter changedByWriting
+
+                    assertThat written (isEqualTo [ "a.py"; "src/.esaconfig.json"; ".esaignore" ])
+            )
+            test (
+                "deleting a file or a folder starts a reading, unless every scan skips it",
+                fun _ ->
+                    let deleted =
+                        [ "src"; "src/a.py"; "node_modules"; "bin/a.dll" ]
+                        |> List.filter changedByDeleting
+
+                    assertThat deleted (isEqualTo [ "src"; "src/a.py" ])
+            )
+        ]
+    )

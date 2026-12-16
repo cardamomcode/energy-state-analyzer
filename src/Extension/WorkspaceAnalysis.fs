@@ -25,6 +25,9 @@ let private readSource (Path fileName as filePath) =
     Energy.Core.NodeInterop.readFileSyncSafe filePath (Encoding "utf8")
     |> Result.mapError (fun message -> SourceReadFailed(fileName, message))
 
+/// A file left out of a scan, and why.
+type SkippedFile = { FileName: string; Reason: string }
+
 /// One export file with the settings of its project.
 type ExportFile =
     {
