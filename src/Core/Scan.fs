@@ -104,6 +104,54 @@ let rec private walkDirectory (directory: Path) ignore results =
                 files)
         results
 
+/// The supported files and the directories directly in a directory.
+type Listing =
+    {
+        Files: Path list
+        Directories: Path list
+    }
+
+/// List one directory as a scan of `rootDir` sees it: without what it prunes or `patterns` exclude. A
+/// directory that cannot be read lists nothing.
+let listDirectory (rootDir: Path) (patterns: string list) (directory: Path) : Listing =
+    let ignore =
+        {
+            RootDir = rootDir
+            Patterns = patterns
+        }
+
+    let entries =
+        try
+            readDirectory readdirSync directory
+        with _ ->
+            [||]
+
+    let kept =
+        entries
+        |> Array.choose (fun entry ->
+            let name = entryName entry
+            let fullPath = joinPath directory (Path name)
+
+            if Set.contains name ignoredDirectoryNames || isPathIgnored fullPath ignore then
+                None
+            else
+                Some(entry, name, fullPath))
+
+    {
+        Files =
+            [
+                for entry, name, path in kept do
+                    if isFile entry && (languageIdForFile name).IsSome then
+                        path
+            ]
+        Directories =
+            [
+                for entry, _, path in kept do
+                    if isDirectory entry then
+                        path
+            ]
+    }
+
 /// Expand a single-level `**/*.suffix` wildcard into an explicit list of matching files.
 ///
 /// decision: supports only a trailing `**/*.suffix`-style literal tail; preserving everything after

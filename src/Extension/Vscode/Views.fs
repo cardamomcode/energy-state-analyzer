@@ -167,3 +167,18 @@ let isVisible (view: obj) : bool = nativeOnly
 /// Call `changed` when a view comes into sight or goes out of it, and return the disposable subscription.
 [<Emit("$0.onDidChangeVisibility(() => $1())")>]
 let onDidChangeVisibility (view: obj) (changed: unit -> unit) : obj = nativeOnly
+
+/// The paths of the files open in the editor's tabs; of a comparison, the file that is edited.
+[<Emit("""$0.tabGroups.all.flatMap((group) => group.tabs)
+    .map((tab) => tab.input?.uri ?? tab.input?.modified)
+    .filter((uri) => uri?.scheme === 'file')
+    .map((uri) => uri.fsPath)""")>]
+let openFilePaths (hostWindow: obj) : string array = nativeOnly
+
+/// Subscribe to the opening and closing of tabs and return the disposable subscription.
+[<Emit("$0.tabGroups.onDidChangeTabs(() => $1())")>]
+let onDidChangeTabs (hostWindow: obj) (handler: unit -> unit) : obj = nativeOnly
+
+/// Show a short text beside the title of a view.
+[<Emit("$0.description = $1")>]
+let setDescription (view: obj) (text: string) : unit = nativeOnly

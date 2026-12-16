@@ -141,6 +141,42 @@ let private prune (entries: Dictionary<string, Cached>) (files: Energy.Core.Scan
     |> Seq.toList
     |> List.iter (entries.Remove >> ignore)
 
+/// Run a scan when the scans before it that share the cache have ended.
+let private inTurn (cache: ScanCache) (scan: unit -> Task<'a>) : Task<'a> =
+    let previous = cache.Last
+    let turn = TaskCompletionSource<unit>()
+    cache.Last <- turn.Task
+
+    task {
+        do! previous
+
+        try
+            return! scan ()
+        finally
+            turn.SetResult(())
+    }
+
+/// Analyze these files of a folder, each with the settings of its project.
+let private analyzeAll entries workspaceDir grammar settingsFor files : Task<Scan> =
+    task {
+        let exports, unreadable = withSettings settingsFor files
+        let analyzed = ResizeArray<FileResult>()
+        let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
+
+        for export in exports do
+            do! yieldToHost ()
+
+            match! analyzeCached entries workspaceDir grammar export with
+            | Ok result -> analyzed.Add result
+            | Error left -> skipped.Add left
+
+        return
+            {
+                Files = List.ofSeq analyzed
+                Skipped = List.ofSeq skipped
+            }
+    }
+
 /// Scan a workspace folder. `settingsFor` reads the analysis settings that govern one file. Only the files
 /// `wanted` accepts, by their path from the folder written with `/`, are read and analyzed.
 ///
@@ -158,41 +194,38 @@ let scanWorkspace
     let isWanted (file: Energy.Core.Scan.ProjectFile) =
         wanted ((relativePath workspaceDir file.File).Replace(pathSeparator, "/"))
 
-    let previous = cache.Last
-    let turn = TaskCompletionSource<unit>()
-    cache.Last <- turn.Task
-
-    let scan () =
+    inTurn cache (fun () ->
         task {
             match resolveFiles workspaceDir with
             | Error error -> return Error error
             | Ok files ->
-                let exports, unreadable = files |> List.filter isWanted |> withSettings settingsFor
                 let entries = entriesOf cache workspaceDir
                 prune entries files
-                let analyzed = ResizeArray<FileResult>()
-                let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
 
-                for export in exports do
-                    do! yieldToHost ()
+                let! scan =
+                    files
+                    |> List.filter isWanted
+                    |> analyzeAll entries workspaceDir grammar settingsFor
 
-                    match! analyzeCached entries workspaceDir grammar export with
-                    | Ok result -> analyzed.Add result
-                    | Error left -> skipped.Add left
+                return Ok scan
+        })
 
-                return
-                    Ok
-                        {
-                            Files = List.ofSeq analyzed
-                            Skipped = List.ofSeq skipped
-                        }
-        }
+/// Scan the listed files of a workspace folder, without listing the rest of it. Files a nested project's
+/// `.esaignore` excludes are left out.
+let scanFiles
+    (cache: ScanCache)
+    (workspaceDir: Path)
+    grammar
+    settingsFor
+    (files: Path list)
+    : Task<Result<Scan, AnalysisError>> =
+    inTurn cache (fun () ->
+        task {
+            match Energy.Core.Scan.withProjects workspaceDir files with
+            | Error reason -> return Error(ConfigurationFailed reason)
+            | Ok located ->
+                let! scan =
+                    analyzeAll (entriesOf cache workspaceDir) workspaceDir grammar settingsFor located
 
-    task {
-        do! previous
-
-        try
-            return! scan ()
-        finally
-            turn.SetResult(())
-    }
+                return Ok scan
+        })

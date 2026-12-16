@@ -1,8 +1,9 @@
 // # View
 //
-// The high energy files view: the files of each workspace folder with findings, highest score first. It analyzes
-// every supported file, so it reads only while it is in sight: what changes while it is hidden is read when
-// it is shown again. It shares the cache of scans with the hotspots view, and needs no git repository.
+// The high energy files view: the files with findings, highest score first. A small workspace folder is
+// ranked whole, and a large one by the packages of the files that are open (Scope.fs). It reads only while it
+// is in sight: what changes while it is hidden is read when it is shown again. It shares the cache of scans
+// with the hotspots view, and needs no git repository.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -11,14 +12,15 @@ module Energy.Extension.HighEnergyFiles.View
 open System.Threading.Tasks
 
 open Energy.Extension.Debounce
-open Energy.Extension.EditorScan
 open Energy.Extension.Grammar
 open Energy.Extension.Tree
 open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
+open Energy.Extension.HighEnergyFiles.Editor
 open Energy.Extension.HighEnergyFiles.Model
+open Energy.Extension.HighEnergyFiles.Reading
 
 /// The identifier of the view, as the extension's manifest contributes it.
 let private viewId = "energyStateAnalyzer.highEnergyFiles"
@@ -36,22 +38,21 @@ type private View =
         mutable Folders: FolderFiles list option
         /// Whether something changed while the view was hidden.
         mutable Stale: bool
+        /// The scopes the last reading covered, as the header names them.
+        mutable Scope: string
+        /// The directories of the open files at the last reading.
+        mutable Opened: string list
         Rows: obj
     }
 
-/// Scan one folder.
+/// Read one folder.
 ///
 /// invariant: a scan that throws or rejects is shown as a row, so the view never stays on the message that
 /// it is scanning.
-let private readFolder cache grammar (folder: Folder) : Task<FolderState> =
+let private readOne cache grammar (folder: Folder) : Task<FolderState> =
     task {
         try
-            let! scanned = scanAsOpened cache grammar folder.Root (fun _ -> true)
-
-            return
-                match scanned with
-                | Ok scan -> Scanned(scan.Files, scan.Skipped)
-                | Error reason -> Unavailable reason
+            return! readFolder cache grammar folder.Root
         with error ->
             return Unavailable(string<exn> error)
     }
@@ -77,7 +78,7 @@ let private read cache (getGrammar: unit -> GrammarContext option) (view: View) 
         for folder in folders do
             let! state =
                 match getGrammar () with
-                | Some grammar -> readFolder cache grammar folder
+                | Some grammar -> readOne cache grammar folder
                 | None -> Task.FromResult(Unavailable "Energy State Analyzer is not ready yet. Try again in a moment.")
 
             view.Folders <-
@@ -91,7 +92,12 @@ let private read cache (getGrammar: unit -> GrammarContext option) (view: View) 
                 )
 
             fire view.Rows null
+
+        view.Scope <- defaultArg view.Folders [] |> List.map _.State |> scopeOf
     }
+
+/// How long the open files have to stay as they are before the scope is read again, in milliseconds.
+let private tabSettleMilliseconds = 500
 
 /// Register the view, its command, and what makes it scan again.
 let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : unit =
@@ -99,12 +105,22 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         {
             Folders = None
             Stale = false
+            Scope = ""
+            Opened = []
             Rows = createEmitter ()
         }
 
     // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
+    let mutable tree: obj = null
+
     let requestReading =
-        coalesce (fun () -> withViewProgress window viewId (fun () -> read cache getGrammar view))
+        coalesce (fun () ->
+            withViewProgress window viewId (fun () ->
+                task {
+                    view.Opened <- openDirectories ()
+                    do! read cache getGrammar view
+                    setDescription tree view.Scope
+                }))
 
     let startReading () =
         view.Stale <- false
@@ -128,7 +144,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         | None -> topOf "Open a folder to see its high energy files." sections
         | Some folder -> insideOf folder sections
 
-    let tree = createTreeView window viewId (Items.providerOf view.Rows rowsAt)
+    tree <- createTreeView window viewId (Items.providerOf view.Rows rowsAt)
     addSubscription context tree
     addSubscription context view.Rows
 
@@ -142,6 +158,14 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     onDidChangeVisibility tree (fun () ->
         if view.Stale && isVisible tree then
             startReading ())
+    |> addSubscription context
+
+    let settling = createDebouncer ()
+
+    onDidChangeTabs window (fun () ->
+        schedule hostTimers tabSettleMilliseconds settling (fun () ->
+            if view.Opened <> openDirectories () then
+                changed ()))
     |> addSubscription context
 
     registerCommand commands refreshCommand startReading |> addSubscription context

@@ -16,6 +16,7 @@ open Energy.Extension.Tree.Changes
 open Energy.Extension.Tree.Rows
 open Energy.Extension.WorkspaceAnalysis
 open Energy.Extension.HighEnergyFiles.Model
+open Energy.Extension.HighEnergyFiles.Scope
 
 /// One finding of a type and severity; the rest of it plays no part in the ranking.
 let private finding (kind: ViolationType) (severity: Severity) : EnergyViolation =
@@ -34,13 +35,22 @@ let private file path findings : FileResult =
         Violations = findings
     }
 
+/// A ranking of a folder that was taken whole.
+let private ranking files skipped : Ranking =
+    {
+        Files = files
+        Skipped = skipped
+        LeftOut = []
+        Coverage = Whole
+    }
+
 /// The rows of one folder that holds these files.
 let private rowsFor files =
     sectionsOf
         [
             {
                 Folder = { Name = "app"; Root = "/app" }
-                State = Scanned(files, [])
+                State = Scanned(ranking files [])
             }
         ]
     |> topOf "no folder"
@@ -111,7 +121,7 @@ let tests =
                             [
                                 {
                                     Folder = { Name = "app"; Root = "/app" }
-                                    State = Scanned(files, skipped)
+                                    State = Scanned(ranking files skipped)
                                 }
                             ]
                         |> topOf "no folder"

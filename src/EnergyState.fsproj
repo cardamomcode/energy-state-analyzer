@@ -54,7 +54,11 @@
     <Compile Include="Extension/Tree/Triggers.fs" />
     <Compile Include="Extension/Hotspots/Providers.fs" />
     <Compile Include="Extension/Hotspots/View.fs" />
+    <Compile Include="Extension/HighEnergyFiles/Scope.fs" />
     <Compile Include="Extension/HighEnergyFiles/Model.fs" />
+    <Compile Include="Extension/HighEnergyFiles/Generated.fs" />
+    <Compile Include="Extension/HighEnergyFiles/Editor.fs" />
+    <Compile Include="Extension/HighEnergyFiles/Reading.fs" />
     <Compile Include="Extension/HighEnergyFiles/View.fs" />
     <Compile Include="Extension/DecorationModel.fs" />
     <Compile Include="Extension/Decorations.fs" />
