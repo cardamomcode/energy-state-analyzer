@@ -19,7 +19,6 @@ open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
 open Energy.Extension.Tree.Rows
 open Energy.Extension.Scoping.Cover
-open Energy.Extension.Scoping.Scope
 open Energy.Extension.Hotspots.Exchange
 
 let private nesting = { Type = "nesting"; Severity = "high" }
@@ -63,30 +62,6 @@ let tests =
     testList (
         "Extension hotspots",
         [
-            test (
-                "a ranking of a scope does not speak for the folder, and says what it left out",
-                fun _ ->
-                    let scoped scopes notes =
-                        Ranked
-                            { report [] with
-                                Cover =
-                                    { everything with
-                                        Coverage = Scoped(scopes, notes)
-                                    }
-                            }
-
-                    assertThat
-                        (labels (scoped [] []))
-                        (isEqualTo [ "Open a file to rank the hotspots of its package." ])
-
-                    assertThat
-                        (labels (scoped [ "svc" ] [ "svc: stopped at 1 files" ]))
-                        (isEqualTo
-                            [
-                                "No hotspots: no file that was analyzed and has findings changed in at least 2 commits since 6.months."
-                                "svc: stopped at 1 files"
-                            ])
-            )
             test (
                 "the log arguments are asked for by action and window",
                 fun _ ->
