@@ -111,9 +111,10 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     false
 }
 
-/// Whether a node is a `const` field declaration.
+/// Whether a node names a constant: an enum member or a `const` field declaration.
 pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
-    node.kind() == FIELD_DECLARATION && has_modifier(node, CONST)
+    node.kind() == "enum_member_declaration"
+        || node.kind() == FIELD_DECLARATION && has_modifier(node, CONST)
 }
 
 /// What a `using` directive brings in: the namespace its last named child spells, as a module.

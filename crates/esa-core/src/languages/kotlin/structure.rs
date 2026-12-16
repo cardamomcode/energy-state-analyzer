@@ -158,7 +158,18 @@ fn is_misparsed_annotated_const(assignment: Node, parsed: &ParsedSource) -> bool
         && parsed.text_of(identifiers[1]) == "val"
 }
 
-/// Whether a node declares a compile-time constant.
+/// Whether a node holds the arguments of an enum entry's constructor call.
+///
+/// decision: the entry names these values. Its class body is not covered, so numbers computed by
+/// an entry's own members stay visible.
+fn is_enum_entry_arguments(node: Node) -> bool {
+    node.kind() == "value_arguments"
+        && node
+            .parent()
+            .is_some_and(|parent| parent.kind() == "enum_entry")
+}
+
+/// Whether a node declares a compile-time constant or names the values of an enum entry.
 ///
 /// decision: `const val` is enforced by the compiler, so it names a constant at any depth, for
 /// example in a companion object. It is therefore a signal of its own and not part of the
@@ -167,7 +178,7 @@ pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
     match node.kind() {
         PROPERTY_DECLARATION => is_const_property(node),
         "assignment" => is_misparsed_annotated_const(node, parsed),
-        _ => false,
+        _ => is_enum_entry_arguments(node),
     }
 }
 

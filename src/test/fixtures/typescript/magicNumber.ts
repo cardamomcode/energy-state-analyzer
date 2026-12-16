@@ -28,3 +28,15 @@ function cleanNegativeValue(flag: boolean): number {
     }
     return 1;
 }
+
+// clean — not flagged by magic number: each enum member names its value
+export enum StatusCode {
+    Good = 0x0,
+    Uncertain = 0x40000000,
+    Bad = 1 << 31,
+}
+
+// flagged — magic number: an object property is not an enum member
+export function flaggedStatusObject() {
+    return { uncertain: 0x40000000 };
+}

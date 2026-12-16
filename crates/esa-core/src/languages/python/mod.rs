@@ -11,8 +11,8 @@ mod validation;
 use esa_grammars::{Grammar, Node, ParsedSource};
 
 use self::literals::{
-    ATTRIBUTE, CALL, IDENTIFIER, STRING, equality_comparisons, is_aliased_literal_type,
-    is_default_parameter_value, is_formatted_or_interpolated_string, membership_comparisons,
+    ATTRIBUTE, CALL, IDENTIFIER, STRING, equality_comparisons, is_default_parameter_value,
+    is_explicit_constant, is_formatted_or_interpolated_string, membership_comparisons,
 };
 use self::recovery::error_handling_region;
 use self::structure::{
@@ -99,7 +99,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     subscript_kinds: &["subscript"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
-    is_explicit_constant: is_aliased_literal_type,
+    is_explicit_constant,
     is_default_parameter_value,
     nesting_control_kinds: &[
         IF_STATEMENT,

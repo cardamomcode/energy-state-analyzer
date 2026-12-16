@@ -37,3 +37,15 @@ class Limits {
         const val MAX_PARAMETERS_COUNT = 10
     }
 }
+
+// clean — not flagged by magic number: each enum entry names its value
+enum class LimitsStatus(val code: Long) {
+    Good(0x0),
+    Uncertain(0x40000000),
+    Bad(code = 0x80000000) {
+        // flagged — magic number inside an enum entry's member
+        override fun retries(): Int = 7
+    };
+
+    open fun retries(): Int = 0
+}

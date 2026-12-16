@@ -1,15 +1,15 @@
 {
   "filePath": "kotlin/MagicNumber.kt",
-  "score": 36,
+  "score": 37,
   "counts": {
-    "low": 4,
+    "low": 5,
     "medium": 8,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
-    "magic": 3,
+    "magic": 4,
     "parameters": 4,
     "primitive-obsession": 1
   },
@@ -76,6 +76,14 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 15.75. Consider extracting to a const val.",
+      "hotspots": []
+    },
+    {
+      "line": 46,
+      "column": 38,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 7. Consider extracting to a const val.",
       "hotspots": []
     },
     {

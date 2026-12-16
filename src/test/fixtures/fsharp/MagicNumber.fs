@@ -28,3 +28,9 @@ let cleanSuffixedCommonValue (count: int64) = count + 1L
 let flaggedLocalLet (price: float) =
     let rate = 0.25
     price * rate
+
+// clean — not flagged by magic number: each enum case names its value
+type StatusCode =
+    | Good = 0x0
+    | Uncertain = 0x40000000
+    | Bad = 100

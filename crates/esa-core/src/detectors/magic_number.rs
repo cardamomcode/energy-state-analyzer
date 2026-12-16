@@ -218,6 +218,18 @@ mod tests {
     }
 
     #[test]
+    fn the_value_of_an_enum_member_is_named_by_the_member() {
+        let source = "class A(IntFlag):\n    X = 1 << 30\nclass B(enum.StrEnum, metaclass=M):\n    Y: int = 40\n";
+        assert_eq!(reported(source), Vec::<String>::new());
+    }
+
+    #[test]
+    fn other_numbers_in_an_enum_and_unrecognized_bases_are_reported() {
+        let source = "class A(Enum):\n    def f(self):\n        size = 30\nclass B(ProjectEnum):\n    X = 40\n";
+        assert_eq!(reported(source), ["30", "40"]);
+    }
+
+    #[test]
     fn a_literal_is_evaluated_in_any_radix_and_with_separators_or_a_suffix() {
         assert_eq!(
             reported("def f():\n    return 0x1F + 1_000 + 3j + 0b11 + 9\n"),
