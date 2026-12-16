@@ -121,7 +121,7 @@
 | kotlin/Inversion.kt | 27 | 0 | 6 | 3 |
 | kotlin/InversionFeedback.kt | 91 | 0 | 22 | 3 |
 | kotlin/LogicalControlFlow.kt | 1 | 0 | 0 | 1 |
-| kotlin/MagicNumber.kt | 4 | 0 | 0 | 4 |
+| kotlin/MagicNumber.kt | 5 | 0 | 0 | 5 |
 | kotlin/MagicNumberSpellings.kt | 5 | 0 | 0 | 5 |
 | kotlin/MagicString.kt | 27 | 0 | 5 | 7 |
 | kotlin/MatchOpportunity.kt | 9 | 0 | 0 | 9 |
@@ -198,7 +198,7 @@
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
 | python/logical_control_flow.py | 2 | 0 | 0 | 2 |
-| python/magic_number.py | 6 | 0 | 0 | 6 |
+| python/magic_number.py | 8 | 0 | 0 | 8 |
 | python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
 | python/magic_string.py | 9 | 0 | 0 | 9 |
 | python/magic_string_spellings.py | 6 | 0 | 0 | 6 |
@@ -280,7 +280,7 @@
 | typescript/inversion.ts | 19 | 0 | 4 | 3 |
 | typescript/inversionFeedback.ts | 91 | 0 | 22 | 3 |
 | typescript/logicalControlFlow.ts | 3 | 0 | 0 | 3 |
-| typescript/magicNumber.ts | 4 | 0 | 0 | 4 |
+| typescript/magicNumber.ts | 5 | 0 | 0 | 5 |
 | typescript/magicString.ts | 27 | 0 | 5 | 7 |
 | typescript/magic_number_spellings.ts | 5 | 0 | 0 | 5 |
 | typescript/matchOpportunity.ts | 9 | 0 | 0 | 9 |
@@ -291,4 +291,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7045** (137 high, 863 medium, 2360 low)
+**Total score: 7049** (137 high, 863 medium, 2364 low)

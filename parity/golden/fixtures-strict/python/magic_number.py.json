@@ -1,16 +1,16 @@
 {
   "filePath": "python/magic_number.py",
-  "score": 50,
+  "score": 56,
   "counts": {
-    "low": 6,
-    "medium": 11,
+    "low": 8,
+    "medium": 12,
     "high": 0
   },
   "byType": {
     "cognitive": 2,
     "complexity": 2,
-    "magic": 6,
-    "parameters": 7
+    "magic": 8,
+    "parameters": 8
   },
   "violations": [
     {
@@ -70,6 +70,14 @@
       "hotspots": []
     },
     {
+      "line": 62,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 13,
       "column": 20,
       "type": "magic",
@@ -115,6 +123,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic number: 768. Consider extracting to a module-level UPPER_CASE constant.",
+      "hotspots": []
+    },
+    {
+      "line": 63,
+      "column": 31,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 7. Consider extracting to a module-level UPPER_CASE constant.",
+      "hotspots": []
+    },
+    {
+      "line": 68,
+      "column": 16,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 12. Consider extracting to a module-level UPPER_CASE constant.",
       "hotspots": []
     },
     {

@@ -196,7 +196,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/magic_number.py — Low (score 2.0)
 
-- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
 
 ## python/magic_number_spellings.py — Low (score 2.0)
 
@@ -251,4 +251,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 5 |
 | Critical | 1 |
 
-**624 total findings** (13 high, 90 medium, 521 low) — breadth of issues across the scan, independent of peak severity.
+**626 total findings** (13 high, 90 medium, 523 low) — breadth of issues across the scan, independent of peak severity.

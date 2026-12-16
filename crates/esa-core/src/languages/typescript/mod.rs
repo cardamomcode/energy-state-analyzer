@@ -133,8 +133,9 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     subscript_kinds: &["subscript_expression"],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
-    // `const` scopes a binding to its block; it does not mark a compile-time constant.
-    is_explicit_constant: |_, _| false,
+    // An enum member names its value. `const` only scopes a binding to its block; it does not
+    // mark a compile-time constant.
+    is_explicit_constant: |node, _| node.kind() == "enum_assignment",
     is_default_parameter_value,
     // invariant: a multi-way branch is a level, as it is in every other language: what is in
     // one of its cases is indented under it.

@@ -20,3 +20,11 @@ class FlaggedNumbers
         return total > 50 ? total + 15.75 : total;
     }
 }
+
+// clean — not flagged by magic number: each enum member names its value
+public enum StatusCode : uint
+{
+    Good = 0x0,
+    Uncertain = 0x40000000,
+    Bad = 1u << 31,
+}

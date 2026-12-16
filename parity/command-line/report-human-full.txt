@@ -1004,7 +1004,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## kotlin/MagicNumber.kt — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
 ## kotlin/MagicNumberSpellings.kt — Low (score 2.0)
 
@@ -1046,7 +1046,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/magic_number.py — Low (score 2.0)
 
-- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
 
 ## python/magic_number_spellings.py — Low (score 2.0)
 
@@ -1147,7 +1147,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## typescript/magicNumber.ts — Low (score 2.0)
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 4 findings (4 low) — unnamed literals standing in for a value that deserves a name.
 
 ## typescript/magic_number_spellings.ts — Low (score 2.0)
 
@@ -1177,4 +1177,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3360 total findings** (137 high, 863 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3364 total findings** (137 high, 863 medium, 2364 low) — breadth of issues across the scan, independent of peak severity.

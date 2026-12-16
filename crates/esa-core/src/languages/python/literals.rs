@@ -6,6 +6,7 @@
 
 use esa_grammars::{Node, ParsedSource};
 
+use super::structure::base_class_names;
 use crate::languages::{ComparisonPolarity, EqualityComparison, MembershipComparison};
 use crate::text::without_delimiters;
 use crate::traversal::{children, named_children};
@@ -16,6 +17,8 @@ pub const ATTRIBUTE: &str = "attribute";
 pub const IDENTIFIER: &str = "identifier";
 /// A comparison's children alternate operand, operator, operand.
 const OPERAND_OPERATOR_OPERAND: usize = 3;
+/// The enum types of the standard library's `enum` module.
+const ENUM_BASES: [&str; 6] = ["Enum", "IntEnum", "StrEnum", "Flag", "IntFlag", "ReprEnum"];
 
 /// Whether a node is a `Literal[...]` type inside a `type` alias statement, so that the alias names
 /// the literals listed as its members.
@@ -26,13 +29,62 @@ const OPERAND_OPERATOR_OPERAND: usize = 3;
 /// as the bounds in `type Age = Annotated[int, Field(ge=18)]`, are arguments nothing names.
 /// decision: the type is recognized by the bare name `Literal`, without symbol resolution. A
 /// qualified `typing.Literal[4]` parses as a subscript, whose key is exempt anyway.
-pub fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
+fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
     node.kind() == "generic_type"
         && node
             .named_child(0)
             .is_some_and(|name| name.kind() == IDENTIFIER && parsed.text_of(name) == "Literal")
         && std::iter::successors(node.parent(), Node::parent)
             .any(|above| above.kind() == "type_alias_statement")
+}
+
+/// Whether an enum class makes a member of an assignment to this target.
+///
+/// decision: `_sunder_`, `__dunder__` and private names are ordinary attributes, as `enum` treats
+/// them.
+fn is_member_name(target: Node, parsed: &ParsedSource) -> bool {
+    match target.kind() {
+        IDENTIFIER => {
+            let name = parsed.text_of(target);
+            let is_sunder_or_dunder = name.starts_with('_') && name.ends_with('_');
+            !is_sunder_or_dunder && !name.starts_with("__")
+        }
+        "pattern_list" | "tuple_pattern" => named_children(target)
+            .into_iter()
+            .all(|element| is_member_name(element, parsed)),
+        _ => false,
+    }
+}
+
+/// Whether a node is a member of an enum class: an assignment directly in the body of a class that
+/// names one of the standard enum types as a base.
+///
+/// decision: the member is the name of its value, so extracting a constant would only add a second
+/// name. The casing of the member does not matter.
+/// decision: the base is recognized by the last segment of its name, without symbol resolution, so
+/// a class deriving from a project's own enum base is not recognized.
+pub fn is_enum_member(node: Node, parsed: &ParsedSource) -> bool {
+    let class = node
+        .parent()
+        .filter(|statement| statement.kind() == "expression_statement")
+        .and_then(|statement| statement.parent())
+        .and_then(|body| body.parent())
+        .filter(|class| class.kind() == "class_definition");
+    node.kind() == "assignment"
+        && node
+            .child_by_field_name("left")
+            .is_some_and(|target| is_member_name(target, parsed))
+        && class.is_some_and(|class| {
+            base_class_names(class, parsed).iter().any(|base| {
+                let name = base.rsplit('.').next().unwrap_or(base);
+                ENUM_BASES.contains(&name)
+            })
+        })
+}
+
+/// Whether a node names the numbers inside it: a member of an aliased `Literal` type or of an enum.
+pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
+    is_aliased_literal_type(node, parsed) || is_enum_member(node, parsed)
 }
 
 /// Whether a node is the value of a default or typed-default parameter.

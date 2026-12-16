@@ -371,4 +371,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 36 |
 | Critical | 1 |
 
-**3360 total findings** (137 high, 863 medium, 2360 low) — breadth of issues across the scan, independent of peak severity.
+**3364 total findings** (137 high, 863 medium, 2364 low) — breadth of issues across the scan, independent of peak severity.

@@ -151,8 +151,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     subscript_kinds: &[],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
-    // A module-level `let` is the only way to name a constant.
-    is_explicit_constant: |_, _| false,
+    // A module-level `let` and an enum case are the ways to name a constant.
+    is_explicit_constant: |node, _| node.kind() == "enum_type_case",
     is_default_parameter_value: |_| false,
     nesting_control_kinds: &CONTROL_KINDS,
     decision_kinds: &CONTROL_KINDS,

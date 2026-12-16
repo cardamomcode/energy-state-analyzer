@@ -111,9 +111,22 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     false
 }
 
-/// Whether a node is a `const` field declaration.
+/// Whether a node names a constant: an enum member's value or a `const` field declaration.
+///
+/// decision: a member names its value only. Its attributes are not covered, so their numbers stay
+/// visible.
 pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
-    node.kind() == FIELD_DECLARATION && has_modifier(node, CONST)
+    is_enum_member_value(node) || node.kind() == FIELD_DECLARATION && has_modifier(node, CONST)
+}
+
+/// Whether a node is the `value` of an enum member declaration.
+fn is_enum_member_value(node: Node) -> bool {
+    node.parent().is_some_and(|parent| {
+        parent.kind() == "enum_member_declaration"
+            && parent
+                .child_by_field_name("value")
+                .is_some_and(|value| value.id() == node.id())
+    })
 }
 
 /// What a `using` directive brings in: the namespace its last named child spells, as a module.
@@ -250,6 +263,24 @@ mod tests {
             assert_eq!(class_name(node, &parsed), Some("A".to_owned()));
             assert_eq!(base_class_names(node, &parsed), ["B", "IC<int>"]);
         }
+    }
+
+    #[test]
+    fn an_enum_member_names_its_value_and_not_its_attribute_arguments() {
+        let parsed = parse("enum E { [Display(Order = 57)] A = 1 << 30 }");
+
+        assert!(is_explicit_constant(
+            first(&parsed, "binary_expression"),
+            &parsed
+        ));
+        assert!(!is_explicit_constant(
+            first(&parsed, "attribute_list"),
+            &parsed
+        ));
+        assert!(!is_explicit_constant(
+            first(&parsed, "enum_member_declaration"),
+            &parsed
+        ));
     }
 
     #[test]

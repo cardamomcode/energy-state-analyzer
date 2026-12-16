@@ -12741,6 +12741,54 @@
           "ruleId": "ESA006",
           "level": "note",
           "message": {
+            "text": "Magic number: 7. Consider extracting to a module-level UPPER_CASE constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number.py"
+                },
+                "region": {
+                  "startLine": 64,
+                  "startColumn": 32
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic number: 12. Consider extracting to a module-level UPPER_CASE constant."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_number.py"
+                },
+                "region": {
+                  "startLine": 69,
+                  "startColumn": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
             "text": "Magic number: 0x2A. Consider extracting to a module-level UPPER_CASE constant."
           },
           "locations": [
