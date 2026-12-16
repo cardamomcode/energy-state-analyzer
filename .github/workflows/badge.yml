@@ -23,16 +23,19 @@ on:
         default: 'latest'
 
 jobs:
-  badge:
+  # decision: the analyzer and its npm dependencies run only in `scan`, which cannot write to the
+  # repository. `publish` holds the write token and runs no third-party package. They are separate
+  # jobs so that nothing the scan leaves on its runner reaches the token.
+  scan:
     # decision: only the default branch publishes, so a caller that also triggers on pull requests
     # or feature branches cannot put their score on the badge.
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     concurrency:
-      group: energy-state-badge
+      group: energy-state-badge-scan
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
@@ -56,6 +59,11 @@ jobs:
           npx --yes "energy-state-analyzer@$ESA_VERSION" $SCAN_PATHS --report json > "$RUNNER_TEMP/report.json" || code=$?
           # 1 only says there are findings. Anything else is a failed run, which must not publish.
           if [ "$code" -gt 1 ]; then exit "$code"; fi
+          # npx also exits 1 when it cannot run the analyzer, and jq accepts empty input.
+          if [ ! -s "$RUNNER_TEMP/report.json" ]; then
+            echo "::error::the analyzer wrote no report"
+            exit 1
+          fi
           mkdir "$RUNNER_TEMP/badge"
           # The percentage rounds down, so only a repository with no such file reads 100%.
           jq --arg label "$BADGE_LABEL" '
@@ -67,13 +75,38 @@ jobs:
           ' "$RUNNER_TEMP/report.json" > "$RUNNER_TEMP/badge/energy-state.json"
           cat "$RUNNER_TEMP/badge/energy-state.json"
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: energy-state-badge
+          path: ${{ runner.temp }}/badge/energy-state.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: energy-state-badge
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: energy-state-badge
+          path: ${{ runner.temp }}/artifact
+
       - name: Publish to the badges branch
         env:
           GH_TOKEN: ${{ github.token }}
         # decision: `badges` is a fixed name that holds one generated commit. It is force-pushed,
         # so it is not an input that a caller could point at a branch with work on it.
         run: |
-          cd "$RUNNER_TEMP/badge"
+          # Only this file is taken from the artifact, so nothing else in it can configure git.
+          mkdir "$RUNNER_TEMP/publish"
+          cp "$RUNNER_TEMP/artifact/energy-state.json" "$RUNNER_TEMP/publish/"
+          cd "$RUNNER_TEMP/publish"
           git init --quiet --initial-branch=badges
           git add energy-state.json
           git -c user.name='github-actions[bot]' \
