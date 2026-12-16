@@ -136,9 +136,16 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
             Badges = createEmitter ()
         }
 
+    let mutable tree: obj = null
+
     // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
     let requestReading =
-        coalesce (fun () -> withViewProgress window viewId (fun () -> read cache getGrammar view))
+        coalesce (fun () ->
+            withViewProgress window viewId (fun () ->
+                task {
+                    do! read cache getGrammar view
+                    setDescription tree (headerOf view.Phase)
+                }))
 
     let startReading () =
         // The view asks for its rows again while the progress indicator is still starting.
@@ -147,8 +154,8 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
 
         requestReading ()
 
-    registerTreeDataProvider window viewId (treeProvider startReading view)
-    |> addSubscription context
+    tree <- createTreeView window viewId (treeProvider startReading view)
+    addSubscription context tree
 
     registerFileDecorationProvider window (decorationProvider view)
     |> addSubscription context
@@ -172,6 +179,12 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     let changed () =
         if view.Phase <> NotStarted then
             startReading ()
+
+    // decision: a folder that was ranked whole is not read again for another open file, as it would rank the
+    // same files and read the git history for nothing.
+    Triggers.onScopeChanged context (fun () ->
+        if not (rankedWhole view.Phase) then
+            changed ())
 
     Triggers.onFilesChanged context changed
 

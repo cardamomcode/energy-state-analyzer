@@ -11,6 +11,7 @@ module Energy.Extension.Hotspots.Model
 open Energy.Core.FsPath
 open Energy.Core.Paths
 open Energy.Extension.Hotspots.Requests
+open Energy.Extension.Scoping.Cover
 open Energy.Extension.Tree.Rows
 
 /// What the view knows of one workspace folder.
@@ -153,17 +154,33 @@ let private rowOf (root: string) (report: HotspotReport) (hotspot: Hotspot) : Ro
             Tooltip = tooltipOf report hotspot
         }
 
-/// The rows for a folder in a state: its hotspots, or a message, then the files that were left out.
+/// What stands in place of the hotspots when there are none.
+///
+/// decision: a ranking that did not analyze every file says so, and does not speak for the folder.
+let private noHotspots (report: HotspotReport) : Row =
+    let changed =
+        $"changed in at least %d{report.MinCommits} commits since %s{report.Since}."
+
+    if nothingInScope report.Cover then
+        message "Open a file to rank the hotspots of its package."
+    elif speaksForAll report.Cover && List.isEmpty report.Skipped then
+        message $"No hotspots: no file with findings %s{changed}"
+    else
+        message $"No hotspots: no file that was analyzed and has findings %s{changed}"
+
+/// The rows for a folder in a state: its hotspots, or a message, then what was left out.
 let rowsOf (root: string) (state: HotspotsState) : Row list =
     match state with
     | NotLoaded
     | Loading -> [ message "Reading the history…" ]
     | Unavailable reason -> [ message reason ]
-    | Ranked report when List.isEmpty report.Hotspots ->
-        message
-            $"No hotspots: no file with findings changed in at least %d{report.MinCommits} commits since %s{report.Since}."
-        :: skippedRows report.Skipped
-    | Ranked report -> (report.Hotspots |> List.map (rowOf root report)) @ skippedRows report.Skipped
+    | Ranked report ->
+        let rows =
+            match report.Hotspots with
+            | [] -> [ noHotspots report ]
+            | hotspots -> hotspots |> List.map (rowOf root report)
+
+        rows @ coverageRows report.Cover @ skippedRows report.Skipped
 
 /// What a folder's row says of it.
 let private summaryOf (state: HotspotsState) : string =
@@ -171,6 +188,7 @@ let private summaryOf (state: HotspotsState) : string =
     | NotLoaded
     | Loading -> "reading…"
     | Unavailable _ -> "unavailable"
+    | Ranked report when nothingInScope report.Cover -> "nothing in scope"
     | Ranked report ->
         let count = List.length report.Hotspots
         let hotspots = plural count "hotspot"

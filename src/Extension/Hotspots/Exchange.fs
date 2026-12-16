@@ -12,6 +12,7 @@ open Fable.Core
 open Fable.Core.JsInterop
 
 open Energy.Extension.Hotspots.Requests
+open Energy.Extension.Scoping.Cover
 open Energy.Extension.LoadedLanguage
 
 [<Emit("JSON.parse($0)")>]
@@ -86,6 +87,7 @@ let rankFromResponse (responseText: string) : Result<HotspotReport, string> =
             CommitsSkipped = report?commitsSkipped
             Hotspots = items report?hotspots |> Array.map hotspotOf |> Array.toList
             Skipped = []
+            Cover = everything
         })
 
 /// Ask the module which `git` commands to run.

@@ -16,8 +16,8 @@ open type Scriptorium.Quill.Test
 
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Extension.HighEnergyFiles.Generated
-open Energy.Extension.HighEnergyFiles.Scope
+open Energy.Extension.Scoping.Generated
+open Energy.Extension.Scoping.Scope
 
 /// Node's temporary directory, for a folder of files to collect.
 [<Import("tmpdir", "node:os")>]
@@ -66,6 +66,7 @@ let private collectedFrom limits (root: Path) (openFiles: string list) =
         collect
             limits
             { Directory = root; Patterns = [] }
+            (fun _ -> true)
             (openFiles |> List.map (fun path -> joinPath root (Path path)))
 
     let paths =
@@ -125,7 +126,10 @@ let tests =
                 "a folder that cannot be listed is reported",
                 fun _ ->
                     let missing = joinPath (repository ()) (Path "gone")
-                    let collected = collect large { Directory = missing; Patterns = [] } []
+
+                    let collected =
+                        collect large { Directory = missing; Patterns = [] } (fun _ -> true) []
+
                     assertThat collected.Unreadable (isEqualTo [ "" ])
             )
             test (
@@ -136,6 +140,20 @@ let tests =
                         |> List.filter isInside
 
                     assertThat inside (isEqualTo [ "..data/a.py"; "src/a.py" ])
+            )
+            test (
+                "only the files that are wanted count against the limit",
+                fun _ ->
+                    let root = repository ()
+
+                    let collected =
+                        collect
+                            { large with FilesPerScope = 1 }
+                            { Directory = root; Patterns = [] }
+                            (fun path -> path = "services/billing/src/deep/round.py")
+                            [ joinPath root (Path "services/billing/api.py") ]
+
+                    assertThat (List.length collected.Files) (isEqualTo 1)
             )
             test (
                 "outside a package an open file brings its folder and one level below",

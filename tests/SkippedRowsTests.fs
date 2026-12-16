@@ -10,6 +10,7 @@ module Energy.Tests.SkippedRowsTests
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
 
+open Energy.Extension.Scoping.Cover
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
 open Energy.Extension.WorkspaceAnalysis
@@ -37,6 +38,7 @@ let private report hotspots : HotspotReport =
         CommitsSkipped = 3
         Hotspots = hotspots
         Skipped = []
+        Cover = everything
     }
 
 /// Run the named skipped-file scenarios below.

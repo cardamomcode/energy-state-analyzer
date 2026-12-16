@@ -1,13 +1,13 @@
 // # Scope
 //
-// Which files the High Energy Files view analyzes. A small workspace folder is taken whole. In a large one the
+// Which files the views of the side bar analyze. A small workspace folder is taken whole. In a large one the
 // files that are open say what the reader works on: the package each belongs to, or else its folder and one
 // level below, up to a number of files. It reads directories and nothing more, and knows nothing of the
 // editor, so it is tested under plain Node.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HighEnergyFiles.Scope
+module Energy.Extension.Scoping.Scope
 
 open System.Collections.Generic
 
@@ -74,10 +74,13 @@ type private Gathered =
         mutable Full: bool
         Unentered: HashSet<string>
         Unreadable: HashSet<string>
+        /// Which files count: the others are neither gathered nor counted against the limit.
+        Wanted: Path -> bool
     }
 
-let private nothing () =
+let private nothing (wanted: Path -> bool) =
     {
+        Wanted = wanted
         Seen = HashSet()
         Files = ResizeArray()
         Full = false
@@ -86,7 +89,7 @@ let private nothing () =
     }
 
 let private add (limit: int) (gathered: Gathered) (Path name as file) =
-    if not (gathered.Seen.Contains name) then
+    if gathered.Wanted file && not (gathered.Seen.Contains name) then
         if gathered.Files.Count < limit then
             gathered.Seen.Add name |> ignore
             gathered.Files.Add file
@@ -164,8 +167,8 @@ let private areaOf (root: Root) (file: Path) : Area =
 
 /// An area's files: the open ones first, then those beside them, then the rest nearest first. A package
 /// below is not entered; it joins when a file in it is open.
-let private gather (limits: Limits) (root: Root) (area: Area, opened: Path list) =
-    let gathered = nothing ()
+let private gather (limits: Limits) (root: Root) wanted (area: Area, opened: Path list) =
+    let gathered = nothing wanted
 
     let supported (Path name as file) =
         (SupportedFiles.languageIdForFile name).IsSome
@@ -212,7 +215,7 @@ let private noteOf
 
 /// The folder whole, when it is small enough.
 let private whole (limits: Limits) (root: Root) : Gathered option =
-    let gathered = nothing ()
+    let gathered = nothing (fun _ -> true)
 
     let everything =
         {
@@ -243,12 +246,15 @@ let isInside (path: string) : bool =
     && not (path.StartsWith("../", System.StringComparison.Ordinal))
     && not onADrive
 
-/// Collect the files to analyze in a folder, given the files that are open in the editor.
-let collect (limits: Limits) (root: Root) (openFiles: Path list) : Collected =
+/// Collect the files to analyze in a folder, given the files that are open in the editor. `wanted` says, by
+/// path from the folder, which files the caller ranks; whether the folder is small is decided by them all.
+let collect (limits: Limits) (root: Root) (wanted: string -> bool) (openFiles: Path list) : Collected =
+    let isWanted (file: Path) = wanted (fromRoot root file)
+
     match whole limits root with
     | Some gathered ->
         {
-            Files = List.ofSeq gathered.Files
+            Files = gathered.Files |> Seq.filter isWanted |> List.ofSeq
             Coverage = Whole
             Unreadable = List.ofSeq gathered.Unreadable
         }
@@ -259,7 +265,7 @@ let collect (limits: Limits) (root: Root) (openFiles: Path list) : Collected =
                 let path = fromRoot root file
                 isInside path && changedByDeleting path)
             |> List.groupBy (areaOf root)
-            |> List.map (fun (area, opened) -> area, gather limits root (area, opened))
+            |> List.map (fun (area, opened) -> area, gather limits root isWanted (area, opened))
 
         let scanned =
             areas

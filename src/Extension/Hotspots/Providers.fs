@@ -1,7 +1,7 @@
 // # Providers
 //
-// What the editor asks of the hotspots view: the rows of its tree, and the badges the Explorer shows beside
-// hotspot files. Both read the same state, `View`, which Hotspots/View.fs fills; the rows and badges
+// What the editor asks of the hotspots view: the rows of its tree, what its header says it covers, and the
+// badges the Explorer shows beside hotspot files. They read the same state, `View`, which Hotspots/View.fs fills; the rows and badges
 // themselves are decided in Hotspots/Model.fs.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
@@ -12,6 +12,8 @@ open Fable.Core.JsInterop
 
 open Energy.Core.Paths
 open Energy.Extension.Hotspots.Model
+open Energy.Extension.Scoping.Cover
+open Energy.Extension.Scoping.Scope
 open Energy.Extension.Tree.Items
 open Energy.Extension.Vscode.Document
 open Energy.Extension.Vscode.Views
@@ -24,6 +26,30 @@ type View =
         Rows: obj
         Badges: obj
     }
+
+/// What each ranked folder covers.
+let private coversOf (folders: FolderView list) : Cover list =
+    folders
+    |> List.choose (fun folder ->
+        match folder.State with
+        | Ranked report -> Some report.Cover
+        | _ -> None)
+
+/// What the header of the view says it covers.
+let headerOf (phase: Phase) : string =
+    match phase with
+    | NotStarted -> ""
+    | Showing folders -> scopeOf (coversOf folders)
+
+/// Whether every folder shown is ranked, and was taken whole.
+let rankedWhole (phase: Phase) : bool =
+    match phase with
+    | NotStarted -> false
+    | Showing folders ->
+        let covers = coversOf folders
+
+        List.length covers = List.length folders
+        && covers |> List.forall (fun cover -> cover.Coverage = Whole)
 
 /// The provider of the rows. Showing the view for the first time starts the first reading.
 let treeProvider (startReading: unit -> unit) (view: View) : obj =

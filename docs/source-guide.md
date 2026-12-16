@@ -129,12 +129,17 @@ outcome, with helper contracts beside their definitions.
 - [Rows.fs](../src/Extension/Tree/Rows.fs)
 - [Triggers.fs](../src/Extension/Tree/Triggers.fs)
 
+### src/Extension/Scoping
+
+- [Scope.fs](../src/Extension/Scoping/Scope.fs)
+- [Cover.fs](../src/Extension/Scoping/Cover.fs)
+- [Editor.fs](../src/Extension/Scoping/Editor.fs)
+- [Generated.fs](../src/Extension/Scoping/Generated.fs)
+- [Selection.fs](../src/Extension/Scoping/Selection.fs)
+
 ### src/Extension/HighEnergyFiles
 
-- [Scope.fs](../src/Extension/HighEnergyFiles/Scope.fs)
 - [Model.fs](../src/Extension/HighEnergyFiles/Model.fs)
-- [Generated.fs](../src/Extension/HighEnergyFiles/Generated.fs)
-- [Editor.fs](../src/Extension/HighEnergyFiles/Editor.fs)
 - [Reading.fs](../src/Extension/HighEnergyFiles/Reading.fs)
 - [View.fs](../src/Extension/HighEnergyFiles/View.fs)
 

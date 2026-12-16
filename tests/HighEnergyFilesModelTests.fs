@@ -16,7 +16,8 @@ open Energy.Extension.Tree.Changes
 open Energy.Extension.Tree.Rows
 open Energy.Extension.WorkspaceAnalysis
 open Energy.Extension.HighEnergyFiles.Model
-open Energy.Extension.HighEnergyFiles.Scope
+open Energy.Extension.Scoping.Cover
+open Energy.Extension.Scoping.Scope
 
 /// One finding of a type and severity; the rest of it plays no part in the ranking.
 let private finding (kind: ViolationType) (severity: Severity) : EnergyViolation =
@@ -40,9 +41,7 @@ let private ranking files skipped : Ranking =
     {
         Files = files
         Skipped = skipped
-        LeftOut = []
-        Unreadable = []
-        Coverage = Whole
+        Cover = everything
     }
 
 /// The rows of one folder that holds these files.
@@ -158,21 +157,30 @@ let tests =
                     assertThat
                         (labels
                             { analyzed with
-                                Coverage = Scoped([ "svc" ], [ "svc: stopped at 1 files" ])
+                                Cover =
+                                    { everything with
+                                        Coverage = Scoped([ "svc" ], [ "svc: stopped at 1 files" ])
+                                    }
                             })
                         (isEqualTo [ none; "svc: stopped at 1 files" ])
 
                     assertThat
                         (labels
                             { analyzed with
-                                LeftOut = [ "b.py: generated" ]
+                                Cover =
+                                    { everything with
+                                        LeftOut = [ "b.py: generated" ]
+                                    }
                             })
                         (isEqualTo [ none; "1 generated or very large file left out" ])
 
                     assertThat
                         (labels
                             { analyzed with
-                                Unreadable = [ "secret" ]
+                                Cover =
+                                    { everything with
+                                        Unreadable = [ "secret" ]
+                                    }
                             })
                         (isEqualTo [ none; "1 folder could not be read" ])
             )
@@ -182,10 +190,18 @@ let tests =
                     let scoped scopes =
                         Scanned
                             { ranking [] [] with
-                                Coverage = Scoped(scopes, [])
+                                Cover =
+                                    { everything with
+                                        Coverage = Scoped(scopes, [])
+                                    }
                             }
 
-                    assertThat (scopeOf [ scoped [ "a"; "b" ]; Loading; scoped [ "c" ] ]) (isEqualTo "a, b, c")
+                    let cover scopes =
+                        { everything with
+                            Coverage = Scoped(scopes, [])
+                        }
+
+                    assertThat (scopeOf [ cover [ "a"; "b" ]; everything; cover [ "c" ] ]) (isEqualTo "a, b, c")
 
                     let labels =
                         sectionsOf
