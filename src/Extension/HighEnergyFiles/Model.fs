@@ -1,11 +1,11 @@
 // # Model
 //
-// What the worst files view shows: the files of a workspace folder with findings, highest score first. It
+// What the high energy files view shows: the files of a workspace folder with findings, highest score first. It
 // knows nothing of the editor, so it is tested under plain Node.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.WorstFiles.Model
+module Energy.Extension.HighEnergyFiles.Model
 
 open Energy.Core.Report
 open Energy.Core.Violation
@@ -71,7 +71,7 @@ let private rowOf (root: string) (summary: FileSummary, file: FileResult) : Row 
                 $"Score %d{summary.Score}: %d{counts.High} high, %d{counts.Medium} medium, %d{counts.Low} low.\nTop finding: %s{topFinding file}."
         }
 
-/// The rows for a folder in a state: its worst files, or a message, then the files that were left out.
+/// The rows for a folder in a state: its highest-scoring files, or a message, then the files that were left out.
 let private rowsOf (root: string) (state: FolderState) : Row list =
     match state with
     | Loading -> [ message "Scanning the files…" ]

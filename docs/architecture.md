@@ -38,7 +38,7 @@ code-quality thresholds; this guide sets none.
 | `src/Extension/DecorationModel.fs` / `Decorations.fs` | Pure decoration range/heatmap calculations and VS Code rendering | No |
 | `src/Extension/DiagnosticModel.fs` / `Diagnostics.fs` | Pure Problems mapping and VS Code diagnostic rendering | No |
 | `src/Extension/Hotspots/` | The Hotspots view and Explorer badges: reading git history and the workspace, the module's JSON requests, and the pure rows and badges | Yes (the view's state) |
-| `src/Extension/WorstFiles/`, `src/Extension/Tree/` | The Worst Files view, and what both side-bar views share: rows, tree items, and refresh triggers | Yes (the view's state) |
+| `src/Extension/HighEnergyFiles/`, `src/Extension/Tree/` | The High Energy Files view, and what both side-bar views share: rows, tree items, and refresh triggers | Yes (the view's state) |
 | `src/Extension/Extension.fs` | Activation, deactivation, lifecycle state, commands, events | Yes |
 | `tests/` | F# Scriptorium suites for the extension and the shared files | Test-only |
 

@@ -246,7 +246,7 @@ let private start (context: obj) : Task<unit> =
         let scans = Energy.Extension.WorkspaceScan.createCache ()
         let grammar () = state |> Option.map _.Grammar
         Energy.Extension.Hotspots.View.register context scans grammar
-        Energy.Extension.WorstFiles.View.register context scans grammar
+        Energy.Extension.HighEnergyFiles.View.register context scans grammar
 
         subscribeEvents context
         requestAnalysis ()

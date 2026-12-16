@@ -85,8 +85,8 @@
         "icon": "$(refresh)"
       },
       {
-        "command": "energy-state-analyzer.refreshWorstFiles",
-        "title": "Energy State Analyzer: Refresh Worst Files",
+        "command": "energy-state-analyzer.refreshHighEnergyFiles",
+        "title": "Energy State Analyzer: Refresh High Energy Files",
         "icon": "$(refresh)"
       }
     ],
@@ -107,9 +107,9 @@
           "contextualTitle": "Energy State Hotspots"
         },
         {
-          "id": "energyStateAnalyzer.worstFiles",
-          "name": "Worst Files",
-          "contextualTitle": "Energy State Worst Files",
+          "id": "energyStateAnalyzer.highEnergyFiles",
+          "name": "High Energy Files",
+          "contextualTitle": "Energy State High Energy Files",
           "visibility": "collapsed"
         }
       ]
@@ -122,8 +122,8 @@
           "group": "navigation"
         },
         {
-          "command": "energy-state-analyzer.refreshWorstFiles",
-          "when": "view == energyStateAnalyzer.worstFiles",
+          "command": "energy-state-analyzer.refreshHighEnergyFiles",
+          "when": "view == energyStateAnalyzer.highEnergyFiles",
           "group": "navigation"
         }
       ]
@@ -258,7 +258,7 @@
         "energyStateAnalyzer.hotspots.refreshOnSave": {
           "type": "boolean",
           "default": true,
-          "description": "Update the Hotspots and Worst Files views a few seconds after a supported file, `.esaconfig.json`, or `.esaignore` is saved, deleted, renamed, or changed on disk. Only files that changed are analyzed again, but Hotspots reads the git history each time."
+          "description": "Update the Hotspots and High Energy Files views a few seconds after a supported file, `.esaconfig.json`, or `.esaignore` is saved, deleted, renamed, or changed on disk. Only files that changed are analyzed again, but Hotspots reads the git history each time."
         }
       }
     }

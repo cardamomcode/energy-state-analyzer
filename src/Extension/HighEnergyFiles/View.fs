@@ -1,12 +1,12 @@
 // # View
 //
-// The worst files view: the files of each workspace folder with findings, highest score first. It analyzes
+// The high energy files view: the files of each workspace folder with findings, highest score first. It analyzes
 // every supported file, so it reads only while it is in sight: what changes while it is hidden is read when
 // it is shown again. It shares the cache of scans with the hotspots view, and needs no git repository.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.WorstFiles.View
+module Energy.Extension.HighEnergyFiles.View
 
 open System.Threading.Tasks
 
@@ -18,13 +18,13 @@ open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
-open Energy.Extension.WorstFiles.Model
+open Energy.Extension.HighEnergyFiles.Model
 
 /// The identifier of the view, as the extension's manifest contributes it.
-let private viewId = "energyStateAnalyzer.worstFiles"
+let private viewId = "energyStateAnalyzer.highEnergyFiles"
 
 /// The command that scans the files again.
-let private refreshCommand = "energy-state-analyzer.refreshWorstFiles"
+let private refreshCommand = "energy-state-analyzer.refreshHighEnergyFiles"
 
 /// The settings section of the extension, whose checks decide what is found.
 let private settingsSection = "energyStateAnalyzer"
@@ -125,7 +125,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         let sections = sectionsOf (defaultArg view.Folders [])
 
         match root with
-        | None -> topOf "Open a folder to see its worst files." sections
+        | None -> topOf "Open a folder to see its high energy files." sections
         | Some folder -> insideOf folder sections
 
     let tree = createTreeView window viewId (Items.providerOf view.Rows rowsAt)

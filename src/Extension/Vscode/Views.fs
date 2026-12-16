@@ -5,7 +5,7 @@
 // workspace folders and their changes, a watch on their files, the path of the editor's `git`, and a watch on
 // the current commit of the repositories that hold the folders. Values are native host objects carried through Fable bindings;
 // callers supply the appropriate live objects and handle host failures. ../Hotspots/View.fs and
-// ../WorstFiles/View.fs own what is shown, and their rows are decided in the Model.fs beside each.
+// ../HighEnergyFiles/View.fs own what is shown, and their rows are decided in the Model.fs beside each.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 

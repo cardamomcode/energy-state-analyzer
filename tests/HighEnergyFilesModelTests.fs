@@ -1,11 +1,11 @@
-// # WorstFilesModelTests
+// # HighEnergyFilesModelTests
 //
-// This suite covers what the worst files view shows: the order of the files, what each row says, how many
+// This suite covers what the high energy files view shows: the order of the files, what each row says, how many
 // are listed, and the rows several workspace folders get. It needs no module and no editor.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 
-module Energy.Tests.WorstFilesModelTests
+module Energy.Tests.HighEnergyFilesModelTests
 
 open Scriptorium.Nib.Assertion
 open type Scriptorium.Quill.Test
@@ -15,7 +15,7 @@ open Energy.Core.Violation
 open Energy.Extension.Tree.Changes
 open Energy.Extension.Tree.Rows
 open Energy.Extension.WorkspaceAnalysis
-open Energy.Extension.WorstFiles.Model
+open Energy.Extension.HighEnergyFiles.Model
 
 /// One finding of a type and severity; the rest of it plays no part in the ranking.
 let private finding (kind: ViolationType) (severity: Severity) : EnergyViolation =
@@ -45,10 +45,10 @@ let private rowsFor files =
         ]
     |> topOf "no folder"
 
-/// Run the named worst-files scenarios below.
+/// Run the named high-energy-files scenarios below.
 let tests =
     testList (
-        "Extension worst files",
+        "Extension high energy files",
         [
             test (
                 "files are listed by falling score, then by path, and clean files are left out",
@@ -77,7 +77,7 @@ let tests =
                         (isEqualTo "Score 10: 1 high, 0 medium, 1 low.\nTop finding: nesting (high).")
             )
             test (
-                "only the worst files are listed, and a row says how many more there are",
+                "only the highest-scoring files are listed, and a row says how many more there are",
                 fun _ ->
                     let files =
                         [

@@ -33,7 +33,7 @@ let private extensionSuites =
         GrammarTests.tests
         ModuleReportTests.tests
         HotspotsModelTests.tests
-        WorstFilesModelTests.tests
+        HighEnergyFilesModelTests.tests
         SkippedRowsTests.tests
         DebounceTests.tests
     ]
