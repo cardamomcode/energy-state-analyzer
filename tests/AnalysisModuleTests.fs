@@ -21,7 +21,6 @@ open Energy.Extension.ModuleAnalysis
 open Energy.Extension.Grammar
 open Energy.Extension.Hotspots.Requests
 open Energy.Extension.Hotspots.Exchange
-open Energy.Extension.LoadedLanguage
 
 /// A context that loads modules from the repository's `modules/` directory.
 let private context () : GrammarContext =
@@ -108,24 +107,20 @@ let tests =
                                 | Error error ->
                                     failwith (analysisErrorMessage error + " (run `npm run modules` first)")
 
-                            let arguments =
-                                requestHistory history (argumentsRequest "3.months")
-                                |> Result.bind argumentsFromResponse
+                            let arguments = askArguments history "3.months"
 
                             assertThat
                                 (arguments |> Result.map (fun git -> List.take 2 git.Log))
                                 (isEqualTo (Ok [ "log"; "--since=3.months" ]))
 
                             let present =
-                                requestHistory
+                                askWindow
                                     history
-                                    (windowRequest
-                                        {
-                                            Since = "3.mnths"
-                                            Output = "--max-age=100\n"
-                                            Now = 100.0
-                                        })
-                                |> Result.bind windowFromResponse
+                                    {
+                                        Since = "3.mnths"
+                                        Output = "--max-age=100\n"
+                                        Now = 100.0
+                                    }
 
                             assertThat present Result.isError
 
@@ -139,8 +134,9 @@ let tests =
                                     }
                                 ]
 
-                            let asked =
-                                candidatesRequest
+                            let candidates =
+                                askCandidates
+                                    history
                                     {
                                         Since = "3.months"
                                         Log = log
@@ -151,25 +147,21 @@ let tests =
                                         Files = []
                                     }
 
-                            let candidates = requestHistory history asked |> Result.bind candidatesFromResponse
-
                             let onlyChanged = candidates = Ok(Set.singleton "a.py")
                             assertThat onlyChanged isTrue
 
                             let ranked =
-                                requestHistory
+                                askRanking
                                     history
-                                    (rankRequest
-                                        {
-                                            Since = "3.months"
-                                            Log = log
-                                            Prefix = ""
-                                            IgnoredRevisions = ""
-                                            MinCommits = 2
-                                            MaxFilesPerCommit = 50
-                                            Files = files
-                                        })
-                                |> Result.bind rankFromResponse
+                                    {
+                                        Since = "3.months"
+                                        Log = log
+                                        Prefix = ""
+                                        IgnoredRevisions = ""
+                                        MinCommits = 2
+                                        MaxFilesPerCommit = 50
+                                        Files = files
+                                    }
                                 |> Result.map (fun report ->
                                     report.Hotspots
                                     |> List.map (fun found -> found.FilePath, found.Commits, found.Weight))
