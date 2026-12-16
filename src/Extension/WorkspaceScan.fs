@@ -128,16 +128,10 @@ let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) 
 
     exports |> List.sortBy (fun export -> export.File.File), unreadable
 
-/// Forget the analyses of files that are no longer in the workspace.
-///
-/// invariant: `files` is every file of the folder and not only the wanted ones, so a file that stops being
-/// wanted and is wanted again is not analyzed anew.
-let private prune (entries: Dictionary<string, Cached>) (files: Energy.Core.Scan.ProjectFile list) =
-    let present =
-        HashSet(files |> List.map (fun file -> let (Path key) = file.File in key))
-
+/// Forget the analyses of files that are no longer there, so that they do not add up.
+let private prune (entries: Dictionary<string, Cached>) =
     entries.Keys
-    |> Seq.filter (present.Contains >> not)
+    |> Seq.filter (Path >> existsSync >> not)
     |> Seq.toList
     |> List.iter (entries.Remove >> ignore)
 
@@ -177,41 +171,13 @@ let private analyzeAll entries workspaceDir grammar settingsFor files : Task<Sca
             }
     }
 
-/// Scan a workspace folder. `settingsFor` reads the analysis settings that govern one file. Only the files
-/// `wanted` accepts, by their path from the folder written with `/`, are read and analyzed.
+/// Scan the listed files of a workspace folder. `settingsFor` reads the analysis settings that govern one file.
+/// Files a nested project's `.esaignore` excludes are left out.
 ///
-/// invariant: only a folder that cannot be listed fails the scan. A file that cannot be analyzed, or whose
-/// project's settings cannot be read, is reported in `Skipped`, and the others are still analyzed.
-/// invariant: the editor is given the chance to run between files, so a large workspace does not hold it.
+/// invariant: a file that cannot be analyzed, or whose project's settings cannot be read, is reported in
+/// `Skipped`, and the others are still analyzed.
+/// invariant: the editor is given the chance to run between files, so many files do not hold it.
 /// invariant: the scans that share a cache take turns, so two of them never analyze the same file at once.
-let scanWorkspace
-    (cache: ScanCache)
-    (workspaceDir: Path)
-    grammar
-    settingsFor
-    (wanted: string -> bool)
-    : Task<Result<Scan, AnalysisError>> =
-    let isWanted (file: Energy.Core.Scan.ProjectFile) =
-        wanted ((relativePath workspaceDir file.File).Replace(pathSeparator, "/"))
-
-    inTurn cache (fun () ->
-        task {
-            match resolveFiles workspaceDir with
-            | Error error -> return Error error
-            | Ok files ->
-                let entries = entriesOf cache workspaceDir
-                prune entries files
-
-                let! scan =
-                    files
-                    |> List.filter isWanted
-                    |> analyzeAll entries workspaceDir grammar settingsFor
-
-                return Ok scan
-        })
-
-/// Scan the listed files of a workspace folder, without listing the rest of it. Files a nested project's
-/// `.esaignore` excludes are left out.
 let scanFiles
     (cache: ScanCache)
     (workspaceDir: Path)
@@ -224,8 +190,8 @@ let scanFiles
             match Energy.Core.Scan.withProjects workspaceDir files with
             | Error reason -> return Error(ConfigurationFailed reason)
             | Ok located ->
-                let! scan =
-                    analyzeAll (entriesOf cache workspaceDir) workspaceDir grammar settingsFor located
-
+                let entries = entriesOf cache workspaceDir
+                prune entries
+                let! scan = analyzeAll entries workspaceDir grammar settingsFor located
                 return Ok scan
         })

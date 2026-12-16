@@ -1,7 +1,7 @@
 // # View
 //
 // The high energy files view: the files with findings, highest score first. A small workspace folder is
-// ranked whole, and a large one by the packages of the files that are open (Scope.fs). It reads only while it
+// ranked whole, and a large one by the packages of the files that are open (Scoping/Scope.fs). It reads only while it
 // is in sight: what changes while it is hidden is read when it is shown again. It shares the cache of scans
 // with the hotspots view, and needs no git repository.
 //
@@ -18,9 +18,9 @@ open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
-open Energy.Extension.HighEnergyFiles.Editor
 open Energy.Extension.HighEnergyFiles.Model
 open Energy.Extension.HighEnergyFiles.Reading
+open Energy.Extension.Scoping.Cover
 
 /// The identifier of the view, as the extension's manifest contributes it.
 let private viewId = "energyStateAnalyzer.highEnergyFiles"
@@ -40,8 +40,6 @@ type private View =
         mutable Stale: bool
         /// The scopes the last reading covered, as the header names them.
         mutable Scope: string
-        /// The directories of the open files at the last reading.
-        mutable Opened: string list
         Rows: obj
     }
 
@@ -93,11 +91,14 @@ let private read cache (getGrammar: unit -> GrammarContext option) (view: View) 
 
             fire view.Rows null
 
-        view.Scope <- defaultArg view.Folders [] |> List.map _.State |> scopeOf
+        view.Scope <-
+            defaultArg view.Folders []
+            |> List.choose (fun shown ->
+                match shown.State with
+                | Scanned ranking -> Some ranking.Cover
+                | _ -> None)
+            |> scopeOf
     }
-
-/// How long the open files have to stay as they are before the scope is read again, in milliseconds.
-let private tabSettleMilliseconds = 500
 
 /// Register the view, its command, and what makes it scan again.
 let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : unit =
@@ -106,7 +107,6 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
             Folders = None
             Stale = false
             Scope = ""
-            Opened = []
             Rows = createEmitter ()
         }
 
@@ -117,7 +117,6 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         coalesce (fun () ->
             withViewProgress window viewId (fun () ->
                 task {
-                    view.Opened <- openDirectories ()
                     do! read cache getGrammar view
                     setDescription tree view.Scope
                 }))
@@ -160,16 +159,8 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
             startReading ())
     |> addSubscription context
 
-    let settling = createDebouncer ()
-    addSubscription context (Triggers.cancels settling)
-
-    onDidChangeTabs window (fun () ->
-        schedule hostTimers tabSettleMilliseconds settling (fun () ->
-            if view.Opened <> openDirectories () then
-                changed ()))
-    |> addSubscription context
-
     registerCommand commands refreshCommand startReading |> addSubscription context
+    Triggers.onScopeChanged context changed
     Triggers.onFilesChanged context changed
     Triggers.onWorkspaceMoved context changed
 

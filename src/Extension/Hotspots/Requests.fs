@@ -13,6 +13,7 @@ open Fable.Core.JsInterop
 
 open Energy.Core.Report
 open Energy.Core.Violation
+open Energy.Extension.Scoping.Cover
 open Energy.Extension.WorkspaceAnalysis
 
 /// A finding as the module is told of it and tells of it: the names of its type and severity.
@@ -42,6 +43,8 @@ type HotspotReport =
         /// The files the scan could not analyze, which the ranking leaves out. The host fills it: the
         /// module never sees these files.
         Skipped: SkippedFile list
+        /// How much of the folder was analyzed. The host fills it too.
+        Cover: Cover
     }
 
 /// A scanned file as the module is told of it: its path from the workspace folder and its findings.

@@ -6,7 +6,7 @@
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HighEnergyFiles.Generated
+module Energy.Extension.Scoping.Generated
 
 open System.Threading.Tasks
 

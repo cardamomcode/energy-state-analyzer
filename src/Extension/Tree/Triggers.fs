@@ -10,9 +10,10 @@ module Energy.Extension.Tree.Triggers
 open Fable.Core.JsInterop
 
 open Energy.Extension.Debounce
+open Energy.Extension.Scoping.Editor
 open Energy.Extension.Tree.Changes
-open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
+open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
@@ -64,6 +65,28 @@ let onFilesChanged (context: obj) (changed: unit -> unit) : unit =
             schedule hostTimers fileSettleMilliseconds settling changed
 
     watchFiles workspace (report changedByWriting) (report changedByDeleting)
+    |> addSubscription context
+
+/// How long the open files have to stay as they are before a scope is read again, in milliseconds.
+let private tabSettleMilliseconds = 500
+
+/// The directories of the open files as they are now.
+let openedDirectories () : string list = openDirectories ()
+
+/// Call `changed` once the directories of the open files are others, as they decide the scope of a large
+/// workspace folder.
+let onScopeChanged (context: obj) (changed: unit -> unit) : unit =
+    let settling = createDebouncer ()
+    addSubscription context (cancels settling)
+    let mutable opened = openDirectories ()
+
+    onDidChangeTabs window (fun () ->
+        schedule hostTimers tabSettleMilliseconds settling (fun () ->
+            let now = openDirectories ()
+
+            if now <> opened then
+                opened <- now
+                changed ()))
     |> addSubscription context
 
 /// Call `moved` when the files of the workspace were replaced: a folder was added or removed, or a

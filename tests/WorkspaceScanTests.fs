@@ -67,6 +67,13 @@ let private settingsExceptBroken (Path file) =
 /// Ask for every file.
 let private everyFile (_: string) = true
 
+/// Scan those of the folder's files that are wanted, by path from the folder.
+let private scanWorkspace cache root grammar settingsFor (wanted: string -> bool) =
+    [ "a.py"; "broken/b.py" ]
+    |> List.filter wanted
+    |> List.map (fun path -> joinPath root (Path path))
+    |> scanFiles cache root grammar settingsFor
+
 /// The findings of each scanned file, by its path from the folder.
 let private findingsOf scanned =
     match scanned with

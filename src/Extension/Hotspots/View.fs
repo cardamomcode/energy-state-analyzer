@@ -132,23 +132,39 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         {
             Phase = NotStarted
             ExplorerBadges = (readSettings ()).ExplorerBadges
+            Stale = false
             Rows = createEmitter ()
             Badges = createEmitter ()
         }
 
+    let mutable tree: obj = null
+    let mutable rescope: unit -> unit = ignore
+
     // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
     let requestReading =
-        coalesce (fun () -> withViewProgress window viewId (fun () -> read cache getGrammar view))
+        coalesce (fun () ->
+            withViewProgress window viewId (fun () ->
+                task {
+                    let opened = Triggers.openedDirectories ()
+                    do! read cache getGrammar view
+                    setDescription tree (headerOf view.Phase)
+
+                    // The open files may have changed before it was known that they decide the scope.
+                    if opened <> Triggers.openedDirectories () then
+                        rescope ()
+                }))
 
     let startReading () =
+        view.Stale <- false
+
         // The view asks for its rows again while the progress indicator is still starting.
         if view.Phase = NotStarted then
             view.Phase <- Showing(Triggers.foldersOf () |> List.map (fun folder -> folderView folder Loading))
 
         requestReading ()
 
-    registerTreeDataProvider window viewId (treeProvider startReading view)
-    |> addSubscription context
+    tree <- createTreeView window viewId (treeProvider startReading view)
+    addSubscription context tree
 
     registerFileDecorationProvider window (decorationProvider view)
     |> addSubscription context
@@ -172,6 +188,23 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     let changed () =
         if view.Phase <> NotStarted then
             startReading ()
+
+    // decision: a reading for another scope waits while nothing would show it: the view is hidden and the
+    // Explorer has no badges.
+    rescope <-
+        fun () ->
+            if rankedByOpenFiles view.Phase then
+                if view.ExplorerBadges || isVisible tree then
+                    startReading ()
+                else
+                    view.Stale <- true
+
+    Triggers.onScopeChanged context (fun () -> rescope ())
+
+    onDidChangeVisibility tree (fun () ->
+        if view.Stale && isVisible tree then
+            startReading ())
+    |> addSubscription context
 
     Triggers.onFilesChanged context changed
 

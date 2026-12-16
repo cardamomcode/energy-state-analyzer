@@ -11,22 +11,25 @@ open System.Threading.Tasks
 open Energy.Core.AnalysisError
 open Energy.Core.Paths
 open Energy.Extension.Vscode.Presentation
+open Energy.Extension.Scoping.Cover
+open Energy.Extension.Scoping.Selection
 open Energy.Extension.WorkspaceScan
 
 /// The settings the editor has for a file.
 let private settingsFor (Path file) =
     uriFromFilePath file |> Energy.Extension.Configuration.readAnalysisSettingsFor
 
-/// Scan the wanted files of a workspace folder as the editor would analyze them when open.
-let scanAsOpened cache grammar (root: string) (wanted: string -> bool) : Task<Result<Scan, string>> =
+/// Scan the files of a workspace folder that are in scope, as the editor would analyze them when open.
+/// `wanted` says, by path from the folder, which files the caller ranks.
+let scanScoped cache grammar (root: string) (wanted: string -> bool) : Task<Result<Scan * Cover, string>> =
     task {
-        let! scanned = scanWorkspace cache (Path root) grammar settingsFor wanted
-        return scanned |> Result.mapError analysisErrorMessage
-    }
+        match! selectFiles root wanted with
+        | Error reason -> return Error reason
+        | Ok selection ->
+            let! scanned = scanFiles cache (Path root) grammar settingsFor selection.Files
 
-/// Scan these files of a workspace folder as the editor would analyze them when open.
-let scanListed cache grammar (root: string) (files: Path list) : Task<Result<Scan, string>> =
-    task {
-        let! scanned = scanFiles cache (Path root) grammar settingsFor files
-        return scanned |> Result.mapError analysisErrorMessage
+            return
+                match scanned with
+                | Ok scan -> Ok(scan, selection.Cover)
+                | Error reason -> Error(analysisErrorMessage reason)
     }

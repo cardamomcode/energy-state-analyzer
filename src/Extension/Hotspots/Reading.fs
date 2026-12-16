@@ -1,7 +1,7 @@
 // # Reading
 //
 // Reads the hotspots of a workspace folder: asks the hotspots module which `git` commands to run, runs them
-// (Hotspots/History.fs), analyzes the files that changed often enough to be hotspots (WorkspaceScan.fs, which
+// (Hotspots/History.fs), analyzes the files in scope that changed often enough to be hotspots (WorkspaceScan.fs, which
 // is tolerant of files it cannot analyze), and has the module rank them. Each step that fails ends the reading with its reason, in words for the reader.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
@@ -73,21 +73,25 @@ let private historyInput (settings: HotspotSettings) (history: History.History) 
     }
 
 /// Have the module rank the scanned files by the history.
-let private rank loaded (input: RankInput) (scan: Scan) : Result<HotspotReport, string> =
+let private rank loaded (input: RankInput) (scan: Scan, cover) : Result<HotspotReport, string> =
     askRanking
         loaded
         { input with
             Files = scan.Files |> List.map scannedFileOf
         }
-    |> Result.map (fun report -> { report with Skipped = scan.Skipped })
+    |> Result.map (fun report ->
+        { report with
+            Skipped = scan.Skipped
+            Cover = cover
+        })
 
-/// Analyze the files that changed often enough to be hotspots, and rank them.
+/// Analyze the files in scope that changed often enough to be hotspots, and rank them.
 let private rankCandidates cache grammar (root: string) loaded (input: RankInput) =
     askCandidates loaded input
     |> Task.FromResult
     |> thenAsync (fun candidates ->
-        scanAsOpened cache grammar root candidates.Contains
-        |> thenAsync (fun scan -> rank loaded input scan |> Task.FromResult))
+        scanScoped cache grammar root candidates.Contains
+        |> thenAsync (rank loaded input >> Task.FromResult))
 
 /// The hotspots of a workspace folder. The cache holds the analyses of the scans before it.
 let readHotspots cache grammar (root: string) (settings: HotspotSettings) : Task<Result<HotspotReport, string>> =

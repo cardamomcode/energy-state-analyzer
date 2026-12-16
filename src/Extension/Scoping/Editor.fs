@@ -1,29 +1,29 @@
 // # Editor
 //
-// What the High Energy Files view asks of the editor before a reading: the files that are open in it, and the
+// What a view asks of the editor before a reading of a scope: the files that are open in it, and the
 // limits of a scope.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
-module Energy.Extension.HighEnergyFiles.Editor
+module Energy.Extension.Scoping.Editor
 
 open Energy.Core.FsPath
 open Energy.Core.Paths
-open Energy.Extension.HighEnergyFiles.Scope
+open Energy.Extension.Scoping.Scope
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Presentation
 open Energy.Extension.Vscode.Views
 open Energy.Extension.Vscode.Workspace
 
-/// The settings section of the view.
-let private viewSection = "energyStateAnalyzer.highEnergyFiles"
+/// The settings section of the scope, which both views read.
+let private scopeSection = "energyStateAnalyzer.scope"
 
 /// The limits as the editor has them now.
 let currentLimits () : Limits =
-    let configuration = getConfiguration workspace viewSection
+    let configuration = getConfiguration workspace scopeSection
 
     { defaultLimits with
-        FilesPerScope = getConfigurationValue configuration "maxFilesPerScope" defaultLimits.FilesPerScope
+        FilesPerScope = getConfigurationValue configuration "maxFilesPerPackage" defaultLimits.FilesPerScope
     }
 
 /// The files open in the editor.
