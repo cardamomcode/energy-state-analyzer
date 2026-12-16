@@ -40,14 +40,20 @@ let private ignoreRevisionsFile = ".git-blame-ignore-revs"
 let private yes = "true"
 
 /// The most output of `git` that is read. A year of a large repository is tens of megabytes.
-let private maxBuffer = 512 * 1024 * 1024
+///
+/// decision: well below the longest string Node can hold, about 512 MiB, because the log is sent on to the
+/// hotspots module inside a JSON request, which is longer than the log.
+let private maxBuffer = 256 * 1024 * 1024
+
+/// The error code of a command that wrote more than `maxBuffer`.
+let private tooMuchOutput = "ERR_CHILD_PROCESS_STDIO_MAXBUFFER"
 
 [<Import("execFile", "node:child_process")>]
 let private execFile: obj = nativeOnly
 
 /// Run `git` in a directory without blocking: whether it succeeded, and what it wrote.
 [<Emit("""new Promise((resolve) => $0($1, $2, { cwd: $3, encoding: 'utf8', maxBuffer: $4 },
-    (error, stdout, stderr) => resolve({ ok: !error, stdout: stdout ?? '', stderr: String(stderr ?? '') })))""")>]
+    (error, stdout, stderr) => resolve({ ok: !error, code: String(error?.code ?? ''), stdout: stdout ?? '', stderr: String(stderr ?? '') })))""")>]
 let private runGit
     (execFile: obj)
     (git: string)
@@ -91,14 +97,17 @@ let checkoutOf (output: string) : Result<Checkout, string> =
     | [| answer; _; prefix; root; _ |] when answer = yes -> Ok { Prefix = prefix; Root = root }
     | _ -> Error "This folder is not in a git repository with a working tree."
 
-/// A failure of `git`, in words for the reader.
-let private gitFailure (result: obj) : string =
-    let said: string = result?stderr
+/// How a run of `git` failed: its error code, and what it wrote to standard error.
+type GitFailed = { Code: string; Said: string }
 
-    if said.Trim() = "" then
+/// A failure of `git`, in words for the reader.
+let gitFailure (failed: GitFailed) : string =
+    if failed.Code = tooMuchOutput then
+        "The git history is too large to read. Set energyStateAnalyzer.hotspots.since to a shorter window."
+    elif failed.Said.Trim() = "" then
         "git could not be run here."
     else
-        "git failed: " + said.Trim()
+        "git failed: " + failed.Said.Trim()
 
 /// The text of a file, or empty when it cannot be read.
 ///
@@ -117,7 +126,14 @@ let private output (runner: Runner) (arguments: string array) : Task<Result<stri
         if result?ok then
             return Ok result?stdout
         else
-            return Error(gitFailure result)
+            return
+                Error(
+                    gitFailure
+                        {
+                            Code = result?code
+                            Said = result?stderr
+                        }
+                )
     }
 
 /// Read the history of a workspace folder with the `git` arguments the hotspots module gave. `checkWindow`

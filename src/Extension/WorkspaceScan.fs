@@ -1,6 +1,6 @@
 // # WorkspaceScan
 //
-// Scans a workspace folder for the hotspots view: every supported file, analyzed with the settings of its
+// Scans a workspace folder for the hotspots view: the supported files it is asked for, analyzed with the settings of its
 // project, as the SARIF export does (SarifExport.fs). Unlike the export, a file that cannot be analyzed is
 // left out and reported, and not a reason to show nothing: a ranking of what could be read beats none. A
 // file is analyzed again only when it, or what governs it, has changed since the last scan.
@@ -124,28 +124,41 @@ let private withSettings settingsFor (files: Energy.Core.Scan.ProjectFile list) 
     exports |> List.sortBy (fun export -> export.File.File), unreadable
 
 /// Forget the analyses of files that are no longer in the workspace.
-let private prune (entries: Dictionary<string, Cached>) (exports: ExportFile list) =
+///
+/// invariant: `files` is every file of the folder and not only the wanted ones, so a file that stops being
+/// wanted and is wanted again is not analyzed anew.
+let private prune (entries: Dictionary<string, Cached>) (files: Energy.Core.Scan.ProjectFile list) =
     let present =
-        HashSet(exports |> List.map (fun export -> let (Path key) = export.File.File in key))
+        HashSet(files |> List.map (fun file -> let (Path key) = file.File in key))
 
     entries.Keys
     |> Seq.filter (present.Contains >> not)
     |> Seq.toList
     |> List.iter (entries.Remove >> ignore)
 
-/// Scan a workspace folder. `settingsFor` reads the analysis settings that govern one file.
+/// Scan a workspace folder. `settingsFor` reads the analysis settings that govern one file. Only the files
+/// `wanted` accepts, by their path from the folder written with `/`, are read and analyzed.
 ///
 /// invariant: only a folder that cannot be listed fails the scan. A file that cannot be analyzed, or whose
 /// project's settings cannot be read, is reported in `Skipped`, and the others are still analyzed.
 /// invariant: the editor is given the chance to run between files, so a large workspace does not hold it.
-let scanWorkspace (cache: ScanCache) (workspaceDir: Path) grammar settingsFor : Task<Result<Scan, AnalysisError>> =
+let scanWorkspace
+    (cache: ScanCache)
+    (workspaceDir: Path)
+    grammar
+    settingsFor
+    (wanted: string -> bool)
+    : Task<Result<Scan, AnalysisError>> =
+    let isWanted (file: Energy.Core.Scan.ProjectFile) =
+        wanted ((relativePath workspaceDir file.File).Replace(pathSeparator, "/"))
+
     task {
         match resolveFiles workspaceDir with
         | Error error -> return Error error
         | Ok files ->
-            let exports, unreadable = withSettings settingsFor files
+            let exports, unreadable = files |> List.filter isWanted |> withSettings settingsFor
             let entries = entriesOf cache workspaceDir
-            prune entries exports
+            prune entries files
             let analyzed = ResizeArray<FileResult>()
             let skipped = ResizeArray<SkippedFile>(unreadable: SkippedFile list)
 

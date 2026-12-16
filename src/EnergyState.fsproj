@@ -42,6 +42,7 @@
     <Compile Include="Extension/SarifExport.fs" />
     <Compile Include="Extension/Debounce.fs" />
     <Compile Include="Extension/Hotspots/Requests.fs" />
+    <Compile Include="Extension/Hotspots/Exchange.fs" />
     <Compile Include="Extension/Hotspots/Model.fs" />
     <Compile Include="Extension/Hotspots/History.fs" />
     <Compile Include="Extension/WorkspaceScan.fs" />

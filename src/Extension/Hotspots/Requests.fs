@@ -1,8 +1,8 @@
 // # Requests
 //
-// How the hotspots module is asked and read: the JSON requests, and the responses read into hotspots. The
-// ranking itself is the module's (crates/esa-wasm/src/hotspots.rs), the same code the command line runs. It
-// knows nothing of the editor, so it is tested under plain Node.
+// How the hotspots module is asked: the JSON requests, and the types its responses are read into
+// (Exchange.fs). The ranking itself is the module's (crates/esa-wasm/src/hotspots.rs), the same code the
+// command line runs. It knows nothing of the editor, so it is tested under plain Node.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -116,6 +116,20 @@ let windowRequest (check: WindowCheck) : string =
         ]
     |> Fable.Core.JS.JSON.stringify
 
+/// The request that asks which files changed often enough to be worth analyzing. The scanned files of the
+/// input are not sent.
+let candidatesRequest (input: RankInput) : string =
+    createObj
+        [
+            "action" ==> "candidates"
+            "log" ==> input.Log
+            "prefix" ==> input.Prefix
+            "ignoredRevisions" ==> input.IgnoredRevisions
+            "minCommits" ==> input.MinCommits
+            "maxFilesPerCommit" ==> input.MaxFilesPerCommit
+        ]
+    |> Fable.Core.JS.JSON.stringify
+
 /// The request that ranks scanned files by the history `git` gave.
 let rankRequest (input: RankInput) : string =
     createObj
@@ -138,72 +152,3 @@ let rankRequest (input: RankInput) : string =
                  |> List.toArray)
         ]
     |> Fable.Core.JS.JSON.stringify
-
-[<Emit("JSON.parse($0)")>]
-let private parse (text: string) : obj = nativeOnly
-
-[<Emit("typeof $0 === 'string'")>]
-let private isText (value: obj) : bool = nativeOnly
-
-[<Emit("Array.isArray($0) ? $0 : []")>]
-let private items (value: obj) : obj array = nativeOnly
-
-/// Read a response, passing the module's own error on and naming a response that is neither.
-let private readResponse (read: obj -> 'a) (responseText: string) : Result<'a, string> =
-    try
-        let response = parse responseText
-
-        if isText response?error then
-            Error response?error
-        else
-            Ok(read response)
-    with error ->
-        Error("the hotspots module returned an unreadable response: " + string<exn> error)
-
-/// The arguments to give `git`, from the module's answer.
-let argumentsFromResponse (responseText: string) : Result<GitArguments, string> =
-    let texts (value: obj) =
-        items value |> Array.map string<obj> |> Array.toList
-
-    responseText
-    |> readResponse (fun response ->
-        {
-            Window = texts response?windowArguments
-            Log = texts response?arguments
-        })
-
-/// Whether the module accepts the window, with its reason when it does not.
-let windowFromResponse (responseText: string) : Result<unit, string> = readResponse ignore responseText
-
-/// One hotspot of the module's report.
-let private hotspotOf (item: obj) : Hotspot =
-    {
-        FilePath = item?filePath
-        Commits = item?commits
-        LinesChanged = item?linesChanged
-        Score = item?score
-        Weight = item?hotspot
-        TopFinding =
-            {
-                Type = item?topFinding?``type``
-                Severity = item?topFinding?severity
-            }
-    }
-
-/// The ranking, from the module's answer.
-let rankFromResponse (responseText: string) : Result<HotspotReport, string> =
-    responseText
-    |> readResponse (fun response ->
-        let report = response?report
-
-        if isNull report then
-            failwith "the module returned neither a report nor an error"
-
-        {
-            Since = report?since
-            MinCommits = report?minCommits
-            CommitsRead = report?commitsScanned
-            CommitsSkipped = report?commitsSkipped
-            Hotspots = items report?hotspots |> Array.map hotspotOf |> Array.toList
-            Skipped = []
-        })

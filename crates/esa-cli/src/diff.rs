@@ -249,7 +249,7 @@ pub fn codebase_total(
     }
     let root = comparison.root;
     let directory = root.directory;
-    let results = crate::scan_files(&[".".to_owned()], root, projects)?;
+    let results = crate::scan_files(&[".".to_owned()], root, projects, &|_| true)?;
     let covered: BTreeSet<String> = results
         .iter()
         .map(|result| result.file_path.clone())

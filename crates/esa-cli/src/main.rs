@@ -207,7 +207,7 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     };
     let outcome = match &request.mode {
         Mode::Scan { fail_on, report } => {
-            let results = scan_files(&request.paths, &root, &mut projects)?;
+            let results = scan_files(&request.paths, &root, &mut projects, &|_| true)?;
             Outcome {
                 report: render(*report, &results),
                 blocking: SeverityCounts::total(&results).has_at_or_above(*fail_on),
@@ -241,16 +241,20 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     Ok(Some(outcome))
 }
 
-/// Every supported file the inputs name, analyzed, in report order and under its path relative
-/// to the scan's directory.
+/// Every supported file the inputs name that `wanted` accepts, analyzed, in report order and under
+/// its path relative to the scan's directory. `wanted` is asked about that path, written with `/`,
+/// before the file is read.
 ///
 /// invariant: a file is analyzed with the options of its project and under its path from that
 /// project's root, and left out when that project's `.esaignore` excludes it. The report still
 /// names it by its path from the scan's directory.
+/// invariant: every file's project is read, wanted or not, so an unusable nested configuration
+/// fails the run whatever `wanted` answers.
 fn scan_files(
     inputs: &[String],
     root: &ScanRoot,
     projects: &mut Projects,
+    wanted: &dyn Fn(&str) -> bool,
 ) -> Result<Vec<FileResult>, Failure> {
     let files = scan::supported_files(inputs, root).map_err(Failure::Analysis)?;
     let mut results = Vec::new();
@@ -260,6 +264,10 @@ fn scan_files(
             continue;
         }
         let file_path = paths::relative(root.directory, file);
+        let slashed = paths::slash_separated(&file_path);
+        if !wanted(&slashed) {
+            continue;
+        }
         let names = FileNames {
             given: &file_path,
             reported: &project.name_of(file),
@@ -267,7 +275,7 @@ fn scan_files(
         let violations =
             source::read_and_analyze(names, file, &project.options).map_err(Failure::Analysis)?;
         results.push(FileResult {
-            file_path: paths::slash_separated(&file_path),
+            file_path: slashed,
             violations,
         });
     }
@@ -308,6 +316,28 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
+    use crate::args::{Invocation, parse};
+    use crate::test_support::scratch_directory;
+
+    #[test]
+    fn a_broken_nested_configuration_fails_a_scan_that_wants_none_of_its_files() {
+        let directory = scratch_directory("unwanted-project");
+        fs::create_dir_all(directory.join("app")).unwrap();
+        fs::write(directory.join("app/.esaconfig.json"), "{").unwrap();
+        fs::write(directory.join("app/a.py"), "x = 1\n").unwrap();
+        let Ok(Invocation::Run(request)) = parse(&[".".to_owned()]) else {
+            panic!("not a run");
+        };
+        let mut projects = project::for_run(&request, &directory).unwrap();
+        let root = ScanRoot {
+            directory: &directory,
+            ignore_patterns: &[],
+        };
+
+        let scanned = scan_files(&[".".to_owned()], &root, &mut projects, &|_| false);
+
+        assert!(matches!(scanned, Err(Failure::Usage(_))));
+    }
 
     #[test]
     fn the_version_is_the_one_in_package_json() {

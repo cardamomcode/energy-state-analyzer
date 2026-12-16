@@ -17,6 +17,7 @@ open Energy.Core.Violation
 open Energy.Extension.Hotspots.History
 open Energy.Extension.Hotspots.Model
 open Energy.Extension.Hotspots.Requests
+open Energy.Extension.Hotspots.Exchange
 
 let private nesting = { Type = "nesting"; Severity = "high" }
 
@@ -103,6 +104,22 @@ let tests =
                     assertThat resolved isTrue
                     assertThat (gitCommand true None) Result.isError
                     assertThat bare isTrue
+            )
+            test (
+                "git output past the limit says to shorten the window",
+                fun _ ->
+                    let tooLarge =
+                        gitFailure
+                            {
+                                Code = "ERR_CHILD_PROCESS_STDIO_MAXBUFFER"
+                                Said = ""
+                            }
+
+                    assertThat (tooLarge.Contains "shorter window") isTrue
+
+                    assertThat (gitFailure { Code = "128"; Said = "fatal: bad" }) (isEqualTo "git failed: fatal: bad")
+
+                    assertThat (gitFailure { Code = "ENOENT"; Said = "" }) (isEqualTo "git could not be run here.")
             )
             test (
                 "a ranking request carries the history, the limits, and each file's findings",
