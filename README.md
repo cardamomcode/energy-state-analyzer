@@ -1,7 +1,7 @@
 # Energy State Analyzer
 
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/cardamom-code.energy-state-analyzer?label=VS%20Code%20Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=cardamom-code.energy-state-analyzer)
-[![VS Code installs](https://img.shields.io/visual-studio-marketplace/i/cardamom-code.energy-state-analyzer?label=installs)](https://marketplace.visualstudio.com/items?itemName=cardamom-code.energy-state-analyzer)
+[![VS Code Marketplace](https://vsmarketplacebadges.dev/version/cardamom-code.energy-state-analyzer.svg)](https://marketplace.visualstudio.com/items?itemName=cardamom-code.energy-state-analyzer)
+[![VS Code installs](https://vsmarketplacebadges.dev/installs-short/cardamom-code.energy-state-analyzer.svg)](https://marketplace.visualstudio.com/items?itemName=cardamom-code.energy-state-analyzer)
 [![Open VSX](https://img.shields.io/open-vsx/v/cardamom-code/energy-state-analyzer?label=Open%20VSX)](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer)
 [![Open VSX downloads](https://img.shields.io/open-vsx/dt/cardamom-code/energy-state-analyzer?label=downloads)](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer)
 [![npm](https://img.shields.io/npm/v/energy-state-analyzer?logo=npm)](https://www.npmjs.com/package/energy-state-analyzer)
