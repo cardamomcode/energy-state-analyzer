@@ -12,7 +12,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -21,7 +21,9 @@ jobs:
         run: cargo build --quiet --release -p esa-cli
 
       - name: Run energy state diff
-        run: target/release/esa --base-ref "origin/${{ github.base_ref }}" --report md > energy-diff.md
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: target/release/esa --base-ref "origin/$BASE_REF" --report md > energy-diff.md
 
       # The action appends this line for other repositories; this one builds the analyzer from
       # the pull request, so it adds the same line itself.
@@ -45,7 +47,7 @@ jobs:
 
       - name: Upload energy state diff
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: energy-state-diff
           path: ${{ runner.temp }}/energy-state-diff
