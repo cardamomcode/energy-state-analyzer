@@ -111,6 +111,14 @@ rust-check:
     cargo clippy --all-targets -- -D warnings
     cargo test
 
+# Format, lint, and unit-test the Zed extension, and build it for the target Zed builds it for.
+# Needs `rustup target add wasm32-wasip2`. The crate is not a member of the workspace.
+zed-check:
+    cd editors/zed && cargo fmt --check
+    cd editors/zed && cargo clippy --all-targets -- -D warnings
+    cd editors/zed && cargo test
+    cd editors/zed && cargo build --release --target wasm32-wasip2
+
 # Production build + package into a .vsix via vsce
 pack:
     npm run package

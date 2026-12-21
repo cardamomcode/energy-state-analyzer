@@ -185,6 +185,12 @@ the npm command runs it natively or as WebAssembly.
   folder reports for it; keep the two in step by going through `project`, `ignore`, and `source`,
   never a second copy of their rules. Nothing but protocol messages may be written to standard
   output while it runs.
+- **Zed extension.** `editors/zed/` starts `esa --lsp` in Zed: a command from the user's
+  settings or search path, else the native binary of the latest GitHub release. It is a crate
+  of its own, outside the workspace, with its own version in `extension.toml`; `just zed-check`
+  checks it, and CI does when the folder changes (`.github/workflows/zed.yml`). It depends on the
+  archive names of `pack-binary.sh` and the targets of `native-binaries.yml`; a test fails when
+  the targets differ.
 - A change to analyzer behavior is recorded with `just parity-bless`, and
   `just command-line-parity --bless` where it changes what those runs print. The recorded files
   are never edited by hand.

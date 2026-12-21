@@ -273,7 +273,7 @@ energy-state-analyzer --hotspots --report json        # for scripts and agents
 energy-state-analyzer --lsp
 ```
 
-The command talks to the editor on standard input and output and takes no other argument. Point the editor's language-server settings at it for the [supported file suffixes](#supported-file-suffixes). In Helix, for one, in `languages.toml`:
+Zed needs no setup of this kind: [its extension](../editors/zed/README.md) starts the command. The command talks to the editor on standard input and output and takes no other argument. Point the editor's language-server settings at it for the [supported file suffixes](#supported-file-suffixes). In Helix, for one, in `languages.toml`:
 
 ```toml
 [language-server.energy-state-analyzer]

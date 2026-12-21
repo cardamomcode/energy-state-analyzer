@@ -21,6 +21,9 @@ dist/**
 *.vsix
 *.tgz
 
+# Extensions for other editors are published from their own folders.
+editors/**
+
 # Local analysis artifacts and contributor tooling are not package contents.
 .probe/**
 fsharp-analyzer-reports/**

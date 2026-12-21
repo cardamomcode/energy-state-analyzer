@@ -1,0 +1,4 @@
+# Zed builds the extension here when it is installed as a dev extension.
+/target/
+/extension.wasm
+/grammars/
