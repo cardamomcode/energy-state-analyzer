@@ -42,6 +42,9 @@ target/**
 Cargo.toml
 Cargo.lock
 
+# Extensions for other editors are published from their own folders.
+editors/**
+
 # The command-line analyzer ships in the npm package, not in the extension.
 npm/**
 action.yml

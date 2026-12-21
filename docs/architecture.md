@@ -29,6 +29,7 @@ code-quality thresholds; this guide sets none.
 | `crates/esa-wasm` | The core as one WebAssembly module per language, with a JSON interface, and one without a grammar that ranks git history for the Hotspots view | No |
 | `crates/esa-parity` | The harness that compares the analyzer's output with `parity/golden/` | Development only |
 | `npm/` | The npm command's launcher, its WASI host, and the package build and check scripts | No |
+| `editors/zed` | The Zed extension: finds or downloads `esa` and starts it with `--lsp` | No |
 | `src/Core/` | What the extension shares: paths, configuration, finding and report types, scan, SARIF | No host state |
 | `src/Extension/Vscode/` | Narrow Fable facade over VS Code | No |
 | `src/Extension/Configuration*.fs` | VS Code settings, the project configuration document, and the switched-off checks | No |

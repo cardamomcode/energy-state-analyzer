@@ -1,0 +1,16 @@
+[package]
+name = "energy-state-analyzer-zed"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "0.7.0"
+
+# Not a member of the analyzer's workspace: Zed builds this crate on its own, for WebAssembly.
+[workspace]

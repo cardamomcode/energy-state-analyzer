@@ -1,0 +1,52 @@
+name: Zed extension
+
+# decision: the extension is a crate of its own that changes rarely, so it is checked only when
+# it changes, or when the release workflow whose targets it must match does. Keep the two path
+# lists the same.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - editors/zed/**
+      - .github/workflows/native-binaries.yml
+      - .github/workflows/zed.yml
+  push:
+    branches: [main]
+    paths:
+      - editors/zed/**
+      - .github/workflows/native-binaries.yml
+      - .github/workflows/zed.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Restore the cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            editors/zed/target
+          key: zed-${{ runner.os }}-${{ hashFiles('editors/zed/Cargo.lock') }}
+
+      - name: Format, lint, and test
+        working-directory: editors/zed
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+      # The target Zed builds an extension for.
+      - name: Build for Zed
+        working-directory: editors/zed
+        run: |
+          rustup target add wasm32-wasip2
+          cargo build --release --target wasm32-wasip2

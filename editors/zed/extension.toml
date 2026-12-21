@@ -1,0 +1,31 @@
+id = "energy-state-analyzer"
+name = "Energy State Analyzer"
+description = "Shows Energy State Analyzer findings as diagnostics: nesting, complexity, magic values, and the other rules, for Python, Rust, TypeScript, C++, C#, Kotlin, F#, and Erlang."
+version = "0.1.0"
+schema_version = 1
+authors = ["Dag Brattli"]
+repository = "https://github.com/cardamomcode/energy-state-analyzer"
+
+# The languages are named as Zed and its language extensions name them. They cover the file
+# suffixes the analyzer has a grammar for; a document of another suffix gets no diagnostics.
+[language_servers.energy-state-analyzer]
+name = "Energy State Analyzer"
+languages = [
+    "C++",
+    "CSharp",
+    "Erlang",
+    "FSharp",
+    "Kotlin",
+    "Python",
+    "Rust",
+    "TSX",
+    "TypeScript",
+]
+
+# The extension runs a command with `--version`, and with nothing else: an installed analyzer
+# to see that it has `--lsp`, and a downloaded binary to see that it starts on this machine.
+# The command is a path that differs from machine to machine, so no one name can stand here.
+[[capabilities]]
+kind = "process:exec"
+command = "*"
+args = ["--version"]
