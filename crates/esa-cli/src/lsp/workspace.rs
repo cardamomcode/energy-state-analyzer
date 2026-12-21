@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use esa_core::violation::Violation;
 
 use crate::args::Request;
-use crate::scan::ScanRoot;
+use crate::scan::{self, ScanRoot};
 use crate::source::{self, FileNames};
-use crate::{ignore, project};
+use crate::{ignore, paths, project};
 
 /// The folders a client has open, and the request every document is analyzed with.
 pub struct Workspace {
@@ -24,6 +24,18 @@ impl Workspace {
         Workspace {
             folders,
             request: Request::without_flags(),
+        }
+    }
+
+    /// Take up the folders a client has added and drop the ones it has removed.
+    ///
+    /// invariant: a folder is held once, however often the client adds it.
+    pub fn change_folders(&mut self, added: Vec<PathBuf>, removed: &[PathBuf]) {
+        self.folders.retain(|folder| !removed.contains(folder));
+        for folder in added {
+            if !self.folders.contains(&folder) {
+                self.folders.push(folder);
+            }
         }
     }
 
@@ -47,7 +59,10 @@ impl Workspace {
     /// invariant: the findings are the ones a scan started in the document's workspace folder
     /// reports for the file, were `text` its content: the same configuration, nested projects,
     /// `.esaignore` files, and name for the rules that read a path.
-    /// invariant: a file no grammar handles, and one an `.esaignore` excludes, has no findings.
+    /// invariant: a file no grammar handles, one in a dependency, build, or cache directory
+    /// below the folder (`scan::is_pruned`), and one an `.esaignore` excludes, has no findings.
+    /// A pruned file's own project is not resolved, as a scan never reaches a configuration
+    /// inside such a directory.
     /// An unusable configuration or `.esaignore` is an error, as it is for a scan.
     ///
     /// decision: configuration and `.esaignore` are read from disk for every analysis and not
@@ -65,8 +80,12 @@ impl Workspace {
             directory,
             ignore_patterns: &ignore_patterns,
         };
+        let from_directory = paths::slash_separated(&paths::relative(directory, file));
+        if scan::is_pruned(&from_directory) || root.ignores(file) {
+            return Ok(Vec::new());
+        }
         let project = projects.of(file)?;
-        if root.ignores(file) || project.ignores(file) {
+        if project.ignores(file) {
             return Ok(Vec::new());
         }
         let names = FileNames {
@@ -132,6 +151,33 @@ mod tests {
 
         assert_eq!(rules(&workspace, &directory.join("generated/a.py")), []);
         assert_eq!(rules(&workspace, &directory.join("notes.txt")), []);
+    }
+
+    #[test]
+    fn a_document_in_a_directory_a_scan_prunes_has_no_findings() {
+        let directory = folder("lsp-pruned");
+        let dependency = directory.join("node_modules/lib");
+        fs::create_dir_all(&dependency).unwrap();
+        fs::write(dependency.join(config::FILE_NAME), "{").unwrap();
+        let workspace = Workspace::of(vec![directory.to_path_buf()]);
+
+        assert_eq!(rules(&workspace, &dependency.join("a.py")), []);
+        assert_eq!(rules(&workspace, &directory.join(".venv/lib/a.py")), []);
+    }
+
+    #[test]
+    fn folders_are_added_once_and_removed() {
+        let directory = folder("lsp-folders");
+        let inner = directory.join("packages");
+        let file = inner.join("app/a.py");
+        let mut workspace = Workspace::of(vec![directory.to_path_buf()]);
+
+        workspace.change_folders(vec![inner.clone(), inner.clone()], &[]);
+        assert_eq!(workspace.directory_of(&file), inner);
+        assert_eq!(workspace.folders.len(), 2);
+
+        workspace.change_folders(Vec::new(), std::slice::from_ref(&inner));
+        assert_eq!(workspace.directory_of(&file), &*directory);
     }
 
     #[test]

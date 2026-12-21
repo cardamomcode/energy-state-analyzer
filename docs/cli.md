@@ -285,7 +285,8 @@ name = "python"
 language-servers = ["pylsp", "energy-state-analyzer"]
 ```
 
-- A document gets the findings a scan started in its workspace folder reports for that file: the same `.esaconfig.json`, [nested projects](configuration.md#discovery), and `.esaignore`. Settings come from those files; the server reads no flags.
+- A document gets the findings a scan started in its workspace folder reports for that file: the same `.esaconfig.json`, [nested projects](configuration.md#discovery), and `.esaignore`. A file in a dependency or build directory the scan skips, such as `node_modules` or `.venv`, gets none. Settings come from those files; the server reads no flags.
+- The workspace folders are the ones the editor names when it starts the server, or else its one root, and the server follows folders added and removed afterwards. A document in no folder is analyzed from its own directory.
 - High findings are errors, medium ones warnings, and low ones information. Each carries its rule's identifier (`ESA006`) and a link to the rule's page.
 - A change to `.esaconfig.json` or `.esaignore` is applied to the open documents at once in an editor that reports changed files, and otherwise at the next edit of each document.
 - A configuration or `.esaignore` that cannot be used is shown as one error at the top of the document, and not as a document without findings.

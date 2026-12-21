@@ -45,6 +45,7 @@ const DID_OPEN: &str = "textDocument/didOpen";
 const DID_CHANGE: &str = "textDocument/didChange";
 const DID_CLOSE: &str = "textDocument/didClose";
 const DID_CHANGE_WATCHED_FILES: &str = "workspace/didChangeWatchedFiles";
+const DID_CHANGE_WORKSPACE_FOLDERS: &str = "workspace/didChangeWorkspaceFolders";
 
 // What the server sends of its own accord.
 const PUBLISH_DIAGNOSTICS: &str = "textDocument/publishDiagnostics";
@@ -65,6 +66,9 @@ const CHANGED_TEXT: &str = "text";
 const WORKSPACE_FOLDERS: &str = "/workspaceFolders";
 const FOLDER_URI: &str = "uri";
 const ROOT_URI: &str = "/rootUri";
+const ROOT_PATH: &str = "/rootPath";
+const ADDED_FOLDERS: &str = "/event/added";
+const REMOVED_FOLDERS: &str = "/event/removed";
 const CAN_REGISTER_WATCHERS: &str =
     "/capabilities/workspace/didChangeWatchedFiles/dynamicRegistration";
 
@@ -101,31 +105,49 @@ fn notification(method: &str, params: Value) -> Value {
 /// What the server tells a client about itself.
 ///
 /// invariant: the client is asked for the whole text with every change, which `changed` relies
-/// on. Positions are counted in UTF-16 code units, the protocol's default and the unit
+/// on, and to report the folders it adds and removes, which `refolder` acts on. Positions are counted in UTF-16 code units, the protocol's default and the unit
 /// of a finding's column, so no position encoding is negotiated.
 fn capabilities() -> Value {
     json!({
         "capabilities": {
             "textDocumentSync": {"openClose": true, "change": FULL_TEXT},
+            "workspace": {
+                "workspaceFolders": {"supported": true, "changeNotifications": true},
+            },
         },
         "serverInfo": {"name": NAME, "version": VERSION},
     })
 }
 
-/// The folders the client has open: its workspace folders, or else its one root.
-fn folders(params: &Value) -> Vec<PathBuf> {
-    let listed = params
-        .pointer(WORKSPACE_FOLDERS)
-        .and_then(Value::as_array)
-        .map(|folders| folders.iter().filter_map(|folder| folder.get(FOLDER_URI)));
-    let uris: Vec<&Value> = match listed {
-        Some(uris) => uris.collect(),
-        None => params.pointer(ROOT_URI).into_iter().collect(),
-    };
-    uris.into_iter()
-        .filter_map(Value::as_str)
+/// The local paths of the folders listed at `pointer` in a message's parameters. A folder
+/// that is no local directory is left out, as is a list that is missing or null.
+fn listed_folders(params: &Value, pointer: &str) -> Vec<PathBuf> {
+    let listed = params.pointer(pointer).and_then(Value::as_array);
+    listed
+        .into_iter()
+        .flatten()
+        .filter_map(|folder| folder.get(FOLDER_URI)?.as_str())
         .filter_map(uri::file_path)
         .collect()
+}
+
+/// The folders the client has open when the conversation starts.
+///
+/// invariant: the first of these that names a local directory decides: the workspace folders,
+/// the root address, the root path. A client may send an empty list of folders together with
+/// its root, and an older one sends the root path alone.
+fn folders(params: &Value) -> Vec<PathBuf> {
+    let root_uri = || params.pointer(ROOT_URI)?.as_str().and_then(uri::file_path);
+    let root_path = || {
+        let path = PathBuf::from(params.pointer(ROOT_PATH)?.as_str()?);
+        path.is_absolute().then_some(path)
+    };
+    let listed = listed_folders(params, WORKSPACE_FOLDERS);
+    if listed.is_empty() {
+        root_uri().or_else(root_path).into_iter().collect()
+    } else {
+        listed
+    }
 }
 
 /// A document as a notification carries it: the address the client names it with, and its text.
@@ -218,6 +240,16 @@ impl Server {
             .collect()
     }
 
+    /// Take up a change to the client's folders, and analyze every open document again: the
+    /// folder a document is in decides which directory it is analyzed from.
+    fn refolder(&mut self, params: &Value) -> Vec<Value> {
+        self.workspace.change_folders(
+            listed_folders(params, ADDED_FOLDERS),
+            &listed_folders(params, REMOVED_FOLDERS),
+        );
+        self.every_document()
+    }
+
     /// The request to be told when a configuration or ignore file changes, if the client takes
     /// such requests.
     ///
@@ -280,6 +312,7 @@ impl Server {
             DID_CHANGE => self.keep(changed(params)),
             DID_CLOSE => self.forget(document_uri(params)),
             DID_CHANGE_WATCHED_FILES => self.every_document(),
+            DID_CHANGE_WORKSPACE_FOLDERS => self.refolder(params),
             _ => Vec::new(),
         }
     }
@@ -536,5 +569,57 @@ mod tests {
 
         assert_eq!(folders(&root), [directory.to_path_buf()]);
         assert_eq!(folders(&json!({})), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn a_root_names_the_folder_of_a_client_that_lists_no_folders() {
+        let (directory, _) = scratch("lsp-root-fallback");
+        let elsewhere = directory.join("elsewhere");
+        let path = directory.to_string_lossy();
+        let empty_list = json!({"rootUri": uri_of(&directory), "workspaceFolders": []});
+        let path_alone = json!({"rootPath": path, "rootUri": null});
+        let both = json!({"rootUri": uri_of(&directory), "rootPath": elsewhere.to_string_lossy()});
+        let listed = json!({
+            "rootUri": uri_of(&directory),
+            "workspaceFolders": [{"uri": uri_of(&elsewhere), "name": "elsewhere"}],
+        });
+
+        assert_eq!(folders(&empty_list), [directory.to_path_buf()]);
+        assert_eq!(folders(&path_alone), [directory.to_path_buf()]);
+        assert_eq!(folders(&both), [directory.to_path_buf()]);
+        assert_eq!(folders(&listed), [elsewhere]);
+        assert_eq!(
+            folders(&json!({"rootPath": "relative"})),
+            Vec::<PathBuf>::new()
+        );
+    }
+
+    #[test]
+    fn a_folder_added_later_governs_the_open_documents_inside_it() {
+        let (directory, _) = scratch("lsp-folder-added");
+        let added = directory.join("other-repo");
+        let file = added.join("src/gen/a.py");
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(added.join(ignore::FILE_NAME), "src/gen/\n").unwrap();
+        let folder = json!([{"uri": uri_of(&added), "name": "other-repo"}]);
+        let change = |added: &Value, removed: &Value| {
+            notification(
+                DID_CHANGE_WORKSPACE_FOLDERS,
+                json!({"event": {"added": added, "removed": removed}}),
+            )
+        };
+
+        let (answers, _) = conversation(&[
+            initialize(&directory.join("first"), json!({})),
+            opened(&file, MAGIC),
+            change(&folder, &json!([])),
+            change(&json!([]), &folder),
+        ]);
+
+        assert_eq!(
+            published_codes(&answers),
+            [vec!["ESA006"], vec![], vec!["ESA006"]],
+            "{answers:?}"
+        );
     }
 }
