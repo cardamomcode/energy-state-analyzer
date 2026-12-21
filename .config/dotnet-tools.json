@@ -2,13 +2,6 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "easybuild.shipit": {
-      "version": "4.0.0",
-      "commands": [
-        "shipit"
-      ],
-      "rollForward": false
-    },
     "fable": {
       "version": "5.28.0",
       "commands": [
@@ -27,6 +20,13 @@
       "version": "0.43.0",
       "commands": [
         "fsharp-analyzers"
+      ],
+      "rollForward": false
+    },
+    "easybuild.shipit": {
+      "version": "4.0.0",
+      "commands": [
+        "shipit"
       ],
       "rollForward": false
     }
