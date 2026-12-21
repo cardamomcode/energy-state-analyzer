@@ -28,6 +28,27 @@ pub struct Request {
     pub mode: Mode,
 }
 
+impl Request {
+    /// The request of a command line that names no path and no flag: every rule, every threshold
+    /// left to configuration, and a scan with the default report and failure level.
+    pub fn without_flags() -> Self {
+        Request {
+            paths: Vec::new(),
+            config_file: None,
+            rules: RuleSelection::All,
+            nesting: ThresholdFlags::default(),
+            cyclomatic: ThresholdFlags::default(),
+            cognitive: ThresholdFlags::default(),
+            parameter_count: ThresholdFlags::default(),
+            include_test_files: false,
+            mode: Mode::Scan {
+                fail_on: DEFAULT_FAIL_ON,
+                report: Report::Json,
+            },
+        }
+    }
+}
+
 /// What a run does with the files it analyzes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Mode {
@@ -75,6 +96,8 @@ pub enum DiffFormat {
 pub enum Invocation {
     Help,
     Version,
+    /// Serve an editor as a language server on standard input and output.
+    LanguageServer,
     /// Boxed, because a request is far larger than the other invocations.
     Run(Box<Request>),
 }
@@ -108,6 +131,8 @@ const LIST_FLAGS: [&str; 2] = ["only", "disable"];
 /// What separates the names of a list.
 const LIST_SEPARATOR: &str = ",";
 const FLAG_PREFIX: &str = "--";
+/// The flag that starts the language server.
+const LANGUAGE_SERVER: &str = "--lsp";
 const DEFAULT_FAIL_ON: Severity = Severity::Medium;
 
 type Flags = BTreeMap<String, String>;
@@ -125,6 +150,9 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
     }
     if arguments.iter().any(|argument| argument == "--version") {
         return Ok(Invocation::Version);
+    }
+    if arguments.iter().any(|argument| argument == LANGUAGE_SERVER) {
+        return language_server(arguments);
     }
 
     let (paths, flags) = split(arguments)?;
@@ -186,6 +214,23 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         include_test_files: flags.contains_key(INCLUDE_TEST_FILES),
         mode,
     })))
+}
+
+/// The invocation of a command line that holds `--lsp`.
+///
+/// decision: the server is started by a flag, like the other modes, and not by a word: a word
+/// would be read as the name of a path to scan.
+/// invariant: `--lsp` stands alone. A path or another flag beside it is refused by name, because
+/// the server reads its documents from the client and its settings from `.esaconfig.json`, and
+/// would otherwise ignore the argument without a word.
+fn language_server(arguments: &[String]) -> Result<Invocation, String> {
+    match arguments
+        .iter()
+        .find(|argument| *argument != LANGUAGE_SERVER)
+    {
+        Some(other) => Err(format!("--lsp takes no other argument: {other}")),
+        None => Ok(Invocation::LanguageServer),
+    }
 }
 
 /// The format a scan is printed in.
@@ -391,6 +436,28 @@ mod tests {
     use esa_core::violation::Rule;
 
     use super::*;
+
+    #[test]
+    fn a_command_line_without_arguments_is_the_request_without_flags() {
+        assert_eq!(
+            parse(&[]),
+            Ok(Invocation::Run(Box::new(Request::without_flags())))
+        );
+    }
+
+    #[test]
+    fn the_language_server_flag_stands_alone() {
+        assert_eq!(parse_words("--lsp"), Ok(Invocation::LanguageServer));
+        assert_eq!(
+            parse_words("--lsp src"),
+            Err("--lsp takes no other argument: src".to_owned())
+        );
+        assert_eq!(
+            parse_words("--high-nesting 4 --lsp"),
+            Err("--lsp takes no other argument: --high-nesting".to_owned())
+        );
+        assert_eq!(parse_words("--lsp --help"), Ok(Invocation::Help));
+    }
 
     fn parse_words(line: &str) -> Result<Invocation, String> {
         let words: Vec<String> = line.split_whitespace().map(str::to_owned).collect();

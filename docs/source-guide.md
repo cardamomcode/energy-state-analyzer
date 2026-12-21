@@ -43,6 +43,7 @@ syntax. Rust files carry them in `//!` and `///` comments, F# files in `//` and 
 | --- | --- |
 | [esa-grammars](../crates/esa-grammars/src/lib.rs) | File suffix to grammar, parsing, and positions; the only code that calls tree-sitter's parser. |
 | [Language adapters](../crates/esa-core/src/languages/mod.rs) | Callable roles, branches, imports, recovery regions, and literal exemptions for each language. |
+| [Language server](../crates/esa-cli/src/lsp/mod.rs) | The command line as a server of the Language Server Protocol (`--lsp`): message framing, file addresses, the findings of one open document, and their form as diagnostics. |
 | [Analysis modules](../crates/esa-wasm/src/abi.rs) | The JSON interface and memory rules between the core and a JavaScript host. |
 | [npm launcher](../npm/cli.js) | Chooses the native analyzer or the WASI build; [wasm.js](../npm/wasm.js) supplies the working directory and `git` to the latter. |
 | [Config](../src/Core/Config.fs) | The extension's reading of defaults and the project file. [ConfigSchema](../src/Core/ConfigSchema.fs) rejects unknown keys and wrongly typed values. |
