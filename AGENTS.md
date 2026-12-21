@@ -179,6 +179,12 @@ the npm command runs it natively or as WebAssembly.
   `npm/publish-packages.sh` publishes them, and `npm/check-packages.sh` installs and tries them.
   The platform packages are optional dependencies added at release, never committed
   (`RELEASING.md`). Development and the parity harness call `target/release/esa` directly.
+- **Language server.** `esa --lsp` (`crates/esa-cli/src/lsp/`) serves an editor the findings of
+  its open documents as diagnostics, over standard input and output. It is written on `serde_json`
+  alone and runs on one thread. A document gets the findings a scan started in its workspace
+  folder reports for it; keep the two in step by going through `project`, `ignore`, and `source`,
+  never a second copy of their rules. Nothing but protocol messages may be written to standard
+  output while it runs.
 - A change to analyzer behavior is recorded with `just parity-bless`, and
   `just command-line-parity --bless` where it changes what those runs print. The recorded files
   are never edited by hand.

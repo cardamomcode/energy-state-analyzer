@@ -1,0 +1,5 @@
+$ esa --lsp .
+exit code 2
+--- standard error ---
+energy-state-analyzer: --lsp takes no other argument: .
+--- standard output ---

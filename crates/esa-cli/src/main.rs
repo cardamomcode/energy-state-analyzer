@@ -11,6 +11,7 @@
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `project`
 //! (which of them govern a file) → `scan` (which files) → `source` (reading and analyzing one file) → `diff` (comparing with a base
 //! revision) → `hotspots` (ranking by history) → this file (the two modes, printing, and the exit code).
+//! `lsp` is the same analysis served to an editor (`--lsp`) and has a reading path of its own.
 
 mod args;
 mod config;
@@ -18,6 +19,7 @@ mod diff;
 mod host;
 mod hotspots;
 mod ignore;
+mod lsp;
 mod paths;
 mod project;
 mod scan;
@@ -46,6 +48,7 @@ const USAGE: &str = "\
 Usage: energy-state-analyzer <path...> [--report json|md|human|sarif] [options]              (scan files, directories, or dir/**/*.ext)
        energy-state-analyzer --base-ref <ref> [<path...>] [--report md|human|json] [options]  (diff HEAD against a base ref; md and human print the table)
        energy-state-analyzer --hotspots [<path...>] [--since 6.months] [--report md|json] [options]  (rank files by commits x score)
+       energy-state-analyzer --lsp  (serve an editor: a language server on standard input and output)
 Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N
 Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)
          --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)
@@ -61,7 +64,7 @@ Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened f
 pub const NAME: &str = "energy-state-analyzer";
 
 /// The product's version: the workspace version, which equals the one in `package.json`.
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const EXIT_FINDINGS: u8 = 1;
 const EXIT_USAGE: u8 = 2;
@@ -128,6 +131,7 @@ fn main() -> ExitCode {
         match arguments().and_then(|arguments| args::parse(&arguments).map_err(Failure::Usage)) {
             Ok(Invocation::Help) => return finish(USAGE, ExitCode::SUCCESS),
             Ok(Invocation::Version) => return finish(VERSION, ExitCode::SUCCESS),
+            Ok(Invocation::LanguageServer) => return serve_editor(),
             Ok(Invocation::Run(request)) => request,
             Err(failure) => return fail(failure),
         };
@@ -146,6 +150,19 @@ fn main() -> ExitCode {
             ExitCode::from(EXIT_USAGE)
         }
         Err(failure) => fail(failure),
+    }
+}
+
+/// Serve an editor as a language server until it ends the conversation.
+///
+/// invariant: the exit code is the one the Language Server Protocol asks for: 0 after a shutdown
+/// and an exit, and 1 after an exit without a shutdown or a closed input. A conversation that
+/// broke off — a message that could not be read or written — is a failure, code 3.
+fn serve_editor() -> ExitCode {
+    match lsp::serve(&mut io::stdin().lock(), &mut io::stdout().lock()) {
+        Ok(lsp::Ending::Orderly) => ExitCode::SUCCESS,
+        Ok(lsp::Ending::Abrupt) => ExitCode::from(lsp::EXIT_WITHOUT_SHUTDOWN),
+        Err(problem) => fail(Failure::Analysis(problem)),
     }
 }
 

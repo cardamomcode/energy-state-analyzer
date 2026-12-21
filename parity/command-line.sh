@@ -108,6 +108,7 @@ check hotspots-with-base-ref $fixtures . --hotspots --base-ref HEAD
 check hotspots-with-fail-on $fixtures . --hotspots --fail-on low
 check hotspots-report-sarif $fixtures . --hotspots --report sarif
 check since-without-hotspots $fixtures . --since 1.week
+check lsp-with-argument $fixtures --lsp .
 
 check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'
 check scan-wildcard-md $scans 'ignored-directories/**/*.py' --report md

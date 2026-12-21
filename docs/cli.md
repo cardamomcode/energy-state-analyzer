@@ -265,6 +265,33 @@ energy-state-analyzer --hotspots --report json        # for scripts and agents
 - It reads history, so a shallow clone is refused: in GitHub Actions use `fetch-depth: 0` on `actions/checkout`.
 - A hotspots run reports and never fails: the exit code is `0` unless the run itself fails. It cannot be combined with `--base-ref`, `--fail-on`, or `--report sarif`.
 
+## Findings in an editor: `--lsp`
+
+`--lsp` runs the analyzer as a server of the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/), for an editor other than VS Code, which has [its own extension](../README.md). The editor starts the command, sends the text of each open document as it changes, and shows the findings it gets back among its other diagnostics:
+
+```bash
+energy-state-analyzer --lsp
+```
+
+The command talks to the editor on standard input and output and takes no other argument. Point the editor's language-server settings at it for the [supported file suffixes](#supported-file-suffixes). In Helix, for one, in `languages.toml`:
+
+```toml
+[language-server.energy-state-analyzer]
+command = "energy-state-analyzer"
+args = ["--lsp"]
+
+[[language]]
+name = "python"
+language-servers = ["pylsp", "energy-state-analyzer"]
+```
+
+- A document gets the findings a scan started in its workspace folder reports for that file: the same `.esaconfig.json`, [nested projects](configuration.md#discovery), and `.esaignore`. A file in a dependency or build directory the scan skips, such as `node_modules` or `.venv`, gets none. Settings come from those files; the server reads no flags.
+- The workspace folders are the ones the editor names when it starts the server, or else its one root, and the server follows folders added and removed afterwards. A document in no folder is analyzed from its own directory.
+- High findings are errors, medium ones warnings, and low ones information. Each carries its rule's identifier (`ESA006`) and a link to the rule's page.
+- A change to `.esaconfig.json` or `.esaignore` is applied to the open documents at once in an editor that reports changed files, and otherwise at the next edit of each document.
+- A configuration or `.esaignore` that cannot be used is shown as one error at the top of the document, and not as a document without findings.
+- The server gives diagnostics only. Reports, `--base-ref`, and `--hotspots` stay on the command line, and it does not analyze a document that is not a file on disk, such as an unsaved new buffer.
+
 ## Diffing a PR against a base branch
 
 `--base-ref <ref>` compares the current working tree against a git ref, so a GitHub Actions job can report changes in weighted finding scores relative to its base branch:

@@ -25,7 +25,7 @@ code-quality thresholds; this guide sets none.
 | --- | --- | --- |
 | `crates/esa-grammars` | The tree-sitter grammars, file suffix to grammar, parsing and positions | No |
 | `crates/esa-core` | Every rule, language adapter, suppression, configuration, and report format; no I/O | No |
-| `crates/esa-cli` | The `esa` command: arguments, the directory scan, `.esaignore`, diff mode, exit codes | No |
+| `crates/esa-cli` | The `esa` command: arguments, the directory scan, `.esaignore`, diff mode, the language server (`--lsp`), exit codes | No |
 | `crates/esa-wasm` | The core as one WebAssembly module per language, with a JSON interface, and one without a grammar that ranks git history for the Hotspots view | No |
 | `crates/esa-parity` | The harness that compares the analyzer's output with `parity/golden/` | Development only |
 | `npm/` | The npm command's launcher, its WASI host, and the package build and check scripts | No |
