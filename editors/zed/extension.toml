@@ -21,3 +21,11 @@ languages = [
     "TSX",
     "TypeScript",
 ]
+
+# The extension runs a command with `--version`, and with nothing else: an installed analyzer
+# to see that it has `--lsp`, and a downloaded binary to see that it starts on this machine.
+# The command is a path that differs from machine to machine, so no one name can stand here.
+[[capabilities]]
+kind = "process:exec"
+command = "*"
+args = ["--version"]

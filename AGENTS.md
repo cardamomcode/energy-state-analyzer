@@ -186,7 +186,10 @@ the npm command runs it natively or as WebAssembly.
   never a second copy of their rules. Nothing but protocol messages may be written to standard
   output while it runs.
 - **Zed extension.** `editors/zed/` starts `esa --lsp` in Zed: a command from the user's
-  settings or search path, else the native binary of the latest GitHub release. It is a crate
+  settings or search path, else the native binary of the latest GitHub release. It runs a
+  command with `--version` before using it (the one capability `extension.toml` asks for): an
+  installed one from before `--lsp` is passed over, and a download is kept only once its binary
+  has started. It is a crate
   of its own, outside the workspace, with its own version in `extension.toml`; `just zed-check`
   checks it, and CI does when the folder changes (`.github/workflows/zed.yml`). It depends on the
   archive names of `pack-binary.sh` and the targets of `native-binaries.yml`; a test fails when

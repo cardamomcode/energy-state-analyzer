@@ -4,13 +4,32 @@
 //! is once the archive is unpacked. The names are the ones `crates/esa-cli/pack-binary.sh`
 //! gives: the archive `esa-<rust target>.tar.gz` (`.zip` for Windows) holds one directory,
 //! `esa-<rust target>`, with the binary `esa` (`esa.exe`) in it.
+//!
+//! Also here: which release in GitHub's list of them to download for a platform. Nothing in
+//! this file asks the host for anything, so all of it is tested natively.
 
+use zed_extension_api::serde_json::Value;
 use zed_extension_api::{Architecture, DownloadedFileType, Os};
+
+use crate::version;
 
 /// What every archive, and the directory inside it, starts with.
 const ARCHIVE_PREFIX: &str = "esa-";
 /// What the directory a release is unpacked into starts with, before the release's version.
 const RELEASE_PREFIX: &str = "energy-state-analyzer-";
+
+/// The directory an archive is unpacked into until its binary has been seen to start.
+///
+/// invariant: `is_release_directory` does not hold for it, so what a failed download left in
+/// it is never taken for an installed release.
+pub const INCOMING: &str = "incoming";
+
+/// A release to download: its version, and the address of its archive for one platform.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Download {
+    pub version: String,
+    pub url: String,
+}
 
 /// A platform a release has a binary for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +60,32 @@ impl Target {
             }
         };
         Ok(Target { triple, os })
+    }
+
+    /// The newest release that has this platform's archive and can serve, in GitHub's list of
+    /// a repository's releases (`GET /repos/…/releases`, newest first).
+    ///
+    /// invariant: a draft, a pre-release, and a release without `--lsp` are passed over.
+    /// A list that is not the JSON GitHub documents holds no release.
+    pub fn newest_in(self, listing: &str) -> Option<Download> {
+        let archive = self.archive();
+        let listing: Value = zed_extension_api::serde_json::from_str(listing).ok()?;
+        let flagged = |release: &Value, flag: &str| release[flag].as_bool().unwrap_or(true);
+        listing.as_array()?.iter().find_map(|release| {
+            let version = release["tag_name"].as_str()?;
+            let assets = release["assets"].as_array()?;
+            let url = assets
+                .iter()
+                .find(|asset| asset["name"] == archive.as_str())
+                .and_then(|asset| asset["browser_download_url"].as_str())?;
+            let usable = !flagged(release, "draft")
+                && !flagged(release, "prerelease")
+                && version::refusal_of(version).is_none();
+            usable.then(|| Download {
+                version: version.to_owned(),
+                url: url.to_owned(),
+            })
+        })
     }
 
     /// The name of the release asset that holds the binary.
@@ -137,6 +182,62 @@ mod tests {
         let mut built: Vec<&str> = built.iter().map(String::as_str).collect();
         built.sort_unstable();
         assert_eq!(served, built);
+    }
+
+    /// How far a release in a listing has come.
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum State {
+        Draft,
+        PreRelease,
+        Published,
+    }
+
+    #[test]
+    fn the_newest_usable_release_with_the_archive_is_the_one_to_download() {
+        let windows = Target::of(Os::Windows, Architecture::Aarch64).unwrap();
+        let linux = Target::of(Os::Linux, Architecture::Aarch64).unwrap();
+        let archive = windows.archive();
+        let release = |state: State, tag: &str, assets: &[&str]| {
+            let assets: Vec<String> = assets
+                .iter()
+                .map(|name| {
+                    format!(r#"{{"name":"{name}","browser_download_url":"https://x/{name}"}}"#)
+                })
+                .collect();
+            let assets = assets.join(",");
+            let (draft, prerelease) = (state == State::Draft, state == State::PreRelease);
+            format!(
+                r#"{{"tag_name":"{tag}","draft":{draft},"prerelease":{prerelease},"assets":[{assets}]}}"#
+            )
+        };
+        let releases = [
+            release(State::Draft, "v2.8.0", &[&archive]),
+            release(State::PreRelease, "v2.7.0-rc.1", &[&archive]),
+            release(
+                State::Published,
+                "v2.6.0",
+                &["esa-x86_64-pc-windows-msvc.zip"],
+            ),
+            release(State::Published, "v2.5.0", &["other.zip", &archive]),
+            release(State::Published, "v2.4.0", &[&archive]),
+        ];
+        let listing = format!("[{}]", releases.join(","));
+
+        assert_eq!(
+            windows.newest_in(&listing),
+            Some(Download {
+                version: "v2.5.0".to_owned(),
+                url: format!("https://x/{archive}"),
+            })
+        );
+        assert_eq!(linux.newest_in(&listing), None);
+        assert_eq!(windows.newest_in(r#"{"message":"rate limit"}"#), None);
+        assert_eq!(windows.newest_in("not json"), None);
+    }
+
+    #[test]
+    fn the_incoming_directory_is_no_release_directory() {
+        assert!(!is_release_directory(INCOMING));
     }
 
     #[test]

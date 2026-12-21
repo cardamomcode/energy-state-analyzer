@@ -9,10 +9,12 @@ The extension starts the analyzer's language server, `energy-state-analyzer --ls
 The first of these that is found:
 
 1. The command your Zed settings name (below).
-2. `energy-state-analyzer` or `esa` on your search path, for instance after `npm install --global energy-state-analyzer`. A project that pins a version of the analyzer then gets that version's findings in the editor.
-3. The native binary of the latest [release](https://github.com/cardamomcode/energy-state-analyzer/releases), which the extension downloads and keeps up to date. There are binaries for Linux (glibc 2.28 or later), macOS, and Windows, on x86-64 and ARM64.
+2. `energy-state-analyzer` or `esa` on your search path, for instance after `npm install --global energy-state-analyzer`. A project that pins a version of the analyzer then gets that version's findings in the editor. A command from before 2.5.0 is passed over.
+3. The native binary of the latest [release](https://github.com/cardamomcode/energy-state-analyzer/releases), which the extension downloads and keeps up to date. There are binaries for Linux (glibc 2.28 or later), macOS, and Windows, on x86-64 and ARM64. When the latest release has no binary for your platform, the newest one that has is used, and when GitHub cannot be reached, the binary downloaded before.
 
-The analyzer must be version 2.5.0 or later; earlier versions have no `--lsp`.
+The analyzer must be version 2.5.0 or later; earlier versions have no `--lsp`. The extension checks this by running the command it found with `--version`, the one thing it asks Zed's leave to run. The command your settings name is not checked.
+
+On Linux without glibc, such as Alpine or NixOS, the downloaded binary cannot start, and the extension says so instead of starting it. Install the analyzer with npm there (`npm install --global energy-state-analyzer`), which runs its WebAssembly build.
 
 ## Settings
 
