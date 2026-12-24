@@ -5,6 +5,10 @@ on:
     types: [opened, edited, synchronize, reopened]
     branches: [main]
 
+# The action only reads the pull request's title.
+permissions:
+  pull-requests: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest

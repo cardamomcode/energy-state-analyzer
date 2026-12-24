@@ -31,6 +31,9 @@ on:
       - .github/workflows/wasm.yml
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   modules:
     runs-on: ubuntu-latest
