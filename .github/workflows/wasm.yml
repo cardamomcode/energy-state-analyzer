@@ -17,6 +17,7 @@ on:
       - Cargo.lock
       - src/Extension/**
       - tests/AnalysisModuleTests.fs
+      - tests/DuplicatesCompareTests.fs
       - .github/workflows/wasm.yml
   push:
     branches: [main]
@@ -28,6 +29,7 @@ on:
       - Cargo.lock
       - src/Extension/**
       - tests/AnalysisModuleTests.fs
+      - tests/DuplicatesCompareTests.fs
       - .github/workflows/wasm.yml
   workflow_dispatch:
 

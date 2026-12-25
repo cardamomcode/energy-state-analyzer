@@ -88,6 +88,11 @@
         "command": "energy-state-analyzer.refreshHighEnergyFiles",
         "title": "Energy State Analyzer: Refresh High Energy Files",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "energy-state-analyzer.refreshDuplicates",
+        "title": "Energy State Analyzer: Refresh Duplicates",
+        "icon": "$(refresh)"
       }
     ],
     "viewsContainers": {
@@ -111,6 +116,12 @@
           "name": "High Energy Files",
           "contextualTitle": "Energy State High Energy Files",
           "visibility": "collapsed"
+        },
+        {
+          "id": "energyStateAnalyzer.duplicates",
+          "name": "Duplicates",
+          "contextualTitle": "Energy State Duplicates",
+          "visibility": "collapsed"
         }
       ]
     },
@@ -124,6 +135,11 @@
         {
           "command": "energy-state-analyzer.refreshHighEnergyFiles",
           "when": "view == energyStateAnalyzer.highEnergyFiles",
+          "group": "navigation"
+        },
+        {
+          "command": "energy-state-analyzer.refreshDuplicates",
+          "when": "view == energyStateAnalyzer.duplicates",
           "group": "navigation"
         }
       ]
@@ -255,16 +271,28 @@
           "default": true,
           "description": "Mark hotspot files in the Explorer with a badge, and the folders above them with its color."
         },
+        "energyStateAnalyzer.duplicates.minTokens": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 1,
+          "description": "The fewest tokens a piece of code needs for the Duplicates view to compare it, as `--min-tokens` on the command line. 30 is about three or four lines."
+        },
+        "energyStateAnalyzer.duplicates.minCopies": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 2,
+          "description": "The fewest places a piece of code must be written in for the Duplicates view to list it, as `--min-copies` on the command line. Two pieces may look alike by coincidence; a third is the evidence that one decision was written several times."
+        },
         "energyStateAnalyzer.scope.maxFilesPerPackage": {
           "type": "integer",
           "default": 500,
           "minimum": 1,
-          "description": "In a workspace folder with more than 1000 supported files, Hotspots and High Energy Files rank the packages of your open files. This is the most files they analyze of each."
+          "description": "In a workspace folder with more than 1000 supported files, Hotspots, High Energy Files and Duplicates cover the packages of your open files. This is the most files they analyze of each."
         },
         "energyStateAnalyzer.hotspots.refreshOnSave": {
           "type": "boolean",
           "default": true,
-          "description": "Update the Hotspots and High Energy Files views a few seconds after a supported file, `.esaconfig.json`, or `.esaignore` is saved, deleted, renamed, or changed on disk. Only files that changed are analyzed again, but Hotspots reads the git history each time."
+          "description": "Update the Hotspots, High Energy Files and Duplicates views a few seconds after a supported file, `.esaconfig.json`, or `.esaignore` is saved, deleted, renamed, or changed on disk. Only files that changed are analyzed again, but Hotspots reads the git history each time, and Duplicates compares every file again unless that takes longer than a second."
         }
       }
     }

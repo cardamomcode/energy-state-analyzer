@@ -90,7 +90,7 @@ fn disabled_of(request: &Value) -> Result<Vec<Switch>, String> {
 }
 
 /// The grammar for a file name, when this build holds it.
-fn grammar_for(file_name: &str) -> Option<Grammar> {
+pub(crate) fn grammar_for(file_name: &str) -> Option<Grammar> {
     Grammar::for_file_name(file_name).filter(|grammar| grammar.compiled().is_some())
 }
 

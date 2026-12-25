@@ -4,8 +4,9 @@
 //! boundary as UTF-8 bytes in the module's linear memory:
 //!
 //! 1. The host calls `esa_alloc(length)` and writes its text at the returned address.
-//! 2. It calls `esa_analyze` or `esa_handles` with that address and length.
-//! 3. `esa_analyze` returns the address and length of the response, packed into one number.
+//! 2. It calls `esa_analyze`, `esa_duplicates` or `esa_handles` with that address and length.
+//! 3. `esa_analyze` and `esa_duplicates` return the address and length of the response, packed
+//!    into one number.
 //! 4. The host releases every buffer, its own and the response, with `esa_free`.
 //!
 //! decision: no binding generator is used. A few functions over bytes need none, and the module
@@ -25,7 +26,7 @@ pub extern "C" fn esa_alloc(length: usize) -> *mut u8 {
     Box::into_raw(vec![0u8; length].into_boxed_slice()).cast()
 }
 
-/// Release a buffer that `esa_alloc` or `esa_analyze` handed out.
+/// Release a buffer that `esa_alloc` or a function that answers a request handed out.
 ///
 /// # Safety
 /// `address` and `length` must be exactly what one of those functions returned, and each buffer
@@ -47,6 +48,15 @@ unsafe fn host_text<'a>(address: *const u8, length: usize) -> std::borrow::Cow<'
     String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) })
 }
 
+/// A response handed to the host: its address in the high 32 bits and its length in the low 32
+/// bits. The host releases it with `esa_free`.
+fn packed(response: String) -> u64 {
+    let response = response.into_boxed_str();
+    let response_length = response.len() as u64;
+    let response_address = Box::into_raw(response).cast::<u8>() as u64;
+    (response_address << ADDRESS_SHIFT) | response_length
+}
+
 /// Answer the JSON request at `address` (see `request`). The result holds the response's
 /// address in its high 32 bits and its length in its low 32 bits.
 ///
@@ -55,10 +65,20 @@ unsafe fn host_text<'a>(address: *const u8, length: usize) -> std::borrow::Cow<'
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn esa_analyze(address: *const u8, length: usize) -> u64 {
     // SAFETY: guaranteed by the caller.
-    let response = respond(&unsafe { host_text(address, length) }).into_boxed_str();
-    let response_length = response.len() as u64;
-    let response_address = Box::into_raw(response).cast::<u8>() as u64;
-    (response_address << ADDRESS_SHIFT) | response_length
+    packed(respond(&unsafe { host_text(address, length) }))
+}
+
+/// Answer the JSON duplicates request at `address` (see `duplicates`), as `esa_analyze` answers
+/// an analysis request.
+///
+/// # Safety
+/// `address` must point at `length` initialized bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn esa_duplicates(address: *const u8, length: usize) -> u64 {
+    // SAFETY: guaranteed by the caller.
+    packed(crate::duplicates::respond(&unsafe {
+        host_text(address, length)
+    }))
 }
 
 /// Whether this module can analyze the file named by the text at `address`: 1 or 0.
@@ -80,9 +100,7 @@ pub unsafe extern "C" fn esa_handles(address: *const u8, length: usize) -> i32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn esa_hotspots(address: *const u8, length: usize) -> u64 {
     // SAFETY: guaranteed by the caller.
-    let response =
-        crate::hotspots::respond(&unsafe { host_text(address, length) }).into_boxed_str();
-    let response_length = response.len() as u64;
-    let response_address = Box::into_raw(response).cast::<u8>() as u64;
-    (response_address << ADDRESS_SHIFT) | response_length
+    packed(crate::hotspots::respond(&unsafe {
+        host_text(address, length)
+    }))
 }

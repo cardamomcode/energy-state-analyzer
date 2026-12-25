@@ -1,7 +1,7 @@
 // # Rows
 //
 // What the trees of the Energy State side bar are made of: rows, the workspace folders they are grouped by,
-// and the rows both trees show alike. It knows nothing of the editor, so it is tested under plain Node.
+// and the rows the trees show alike. It knows nothing of the editor, so it is tested under plain Node.
 //
 // Reading path: [Source guide](../../../docs/source-guide.md).
 
@@ -20,6 +20,10 @@ type Target =
     | File of FileTarget
     /// A workspace folder, which holds the rows of its own, by its path.
     | Group of string
+    /// Some lines of a file, which choosing the row shows.
+    | Lines of FileTarget * LineRange
+    /// Rows that belong together, held by a row that is shown closed, by the key their tree knows them by.
+    | Folded of string
 
 /// A file by the workspace folder that holds it and its path from there.
 and FileTarget =
@@ -27,6 +31,9 @@ and FileTarget =
         InFolder: string
         RelativePath: string
     }
+
+/// The first and the last of some lines of a file, counted from 1.
+and LineRange = { First: int; Last: int }
 
 /// One row of a tree.
 type Row =
@@ -81,8 +88,9 @@ let fileRow (file: FileTarget) (text: FileText) : Row =
 /// How many skipped files a tooltip names.
 let private namedSkipped = 10
 
-/// The row that says which files a ranking leaves out, when there are any.
-let skippedRows (skipped: SkippedFile list) : Row list =
+/// The row that says which files could not be analyzed, when there are any. `leftOutOf` says what they are
+/// missing from.
+let skippedRowsOf (leftOutOf: string) (skipped: SkippedFile list) : Row list =
     match skipped with
     | [] -> []
     | _ ->
@@ -103,11 +111,15 @@ let skippedRows (skipped: SkippedFile list) : Row list =
         [
             {
                 Label = $"%d{count} %s{files} could not be analyzed"
-                Description = "left out of the ranking"
+                Description = leftOutOf
                 Tooltip = String.concat "\n" (named @ more)
                 Target = Message
             }
         ]
+
+/// The row that says which files a ranking leaves out, when there are any.
+let skippedRows (skipped: SkippedFile list) : Row list =
+    skippedRowsOf "left out of the ranking" skipped
 
 /// A workspace folder's part of a tree.
 type Section =

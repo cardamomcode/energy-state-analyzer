@@ -5,16 +5,7 @@
 use serde_json::{Value, json};
 
 use super::file_limit::FileLimit;
-use crate::duplicates::{Group, Settings};
-
-/// A group with what its copies disagree on.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Described {
-    pub group: Group,
-    /// For each name that is not the same in every copy, what each copy calls it
-    /// (`duplicates::differences`). Empty when the copies are the same text.
-    pub differences: Vec<Vec<String>>,
-}
+use crate::duplicates::{Described, Settings};
 
 /// What a run compared.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -171,7 +162,7 @@ pub fn duplicates_report(shown: &[Described], compared: &Compared) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::duplicates::Occurrence;
+    use crate::duplicates::{Group, Occurrence};
 
     fn described() -> Described {
         let copy = |file: &str| Occurrence {

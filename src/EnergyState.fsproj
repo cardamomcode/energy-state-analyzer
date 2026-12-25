@@ -45,6 +45,11 @@
     <Compile Include="Extension/Tree/Changes.fs" />
     <Compile Include="Extension/Scoping/Scope.fs" />
     <Compile Include="Extension/Scoping/Cover.fs" />
+    <Compile Include="Extension/Duplicates/Requests.fs" />
+    <Compile Include="Extension/Duplicates/Exchange.fs" />
+    <Compile Include="Extension/Duplicates/Model.fs" />
+    <Compile Include="Extension/Duplicates/Pace.fs" />
+    <Compile Include="Extension/Duplicates/Compare.fs" />
     <Compile Include="Extension/Hotspots/Requests.fs" />
     <Compile Include="Extension/Hotspots/Exchange.fs" />
     <Compile Include="Extension/Hotspots/Model.fs" />
@@ -62,6 +67,8 @@
     <Compile Include="Extension/HighEnergyFiles/Model.fs" />
     <Compile Include="Extension/HighEnergyFiles/Reading.fs" />
     <Compile Include="Extension/HighEnergyFiles/View.fs" />
+    <Compile Include="Extension/Duplicates/Reading.fs" />
+    <Compile Include="Extension/Duplicates/View.fs" />
     <Compile Include="Extension/DecorationModel.fs" />
     <Compile Include="Extension/Decorations.fs" />
     <Compile Include="Extension/DiagnosticModel.fs" />

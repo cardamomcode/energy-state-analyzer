@@ -3,21 +3,21 @@
 //! Duplicates mode: the files of a run compared with each other for code that is written more
 //! than once (`esa_core::duplicates`).
 
-use esa_core::duplicates::{Group, Settings, Source, groups};
+use std::borrow::Cow;
+
+use esa_core::duplicates::{CompareError, Described, Settings, compare};
 use esa_core::report::duplicates::{
-    Compared, Described, duplicates_report, render_duplicates_markdown, shown_count,
+    Compared, duplicates_report, render_duplicates_markdown, shown_count,
 };
 use esa_core::report::render_json;
 use serde_json::Value;
 
-use self::run::Run;
-use self::sources::{FirstPass, Sources, first_pass};
+use self::sources::{FirstPass, first_pass, read};
 use crate::Failure;
 use crate::args::{DiffFormat, DuplicatesRequest};
 use crate::project::Projects;
 use crate::scan::ScanRoot;
 
-mod run;
 mod sources;
 
 /// The duplicates of a run, ready to print.
@@ -79,25 +79,23 @@ pub fn find(
         inputs
     };
     let FirstPass { files, fragments } = first_pass(inputs, root, projects, &settings)?;
-    let mut run = Run {
-        files,
-        settings,
-        sources: Sources::default(),
+    let text_of = |name: &str| match files.get(name) {
+        Some(file) => read(&file.path, name).map(Cow::Owned),
+        None => Err(Failure::Analysis(format!("{name} was not compared"))),
     };
-    let all = groups(&fragments, &settings, |wanted| {
-        run.read(wanted, Source::patterns)
+    let shown = |found: usize| shown_count(request.limit, found);
+    let found = compare(&fragments, &settings, shown, text_of).map_err(|error| match error {
+        CompareError::Read(failure) => failure,
+        CompareError::Analysis { file, error } => {
+            Failure::Analysis(format!("Could not analyze {file}: {error}"))
+        }
     })?;
-    let summary = Compared {
-        files: fragments.len(),
-        groups: all.len(),
-        settings,
-    };
-    let shown: Vec<Group> = all
-        .into_iter()
-        .take(shown_count(request.limit, summary.groups))
-        .collect();
     Ok(Listing {
-        described: run.describe(shown)?,
-        summary,
+        summary: Compared {
+            files: fragments.len(),
+            groups: found.groups,
+            settings,
+        },
+        described: found.shown,
     })
 }

@@ -81,12 +81,14 @@ let loadModule (moduleName: string) (path: Path) : Task<LoadedLanguage> =
 type private Export =
     | Analysis
     | History
+    | Comparison
 
 /// The name a module exports a request's entry point by.
 let private exportName (export: Export) : ExportName =
     match export with
     | Analysis -> ExportName "esa_analyze"
     | History -> ExportName "esa_hotspots"
+    | Comparison -> ExportName "esa_duplicates"
 
 /// Send one JSON request to an export and return the JSON response, or the message of the failure
 /// that stopped the module.
@@ -105,3 +107,8 @@ let request (loaded: LoadedLanguage) (requestText: string) : Result<string, stri
 /// Send one history request to the hotspots module, which has no grammar, and return the JSON response.
 let requestHistory (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
     requestTo History loaded requestText
+
+/// Send one duplicates request to a language's module, which compares the files it is sent with each other,
+/// and return the JSON response.
+let requestComparison (loaded: LoadedLanguage) (requestText: string) : Result<string, string> =
+    requestTo Comparison loaded requestText

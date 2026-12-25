@@ -212,10 +212,11 @@ The extension analyzes through them; its host code (settings, decorations, diagn
   default. A new language needs its feature in all three and in `build-modules.sh`.
 - The `hotspots` feature builds one more module, `esa-hotspots.wasm`, which holds no grammar and
   ranks git history for the Hotspots view.
-- The host interface is JSON over exported functions: `esa_alloc`, `esa_free`, `esa_analyze`, and
-  `esa_handles`, and `esa_hotspots` in the hotspots module. `crates/esa-wasm/src/request.rs`
-  defines the analysis documents, `hotspots.rs` the history documents, and `abi.rs` the memory
-  rules.
+- The host interface is JSON over exported functions: `esa_alloc`, `esa_free`, `esa_analyze`,
+  `esa_duplicates`, and `esa_handles`, and `esa_hotspots` in the hotspots module.
+  `crates/esa-wasm/src/request.rs` defines the analysis documents, `duplicates.rs` the documents
+  that compare files for the Duplicates view, `hotspots.rs` the history documents, and `abi.rs`
+  the memory rules.
 - CI builds the modules only when their inputs change (`.github/workflows/wasm.yml`), not for
   every pull request.
 

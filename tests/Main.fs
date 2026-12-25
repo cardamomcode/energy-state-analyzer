@@ -34,6 +34,8 @@ let private extensionSuites =
         ModuleReportTests.tests
         HotspotsModelTests.tests
         HighEnergyFilesModelTests.tests
+        DuplicatesModelTests.tests
+        DuplicatesPaceTests.tests
         ScopeTests.tests
         HotspotsScopeTests.tests
         HotspotsHistoryTests.tests
@@ -42,7 +44,12 @@ let private extensionSuites =
     ]
 
 /// The suites that need the analysis modules built into `modules/`.
-let private moduleSuites = [ AnalysisModuleTests.tests; WorkspaceScanTests.tests ]
+let private moduleSuites =
+    [
+        AnalysisModuleTests.tests
+        WorkspaceScanTests.tests
+        DuplicatesCompareTests.tests
+    ]
 
 /// Run the suites the first argument names: `extension` or `modules`. Without an argument every suite
 /// runs.
