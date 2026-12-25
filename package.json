@@ -100,7 +100,7 @@
         {
           "id": "energyStateAnalyzer",
           "title": "Energy State",
-          "icon": "images/hotspots.svg"
+          "icon": "images/activity-bar.svg"
         }
       ]
     },
