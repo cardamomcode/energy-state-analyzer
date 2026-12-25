@@ -349,3 +349,37 @@ fn a_run_in_a_chain_is_found_wherever_it_is_in_the_chain() {
         [[("a.fs".to_owned(), 3, 5), ("b.fs".to_owned(), 2, 4)]]
     );
 }
+
+#[test]
+fn a_signature_is_no_copy_and_a_body_is() {
+    let header = "def handle(compiler, context, range, kind, info, receiver, arguments):\n";
+    let a = format!("{header}    return compiler.call(info, arguments)\n");
+    let b = format!("{header}    kind.check(range)\n    context.note(receiver)\n");
+    let same_work = "def f(x):\n    return x.left.call(x.right, x.right)\n";
+    let again = "def g(y, z):\n    return y.left.call(y.right, y.right)\n";
+
+    assert_eq!(python(&[&a, &b]), []);
+    assert_eq!(
+        lines(&python(&[same_work, again])),
+        [[("a.py".to_owned(), 2, 2), ("b.py".to_owned(), 2, 2)]]
+    );
+}
+
+#[test]
+fn a_function_written_twice_is_a_copy_as_a_whole() {
+    let text = "def handle(compiler, info):\n    return compiler.call(info, info)\n";
+
+    assert_eq!(
+        lines(&python(&[text, text])),
+        [[("a.py".to_owned(), 1, 2), ("b.py".to_owned(), 1, 2)]]
+    );
+}
+
+#[test]
+fn a_signature_is_no_copy_where_a_callable_is_measured_whole() {
+    let header = "(com: Compiler) (ctx: Context) (info: CallInfo) (args: Expr list) =";
+    let a = format!("let first {header}\n    com.call info\n\nlet other x = x\n");
+    let b = format!("let second {header}\n    ctx.note args\n    args\n");
+
+    assert_eq!(grouped(Grammar::FSharp, &[&a, &b], &SMALL), []);
+}

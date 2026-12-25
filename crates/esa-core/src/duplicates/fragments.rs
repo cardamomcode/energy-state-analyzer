@@ -176,9 +176,9 @@ impl Open {
 /// decision: test code has no fragments unless the settings include test files: a test file
 /// (`is_compared`), and a test scope inside another file. Tests repeat their arrangement on
 /// purpose, and each case is clearer for being whole.
-/// decision: what a contract dictates is no fragment (`marks`): the `impl` of a trait and the
-/// signatures of its methods. It is still a part of the fragments around it, so a file that is
-/// copied whole is found, and the bodies of the methods are fragments as any other code is.
+/// decision: what is dictated is no fragment (`dictated`): the signature of a function, and
+/// the `impl` of a trait with its methods. It is still a part of the fragments around it, so a
+/// function that is copied whole is found, and a body is a fragment as any other code is.
 /// decision: an import is no token either. Files that use the same things import the same
 /// things, and that is not a decision written twice.
 pub fn fragments(

@@ -21,8 +21,8 @@ pub(super) struct Marks {
     pub(super) left_out: HashSet<usize>,
     /// One name each, whatever is inside them: the string and number literals.
     literals: HashSet<usize>,
-    /// No fragment of their own, though a part of the fragments around them: what a contract
-    /// dictates (`dictated`).
+    /// No fragment of their own, though a part of the fragments around them: what is dictated
+    /// (`dictated`).
     pub(super) dictated: HashSet<usize>,
 }
 

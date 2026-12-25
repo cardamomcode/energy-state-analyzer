@@ -1,6 +1,7 @@
 //! # Dictated
 //!
-//! What is written the way a contract asks, and so is no code written twice.
+//! What is written the way something else asks, and so is no code written twice: the signature
+//! of a function, and the implementation of a contract.
 
 use std::collections::HashSet;
 
@@ -8,21 +9,39 @@ use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::LanguageAdapter;
 
-/// Where a walk is with respect to the implementations of contracts
-/// (`LanguageAdapter::implements_contract`) around it.
+/// The field a grammar names the body of a definition by.
+const BODY: &str = "body";
+
+/// What a walk is inside, as far as it decides whether a node is dictated.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Inside {
+    /// An implementation of a contract (`LanguageAdapter::implements_contract`).
+    Contract,
+    /// A callable, outside its body: its signature.
+    Signature,
+    /// The body of a callable.
+    Body,
+}
+
+/// Where a walk is with respect to the callables and the implementations of contracts around
+/// it.
 ///
-/// invariant: a node is dictated when it is an implementation of a contract or lies in one,
-/// outside the bodies of the implementation's callables. An `impl` of a trait, its list of
-/// items, a method, and the method's signature are dictated; the method's body and what is in
-/// it are not.
-/// decision: a method's body is still compared. The contract says what the method is called
-/// and what it takes, not how it does its work, and that work is what can be shared.
+/// invariant: a node is dictated when it lies in a callable outside the callable's body, or is
+/// an implementation of a contract or lies in one outside the bodies of its callables. The
+/// parameters of a function, their types, and its bounds are dictated; so are an `impl` of a
+/// trait, its list of items, and each method in it. A body and what is in it are not, and
+/// neither is a callable that no contract asks for, taken whole.
+/// decision: a signature is no piece of its own. Whoever calls the function decides what it
+/// takes, a dispatcher or a callback type as much as a trait, so a hundred functions with the
+/// same parameters have not written the same code a hundred times. What they do with the
+/// parameters is what can be shared, and a body is compared like any other code.
+/// decision: a whole function is still a piece. Two functions that are alike from the first
+/// token to the last are one function written twice.
 #[derive(Default)]
 pub(super) struct Dictated {
-    /// The implementations and the bodies the walk is inside, outermost first, each by its
-    /// `Node::id` and whether it is a body.
-    inside: Vec<(usize, bool)>,
-    /// The bodies of the callables seen in an implementation and not yet entered.
+    /// What the walk is inside, outermost first, each with the `Node::id` it started at.
+    inside: Vec<(usize, Inside)>,
+    /// The bodies of the callables seen and not yet entered.
     bodies: HashSet<usize>,
 }
 
@@ -34,25 +53,50 @@ impl Dictated {
         parsed: &ParsedSource,
         language: &LanguageAdapter,
     ) -> bool {
-        let in_form = self.inside.last().is_some_and(|(_, is_body)| !is_body);
-        if in_form && self.bodies.remove(&node.id()) {
-            self.inside.push((node.id(), true));
+        let around = self.inside.last().map(|(_, inside)| *inside);
+        let in_form = matches!(around, Some(Inside::Contract | Inside::Signature));
+        if self.bodies.remove(&node.id()) {
+            self.inside.push((node.id(), Inside::Body));
             return false;
         }
         if (language.implements_contract)(node) {
-            self.inside.push((node.id(), false));
+            self.inside.push((node.id(), Inside::Contract));
             return true;
         }
-        if in_form {
-            let views = (language.callable_views)(node, parsed);
-            self.bodies.extend(
-                views
-                    .iter()
-                    .flat_map(|view| view.bodies())
-                    .map(|body| body.id()),
-            );
+        if self.starts_callable(node, parsed, language) {
+            self.inside.push((node.id(), Inside::Signature));
+            // A callable is dictated as a whole only where a contract asks for it.
+            return in_form;
         }
         in_form
+    }
+
+    /// Whether a node starts a callable with a body of its own, whose bodies are then awaited.
+    ///
+    /// decision: where a language measures a callable as a whole, as F# does a `let` with one
+    /// head, the body is what the grammar names so (`BODY`). Without one the callable has no
+    /// signature apart from its work, and nothing in it is dictated.
+    fn starts_callable(
+        &mut self,
+        node: Node,
+        parsed: &ParsedSource,
+        language: &LanguageAdapter,
+    ) -> bool {
+        let bodies: Vec<usize> = (language.callable_views)(node, parsed)
+            .iter()
+            .flat_map(|view| view.bodies())
+            .filter_map(|body| {
+                if body.id() == node.id() {
+                    node.child_by_field_name(BODY)
+                } else {
+                    Some(body)
+                }
+            })
+            .map(|body| body.id())
+            .collect();
+        let starts = !bodies.is_empty();
+        self.bodies.extend(bodies);
+        starts
     }
 
     pub(super) fn leave(&mut self, node: Node) {
