@@ -14,6 +14,13 @@ use crate::traversal::child_of_kind;
 const BODY: &str = "body";
 /// The kinds a grammar without that field gives the body of a definition.
 const BODY_KINDS: [&str; 1] = ["function_body"];
+/// The kinds of what a callable does before its body: a C++ constructor's list of member
+/// initializers, and the call of another constructor in C# and Kotlin.
+const WORK_KINDS: [&str; 3] = [
+    "field_initializer_list",
+    "constructor_initializer",
+    "constructor_delegation_call",
+];
 
 /// What a walk is inside, as far as it decides whether a node is dictated.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -35,6 +42,11 @@ enum Inside {
 /// parameters of a function, their types, and its bounds are dictated; so are an `impl` of a
 /// trait, its list of items, and each method in it. A body and what is in it are not, and
 /// neither is a callable that no contract asks for, taken whole.
+/// invariant: what a callable does before its body (`WORK_KINDS`) is not dictated. A list of
+/// member initializers is the work of a constructor as much as its body is, and nothing that
+/// calls the constructor asks for it.
+/// decision: a default value is dictated with its parameter. It is a part of what the callers
+/// are offered, and a row of functions with the same defaults has not written code twice.
 /// invariant: a body that is itself a callable, as that of `a => b => …` is, is a body to the
 /// callable around it and has a signature of its own, which is dictated like any other.
 /// decision: a signature is no piece of its own. Whoever calls the function decides what it
@@ -60,7 +72,9 @@ impl Dictated {
         parsed: &ParsedSource,
         language: &LanguageAdapter,
     ) -> bool {
-        if self.bodies.remove(&node.id()) {
+        let before_body = matches!(self.inside.last(), Some((_, Inside::Signature)))
+            && WORK_KINDS.contains(&node.kind());
+        if self.bodies.remove(&node.id()) || before_body {
             self.inside.push((node.id(), Inside::Body));
         }
         let around = self.inside.last().map(|(_, inside)| *inside);

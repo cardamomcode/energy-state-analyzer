@@ -14,8 +14,8 @@
     "groupsFound": 7,
     "groups": [
       {
-        "tokens": 70,
-        "repeatedTokens": 140,
+        "tokens": 69,
+        "repeatedTokens": 138,
         "copies": [
           {
             "filePath": "typescript/rooms.ts",

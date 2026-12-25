@@ -675,3 +675,119 @@ fn a_piece_without_a_name_is_still_a_piece() {
     assert_eq!(pieces.len(), 1);
     assert_eq!(pieces[0].span, list);
 }
+
+/// A Python body of 34 tokens under a header.
+#[cfg(feature = "python")]
+fn python_function(header: &str) -> String {
+    format!(
+        "{header}\n    total = len(rows) + limit\n    for row in rows:\n        \
+         if row > limit:\n            total = total + row * 2\n        else:\n            \
+         total = total - row\n    return total\n"
+    )
+}
+
+/// The tokens of the one group among three copies of a text.
+#[cfg(any(
+    feature = "cpp",
+    feature = "csharp",
+    feature = "python",
+    feature = "typescript"
+))]
+fn tokens_of_three(grammar: Grammar, text: &str) -> Vec<usize> {
+    let three = Settings {
+        min_tokens: 5,
+        min_copies: 3,
+        include_test_files: false,
+    };
+    grouped(grammar, &[text, text, text], &three)
+        .iter()
+        .map(|group| group.tokens)
+        .collect()
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn a_default_value_is_a_part_of_the_signature() {
+    let plain = python_function("def f(rows, limit, other):");
+    let defaults = python_function("def f(rows, limit=0, other=\"none\"):");
+
+    assert_eq!(
+        tokens_of_three(Grammar::Python, &defaults),
+        tokens_of_three(Grammar::Python, &plain)
+    );
+}
+
+#[cfg(feature = "typescript")]
+#[test]
+fn a_type_keyword_that_reads_like_a_literal_is_a_part_of_the_signature() {
+    let function = |types: [&str; 2]| {
+        format!(
+            "function f(rows: {}[], limit: {}, name: {}): {} {{\n  let total = rows.length + limit;\n  \
+             for (const row of rows) {{\n    total = total + row * 2 - limit;\n  }}\n  \
+             return total;\n}}\n",
+            types[0], types[0], types[1], types[0]
+        )
+    };
+
+    assert_eq!(
+        tokens_of_three(Grammar::TypeScript, &function(["number", "string"])),
+        tokens_of_three(Grammar::TypeScript, &function(["Count", "boolean"]))
+    );
+}
+
+#[cfg(feature = "cpp")]
+#[test]
+fn the_member_initializers_of_a_constructor_are_its_work() {
+    let text = "class A {\npublic:\n  A(int rows, int limit) : first(rows + limit), \
+                second(rows * limit), third(rows - limit) {}\n  int first;\n};\n";
+    let without = "class A {\npublic:\n  A(int rows, int limit) {}\n  int first;\n};\n";
+
+    let with_list = tokens_of_three(Grammar::Cpp, text);
+    let bare = tokens_of_three(Grammar::Cpp, without);
+
+    // Three initializers of six tokens each, the colon, and the commas between them.
+    assert_eq!(with_list.len(), 1);
+    assert_eq!(bare.len(), 1);
+    assert_eq!(with_list[0] - bare[0], 21);
+}
+
+#[cfg(feature = "csharp")]
+#[test]
+fn the_call_of_a_base_constructor_is_the_work_of_a_constructor() {
+    let text = "class A : Base {\n  public A(int rows, int limit) : base(rows + limit, \
+                rows * limit) { }\n}\n";
+    let without = "class A : Base {\n  public A(int rows, int limit) { }\n}\n";
+
+    let with_call = tokens_of_three(Grammar::CSharp, text);
+    let bare = tokens_of_three(Grammar::CSharp, without);
+
+    // `: base ( rows + limit , rows * limit )`.
+    assert_eq!(with_call.len(), 1);
+    assert_eq!(bare.len(), 1);
+    assert_eq!(with_call[0] - bare[0], 11);
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn a_string_that_holds_code_is_a_statement_and_no_documentation() {
+    let logged = python_function("def f(rows, limit):\n    f\"{launch(rows)} {send(limit)}\"");
+    let documented = python_function("def f(rows, limit):\n    \"\"\"Add the rows up.\"\"\"");
+    let bare = python_function("def f(rows, limit):");
+    let three = Settings {
+        min_tokens: 30,
+        min_copies: 3,
+        include_test_files: false,
+    };
+    let copies_of = |texts: &[&str]| -> Vec<usize> {
+        grouped(Grammar::Python, texts, &three)
+            .iter()
+            .map(|group| group.copies.len())
+            .collect()
+    };
+
+    assert_eq!(copies_of(&[&logged, &logged, &logged, &bare]), [3]);
+    assert_eq!(
+        copies_of(&[&documented, &documented, &documented, &bare]),
+        [4]
+    );
+}

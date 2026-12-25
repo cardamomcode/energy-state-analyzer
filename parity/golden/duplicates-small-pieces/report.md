@@ -1,6 +1,6 @@
 # Duplicates: Code Written More Than Once
 
-## 1. 3 copies of 70 tokens, differing in 6 names
+## 1. 3 copies of 69 tokens, differing in 6 names
 
 - `typescript/rooms.ts:8-18`
 - `typescript/teams.ts:8-18`
