@@ -144,7 +144,7 @@ let tests =
                             ensureDirectory root
 
                             let body name =
-                                $"def %s{name}(rows, limit):\n    total = 0\n    for row in rows:\n        if row > limit:\n            total = total + row * 2\n        else:\n            total = total - row\n    return total\n"
+                                $"def %s{name}(rows, limit):\n    total = len(\"%s{name}\")\n    for row in rows:\n        if row > limit:\n            total = total + row * 2\n        else:\n            total = total - row\n    return total\n"
 
                             for name in [ "a"; "b"; "c" ] do
                                 writeTextFile (joinPath root (Path $"%s{name}.py")) (body name)
@@ -154,11 +154,11 @@ let tests =
                             assertThat comparison.FilesCompared (isEqualTo 3)
                             // The time the module took is told with what it found.
                             assertThat (comparison.Waited > 0.0) (isEqualTo true)
-                            assertThat (copiesOf comparison.Groups) (isEqualTo [ "a.py:1-8 b.py:1-8 c.py:1-8" ])
+                            assertThat (copiesOf comparison.Groups) (isEqualTo [ "a.py:2-8 b.py:2-8 c.py:2-8" ])
 
                             assertThat
                                 (comparison.Groups |> List.map _.Differences)
-                                (isEqualTo [ [ [ "a"; "b"; "c" ] ] ])
+                                (isEqualTo [ [ [ "\"a\""; "\"b\""; "\"c\"" ] ] ])
                         }
                     )
             )

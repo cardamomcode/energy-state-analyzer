@@ -242,10 +242,10 @@ pub fn respond(request_text: &str) -> String {
 mod tests {
     use super::*;
 
-    /// A function of more than 30 tokens that is named after what it adds up.
+    /// A function with a body of more than 30 tokens that is named after what it adds up.
     fn copy(value: &str) -> String {
         format!(
-            "def total_{value}({value}, limit):\n    total = 0\n    for item in {value}:\n        \
+            "def total_{value}({value}, limit):\n    total = len({value}) + limit\n    for item in {value}:\n        \
              if item > limit:\n            total = total + item * 2\n        else:\n            \
              total = total - item\n    return total\n"
         )
@@ -287,10 +287,7 @@ mod tests {
         assert_eq!(files, ["a.py", "b.py", "c.py"]);
         assert_eq!(
             group["differences"],
-            json!([
-                ["total_orders", "total_invoices", "total_refunds"],
-                ["orders", "invoices", "refunds"]
-            ])
+            json!([["orders", "invoices", "refunds"]])
         );
         assert_eq!(response["skipped"], json!([]));
     }

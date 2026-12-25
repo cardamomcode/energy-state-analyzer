@@ -14,8 +14,8 @@
     "groupsFound": 7,
     "groups": [
       {
-        "tokens": 88,
-        "repeatedTokens": 176,
+        "tokens": 69,
+        "repeatedTokens": 138,
         "copies": [
           {
             "filePath": "typescript/rooms.ts",
@@ -67,54 +67,6 @@
         ]
       },
       {
-        "tokens": 62,
-        "repeatedTokens": 124,
-        "copies": [
-          {
-            "filePath": "rust/gauge.rs",
-            "startLine": 18,
-            "endLine": 26
-          },
-          {
-            "filePath": "rust/meter.rs",
-            "startLine": 19,
-            "endLine": 28
-          },
-          {
-            "filePath": "rust/sensor.rs",
-            "startLine": 18,
-            "endLine": 26
-          }
-        ],
-        "differences": [
-          [
-            "Gauge",
-            "Meter",
-            "Sensor"
-          ],
-          [
-            "reserve",
-            "margin",
-            "slack"
-          ],
-          [
-            "top",
-            "ceiling",
-            "bound"
-          ],
-          [
-            "capacity",
-            "limit",
-            "maximum"
-          ],
-          [
-            "level",
-            "value",
-            "reading"
-          ]
-        ]
-      },
-      {
         "tokens": 52,
         "repeatedTokens": 104,
         "copies": [
@@ -125,7 +77,7 @@
           },
           {
             "filePath": "python/orders.py",
-            "startLine": 10,
+            "startLine": 9,
             "endLine": 14
           },
           {
@@ -221,50 +173,50 @@
         ]
       },
       {
-        "tokens": 47,
-        "repeatedTokens": 94,
+        "tokens": 46,
+        "repeatedTokens": 92,
         "copies": [
           {
-            "filePath": "fsharp/Lists.fs",
-            "startLine": 10,
-            "endLine": 14
+            "filePath": "rust/gauge.rs",
+            "startLine": 18,
+            "endLine": 26
           },
           {
-            "filePath": "fsharp/Maps.fs",
-            "startLine": 9,
-            "endLine": 13
+            "filePath": "rust/meter.rs",
+            "startLine": 19,
+            "endLine": 28
           },
           {
-            "filePath": "fsharp/Strings.fs",
-            "startLine": 12,
-            "endLine": 18
+            "filePath": "rust/sensor.rs",
+            "startLine": 18,
+            "endLine": 26
           }
         ],
         "differences": [
           [
-            "compiler",
-            "c",
-            "com"
+            "Gauge",
+            "Meter",
+            "Sensor"
           ],
           [
-            "call",
-            "i",
-            "info"
+            "reserve",
+            "margin",
+            "slack"
           ],
           [
-            "label",
-            "method",
-            "name"
+            "top",
+            "ceiling",
+            "bound"
           ],
           [
-            "parent",
-            "container",
-            "owner"
+            "capacity",
+            "limit",
+            "maximum"
           ],
           [
-            "count",
-            "size",
-            "arity"
+            "level",
+            "value",
+            "reading"
           ]
         ]
       },
@@ -293,6 +245,54 @@
             "room",
             "team",
             "user"
+          ]
+        ]
+      },
+      {
+        "tokens": 34,
+        "repeatedTokens": 68,
+        "copies": [
+          {
+            "filePath": "fsharp/Lists.fs",
+            "startLine": 11,
+            "endLine": 14
+          },
+          {
+            "filePath": "fsharp/Maps.fs",
+            "startLine": 10,
+            "endLine": 13
+          },
+          {
+            "filePath": "fsharp/Strings.fs",
+            "startLine": 13,
+            "endLine": 16
+          }
+        ],
+        "differences": [
+          [
+            "label",
+            "method",
+            "name"
+          ],
+          [
+            "call",
+            "i",
+            "info"
+          ],
+          [
+            "parent",
+            "container",
+            "owner"
+          ],
+          [
+            "compiler",
+            "c",
+            "com"
+          ],
+          [
+            "count",
+            "size",
+            "arity"
           ]
         ]
       },

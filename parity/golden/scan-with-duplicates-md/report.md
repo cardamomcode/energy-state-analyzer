@@ -22,7 +22,7 @@
 
 # Duplicates: Code Written More Than Once
 
-## 1. 3 copies of 88 tokens, differing in 6 names
+## 1. 3 copies of 69 tokens, differing in 6 names
 
 - `typescript/rooms.ts:8-18`
 - `typescript/teams.ts:8-18`
@@ -37,24 +37,10 @@ Differs in:
   - ``/rooms?page=${index}``, ``/teams?page=${offset}``, ``/users?page=${page}``
   - ``rooms: ${answer.status}``, ``teams: ${reply.status}``, ``users: ${response.status}``
 
-## 2. 3 copies of 62 tokens, differing in 5 names
-
-- `rust/gauge.rs:18-26`
-- `rust/meter.rs:19-28`
-- `rust/sensor.rs:18-26`
-
-Differs in:
-
-  - `Gauge`, `Meter`, `Sensor`
-  - `reserve`, `margin`, `slack`
-  - `top`, `ceiling`, `bound`
-  - `capacity`, `limit`, `maximum`
-  - `level`, `value`, `reading`
-
-## 3. 3 copies of 52 tokens, differing in 9 names
+## 2. 3 copies of 52 tokens, differing in 9 names
 
 - `python/invoices.py:10-14`
-- `python/orders.py:10-14`
+- `python/orders.py:9-14`
 - `python/refunds.py:9-13`
 
 Differs in:
@@ -69,7 +55,7 @@ Differs in:
   - `vat`, `tax`, `duty`
   - `country`, `region`, `area`
 
-## 4. 3 copies of 52 tokens, differing in 3 names
+## 3. 3 copies of 52 tokens, differing in 3 names
 
 - `rust/gauge.rs:29-31`
 - `rust/meter.rs:33-35`
@@ -81,21 +67,21 @@ Differs in:
   - `line`, `first`
   - `level`, `value`, `reading`
 
-## 5. 3 copies of 47 tokens, differing in 5 names
+## 4. 3 copies of 46 tokens, differing in 5 names
 
-- `fsharp/Lists.fs:10-14`
-- `fsharp/Maps.fs:9-13`
-- `fsharp/Strings.fs:12-18`
+- `rust/gauge.rs:18-26`
+- `rust/meter.rs:19-28`
+- `rust/sensor.rs:18-26`
 
 Differs in:
 
-  - `compiler`, `c`, `com`
-  - `call`, `i`, `info`
-  - `label`, `method`, `name`
-  - `parent`, `container`, `owner`
-  - `count`, `size`, `arity`
+  - `Gauge`, `Meter`, `Sensor`
+  - `reserve`, `margin`, `slack`
+  - `top`, `ceiling`, `bound`
+  - `capacity`, `limit`, `maximum`
+  - `level`, `value`, `reading`
 
-## 6. 3 copies of 45 tokens, differing in 1 name
+## 5. 3 copies of 45 tokens, differing in 1 name
 
 - `typescript/rooms.ts:28-31`
 - `typescript/teams.ts:25-28`
@@ -104,6 +90,20 @@ Differs in:
 Differs in:
 
   - `room`, `team`, `user`
+
+## 6. 3 copies of 34 tokens, differing in 5 names
+
+- `fsharp/Lists.fs:11-14`
+- `fsharp/Maps.fs:10-13`
+- `fsharp/Strings.fs:13-16`
+
+Differs in:
+
+  - `label`, `method`, `name`
+  - `call`, `i`, `info`
+  - `parent`, `container`, `owner`
+  - `compiler`, `c`, `com`
+  - `count`, `size`, `arity`
 
 ## 7. 3 copies of 32 tokens, differing in 4 names
 
