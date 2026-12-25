@@ -96,3 +96,31 @@ impl Batch {
         self.waiting.is_empty()
     }
 }
+
+// A field written with an alias holds the type the alias stands for.
+pub type Chosen = Option<Verdict>;
+
+pub struct Review {
+    pub outcome: Chosen,
+    pub marks: Marks,
+}
+
+impl Review {
+    pub fn is_decided(&self) -> bool {
+        self.outcome.is_some()
+    }
+}
+
+// A type a macro declares has no declaration to read, but a block without a trait can only be
+// written for a type of the crate, so the `Marks` field above holds this type.
+bitflags! {
+    pub struct Marks: u8 {
+        const URGENT = 1;
+    }
+}
+
+impl Marks {
+    pub fn is_urgent(&self) -> bool {
+        self.contains(Self::URGENT)
+    }
+}

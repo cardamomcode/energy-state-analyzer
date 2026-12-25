@@ -31,7 +31,10 @@ pub use branch_syntax::condition_of;
 pub use call_syntax::ArgumentList;
 pub use callable_view::CallableView;
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
-pub use structure::{AnonymousBindingScope, CallableRole, GenericBrackets, ImportInfo, ImportKind};
+pub use structure::{
+    AnonymousBindingScope, CallableRole, GenericBrackets, ImportInfo, ImportKind,
+    SeparateDeclaration,
+};
 
 /// A boolean operator: `and` or `or`, however the grammar spells and nests it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -270,10 +273,11 @@ pub struct LanguageAdapter {
     pub class_name: fn(Node, &ParsedSource) -> Option<String>,
     /// The base classes of a class definition, as written.
     pub base_class_names: fn(Node, &ParsedSource) -> Vec<String>,
-    /// The declarations of a class's type where the language writes them apart from the class
-    /// node, as Rust writes a struct apart from its `impl` block. Empty where the class node
-    /// holds its own fields, and for a type the file does not declare.
-    pub class_declarations: for<'tree> fn(Node<'tree>, &ParsedSource) -> Vec<Node<'tree>>,
+    /// For the class nodes of one file, in order, what the declaration of each class's type
+    /// says, where the language writes it apart from the class node. `None` for a class whose
+    /// type is not the file's own; no entries at all where a class node holds its own fields.
+    pub separate_declarations:
+        for<'tree> fn(&[Node<'tree>], &ParsedSource) -> Vec<Option<SeparateDeclaration>>,
     /// Whether a method, given its anchor, has no instance to work on.
     pub is_static_method: fn(Node, &ParsedSource) -> bool,
     pub generic_brackets: GenericBrackets,

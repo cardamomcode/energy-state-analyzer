@@ -15,7 +15,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 4 classes in one file split into 3 unrelated groups: {Socket, wire::Socket} vs {Invoice} vs {Vec<u8>}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
+      "message": "File coherence warning: 5 classes in one file split into 4 unrelated groups: {Socket, wire::Socket} vs {Invoice} vs {Vec<u8>} vs {State}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]

@@ -3,8 +3,6 @@
 //! Reports a file whose classes fall into several families with nothing connecting them: no
 //! inheritance, no shared base, no reference in a signature or a body, and no naming pattern.
 
-use std::collections::BTreeSet;
-
 use super::collection::ClassInfo;
 use super::finding;
 use super::naming::{ANONYMOUS, looks_like_single_domain_by_names};
@@ -72,34 +70,38 @@ fn link_type_cross_reference(
     }
 }
 
+/// Whether a class holds another in a field: the other's name is among the types its
+/// declaration holds.
+///
+/// decision: only a class whose type is the file's own can be held. A field of a type from
+/// elsewhere, such as a `String` beside `impl Show for String`, is vocabulary, not a relation
+/// between two of the file's types.
+fn holds(class: &ClassInfo, other: &ClassInfo) -> bool {
+    match (&class.field_types, &other.field_types, &other.name) {
+        (Some(held), Some(_), Some(name)) => held.contains(name),
+        _ => false,
+    }
+}
+
 /// Join a class with each other class whose name appears as a token anywhere in it: constructing
 /// it, raising or catching it, calling its static members, holding it in a field, or declaring it
 /// inside itself.
 ///
-/// invariant: a class's tokens are those of its node and of its declarations, where the language
-/// writes the fields apart from the methods — a field's type relates two classes in every
-/// language.
-/// decision: a token of a declaration refers only to a class that has declarations of its own.
-/// A field of a type the file does not declare, such as a `String` beside `impl Show for String`,
-/// is vocabulary, not a relation between two of the file's types.
+/// invariant: a field's type relates two classes in every language. Where the language declares
+/// the fields outside the class node, the types that declaration holds stand in for the tokens.
 /// decision: a name in a body is weaker evidence than one in a signature, but a reader still has
 /// to follow it, and untyped code has no signatures to offer.
 /// tradeoff: tokens are matched by text, so a local or an attribute of the same name also joins;
 /// that errs toward staying quiet.
 fn link_body_reference(document: &Document, classes: &[&ClassInfo], families: &mut UnionFind) {
     for (index, class) in classes.iter().enumerate() {
-        let written = leaf_texts(class.node, document.parsed);
-        let declared: BTreeSet<String> = class
-            .declarations
-            .iter()
-            .flat_map(|declaration| leaf_texts(*declaration, document.parsed))
-            .collect();
+        let mentioned = leaf_texts(class.node, document.parsed);
         for (other_index, other) in classes.iter().enumerate() {
-            let mentions_other = other.name.as_ref().is_some_and(|name| {
-                written.contains(name)
-                    || (!other.declarations.is_empty() && declared.contains(name))
-            });
-            if other_index != index && mentions_other {
+            let mentions_other = other
+                .name
+                .as_ref()
+                .is_some_and(|name| mentioned.contains(name));
+            if other_index != index && (mentions_other || holds(class, other)) {
                 families.union([index, other_index]);
             }
         }

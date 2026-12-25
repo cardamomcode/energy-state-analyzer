@@ -3,6 +3,8 @@
 //! One walk over a file that gathers what the coherence checks judge: the free functions, the
 //! classes with their methods, and the imports.
 
+use std::collections::BTreeSet;
+
 use esa_grammars::Node;
 
 use crate::analyze::Document;
@@ -23,8 +25,9 @@ pub struct ClassInfo<'tree> {
     pub name: Option<String>,
     pub node: Node<'tree>,
     pub base_names: Vec<String>,
-    /// Where the class's fields are declared, when that is outside `node`.
-    pub declarations: Vec<Node<'tree>>,
+    /// The types the class holds in its fields, where the language declares them outside `node`
+    /// and the type is the file's own.
+    pub field_types: Option<BTreeSet<String>>,
     pub methods: Vec<CallableView<'tree>>,
 }
 
@@ -118,6 +121,22 @@ impl<'tree> Collected<'tree> {
         }
     }
 
+    /// Give each class the name and the field types of its type's declaration, where the
+    /// language writes that declaration apart from the class.
+    ///
+    /// invariant: the adapter is asked once for all classes of the file, so it can read the
+    /// file's declarations once however many classes there are.
+    fn read_separate_declarations(&mut self, document: &Document) {
+        let nodes: Vec<Node> = self.classes.iter().map(|class| class.node).collect();
+        let declarations = (document.language.separate_declarations)(&nodes, document.parsed);
+        for (class, declaration) in self.classes.iter_mut().zip(declarations) {
+            if let Some(declaration) = declaration {
+                class.name = Some(declaration.name);
+                class.field_types = Some(declaration.field_types);
+            }
+        }
+    }
+
     /// Collect what one node contributes and return the scope its children are visited in.
     fn visit(&mut self, document: &Document, node: Node<'tree>, scope: Scope) -> Scope {
         let language = document.language;
@@ -133,7 +152,7 @@ impl<'tree> Collected<'tree> {
                 name: (language.class_name)(node, document.parsed),
                 node,
                 base_names: (language.base_class_names)(node, document.parsed),
-                declarations: (language.class_declarations)(node, document.parsed),
+                field_types: None,
                 methods: Vec::new(),
             });
             return Scope {
@@ -174,5 +193,6 @@ pub fn collect<'tree>(document: &Document<'tree>) -> Collected<'tree> {
                 .map(|child| (child, child_scope)),
         );
     }
+    collected.read_separate_declarations(document);
     collected
 }

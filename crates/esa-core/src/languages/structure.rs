@@ -62,6 +62,16 @@ pub struct ImportInfo {
     pub bindings: Vec<ImportBinding>,
 }
 
+/// What the declaration of a class's type says about the class, in a language that writes the
+/// declaration apart from the class node: a Rust struct beside its `impl` block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeparateDeclaration {
+    /// The name the type is declared with, which a field of that type is written with.
+    pub name: String,
+    /// The types the declaration holds in its fields and variants, by name.
+    pub field_types: std::collections::BTreeSet<String>,
+}
+
 /// The characters that open and close generic type arguments, such as `[` and `]` in Python.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GenericBrackets {

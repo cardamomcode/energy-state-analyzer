@@ -1,5 +1,5 @@
 // Two types with nothing between them: neither holds, takes, returns, nor names the other, and
-// their names share no word. Reported with the two blocks below as three unrelated groups.
+// their names share no word. Reported with the blocks below as four unrelated groups.
 pub struct Invoice {
     pub total: u64,
     pub lines: Vec<u64>,
@@ -42,5 +42,18 @@ impl wire::Socket {
 impl Summary for Vec<u8> {
     fn summary(&self) -> usize {
         self.len()
+    }
+}
+
+// Only a type is held. A variant named like another type, and the last name of a path into
+// another crate, relate nothing: `State` stands alone.
+pub enum State {
+    Invoice,
+    Failed(std::io::Socket),
+}
+
+impl State {
+    pub fn is_failed(&self) -> bool {
+        matches!(self, Self::Failed(_))
     }
 }
