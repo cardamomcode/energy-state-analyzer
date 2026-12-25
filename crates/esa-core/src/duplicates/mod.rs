@@ -9,7 +9,7 @@
 //!
 //! Reading path: `shape`, `marks`, and `dictated` (what makes two pieces the same code) →
 //! `fragments` (the nodes and the lists of statements of one file, each with its outline) →
-//! `runs` and `periods` (the runs that repeat) → `names` (how a piece uses its names) → `groups` and `nesting`
+//! `runs` and `periods` (the runs that repeat) → `names` (how a piece uses its names) → `groups`, `nesting`, and `rounds`
 //! (the pieces of all files that are copies of each other, and which of those to report) →
 //! `report::duplicates` (printing).
 
@@ -20,6 +20,7 @@ mod marks;
 mod names;
 mod nesting;
 mod periods;
+mod rounds;
 mod runs;
 mod shape;
 // The tests are written in these three languages, so a build that holds none of them has none.

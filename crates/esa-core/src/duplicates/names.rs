@@ -23,32 +23,50 @@ pub struct Piece<T> {
     pub value: T,
 }
 
-/// How a piece uses its names and literals, as read so far.
-struct Uses<'source> {
-    /// Where each distinct one is in `distinct`.
-    places: HashMap<&'source [u16], usize>,
-    /// Each distinct one once, in the order they first occur.
-    distinct: Vec<&'source [u16]>,
+/// One use of a name or literal in a file.
+struct Use {
+    /// The offsets the name spans, in UTF-16 units from the start of the text.
+    span: Range<usize>,
+    /// Which of the file's distinct names it is, by its place in `Source::texts`.
+    name: usize,
+}
+
+/// How a piece uses its names and literals.
+struct Uses {
+    /// Each distinct one once, in the order they first occur, as in `Use::name`.
+    distinct: Vec<usize>,
     /// The order they are used in, each known by where it first occurs.
     pattern: Mixer,
 }
 
-impl<'source> Uses<'source> {
-    fn none() -> Self {
-        Self {
-            places: HashMap::new(),
-            distinct: Vec::new(),
-            pattern: Mixer::START,
-        }
-    }
+/// Where each distinct name of a file first occurs in the piece that is being read, by
+/// `Use::name`: its place among the piece's distinct names, or `UNUSED`.
+///
+/// decision: one list for all pieces of a call, and no map for each piece. A piece is read
+/// once for every piece around it that shares only an outline, and finding a name in a map
+/// costs more than the rest of reading it.
+struct FirstUses(Vec<usize>);
 
-    /// Read the next name or literal.
-    fn name(&mut self, text: &'source [u16]) {
-        let place = *self.places.entry(text).or_insert_with(|| {
-            self.distinct.push(text);
-            self.distinct.len() - 1
-        });
-        self.pattern.add(place as u64);
+/// The place of a name the piece has not used.
+const UNUSED: usize = usize::MAX;
+
+impl FirstUses {
+    /// Read some uses as one piece, and forget them again.
+    fn read<'file>(&mut self, uses: impl Iterator<Item = &'file Use>) -> Uses {
+        let mut distinct: Vec<usize> = Vec::new();
+        let mut pattern = Mixer::START;
+        for used in uses {
+            let place = &mut self.0[used.name];
+            if *place == UNUSED {
+                *place = distinct.len();
+                distinct.push(used.name);
+            }
+            pattern.add(*place as u64);
+        }
+        for name in &distinct {
+            self.0[*name] = UNUSED;
+        }
+        Uses { distinct, pattern }
     }
 }
 
@@ -72,36 +90,44 @@ fn lies(node: &Range<usize>, piece: &Range<usize>) -> Lies {
     }
 }
 
-/// The uses of names and literals in a piece, or `None` when no node lies in it.
-///
-/// invariant: a piece is a node or a run of statements, so it is read as every node that lies
-/// inside its span, and no one node needs to span it.
-fn uses_of<'source>(
-    parsed: &'source ParsedSource,
-    piece: &Range<usize>,
-    marks: &Marks,
-) -> Option<Uses<'source>> {
-    let mut read = Uses::none();
-    let mut any_inside = false;
+/// Whether some node of a file lies inside a piece.
+fn holds_a_node(parsed: &ParsedSource, piece: &Range<usize>) -> bool {
     let mut steps = walk(smallest_around(parsed, piece));
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
         match lies(&parsed.span_of(node), piece) {
-            Lies::Around => continue,
-            Lies::Outside => {
-                steps.skip_children();
-                continue;
-            }
-            Lies::Inside => any_inside = true,
+            Lies::Around => {}
+            Lies::Outside => steps.skip_children(),
+            Lies::Inside => return true,
         }
+    }
+    false
+}
+
+/// Every use of a name or literal in a file, in the order of the text, and the distinct texts
+/// they have.
+fn uses_in(parsed: &ParsedSource, marks: &Marks) -> (Vec<Use>, Vec<String>) {
+    let mut known: HashMap<&[u16], usize> = HashMap::new();
+    let mut uses = Vec::new();
+    let mut steps = walk(parsed.tree().root_node());
+    while let Some(step) = steps.next() {
+        let Step::Enter(node) = step else { continue };
         if marks.left_out.contains(&node.id()) {
             steps.skip_children();
         } else if marks.is_name(node) {
-            read.name(parsed.units_of(node));
+            let next = known.len();
+            uses.push(Use {
+                span: parsed.span_of(node),
+                name: *known.entry(parsed.units_of(node)).or_insert(next),
+            });
             steps.skip_children();
         }
     }
-    any_inside.then_some(read)
+    let mut texts = vec![String::new(); known.len()];
+    for (units, name) in known {
+        texts[name] = String::from_utf16_lossy(units);
+    }
+    (uses, texts)
 }
 
 /// The smallest node that holds all of a piece, so that reading the piece does not walk the
@@ -117,14 +143,20 @@ fn smallest_around<'tree>(parsed: &'tree ParsedSource, piece: &Range<usize>) -> 
     around
 }
 
-/// A file that is ready to be asked about its pieces: parsed, with its marks.
+/// A file that is ready to be asked about its pieces: parsed, with its names.
 ///
 /// decision: a value the caller may keep, and not a function from text to answers. The groups
 /// of a run are settled in rounds (`groups`), and a file that holds many copies is asked about
 /// in several of them; parsing it each time costs more than the rest of a round.
+/// decision: the names are read once, when the file is parsed, and a piece is read as the
+/// names that lie in it. Pieces lie inside each other, a chain of a thousand `else if` a
+/// thousand deep, and walking the tree of each is the square of the file many times over.
 pub struct Source {
     parsed: ParsedSource,
-    marks: Marks,
+    /// Every use of a name or literal, in the order of the text. No two overlap.
+    uses: Vec<Use>,
+    /// The text of each distinct name, by `Use::name`.
+    texts: Vec<String>,
 }
 
 impl Source {
@@ -139,16 +171,38 @@ impl Source {
     ) -> Result<Self, AnalysisError> {
         let parsed = ParsedSource::parse(grammar, file.text).map_err(AnalysisError::Parse)?;
         let marks = marks(&parsed, adapter_for(grammar), settings);
-        Ok(Self { parsed, marks })
+        let (uses, texts) = uses_in(&parsed, &marks);
+        Ok(Self {
+            parsed,
+            uses,
+            texts,
+        })
+    }
+
+    /// The uses of names and literals in a piece, or `None` when no node lies in it.
+    ///
+    /// invariant: a piece is a node or a run of statements, so it is read as every name that
+    /// lies inside its span, and no one node needs to span it.
+    fn uses_of(&self, piece: &Range<usize>, first_uses: &mut FirstUses) -> Option<Uses> {
+        let first = self
+            .uses
+            .partition_point(|used| used.span.start < piece.start);
+        let inside = self.uses[first..]
+            .iter()
+            .take_while(|used| used.span.end <= piece.end);
+        let read = first_uses.read(inside);
+        // A piece without a name is rare, and only then is the tree asked whether it is one.
+        (!read.distinct.is_empty() || holds_a_node(&self.parsed, piece)).then_some(read)
     }
 
     /// The uses of each piece that spans one of `spans`. A span that is no piece of the file
     /// gets none.
     fn uses<T>(&self, spans: &[Range<usize>], read: impl Fn(Uses) -> T) -> Vec<Piece<T>> {
+        let mut first_uses = FirstUses(vec![UNUSED; self.texts.len()]);
         spans
             .iter()
             .filter_map(|span| {
-                let uses = uses_of(&self.parsed, span, &self.marks)?;
+                let uses = self.uses_of(span, &mut first_uses)?;
                 Some(Piece {
                     span: span.clone(),
                     value: read(uses),
@@ -175,7 +229,7 @@ impl Source {
         self.uses(spans, |uses| {
             uses.distinct
                 .into_iter()
-                .map(String::from_utf16_lossy)
+                .map(|name| self.texts[name].clone())
                 .collect()
         })
     }

@@ -26,6 +26,11 @@ fn suffix(grammar: Grammar) -> &'static str {
 
 /// The groups among some files of one language, named `a`, `b`, `c`, and so on in their order.
 fn grouped(grammar: Grammar, texts: &[&str], settings: &Settings) -> Vec<Group> {
+    grouped_in_rounds(grammar, texts, settings).0
+}
+
+/// The groups among some files, and how many rounds they were settled in.
+fn grouped_in_rounds(grammar: Grammar, texts: &[&str], settings: &Settings) -> (Vec<Group>, usize) {
     let named: Vec<(String, &str)> = ('a'..='z')
         .map(|letter| format!("{letter}.{}", suffix(grammar)))
         .zip(texts.iter().copied())
@@ -38,7 +43,9 @@ fn grouped(grammar: Grammar, texts: &[&str], settings: &Settings) -> Vec<Group> 
             fragments: fragments(SourceFile { name, text }, grammar, settings).unwrap(),
         })
         .collect();
+    let mut rounds = 0;
     let patterns = |wanted: &[Occurrence]| -> Result<Vec<Option<Shape>>, AnalysisError> {
+        rounds += 1;
         wanted
             .iter()
             .map(|copy| {
@@ -50,7 +57,8 @@ fn grouped(grammar: Grammar, texts: &[&str], settings: &Settings) -> Vec<Group> 
             })
             .collect()
     };
-    groups(&files, settings, patterns).unwrap()
+    let found = groups(&files, settings, patterns).unwrap();
+    (found, rounds)
 }
 
 #[cfg(feature = "python")]
@@ -541,4 +549,62 @@ fn a_large_statement_written_many_times_is_listed_as_the_statement() {
 
     let copies: Vec<usize> = found.iter().map(|group| group.copies.len()).collect();
     assert_eq!(copies, [9]);
+}
+
+/// A function that is one chain of `links` branches, each inside the one before, and ends in
+/// `last`.
+fn chain(links: usize, last: &str) -> String {
+    let arms: String = (0..links)
+        .map(|link| format!("    if (kind === {link}) {{ return compute(a, b, {link}); }} else\n"))
+        .collect();
+    format!("function handle(kind: number, a: number, b: number) {{\n{arms}    {{ {last} }}\n}}\n")
+}
+
+#[test]
+fn pieces_inside_each_other_that_share_only_an_outline_are_settled_in_few_rounds() {
+    const LINKS: usize = 48;
+    let texts = [
+        chain(LINKS, "return compute(a, b, a);"),
+        chain(LINKS, "return compute(a, b, b);"),
+        chain(LINKS, "return compute(kind, a, b);"),
+    ];
+    let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+
+    let (found, rounds) = grouped_in_rounds(Grammar::TypeScript, &texts, &Settings::default());
+
+    // Every link ends in the last branch, where the three files use their names differently,
+    // so no link is a copy, and each is asked about. One in a round would be `LINKS` rounds.
+    assert_eq!(found, []);
+    assert!(rounds < LINKS / 4, "{rounds} rounds");
+}
+
+#[test]
+fn a_piece_asked_about_early_is_reported_as_when_it_is_asked_in_turn() {
+    // The first two branches differ in how they use their names, and the third is a copy:
+    // it waits for both, and is found whether or not it is asked about before they are.
+    let nested = |[first, second]: [&str; 2]| {
+        format!(
+            "def f(x, y):\n    if x > 1:\n        {first}\n        if y > 2:\n            {second}\n            if x > y:\n                return x + y + x + y + x\n"
+        )
+    };
+    let a = nested(["use(x, x)", "use(y, y)"]);
+    let b = nested(["use(x, y)", "use(y, x)"]);
+
+    assert_eq!(
+        lines(&python(&[&a, &b])),
+        [[("a.py".to_owned(), 6, 7), ("b.py".to_owned(), 6, 7)]]
+    );
+}
+
+#[test]
+fn a_piece_without_a_name_is_still_a_piece() {
+    let text = "def f():\n    return [[], [], [], [], []]\n";
+    let list = text.find('[').unwrap()..text.rfind(']').unwrap() + 1;
+    let source = Source::read(SourceFile { name: "a.py", text }, Grammar::Python, &SMALL).unwrap();
+
+    let pieces = source.patterns(&[list.clone(), 0..1]);
+
+    // The list is a piece, and the first character of the file is none.
+    assert_eq!(pieces.len(), 1);
+    assert_eq!(pieces[0].span, list);
 }
