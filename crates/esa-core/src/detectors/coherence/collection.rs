@@ -24,7 +24,7 @@ pub struct ClassInfo<'tree> {
     pub node: Node<'tree>,
     pub base_names: Vec<String>,
     /// Where the class's fields are declared, when that is outside `node`.
-    pub declaration: Option<Node<'tree>>,
+    pub declarations: Vec<Node<'tree>>,
     pub methods: Vec<CallableView<'tree>>,
 }
 
@@ -133,7 +133,7 @@ impl<'tree> Collected<'tree> {
                 name: (language.class_name)(node, document.parsed),
                 node,
                 base_names: (language.base_class_names)(node, document.parsed),
-                declaration: (language.class_declaration)(node, document.parsed),
+                declarations: (language.class_declarations)(node, document.parsed),
                 methods: Vec::new(),
             });
             return Scope {

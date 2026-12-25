@@ -54,3 +54,45 @@ impl Ranked<usize> {
         self.rank + self.item
     }
 }
+
+// A reference to a type is about the type: this block is `Group` again, with its fields.
+impl<'a> IntoIterator for &'a Group {
+    type Item = &'a Occurrence;
+    type IntoIter = std::slice::Iter<'a, Occurrence>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.copies.iter()
+    }
+}
+
+// A type declared once per platform holds the fields of each declaration.
+#[cfg(unix)]
+pub struct Handle {
+    pub descriptor: i32,
+}
+
+#[cfg(windows)]
+pub struct Handle {
+    pub descriptor: isize,
+    pub ranked: Ranked<usize>,
+}
+
+impl Handle {
+    pub fn is_open(&self) -> bool {
+        self.descriptor >= 0
+    }
+}
+
+// An alias stands for the type it names, so `Batch` holds what `Pending` holds.
+pub struct Pending<T> {
+    pub waiting: Vec<T>,
+    pub handle: Handle,
+}
+
+pub type Batch = Pending<u8>;
+
+impl Batch {
+    pub fn is_empty(&self) -> bool {
+        self.waiting.is_empty()
+    }
+}

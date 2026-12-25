@@ -1,5 +1,5 @@
 // Two types with nothing between them: neither holds, takes, returns, nor names the other, and
-// their names share no word. Reported as two unrelated groups.
+// their names share no word. Reported with the two blocks below as three unrelated groups.
 pub struct Invoice {
     pub total: u64,
     pub lines: Vec<u64>,
@@ -22,10 +22,25 @@ impl Socket {
     }
 }
 
-// Limitation: a type declared in another inline module is not this `impl`'s declaration, even
-// under the same name, so its fields relate nothing here.
+// A type written with a path is declared in another module: the `Socket` above is not its
+// declaration, so the `Invoice` it holds relates nothing. The block still joins the `Socket`
+// above, because it writes that name and names are matched by text.
 pub mod wire {
     pub struct Socket {
         pub billed: super::Invoice,
+    }
+}
+
+impl wire::Socket {
+    pub fn is_billed(&self) -> bool {
+        self.billed.total > 0
+    }
+}
+
+// A type the file does not declare keeps its arguments, and a field of that type is no relation:
+// `Invoice` holds a `Vec` and is still not related to this block.
+impl Summary for Vec<u8> {
+    fn summary(&self) -> usize {
+        self.len()
     }
 }

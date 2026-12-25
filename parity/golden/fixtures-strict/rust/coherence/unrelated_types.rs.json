@@ -1,10 +1,10 @@
 {
   "filePath": "rust/coherence/unrelated_types.rs",
-  "score": 4,
+  "score": 9,
   "counts": {
     "low": 0,
-    "medium": 1,
-    "high": 0
+    "medium": 0,
+    "high": 1
   },
   "byType": {
     "coherence": 1
@@ -14,8 +14,8 @@
       "line": 12,
       "column": 0,
       "type": "coherence",
-      "severity": "medium",
-      "message": "File coherence warning: 2 classes in one file split into 2 unrelated groups: {Invoice} vs {Socket}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
+      "severity": "high",
+      "message": "File coherence warning: 4 classes in one file split into 3 unrelated groups: {Socket, wire::Socket} vs {Invoice} vs {Vec<u8>}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]

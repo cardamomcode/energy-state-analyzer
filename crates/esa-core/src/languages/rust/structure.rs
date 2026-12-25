@@ -8,44 +8,106 @@ use esa_grammars::{Node, ParsedSource};
 use crate::traversal::named_children;
 
 pub const IMPL_ITEM: &str = "impl_item";
-const GENERIC_TYPE: &str = "generic_type";
+const TYPE_IDENTIFIER: &str = "type_identifier";
 const SCOPED_TYPE_IDENTIFIER: &str = "scoped_type_identifier";
-/// The items that declare a type an `impl` block can implement.
+/// A type written around another: `Group<T>`, `&Group`, and `*const Group` are about `Group`.
+const WRAPPING_TYPE_KINDS: [&str; 3] = ["generic_type", "reference_type", "pointer_type"];
+/// The items that declare a type with fields or variants.
 const TYPE_DECLARATION_KINDS: [&str; 3] = ["struct_item", "enum_item", "union_item"];
+/// `type Name = Other;`
+const TYPE_ALIAS: &str = "type_item";
+const TYPE_FIELD: &str = "type";
+/// The path that names the module an item is written in.
+const OWN_MODULE: &str = "self";
 
-/// The name of the type an `impl` block implements, without generic arguments and without a
-/// path: `Group` for `impl<T> Group<T>` and for `impl fmt::Display for shapes::Group`. Any other
-/// type, such as a reference or a tuple, is named by its text.
-///
-/// invariant: the name is the single token a declaration or another type's field would write, so
-/// every `impl` block of one type has the same name and a reference to the type matches it.
-pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
-    let implemented = node.child_by_field_name("type")?;
-    let unapplied = match implemented.kind() {
-        GENERIC_TYPE => implemented.child_by_field_name("type"),
+/// The name a type of the surrounding module is written with, under generic arguments,
+/// references, and pointers: `Group` for `Group<T>`, `&'a Group`, and `self::Group`. `None` for
+/// a type reached through any other path, which is declared in another module, and for a type
+/// with no single name, such as a tuple or a slice.
+fn local_type_name(written: Node, parsed: &ParsedSource) -> Option<String> {
+    let mut named = written;
+    while WRAPPING_TYPE_KINDS.contains(&named.kind()) {
+        named = named.child_by_field_name(TYPE_FIELD)?;
+    }
+    match named.kind() {
+        TYPE_IDENTIFIER => Some(parsed.text_of(named)),
+        SCOPED_TYPE_IDENTIFIER => {
+            let path = named.child_by_field_name("path")?;
+            let name = named.child_by_field_name("name")?;
+            (parsed.text_of(path) == OWN_MODULE).then(|| parsed.text_of(name))
+        }
         _ => None,
     }
-    .unwrap_or(implemented);
-    let named = match unapplied.kind() {
-        SCOPED_TYPE_IDENTIFIER => unapplied.child_by_field_name("name"),
-        _ => None,
-    }
-    .unwrap_or(unapplied);
-    Some(parsed.text_of(named))
 }
 
-/// The struct, enum, or union an `impl` block implements, when it is declared beside the block.
+/// The items among `items` that declare the type `name`: every struct, enum, and union of that
+/// name, and for an alias of that name the alias and the declarations of the type it stands for.
 ///
-/// decision: only the items of the block's own module are searched. A type of the same name in
-/// another inline module is a different type, and an `impl` is written beside its type.
-pub fn class_declaration<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Node<'tree>> {
-    let name = class_name(node, parsed)?;
-    named_children(node.parent()?).into_iter().find(|item| {
-        TYPE_DECLARATION_KINDS.contains(&item.kind())
-            && item
-                .child_by_field_name("name")
-                .is_some_and(|declared| parsed.text_of(declared) == name)
-    })
+/// invariant: every declaration of the name is returned, not the first — a type declared once
+/// per `#[cfg]` holds the fields of each.
+/// invariant: an alias is followed once per name, so aliases that name one another end.
+fn declarations_named<'tree>(
+    items: &[Node<'tree>],
+    name: String,
+    parsed: &ParsedSource,
+) -> Vec<Node<'tree>> {
+    let mut followed: Vec<String> = Vec::new();
+    let mut pending = vec![name];
+    let mut declarations = Vec::new();
+    while let Some(name) = pending.pop() {
+        if followed.contains(&name) {
+            continue;
+        }
+        let declared = items.iter().copied().filter(|item| {
+            (TYPE_DECLARATION_KINDS.contains(&item.kind()) || item.kind() == TYPE_ALIAS)
+                && item
+                    .child_by_field_name("name")
+                    .is_some_and(|declared| parsed.text_of(declared) == name)
+        });
+        for item in declared {
+            declarations.push(item);
+            let aliased = (item.kind() == TYPE_ALIAS)
+                .then(|| item.child_by_field_name(TYPE_FIELD))
+                .flatten()
+                .and_then(|aliased| local_type_name(aliased, parsed));
+            pending.extend(aliased);
+        }
+        followed.push(name);
+    }
+    declarations
+}
+
+/// The declarations of the type an `impl` block implements that are written beside the block:
+/// its structs, enums, and unions, and an alias with what it stands for. Empty for a type the
+/// module does not declare.
+///
+/// decision: only the items of the block's own module are searched, and only for a type written
+/// without a path or with `self::`. A type of the same name in another inline module is a
+/// different type, and `impl wire::Socket` says the type is not this module's.
+pub fn class_declarations<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Node<'tree>> {
+    let implemented = node.child_by_field_name(TYPE_FIELD);
+    let name = implemented.and_then(|written| local_type_name(written, parsed));
+    match (name, node.parent()) {
+        (Some(name), Some(module)) => declarations_named(&named_children(module), name, parsed),
+        _ => Vec::new(),
+    }
+}
+
+/// The name of the class an `impl` block is. For a type declared beside the block it is the
+/// declared name alone: `Group` for `impl<T> Group<T>` and for `impl Show for &Group`. For any
+/// other type it is the type as written: `Vec<u8>`, `wire::Socket`.
+///
+/// invariant: every `impl` block of one declared type has the same name, the single token a
+/// field of that type is written with.
+/// decision: a type the module does not declare keeps its arguments and path. `impl Show for
+/// Vec<u8>` is not a class named `Vec` that every field holding a `Vec` would refer to.
+pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
+    let implemented = node.child_by_field_name(TYPE_FIELD)?;
+    let declared = !class_declarations(node, parsed).is_empty();
+    declared
+        .then(|| local_type_name(implemented, parsed))
+        .flatten()
+        .or_else(|| Some(parsed.text_of(implemented)))
 }
 
 #[cfg(all(test, feature = "rust"))]
@@ -102,18 +164,73 @@ mod tests {
         assert_eq!(reported.len(), 1);
     }
 
-    #[test]
-    fn a_generic_or_qualified_type_is_named_without_arguments_or_path() {
-        let source = "struct Occurrence { span: usize }\nstruct Group<T> { copies: Vec<T> }\nimpl Occurrence {\n    fn start(&self) -> usize { self.span }\n}\nimpl<T> Group<T> {\n    fn size(&self) -> usize { self.copies.len() }\n}\nimpl std::fmt::Debug for self::Group<u8> {\n    fn fmt(&self) -> usize { 0 }\n}\n";
-        let reported: Vec<String> = rust_findings(coherence, source, &Options::default())
+    /// The messages for a file of the given items followed by one method on `Occurrence`.
+    fn messages_with_occurrence(items: &str) -> Vec<String> {
+        let source = format!(
+            "{items}impl Occurrence {{\n    fn start(&self) -> usize {{ self.span }}\n}}\n"
+        );
+        rust_findings(coherence, &source, &Options::default())
             .into_iter()
             .map(|finding| finding.message)
-            .collect();
+            .collect()
+    }
+
+    #[test]
+    fn a_declared_type_is_named_alone_under_arguments_and_its_own_module() {
+        let reported = messages_with_occurrence(
+            "struct Occurrence { span: usize }\nstruct Group<T> { copies: Vec<T> }\nimpl<T> Group<T> {\n    fn size(&self) -> usize { 1 }\n}\nimpl std::fmt::Debug for self::Group<u8> {\n    fn fmt(&self) -> usize { 0 }\n}\n",
+        );
         assert_eq!(reported.len(), 1);
         assert!(
             reported[0].contains("3 classes in one file split into 2 unrelated groups: {Group, Group} vs {Occurrence}."),
             "{}",
             reported[0]
         );
+    }
+
+    #[test]
+    fn a_reference_to_a_declared_type_has_the_fields_of_the_type() {
+        let related = "struct Occurrence { span: usize }\nstruct Group { copies: Vec<Occurrence> }\nimpl<'a> Show for &'a Group {\n    fn show(&self) -> usize { 0 }\n}\nimpl Show for *const Group {\n    fn show(&self) -> usize { 0 }\n}\n";
+        assert_eq!(messages_with_occurrence(related), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_type_written_with_a_path_is_not_the_type_declared_beside_the_block() {
+        let reported = messages_with_occurrence(
+            "struct Occurrence { span: usize }\nstruct Group { copies: Vec<Occurrence> }\nmod wire { pub struct Group { size: usize } }\nimpl wire::Group {\n    fn size(&self) -> usize { self.size }\n}\n",
+        );
+        assert_eq!(reported.len(), 1);
+        assert!(
+            reported[0].contains("{wire::Group} vs {Occurrence}."),
+            "{}",
+            reported[0]
+        );
+    }
+
+    #[test]
+    fn a_type_declared_elsewhere_keeps_its_arguments_and_is_no_field_s_type() {
+        let reported = messages_with_occurrence(
+            "struct Occurrence { span: usize, lines: Vec<u64>, name: String }\nimpl Show for Vec<u8> {\n    fn show(&self) -> usize { 0 }\n}\nimpl Show for String {\n    fn show(&self) -> usize { 0 }\n}\n",
+        );
+        assert_eq!(reported.len(), 1);
+        assert!(
+            reported[0].contains("3 unrelated groups: {Vec<u8>} vs {String} vs {Occurrence}."),
+            "{}",
+            reported[0]
+        );
+    }
+
+    #[test]
+    fn every_declaration_of_a_name_is_read() {
+        let related = "struct Occurrence { span: usize }\n#[cfg(unix)]\nstruct Group { size: usize }\n#[cfg(windows)]\nstruct Group { size: usize, copies: Vec<Occurrence> }\nimpl Group {\n    fn size(&self) -> usize { self.size }\n}\n";
+        assert_eq!(messages_with_occurrence(related), Vec::<String>::new());
+    }
+
+    #[test]
+    fn an_alias_has_the_fields_of_the_type_it_stands_for() {
+        let related = "struct Occurrence { span: usize }\nstruct Raw<T> { size: T, copies: Vec<Occurrence> }\ntype Group = Raw<u16>;\nimpl Group {\n    fn size(&self) -> u16 { self.size }\n}\n";
+        assert_eq!(messages_with_occurrence(related), Vec::<String>::new());
+        let circular = "struct Occurrence { span: usize }\ntype Group = Other;\ntype Other = Group;\nimpl Group {\n    fn size(&self) -> u16 { 0 }\n}\n";
+        assert_eq!(messages_with_occurrence(circular).len(), 1);
     }
 }

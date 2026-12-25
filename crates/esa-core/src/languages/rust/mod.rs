@@ -25,7 +25,7 @@ use self::literals::{
     BOOLEAN_LITERAL, CASE_PATTERNS, CHAR_LITERAL, FLOAT_LITERAL, INTEGER_LITERAL,
     SCOPED_IDENTIFIER, STRING_LITERAL, equality_comparisons, numeric_literal_text,
 };
-use self::structure::{IMPL_ITEM, class_declaration, class_name};
+use self::structure::{IMPL_ITEM, class_declarations, class_name};
 use self::test_code::{is_inline_test_code, is_test_scope};
 use self::validation::guarded_validation;
 use super::standard_library::is_rust;
@@ -81,7 +81,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_class_definition: |node| node.kind() == IMPL_ITEM,
     class_name,
     base_class_names: |_, _| Vec::new(),
-    class_declaration,
+    class_declarations,
     // A method without a receiver has no instance to work on.
     is_static_method: |node, _| !has_self_parameter(node),
     generic_brackets: GenericBrackets {

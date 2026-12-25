@@ -270,10 +270,10 @@ pub struct LanguageAdapter {
     pub class_name: fn(Node, &ParsedSource) -> Option<String>,
     /// The base classes of a class definition, as written.
     pub base_class_names: fn(Node, &ParsedSource) -> Vec<String>,
-    /// The declaration of a class's type where the language writes it apart from the class
-    /// node, as Rust writes a struct apart from its `impl` block. `None` where the class node
-    /// holds its own fields.
-    pub class_declaration: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<Node<'tree>>,
+    /// The declarations of a class's type where the language writes them apart from the class
+    /// node, as Rust writes a struct apart from its `impl` block. Empty where the class node
+    /// holds its own fields, and for a type the file does not declare.
+    pub class_declarations: for<'tree> fn(Node<'tree>, &ParsedSource) -> Vec<Node<'tree>>,
     /// Whether a method, given its anchor, has no instance to work on.
     pub is_static_method: fn(Node, &ParsedSource) -> bool,
     pub generic_brackets: GenericBrackets,
