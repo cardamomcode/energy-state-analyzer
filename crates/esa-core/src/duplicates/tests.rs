@@ -2,9 +2,7 @@
 
 use esa_grammars::Grammar;
 
-use super::{
-    FileFragments, Group, Occurrence, Settings, Shape, Source, differences, fragments, groups,
-};
+use super::{FileFragments, Group, Occurrence, Settings, Shape, Source, fragments, groups};
 use crate::analyze::{AnalysisError, SourceFile};
 
 const SMALL: Settings = Settings {
@@ -51,6 +49,7 @@ fn grouped(grammar: Grammar, texts: &[&str], settings: &Settings) -> Vec<Group> 
     groups(&files, settings, patterns).unwrap()
 }
 
+#[cfg(feature = "python")]
 fn python(texts: &[&str]) -> Vec<Group> {
     grouped(Grammar::Python, texts, &SMALL)
 }
@@ -68,6 +67,7 @@ fn lines(groups: &[Group]) -> Vec<Vec<(String, usize, usize)>> {
         .collect()
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn copies_that_differ_only_in_names_and_literals_are_one_group() {
     let a = "def f(x):\n    if x > 1:\n        return x + 1\n    return 0\n";
@@ -81,6 +81,7 @@ fn copies_that_differ_only_in_names_and_literals_are_one_group() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_name_used_twice_does_not_match_two_names() {
     let a = "def f(x, y):\n    return x + x + x + x + x\n";
@@ -89,6 +90,7 @@ fn a_name_used_twice_does_not_match_two_names() {
     assert_eq!(python(&[a, b]), []);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_different_operator_is_a_different_shape() {
     let a = "def f(x, y):\n    return x + y + x + y\n";
@@ -97,6 +99,7 @@ fn a_different_operator_is_a_different_shape() {
     assert_eq!(python(&[a, b]), []);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn comments_do_not_hide_a_copy() {
     let a = "def f(x):\n    return x + 1 + x + 1\n";
@@ -105,6 +108,7 @@ fn comments_do_not_hide_a_copy() {
     assert_eq!(python(&[a, b]).len(), 1);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn only_the_largest_copy_is_reported() {
     let text = "def f(x):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return 0\n";
@@ -116,6 +120,7 @@ fn only_the_largest_copy_is_reported() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_piece_that_occurs_twice_outside_the_larger_copies_is_reported_too() {
     let function = "def f(x):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return 0\n";
@@ -127,6 +132,7 @@ fn a_piece_that_occurs_twice_outside_the_larger_copies_is_reported_too() {
     assert_eq!(copies, [4, 2]);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn copies_inside_pieces_that_only_share_an_outline_are_found() {
     let a = "def f(x, y):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return y\n";
@@ -138,6 +144,7 @@ fn copies_inside_pieces_that_only_share_an_outline_are_found() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_piece_inside_a_group_that_is_left_out_is_not_hidden_by_it() {
     let function = "def f(x, y):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return y\n";
@@ -162,6 +169,7 @@ fn a_piece_inside_a_group_that_is_left_out_is_not_hidden_by_it() {
     );
 }
 
+#[cfg(feature = "fsharp")]
 #[test]
 fn a_string_is_one_name_whatever_it_holds() {
     let fsharp = |texts: &[&str]| grouped(Grammar::FSharp, texts, &SMALL);
@@ -173,6 +181,7 @@ fn a_string_is_one_name_whatever_it_holds() {
     assert_eq!(fsharp(&[a, c]), []);
 }
 
+#[cfg(feature = "rust")]
 #[test]
 fn imports_and_test_scopes_are_no_part_of_a_copy() {
     let imports = "use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};\n";
@@ -183,6 +192,7 @@ fn imports_and_test_scopes_are_no_part_of_a_copy() {
     assert_eq!(grouped(Grammar::Rust, &[&text, &text], &SMALL), []);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn fewer_copies_than_asked_for_are_no_group() {
     let text = "def f(x):\n    return x + 1 + x + 1\n";
@@ -194,6 +204,7 @@ fn fewer_copies_than_asked_for_are_no_group() {
     assert_eq!(grouped(Grammar::Python, &[text, text], &three), []);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_test_file_is_compared_only_when_asked() {
     let file = SourceFile {
@@ -215,6 +226,7 @@ fn a_test_file_is_compared_only_when_asked() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn the_differences_are_the_names_the_copies_disagree_on() {
     let a = "def f(x):\n    return load(x) + 1\n";
@@ -233,18 +245,20 @@ fn the_differences_are_the_names_the_copies_disagree_on() {
         .collect();
 
     assert_eq!(
-        differences(&names),
+        super::differences(&names),
         [["load".to_owned(), "read".to_owned()]]
     );
 }
 
 /// An implementation that returns its type's one field, under a header such as `impl A`.
+#[cfg(feature = "rust")]
 fn rust_impl(header: &str) -> String {
     format!(
         "{header} {{\n    fn value(&self, scale: u8, offset: u8) -> u8 {{\n        self.0\n    }}\n}}\n"
     )
 }
 
+#[cfg(feature = "rust")]
 #[test]
 fn what_a_trait_dictates_is_no_copy() {
     let of_trait = [
@@ -263,6 +277,7 @@ fn what_a_trait_dictates_is_no_copy() {
     );
 }
 
+#[cfg(feature = "rust")]
 #[test]
 fn the_body_of_a_method_a_trait_asks_for_is_still_compared() {
     let text = "impl Scaled for A {\n    fn value(&self, scale: u8) -> u8 {\n        let scaled = self.0 * scale + self.0;\n        scaled * scaled\n    }\n}\n";
@@ -277,12 +292,14 @@ fn the_body_of_a_method_a_trait_asks_for_is_still_compared() {
 }
 
 /// Settings under which no single statement of the run tests is large enough to be a piece.
+#[cfg(feature = "python")]
 const RUNS: Settings = Settings {
     min_tokens: 12,
     min_copies: 2,
     include_test_files: false,
 };
 
+#[cfg(feature = "python")]
 #[test]
 fn a_run_of_statements_inside_functions_that_differ_is_a_copy() {
     let a = "def f(r):\n    start(r)\n    u = auth(r)\n    check(u)\n    audit(u, r)\n    return make(u)\n";
@@ -296,6 +313,7 @@ fn a_run_of_statements_inside_functions_that_differ_is_a_copy() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_run_whose_names_repeat_in_another_way_is_no_copy() {
     let a = "def f(r):\n    start(r)\n    u = auth(r)\n    check(u)\n    audit(u, r)\n    return make(u)\n";
@@ -304,6 +322,7 @@ fn a_run_whose_names_repeat_in_another_way_is_no_copy() {
     assert_eq!(grouped(Grammar::Python, &[a, b], &RUNS), []);
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn runs_that_share_only_some_statements_are_both_reported() {
     let middle =
@@ -323,6 +342,7 @@ fn runs_that_share_only_some_statements_are_both_reported() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn the_copies_of_a_run_share_no_statement() {
     let text =
@@ -337,6 +357,7 @@ fn the_copies_of_a_run_share_no_statement() {
     );
 }
 
+#[cfg(feature = "fsharp")]
 #[test]
 fn a_run_in_a_chain_is_found_wherever_it_is_in_the_chain() {
     let a = "let f r =\n    start r\n    let u = auth r\n    check u\n    audit u r\n    make u\n";
@@ -350,6 +371,7 @@ fn a_run_in_a_chain_is_found_wherever_it_is_in_the_chain() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_signature_is_no_copy_and_a_body_is() {
     let header = "def handle(compiler, context, range, kind, info, receiver, arguments):\n";
@@ -365,6 +387,7 @@ fn a_signature_is_no_copy_and_a_body_is() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_function_written_twice_is_a_copy_as_a_whole() {
     let text = "def handle(compiler, info):\n    return compiler.call(info, info)\n";
@@ -375,6 +398,7 @@ fn a_function_written_twice_is_a_copy_as_a_whole() {
     );
 }
 
+#[cfg(feature = "fsharp")]
 #[test]
 fn a_signature_is_no_copy_where_a_callable_is_measured_whole() {
     let header = "(com: Compiler) (ctx: Context) (info: CallInfo) (args: Expr list) =";

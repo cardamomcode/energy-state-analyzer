@@ -21,7 +21,8 @@ mod names;
 mod nesting;
 mod runs;
 mod shape;
-#[cfg(test)]
+// The tests are written in these three languages, so a build that holds none of them has none.
+#[cfg(all(test, any(feature = "fsharp", feature = "python", feature = "rust")))]
 mod tests;
 
 pub use fragments::{Fragment, Pieces, fragments, is_compared};
