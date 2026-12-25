@@ -10,10 +10,14 @@
 //! One more module holds no grammar and answers the history requests of `hotspots`: the editor's
 //! hotspots view loads it (`--features hotspots`).
 //!
-//! Reading path: `request` (what is asked and answered) → `hotspots` (history requests) → `abi` (the
-//! exported functions).
+//! A language's module also answers the requests of `duplicates`, which compare every file of
+//! that language a host sends with each other.
+//!
+//! Reading path: `request` (what is asked and answered) → `duplicates` (comparing files) →
+//! `hotspots` (history requests) → `abi` (the exported functions).
 
 #[cfg(target_arch = "wasm32")]
 mod abi;
+pub mod duplicates;
 pub mod hotspots;
 pub mod request;
