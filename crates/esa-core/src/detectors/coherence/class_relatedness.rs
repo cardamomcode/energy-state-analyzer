@@ -70,9 +70,25 @@ fn link_type_cross_reference(
     }
 }
 
-/// Join a class with each other class whose name appears as a token anywhere in it: constructing
-/// it, raising or catching it, calling its static members, or declaring it inside itself.
+/// Whether a class holds another in a field: the other's name is among the types its
+/// declaration holds.
 ///
+/// decision: only a class whose type is the file's own can be held. A field of a type from
+/// elsewhere, such as a `String` beside `impl Show for String`, is vocabulary, not a relation
+/// between two of the file's types.
+fn holds(class: &ClassInfo, other: &ClassInfo) -> bool {
+    match (&class.field_types, &other.field_types, &other.name) {
+        (Some(held), Some(_), Some(name)) => held.contains(name),
+        _ => false,
+    }
+}
+
+/// Join a class with each other class whose name appears as a token anywhere in it: constructing
+/// it, raising or catching it, calling its static members, holding it in a field, or declaring it
+/// inside itself.
+///
+/// invariant: a field's type relates two classes in every language. Where the language declares
+/// the fields outside the class node, the types that declaration holds stand in for the tokens.
 /// decision: a name in a body is weaker evidence than one in a signature, but a reader still has
 /// to follow it, and untyped code has no signatures to offer.
 /// tradeoff: tokens are matched by text, so a local or an attribute of the same name also joins;
@@ -85,7 +101,7 @@ fn link_body_reference(document: &Document, classes: &[&ClassInfo], families: &m
                 .name
                 .as_ref()
                 .is_some_and(|name| mentioned.contains(name));
-            if other_index != index && mentions_other {
+            if other_index != index && (mentions_other || holds(class, other)) {
                 families.union([index, other_index]);
             }
         }

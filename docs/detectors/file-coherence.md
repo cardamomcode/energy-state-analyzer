@@ -8,6 +8,18 @@ Flags files that have lost a single responsibility, the "utils/helpers sprawl" p
 
 Rust `impl` blocks group their methods for this check. Separate `impl` blocks are assessed as
 separate scopes; trait relationships and methods produced by macros are not resolved.
+For class relatedness an `impl` block is read together with the declarations of the type it
+implements, when the same module of the file declares it: every `struct`, `enum`, or `union` of
+that name, and a type alias with the type it stands for. Generic arguments, references, and
+pointers are looked through, so `impl<T> Group<T>` and `impl Show for &Group` are both `Group`. A
+type named in a field or a variant therefore relates two types, as a field does in the other
+languages. Only type names count: a variant or a field spelled like a type relates nothing, nor
+does the last name of a path such as `std::io::Error`, and a field written with an alias holds
+the type the alias stands for. A type written with a path (`impl wire::Socket`), or a trait
+implemented for a type the module does not declare (`impl Show for Vec<u8>`), is not the file's
+own: its block is named as written, and a field of that type relates nothing. A block without a
+trait is always the file's own type, also when a macro declares the type; a macro-declared type
+with only trait blocks is not recognized. A type that has no `impl` block is not a class.
 
 **Class methods are grouped by their enclosing class, not counted as free-standing functions.** Every signal below that operates on "functions" (function-count sprawl and its type-cohesion check) only ever sees module-level, free-standing functions — a class's methods are excluded and evaluated instead by the class-relatedness check further down. This matters for OOP-style files (Python/TypeScript/Kotlin/C++/C#; F# has no class construct this detector models): without it, a file of two small, tightly related classes with 15 methods total between them reads exactly like 15 unrelated free-standing functions, and the type-cohesion signal — which only sees each method's own explicitly-annotated parameter/return types, not the fact that the method belongs to one of only two classes — misreads the handful of incidental types (mostly the classes' own names, showing up in constructors and factory-style methods) as "unrelated types" sprawl. A class's *own* method count and responsibility are judged separately by the god-class check further down — see [God class](god-class.md), which flags one type whose methods span too many unrelated domains rather than counting classes or free-standing functions.
 

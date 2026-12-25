@@ -1,6 +1,6 @@
 # Energy State Report
 
-**286 files scanned** — 65 with no findings, 221 with findings
+**288 files scanned** — 66 with no findings, 222 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -219,12 +219,14 @@
 | rust/cognitive_rules.rs | 2 | 0 | 0 | 2 |
 | rust/coherence/active/mod.rs | 4 | 0 | 1 | 0 |
 | rust/coherence/facade/mod.rs | 0 | 0 | 0 | 0 |
+| rust/coherence/field_types.rs | 0 | 0 | 0 | 0 |
 | rust/coherence/flat_module.rs | 9 | 1 | 0 | 0 |
 | rust/coherence/inline_modules.rs | 0 | 0 | 0 | 0 |
 | rust/coherence/inline_test_imports.rs | 4 | 0 | 1 | 0 |
 | rust/coherence/inline_test_module.rs | 0 | 0 | 0 | 0 |
 | rust/coherence/module_closures.rs | 9 | 1 | 0 | 0 |
 | rust/coherence/private/mod.rs | 4 | 0 | 1 | 0 |
+| rust/coherence/unrelated_types.rs | 9 | 1 | 0 | 0 |
 | rust/constants.rs | 4 | 0 | 0 | 4 |
 | rust/cyclomatic_branches.rs | 1 | 0 | 0 | 1 |
 | rust/explicit_imports.rs | 4 | 0 | 1 | 0 |
@@ -291,4 +293,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7049** (137 high, 863 medium, 2364 low)
+**Total score: 7058** (138 high, 863 medium, 2364 low)

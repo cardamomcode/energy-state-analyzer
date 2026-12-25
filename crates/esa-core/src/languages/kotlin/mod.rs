@@ -95,6 +95,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_class_definition: |node| node.kind() == "class_declaration",
     class_name,
     base_class_names,
+    separate_declarations: |_, _| Vec::new(),
     is_static_method: |_, _| false,
     generic_brackets: GenericBrackets {
         open: "<",
