@@ -20,7 +20,8 @@ use crate::traversal::{Step, walk};
 pub struct Fragment {
     /// The piece's outline (`shape`): what it shares with every piece that could be a copy.
     pub outline: Shape,
-    /// How many tokens the piece holds, comments left out.
+    /// How many tokens the piece holds that someone chose: comments left out, and what is
+    /// dictated (`dictated`), such as the signature of a function in it.
     pub tokens: usize,
     /// The offsets the piece spans, in UTF-16 units from the start of the text.
     pub span: Range<usize>,
@@ -93,15 +94,20 @@ pub(super) const SHORTEST_RUN: usize = 2;
 /// A node the walk has left: what it holds, for its parent and for the list of fragments.
 struct Candidate<'tree> {
     node: Node<'tree>,
+    /// Every token the node holds, which says whether it is a part of an outline at all.
     tokens: usize,
+    /// The tokens that are not dictated: the size the node is compared by.
+    chosen: usize,
     outline: Shape,
-    /// Whether one child holds all of the node's tokens, so the node only wraps that child.
+    /// Whether one child holds all of the node's chosen tokens, so the node only wraps that
+    /// child.
     wrapper: bool,
 }
 
 /// A node the walk has entered and not yet left.
 struct Open {
     tokens: usize,
+    chosen: usize,
     outline: Outline,
     /// The candidates among the node's children, by their place in the list of candidates.
     large_children: Vec<usize>,
@@ -113,6 +119,7 @@ impl Open {
     fn of(node: Node, language: &LanguageAdapter) -> Self {
         Self {
             tokens: 0,
+            chosen: 0,
             outline: Outline::of_kind(node.kind_id()),
             large_children: Vec::new(),
             listing: Listing::of(node, language),
@@ -127,22 +134,25 @@ impl Open {
         found: &[Candidate],
     ) -> Candidate<'tree> {
         let kind = node.kind_id();
-        let (tokens, outline) = if marks.left_out.contains(&node.id()) {
-            (0, Outline::of_token(kind))
+        // A token of its own is chosen unless it is dictated.
+        let own = usize::from(!marks.dictated.contains(&node.id()));
+        let (tokens, chosen, outline) = if marks.left_out.contains(&node.id()) {
+            (0, 0, Outline::of_token(kind))
         } else if marks.is_name(node) {
-            (1, Outline::of_name(kind))
+            (1, own, Outline::of_name(kind))
         } else if node.child_count() == 0 {
-            (1, Outline::of_token(kind))
+            (1, own, Outline::of_token(kind))
         } else {
-            (self.tokens, self.outline.closed())
+            (self.tokens, self.chosen, self.outline.closed())
         };
         let wrapper = self
             .large_children
             .iter()
-            .any(|child| found[*child].tokens == tokens);
+            .any(|child| found[*child].chosen == chosen);
         Candidate {
             node,
             tokens,
+            chosen,
             outline,
             wrapper,
         }
@@ -155,6 +165,7 @@ impl Open {
     fn count(&mut self, child: &Candidate, place: Option<usize>) {
         if child.tokens > 0 {
             self.tokens += child.tokens;
+            self.chosen += child.chosen;
             self.outline.child(child.outline);
         }
         self.large_children.extend(place);
@@ -163,10 +174,16 @@ impl Open {
 
 /// The pieces of one file.
 ///
-/// invariant: a node that only wraps one child, adding no token, is no fragment of its own, so
-/// of an expression and the statement that only wraps it, the expression is the fragment. The
-/// same code then has the same shape as a statement and as a part of a larger expression, and
-/// any fragment that lies inside another holds fewer tokens than it.
+/// invariant: a node that only wraps one child, adding no chosen token, is no fragment of its
+/// own, so of an expression and the statement that only wraps it, the expression is the
+/// fragment. The same code then has the same shape as a statement and as a part of a larger
+/// expression, and any fragment that lies inside another holds fewer tokens than it.
+/// invariant: what is dictated is in the outline of the pieces around it and adds nothing to
+/// their size. A function is as large as its body, however long its signature, so a row of
+/// one-line functions that take the same parameters is not a row of copies.
+/// decision: a function whose signature is all it adds to its body is therefore no fragment,
+/// and its body is. Functions that do the same work under different signatures are then one
+/// group, and the lines of a copy are those of the body.
 /// invariant: a comment is no token and no part of an outline, so commenting a copy does not
 /// hide it.
 /// invariant: the cost is one walk of the file, however deeply its tree nests.
@@ -177,8 +194,7 @@ impl Open {
 /// (`is_compared`), and a test scope inside another file. Tests repeat their arrangement on
 /// purpose, and each case is clearer for being whole.
 /// decision: what is dictated is no fragment (`dictated`): the signature of a function, and
-/// the `impl` of a trait with its methods. It is still a part of the fragments around it, so a
-/// function that is copied whole is found, and a body is a fragment as any other code is.
+/// the `impl` of a trait with its methods. A body is a fragment as any other code is.
 /// decision: an import is no token either. Files that use the same things import the same
 /// things, and that is not a decision written twice.
 pub fn fragments(
@@ -247,7 +263,7 @@ impl<'file> Reading<'file> {
     fn fragment(&self, candidate: &Candidate) -> Fragment {
         Fragment {
             outline: candidate.outline,
-            tokens: candidate.tokens,
+            tokens: candidate.chosen,
             span: self.parsed.span_of(candidate.node),
             lines: (
                 self.parsed.start_of(candidate.node).line + 1,
@@ -295,7 +311,7 @@ impl<'tree> Walked<'tree> {
         };
         let listing = left.listing.take();
         let closed = left.close(node, reading.marks, &self.found);
-        let place = (closed.tokens >= reading.min_tokens).then_some(self.found.len());
+        let place = (closed.chosen >= reading.min_tokens).then_some(self.found.len());
         if let Some(parent) = self.open.last_mut() {
             parent.count(&closed, place);
         }

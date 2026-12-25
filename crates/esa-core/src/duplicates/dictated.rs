@@ -41,8 +41,9 @@ enum Inside {
 /// takes, a dispatcher or a callback type as much as a trait, so a hundred functions with the
 /// same parameters have not written the same code a hundred times. What they do with the
 /// parameters is what can be shared, and a body is compared like any other code.
-/// decision: a whole function is still a piece. Two functions that are alike from the first
-/// token to the last are one function written twice.
+/// decision: what is dictated adds nothing to the size of the pieces around it (`fragments`).
+/// A function is as large as its body, and two functions that are alike from the first token
+/// to the last are found by their bodies.
 #[derive(Default)]
 pub(super) struct Dictated {
     /// What the walk is inside, outermost first, each with the `Node::id` it started at.

@@ -90,7 +90,7 @@ fn copies_that_differ_only_in_names_and_literals_are_one_group() {
 
     assert_eq!(
         lines(&found),
-        [[("a.py".to_owned(), 1, 4), ("b.py".to_owned(), 1, 4)]]
+        [[("a.py".to_owned(), 2, 4), ("b.py".to_owned(), 2, 4)]]
     );
 }
 
@@ -129,7 +129,7 @@ fn only_the_largest_copy_is_reported() {
 
     assert_eq!(
         lines(&found),
-        [[("a.py".to_owned(), 1, 4), ("b.py".to_owned(), 1, 4)]]
+        [[("a.py".to_owned(), 2, 4), ("b.py".to_owned(), 2, 4)]]
     );
 }
 
@@ -166,8 +166,8 @@ fn a_piece_inside_a_group_that_is_left_out_is_not_hidden_by_it() {
 
     let found = python(&[function, function, branch, statement]);
 
-    // The branch has one copy outside the function, so it is left out, and only the function
-    // covers the statement: its copies in `c` and `d` are shown nowhere else.
+    // The branch has one copy outside the function, so it is left out, and only the body of the
+    // function covers the statement: its copies in `c` and `d` are shown nowhere else.
     assert_eq!(
         lines(&found),
         [
@@ -177,7 +177,7 @@ fn a_piece_inside_a_group_that_is_left_out_is_not_hidden_by_it() {
                 ("c.py".to_owned(), 2, 2),
                 ("d.py".to_owned(), 1, 1),
             ],
-            vec![("a.py".to_owned(), 1, 4), ("b.py".to_owned(), 1, 4)],
+            vec![("a.py".to_owned(), 2, 4), ("b.py".to_owned(), 2, 4)],
         ]
     );
 }
@@ -402,12 +402,50 @@ fn a_signature_is_no_copy_and_a_body_is() {
 
 #[cfg(feature = "python")]
 #[test]
-fn a_function_written_twice_is_a_copy_as_a_whole() {
+fn a_function_written_twice_is_found_by_its_body() {
     let text = "def handle(compiler, info):\n    return compiler.call(info, info)\n";
 
     assert_eq!(
         lines(&python(&[text, text])),
-        [[("a.py".to_owned(), 1, 2), ("b.py".to_owned(), 1, 2)]]
+        [[("a.py".to_owned(), 2, 2), ("b.py".to_owned(), 2, 2)]]
+    );
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn a_function_is_as_large_as_its_body_however_long_its_signature() {
+    let wrapper = |name: &str| {
+        format!(
+            "def {name}[T](source: Block[T], count: int, start: int) -> Block[T]:\n    \
+             return source.{name}(count)\n"
+        )
+    };
+    let texts = [wrapper("take"), wrapper("skip"), wrapper("take_last")];
+    let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+
+    // Each wrapper holds more than thirty tokens, seven of them in its body.
+    assert_eq!(grouped(Grammar::Python, &texts, &Settings::default()), []);
+    assert_eq!(python(&texts), []);
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn a_documentation_string_is_no_token_and_no_difference() {
+    let a = "def f(x):\n    \"\"\"Add one, twice.\"\"\"\n    return x + 1 + x + 1\n";
+    let b = "def f(x):\n    return x + 1 + x + 1\n";
+    let file = |text| SourceFile { name: "a.py", text };
+
+    let found = python(&[a, b]);
+
+    assert_eq!(
+        lines(&found),
+        [[("a.py".to_owned(), 3, 3), ("b.py".to_owned(), 2, 2)]]
+    );
+    let documented = fragments(file(a), Grammar::Python, &SMALL).unwrap();
+    let bare = fragments(file(b), Grammar::Python, &SMALL).unwrap();
+    assert_eq!(
+        documented.nodes.iter().map(|piece| piece.tokens).max(),
+        bare.nodes.iter().map(|piece| piece.tokens).max()
     );
 }
 
