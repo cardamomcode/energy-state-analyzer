@@ -10,6 +10,7 @@ mod validation;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
 
+use self::declarators::declares_function;
 use self::recovery::error_handling_region;
 use self::structure::{
     base_class_names, callable_views, class_name, function_heads, import_info, is_class_definition,
@@ -103,6 +104,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
     implements_contract: |_| false,
+    is_signature: declares_function,
     kinds: NodeKinds {
         // The grammar has one kind for every number.
         number_literals: &[NUMBER_LITERAL],

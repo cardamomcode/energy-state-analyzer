@@ -284,6 +284,11 @@ pub struct LanguageAdapter {
     /// its callables is written because the contract asks for it, not because the author chose
     /// to write it again.
     pub implements_contract: fn(Node) -> bool,
+    /// Whether a node declares a callable and gives it no body: a method of an interface or a
+    /// trait, an abstract method, an overload, or a prototype. Such a node is a signature from
+    /// its first token to its last, and `callable_views` reports no callable for it or one
+    /// without a body of its own.
+    pub is_signature: fn(Node) -> bool,
     pub kinds: NodeKinds,
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.

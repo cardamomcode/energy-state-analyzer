@@ -16,6 +16,10 @@ fn suffix(grammar: Grammar) -> &'static str {
     match grammar {
         Grammar::FSharp => "fs",
         Grammar::Rust => "rs",
+        Grammar::TypeScript => "ts",
+        Grammar::Cpp => "hpp",
+        Grammar::CSharp => "cs",
+        Grammar::Kotlin => "kt",
         _ => "py",
     }
 }
@@ -406,4 +410,86 @@ fn a_signature_is_no_copy_where_a_callable_is_measured_whole() {
     let b = format!("let second {header}\n    ctx.note args\n    args\n");
 
     assert_eq!(grouped(Grammar::FSharp, &[&a, &b], &SMALL), []);
+}
+
+/// Whether three files that share only the declaration `signature`, each with other
+/// declarations around it, hold a copy.
+fn shares_a_signature(grammar: Grammar, around: [(&str, &str); 3], signature: &str) -> bool {
+    let texts = around.map(|(before, after)| format!("{before}{signature}\n{after}"));
+    let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+    !grouped(grammar, &texts, &SMALL).is_empty()
+}
+
+#[test]
+fn a_callable_declared_without_a_body_is_no_copy() {
+    let rust = [
+        ("trait A {\n    fn one(&self) -> u8;\n", "}\n"),
+        (
+            "trait B {\n",
+            "    fn two(&mut self, x: u8);\n    fn three();\n}\n",
+        ),
+        ("trait C {\n    const N: u8;\n", "}\n"),
+    ];
+    let typescript = [
+        ("interface A {\n    one(): number;\n", "}\n"),
+        ("abstract class B {\n    abstract ", "    q: number;\n}\n"),
+        ("declare function ", "let z = [1, 2];\n"),
+    ];
+    let cpp = [
+        ("struct A {\n    int one();\n", "};\n"),
+        ("class B {\n    virtual ", "    int q;\n};\n"),
+        ("", "extern int z;\nvoid f(int);\n"),
+    ];
+    let csharp = [
+        ("interface A {\n    int One();\n", "}\n"),
+        (
+            "abstract class B {\n    public abstract ",
+            "    int q;\n}\n",
+        ),
+        ("delegate ", ""),
+    ];
+    let kotlin = [
+        ("interface A {\n    fun one(): Int\n", "}\n"),
+        (
+            "abstract class B {\n    abstract ",
+            "    val q: Int = 1\n}\n",
+        ),
+        ("external ", "val z = 1\n"),
+    ];
+
+    assert!(!shares_a_signature(
+        Grammar::Rust,
+        rust,
+        "fn handle(&self, compiler: &Compiler, context: &mut Context, kind: Kind) -> Outcome;",
+    ));
+    assert!(!shares_a_signature(
+        Grammar::TypeScript,
+        typescript,
+        "handle(compiler: Compiler, context: Context, kind: Kind): Outcome;",
+    ));
+    assert!(!shares_a_signature(
+        Grammar::Cpp,
+        cpp,
+        "Outcome* handle(Compiler& compiler, Context& context, Kind kind);",
+    ));
+    assert!(!shares_a_signature(
+        Grammar::CSharp,
+        csharp,
+        "Outcome Handle(Compiler compiler, Context context, Kind kind);",
+    ));
+    assert!(!shares_a_signature(
+        Grammar::Kotlin,
+        kotlin,
+        "fun handle(compiler: Compiler, context: Context, kind: Kind): Outcome",
+    ));
+}
+
+#[test]
+fn a_signature_is_no_copy_where_the_grammar_gives_a_body_no_field() {
+    let header = "(compiler: Compiler, context: Context, kind: Kind, info: Info): Outcome";
+    let a = format!("fun first{header} {{\n    return compiler.run(info)\n}}\n");
+    let b = format!("fun second{header} {{\n    context.note(kind)\n    return info.first()\n}}\n");
+    let c = format!("fun third{header} = kind\n");
+
+    assert_eq!(grouped(Grammar::Kotlin, &[&a, &b, &c], &SMALL), []);
 }

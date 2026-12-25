@@ -83,6 +83,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
     implements_contract: |_| false,
+    // decision: a body is never left out here, or a declaration without one names no parameters.
+    is_signature: |_| false,
     kinds: NodeKinds {
         number_literals: &["integer", "float"],
         assignment: Some("assignment"),

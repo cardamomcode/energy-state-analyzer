@@ -38,6 +38,7 @@ const CALL_ARGUMENTS: super::ArgumentList = super::ArgumentList {
     call: CALL_EXPRESSION,
 };
 const FUNCTION_DECLARATION: &str = "function_declaration";
+const FUNCTION_BODY: &str = "function_body";
 const LAMBDA_LITERAL: &str = "lambda_literal";
 const ANONYMOUS_FUNCTION: &str = "anonymous_function";
 const LAMBDA_PARAMETERS: &str = "lambda_parameters";
@@ -103,6 +104,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
     implements_contract: |_| false,
+    // A function of an interface, or an abstract or external one.
+    is_signature: |node| {
+        node.kind() == FUNCTION_DECLARATION && child_of_kind(node, FUNCTION_BODY).is_none()
+    },
     kinds: NodeKinds {
         number_literals: &[NUMBER_LITERAL, FLOAT_LITERAL],
         // decision: a property declaration (`val name = value`), not an `assignment`, which is a

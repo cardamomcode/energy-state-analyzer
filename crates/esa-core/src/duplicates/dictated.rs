@@ -8,9 +8,12 @@ use std::collections::HashSet;
 use esa_grammars::{Node, ParsedSource};
 
 use crate::languages::LanguageAdapter;
+use crate::traversal::child_of_kind;
 
 /// The field a grammar names the body of a definition by.
 const BODY: &str = "body";
+/// The kinds a grammar without that field gives the body of a definition.
+const BODY_KINDS: [&str; 1] = ["function_body"];
 
 /// What a walk is inside, as far as it decides whether a node is dictated.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -27,7 +30,8 @@ enum Inside {
 /// it.
 ///
 /// invariant: a node is dictated when it lies in a callable outside the callable's body, or is
-/// an implementation of a contract or lies in one outside the bodies of its callables. The
+/// an implementation of a contract or lies in one outside the bodies of its callables, or is a
+/// callable declared without a body (`LanguageAdapter::is_signature`) or lies in one. The
 /// parameters of a function, their types, and its bounds are dictated; so are an `impl` of a
 /// trait, its list of items, and each method in it. A body and what is in it are not, and
 /// neither is a callable that no contract asks for, taken whole.
@@ -63,6 +67,11 @@ impl Dictated {
             self.inside.push((node.id(), Inside::Contract));
             return true;
         }
+        if (language.is_signature)(node) {
+            // No body is awaited, so all of the node is its signature.
+            self.inside.push((node.id(), Inside::Signature));
+            return true;
+        }
         if self.starts_callable(node, parsed, language) {
             self.inside.push((node.id(), Inside::Signature));
             // A callable is dictated as a whole only where a contract asks for it.
@@ -74,8 +83,9 @@ impl Dictated {
     /// Whether a node starts a callable with a body of its own, whose bodies are then awaited.
     ///
     /// decision: where a language measures a callable as a whole, as F# does a `let` with one
-    /// head, the body is what the grammar names so (`BODY`). Without one the callable has no
-    /// signature apart from its work, and nothing in it is dictated.
+    /// head and Kotlin every function, the body is what the grammar names so: the field `BODY`,
+    /// or a child of one of `BODY_KINDS`. Without one the callable has no signature apart from
+    /// its work, and nothing in it is dictated.
     fn starts_callable(
         &mut self,
         node: Node,
@@ -88,6 +98,7 @@ impl Dictated {
             .filter_map(|body| {
                 if body.id() == node.id() {
                     node.child_by_field_name(BODY)
+                        .or_else(|| BODY_KINDS.iter().find_map(|kind| child_of_kind(node, kind)))
                 } else {
                     Some(body)
                 }
