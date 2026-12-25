@@ -100,7 +100,7 @@
         {
           "id": "energyStateAnalyzer",
           "title": "Energy State",
-          "icon": "images/hotspots.svg"
+          "icon": "images/activity-bar.svg"
         }
       ]
     },
@@ -109,17 +109,20 @@
         {
           "id": "energyStateAnalyzer.hotspots",
           "name": "Hotspots",
+          "icon": "$(flame)",
           "contextualTitle": "Energy State Hotspots"
         },
         {
           "id": "energyStateAnalyzer.highEnergyFiles",
           "name": "High Energy Files",
+          "icon": "$(file-code)",
           "contextualTitle": "Energy State High Energy Files",
           "visibility": "collapsed"
         },
         {
           "id": "energyStateAnalyzer.duplicates",
           "name": "Duplicates",
+          "icon": "$(copy)",
           "contextualTitle": "Energy State Duplicates",
           "visibility": "collapsed"
         }
