@@ -71,6 +71,7 @@ let ignoredDirectoryNames =
             ".pytest_cache"
             ".mypy_cache"
             ".ruff_cache"
+            ".worktrees"
         ]
 
 /// Holds the root directory and ignore patterns shared while walking the file tree.

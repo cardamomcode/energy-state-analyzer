@@ -19,7 +19,7 @@ use crate::paths::{components, relative, resolve, slash_separated};
 ///
 /// invariant: an entry with one of these names is skipped whether it is a directory or a file, and
 /// only while walking — a directory named on the command line is scanned whatever its name.
-const PRUNED_NAMES: [&str; 24] = [
+const PRUNED_NAMES: [&str; 25] = [
     "node_modules",
     ".git",
     "bin",
@@ -44,6 +44,7 @@ const PRUNED_NAMES: [&str; 24] = [
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
+    ".worktrees",
 ];
 
 /// Whether a walk skips a path, because a component of it is a dependency, build, or cache
