@@ -1,0 +1,56 @@
+//! # Duplicates
+//!
+//! Code that is written more than once: pieces of syntax tree that have the same shape in
+//! several places and differ only in the names and literals they use. Unlike a rule, this reads
+//! every file of a run together, so it is a mode of its own and adds nothing to a file's score.
+//!
+//! Reading path: `marks` and `shape` (what makes two pieces the same code) → `fragments` (the pieces of one
+//! file, each with its shape) → `groups` (the pieces of all files that share a shape) → `names`
+//! (what the copies of one group call things, and where they disagree) → `report::duplicates`
+//! (printing).
+
+mod fragments;
+mod groups;
+mod marks;
+mod names;
+mod shape;
+#[cfg(test)]
+mod tests;
+
+pub use fragments::{Fragment, fragments, is_compared};
+pub use groups::{FileFragments, Group, Occurrence, groups};
+pub use names::{PieceNames, differences, names_in};
+pub use shape::Shape;
+
+/// The fewest tokens a piece needs when the reader names no number.
+///
+/// decision: 30, about three or four lines. Small pieces that occur many times are where the
+/// most code is repeated, and the report orders groups by how much they repeat and shows the
+/// first 20, so a low bar does not bury the large copies.
+const DEFAULT_MIN_TOKENS: usize = 30;
+/// The fewest copies a group needs when the reader names no number.
+const DEFAULT_MIN_COPIES: usize = 3;
+
+/// What counts as a duplicate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Settings {
+    /// The fewest tokens a piece of code needs to be compared at all.
+    pub min_tokens: usize,
+    /// The fewest places a piece must occur in to be reported.
+    pub min_copies: usize,
+    /// Whether test files are compared too.
+    pub include_test_files: bool,
+}
+
+impl Default for Settings {
+    /// decision: three copies, not two. Two pieces that look alike may do so by coincidence, and
+    /// merging them early is the wrong abstraction; a third copy is the evidence that one
+    /// decision was written several times.
+    fn default() -> Self {
+        Self {
+            min_tokens: DEFAULT_MIN_TOKENS,
+            min_copies: DEFAULT_MIN_COPIES,
+            include_test_files: false,
+        }
+    }
+}

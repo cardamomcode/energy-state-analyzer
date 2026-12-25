@@ -6,6 +6,7 @@
 //! revision.
 
 pub mod diff;
+pub mod duplicates;
 pub mod file_limit;
 pub mod history;
 pub mod hotspots;

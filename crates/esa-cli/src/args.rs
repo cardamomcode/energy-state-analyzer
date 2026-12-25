@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
+use esa_core::duplicates::Settings;
 use esa_core::options::{RuleSelection, parse_rule_names};
 use esa_core::report::file_limit::FileLimit;
 use esa_core::violation::Severity;
@@ -62,6 +63,19 @@ pub enum Mode {
     },
     /// Rank the files that score badly and also changed often in a window of history.
     Hotspots(HotspotsRequest),
+    /// List the code that is written more than once in the named paths.
+    Duplicates(DuplicatesRequest),
+}
+
+/// What a duplicates run looks for and how it prints it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DuplicatesRequest {
+    /// The fewest tokens a piece of code needs to be compared.
+    pub min_tokens: usize,
+    /// The fewest places a piece must occur in to be listed.
+    pub min_copies: usize,
+    pub limit: FileLimit,
+    pub format: DiffFormat,
 }
 
 /// What a hotspots run asks of the history.
@@ -83,6 +97,8 @@ const DEFAULT_MIN_COMMITS: usize = 2;
 const DEFAULT_MAX_FILES_PER_COMMIT: usize = 50;
 /// How many hotspots a report lists when the reader names no limit.
 const DEFAULT_HOTSPOTS: NonZeroUsize = NonZeroUsize::new(20).unwrap();
+/// How many groups of duplicates a report lists when the reader names no limit.
+const DEFAULT_DUPLICATES: NonZeroUsize = NonZeroUsize::new(20).unwrap();
 
 /// The format a comparison or a hotspots list is printed in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -103,7 +119,7 @@ pub enum Invocation {
 }
 
 /// Flags that take the following token as their value, besides the threshold flags.
-const OTHER_VALUE_FLAGS: [&str; 10] = [
+const OTHER_VALUE_FLAGS: [&str; 12] = [
     "base-ref",
     "report",
     "config",
@@ -114,7 +130,11 @@ const OTHER_VALUE_FLAGS: [&str; 10] = [
     "since",
     "min-commits",
     "max-files-per-commit",
+    "min-tokens",
+    "min-copies",
 ];
+/// The flags that only a duplicates run reads.
+const DUPLICATES_FLAGS: [&str; 2] = ["min-tokens", "min-copies"];
 /// The flags that only a hotspots run reads.
 const HOTSPOTS_FLAGS: [&str; 3] = ["since", "min-commits", "max-files-per-commit"];
 
@@ -124,7 +144,7 @@ fn takes_value(name: &str) -> bool {
 }
 
 /// Flags that stand alone, with no value.
-const BOOLEAN_FLAGS: [&str; 3] = ["include-test-files", "full", "hotspots"];
+const BOOLEAN_FLAGS: [&str; 4] = ["include-test-files", "full", "hotspots", "duplicates"];
 const INCLUDE_TEST_FILES: &str = "include-test-files";
 /// Flags whose value is a list of rule names.
 const LIST_FLAGS: [&str; 2] = ["only", "disable"];
@@ -183,16 +203,18 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         );
     }
     let hotspots = hotspots_request(&flags, report, files)?;
-    let mode = match (hotspots, flags.get("base-ref")) {
-        (Some(request), _) => Mode::Hotspots(request),
-        (None, Some(base_ref)) => Mode::Diff {
+    let duplicates = duplicates_request(&flags, report, files)?;
+    let mode = match (duplicates, hotspots, flags.get("base-ref")) {
+        (Some(request), _, _) => Mode::Duplicates(request),
+        (None, Some(request), _) => Mode::Hotspots(request),
+        (None, None, Some(base_ref)) => Mode::Diff {
             base_ref: base_ref.clone(),
             format: match report {
                 None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
                 Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
             },
         },
-        (None, None) => Mode::Scan {
+        (None, None, None) => Mode::Scan {
             fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
             report: report.unwrap_or(Report::Json),
         },
@@ -309,6 +331,9 @@ fn fail_on(flags: &Flags) -> Result<Option<Severity>, String> {
         (Some(_), false) if flags.contains_key("hotspots") => {
             Err("--fail-on applies to scan mode; --hotspots never fails the run".to_owned())
         }
+        (Some(_), false) if flags.contains_key("duplicates") => {
+            Err("--fail-on applies to scan mode; --duplicates never fails the run".to_owned())
+        }
         (Some(value), false) => Severity::from_name(value).map(Some).ok_or_else(|| {
             format!("Unsupported --fail-on level: {value} (expected low, medium, or high)")
         }),
@@ -383,6 +408,52 @@ fn hotspots_request(
     }))
 }
 
+/// The request `--duplicates` makes, or `None` when the flag is absent.
+///
+/// decision: a duplicates run is a mode of its own, like a hotspots run: it compares the files
+/// of a run with each other, where a scan reads each file alone. Its flags are refused without
+/// `--duplicates`, where they would be ignored without a word.
+/// decision: it cannot be combined with `--base-ref` or `--hotspots`, each of which says what
+/// else to do with the files, and SARIF has no form for a group of places, so asking for it is
+/// an error.
+fn duplicates_request(
+    flags: &Flags,
+    report: Option<Report>,
+    limit: Option<FileLimit>,
+) -> Result<Option<DuplicatesRequest>, String> {
+    if !flags.contains_key("duplicates") {
+        return match DUPLICATES_FLAGS
+            .iter()
+            .find(|name| flags.contains_key(**name))
+        {
+            Some(name) => Err(format!("--{name} applies to --duplicates")),
+            None => Ok(None),
+        };
+    }
+    if let Some(other) = ["base-ref", "hotspots"]
+        .into_iter()
+        .find(|name| flags.contains_key(*name))
+    {
+        return Err(format!("--duplicates and --{other} cannot be combined"));
+    }
+    if report == Some(Report::Sarif) {
+        return Err(
+            "--report sarif applies to scan mode; with --duplicates use --report json or md"
+                .to_owned(),
+        );
+    }
+    let defaults = Settings::default();
+    Ok(Some(DuplicatesRequest {
+        min_tokens: count_flag(flags, "min-tokens", defaults.min_tokens)?,
+        min_copies: count_flag(flags, "min-copies", defaults.min_copies)?,
+        limit: limit.unwrap_or(FileLimit::Worst(DEFAULT_DUPLICATES)),
+        format: match report {
+            None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
+            Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
+        },
+    }))
+}
+
 /// The limit `--top` or `--full` names, or `None` when neither is given.
 fn file_limit(flags: &Flags) -> Result<Option<FileLimit>, String> {
     match (flags.get("top"), flags.contains_key("full")) {
@@ -404,7 +475,9 @@ fn file_limit(flags: &Flags) -> Result<Option<FileLimit>, String> {
 /// whole scan.
 fn refuse_file_limit_outside_human(flags: &Flags, report: Option<Report>) -> Result<(), String> {
     let scan_with_human_report = !flags.contains_key("base-ref")
-        && (flags.contains_key("hotspots") || matches!(report, Some(Report::Human(_))));
+        && (flags.contains_key("hotspots")
+            || flags.contains_key("duplicates")
+            || matches!(report, Some(Report::Human(_))));
     match ["top", "full"]
         .into_iter()
         .find(|name| flags.contains_key(*name))
@@ -620,7 +693,9 @@ mod tests {
     fn the_report_format_is_read_by_name_or_alias_and_defaults_to_json() {
         let report = |line: &str| match request(line).mode {
             Mode::Scan { report, .. } => report,
-            Mode::Diff { .. } | Mode::Hotspots(_) => panic!("expected a scan"),
+            Mode::Diff { .. } | Mode::Hotspots(_) | Mode::Duplicates(_) => {
+                panic!("expected a scan")
+            }
         };
         assert_eq!(report("src"), Report::Json);
         assert_eq!(report("src --report md"), Report::Markdown);
@@ -765,6 +840,60 @@ mod tests {
             (
                 "--hotspots --max-files-per-commit x",
                 "Invalid value for --max-files-per-commit: x (expected a positive integer)",
+            ),
+        ] {
+            assert_eq!(parse_words(line), Err(problem.to_owned()), "{line}");
+        }
+    }
+
+    fn duplicates(line: &str) -> DuplicatesRequest {
+        match request(line).mode {
+            Mode::Duplicates(request) => request,
+            other => panic!("expected duplicates mode, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn duplicates_mode_has_defaults_and_reads_its_flags() {
+        let defaults = duplicates("--duplicates");
+        assert_eq!((defaults.min_tokens, defaults.min_copies), (30, 3));
+        assert_eq!(defaults.format, DiffFormat::Markdown);
+        assert_eq!(defaults.limit, FileLimit::Worst(DEFAULT_DUPLICATES));
+
+        let named =
+            duplicates("src --duplicates --min-tokens 60 --min-copies 2 --full --report json");
+        assert_eq!((named.min_tokens, named.min_copies), (60, 2));
+        assert_eq!(named.format, DiffFormat::Json);
+        assert_eq!(named.limit, FileLimit::Every);
+    }
+
+    #[test]
+    fn duplicates_mode_refuses_what_does_not_apply_to_it() {
+        for (line, problem) in [
+            (
+                "--duplicates --base-ref main",
+                "--duplicates and --base-ref cannot be combined",
+            ),
+            (
+                "--duplicates --hotspots",
+                "--duplicates and --hotspots cannot be combined",
+            ),
+            (
+                "--duplicates --report sarif",
+                "--report sarif applies to scan mode; with --duplicates use --report json or md",
+            ),
+            (
+                "--duplicates --fail-on low",
+                "--fail-on applies to scan mode; --duplicates never fails the run",
+            ),
+            (
+                "src --min-tokens 30",
+                "--min-tokens applies to --duplicates",
+            ),
+            ("src --min-copies 2", "--min-copies applies to --duplicates"),
+            (
+                "--duplicates --min-copies 0",
+                "Invalid value for --min-copies: 0 (expected a positive integer)",
             ),
         ] {
             assert_eq!(parse_words(line), Err(problem.to_owned()), "{line}");
