@@ -70,6 +70,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_class_definition: |_| false,
     class_name: |_, _| None,
     base_class_names: |_, _| Vec::new(),
+    class_declaration: |_, _| None,
     is_static_method: |_, _| false,
     generic_brackets: GenericBrackets {
         open: "<",

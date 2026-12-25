@@ -6,6 +6,7 @@ mod callables;
 mod control_flow;
 mod imports;
 mod literals;
+mod structure;
 mod test_code;
 mod validation;
 
@@ -24,11 +25,13 @@ use self::literals::{
     BOOLEAN_LITERAL, CASE_PATTERNS, CHAR_LITERAL, FLOAT_LITERAL, INTEGER_LITERAL,
     SCOPED_IDENTIFIER, STRING_LITERAL, equality_comparisons, numeric_literal_text,
 };
+use self::structure::{IMPL_ITEM, class_declaration, class_name};
 use self::test_code::{is_inline_test_code, is_test_scope};
 use self::validation::guarded_validation;
 use super::standard_library::is_rust;
-use super::structure::GenericBrackets;
-use super::{ArgumentList, KeyLookupSyntax, LanguageAdapter, NodeKinds, condition_of};
+use super::{
+    ArgumentList, GenericBrackets, KeyLookupSyntax, LanguageAdapter, NodeKinds, condition_of,
+};
 
 /// Where the arguments of a call are.
 const CALL_ARGUMENTS: ArgumentList = ArgumentList {
@@ -40,7 +43,6 @@ const CALL_EXPRESSION: &str = "call_expression";
 const ARGUMENTS: &str = "arguments";
 const IDENTIFIER: &str = "identifier";
 const FIELD_EXPRESSION: &str = "field_expression";
-const IMPL_ITEM: &str = "impl_item";
 /// A function a trait or an `extern` block declares without a body.
 const FUNCTION_SIGNATURE_ITEM: &str = "function_signature_item";
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
@@ -77,11 +79,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // decision: an `impl` block owns its methods. A struct holds fields only, and methods must
     // not count as free functions.
     is_class_definition: |node| node.kind() == IMPL_ITEM,
-    class_name: |node, parsed| {
-        node.child_by_field_name("type")
-            .map(|name| parsed.text_of(name))
-    },
+    class_name,
     base_class_names: |_, _| Vec::new(),
+    class_declaration,
     // A method without a receiver has no instance to work on.
     is_static_method: |node, _| !has_self_parameter(node),
     generic_brackets: GenericBrackets {

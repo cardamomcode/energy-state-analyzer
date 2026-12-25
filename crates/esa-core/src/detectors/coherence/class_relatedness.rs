@@ -3,6 +3,8 @@
 //! Reports a file whose classes fall into several families with nothing connecting them: no
 //! inheritance, no shared base, no reference in a signature or a body, and no naming pattern.
 
+use std::collections::BTreeSet;
+
 use super::collection::ClassInfo;
 use super::finding;
 use super::naming::{ANONYMOUS, looks_like_single_domain_by_names};
@@ -71,15 +73,22 @@ fn link_type_cross_reference(
 }
 
 /// Join a class with each other class whose name appears as a token anywhere in it: constructing
-/// it, raising or catching it, calling its static members, or declaring it inside itself.
+/// it, raising or catching it, calling its static members, holding it in a field, or declaring it
+/// inside itself.
 ///
+/// invariant: a class's tokens are those of its node and of its declaration, where the language
+/// writes the fields apart from the methods — a field's type relates two classes in every
+/// language.
 /// decision: a name in a body is weaker evidence than one in a signature, but a reader still has
 /// to follow it, and untyped code has no signatures to offer.
 /// tradeoff: tokens are matched by text, so a local or an attribute of the same name also joins;
 /// that errs toward staying quiet.
 fn link_body_reference(document: &Document, classes: &[&ClassInfo], families: &mut UnionFind) {
     for (index, class) in classes.iter().enumerate() {
-        let mentioned = leaf_texts(class.node, document.parsed);
+        let mentioned: BTreeSet<String> = std::iter::once(class.node)
+            .chain(class.declaration)
+            .flat_map(|part| leaf_texts(part, document.parsed))
+            .collect();
         for (other_index, other) in classes.iter().enumerate() {
             let mentions_other = other
                 .name

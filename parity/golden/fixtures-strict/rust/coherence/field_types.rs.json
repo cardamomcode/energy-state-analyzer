@@ -1,0 +1,22 @@
+{
+  "filePath": "rust/coherence/field_types.rs",
+  "score": 4,
+  "counts": {
+    "low": 0,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "parameters": 1
+  },
+  "violations": [
+    {
+      "line": 46,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    }
+  ]
+}
