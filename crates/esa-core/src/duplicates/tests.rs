@@ -2,8 +2,10 @@
 
 use esa_grammars::Grammar;
 
-use super::{FileFragments, Group, Settings, differences, fragments, groups, names_in};
-use crate::analyze::SourceFile;
+use super::{
+    FileFragments, Group, Occurrence, Settings, Shape, Source, differences, fragments, groups,
+};
+use crate::analyze::{AnalysisError, SourceFile};
 
 const SMALL: Settings = Settings {
     min_tokens: 8,
@@ -11,30 +13,46 @@ const SMALL: Settings = Settings {
     include_test_files: false,
 };
 
-/// The fragments of some files of one language, named `a`, `b`, `c`, and so on in their order.
-fn compared(grammar: Grammar, texts: &[&str]) -> Vec<FileFragments> {
-    let suffix = match grammar {
+/// The suffix of a test file in a grammar.
+fn suffix(grammar: Grammar) -> &'static str {
+    match grammar {
         Grammar::FSharp => "fs",
         Grammar::Rust => "rs",
         _ => "py",
-    };
-    texts
-        .iter()
-        .zip('a'..='z')
-        .map(|(text, letter)| {
-            let name = format!("{letter}.{suffix}");
-            let file = SourceFile { name: &name, text };
-            FileFragments {
-                file: name.clone(),
-                grammar,
-                fragments: fragments(file, grammar, &SMALL).unwrap(),
-            }
-        })
-        .collect()
+    }
 }
 
-fn python(texts: &[&str]) -> Vec<FileFragments> {
-    compared(Grammar::Python, texts)
+/// The groups among some files of one language, named `a`, `b`, `c`, and so on in their order.
+fn grouped(grammar: Grammar, texts: &[&str], settings: &Settings) -> Vec<Group> {
+    let named: Vec<(String, &str)> = ('a'..='z')
+        .map(|letter| format!("{letter}.{}", suffix(grammar)))
+        .zip(texts.iter().copied())
+        .collect();
+    let files: Vec<FileFragments> = named
+        .iter()
+        .map(|(name, text)| FileFragments {
+            file: name.clone(),
+            grammar,
+            fragments: fragments(SourceFile { name, text }, grammar, settings).unwrap(),
+        })
+        .collect();
+    let patterns = |wanted: &[Occurrence]| -> Result<Vec<Option<Shape>>, AnalysisError> {
+        wanted
+            .iter()
+            .map(|copy| {
+                let (name, text) = named.iter().find(|(name, _)| *name == copy.file).unwrap();
+                let file = SourceFile { name, text };
+                let source = Source::read(file, grammar, settings)?;
+                let found = source.patterns(std::slice::from_ref(&copy.span));
+                Ok(found.first().map(|piece| piece.value))
+            })
+            .collect()
+    };
+    groups(&files, settings, patterns).unwrap()
+}
+
+fn python(texts: &[&str]) -> Vec<Group> {
+    grouped(Grammar::Python, texts, &SMALL)
 }
 
 fn lines(groups: &[Group]) -> Vec<Vec<(String, usize, usize)>> {
@@ -55,7 +73,7 @@ fn copies_that_differ_only_in_names_and_literals_are_one_group() {
     let a = "def f(x):\n    if x > 1:\n        return x + 1\n    return 0\n";
     let b = "def g(y):\n    if y > 5:\n        return y + 5\n    return 2\n";
 
-    let found = groups(&python(&[a, b]), &SMALL);
+    let found = python(&[a, b]);
 
     assert_eq!(
         lines(&found),
@@ -68,7 +86,7 @@ fn a_name_used_twice_does_not_match_two_names() {
     let a = "def f(x, y):\n    return x + x + x + x + x\n";
     let b = "def g(x, y):\n    return x + y + x + x + x\n";
 
-    assert_eq!(groups(&python(&[a, b]), &SMALL), []);
+    assert_eq!(python(&[a, b]), []);
 }
 
 #[test]
@@ -76,7 +94,7 @@ fn a_different_operator_is_a_different_shape() {
     let a = "def f(x, y):\n    return x + y + x + y\n";
     let b = "def f(x, y):\n    return x - y + x + y\n";
 
-    assert_eq!(groups(&python(&[a, b]), &SMALL), []);
+    assert_eq!(python(&[a, b]), []);
 }
 
 #[test]
@@ -84,13 +102,13 @@ fn comments_do_not_hide_a_copy() {
     let a = "def f(x):\n    return x + 1 + x + 1\n";
     let b = "def f(x):\n    # why\n    return x + 1 + x + 1  # note\n";
 
-    assert_eq!(groups(&python(&[a, b]), &SMALL).len(), 1);
+    assert_eq!(python(&[a, b]).len(), 1);
 }
 
 #[test]
 fn only_the_largest_copy_is_reported() {
     let text = "def f(x):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return 0\n";
-    let found = groups(&python(&[text, text]), &SMALL);
+    let found = python(&[text, text]);
 
     assert_eq!(
         lines(&found),
@@ -103,24 +121,56 @@ fn a_piece_that_occurs_twice_outside_the_larger_copies_is_reported_too() {
     let function = "def f(x):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return 0\n";
     let alone = "if y > 3:\n    return y + 3 + y + 3 + y\n";
 
-    let once = python(&[function, function, alone]);
-    let twice = python(&[function, function, alone, alone]);
-
-    assert_eq!(groups(&once, &SMALL).len(), 1);
-    let found = groups(&twice, &SMALL);
+    assert_eq!(python(&[function, function, alone]).len(), 1);
+    let found = python(&[function, function, alone, alone]);
     let copies: Vec<usize> = found.iter().map(|group| group.copies.len()).collect();
     assert_eq!(copies, [4, 2]);
 }
 
 #[test]
+fn copies_inside_pieces_that_only_share_an_outline_are_found() {
+    let a = "def f(x, y):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return y\n";
+    let b = "def f(x, y):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return x\n";
+
+    assert_eq!(
+        lines(&python(&[a, b])),
+        [[("a.py".to_owned(), 2, 3), ("b.py".to_owned(), 2, 3)]]
+    );
+}
+
+#[test]
+fn a_piece_inside_a_group_that_is_left_out_is_not_hidden_by_it() {
+    let function = "def f(x, y):\n    if x > 1:\n        return x + 1 + x + 1 + x\n    return y\n";
+    let branch = "if x > 1:\n    return x + 1 + x + 1 + x\n";
+    let statement = "return x + 1 + x + 1 + x\n";
+
+    let found = python(&[function, function, branch, statement]);
+
+    // The branch has one copy outside the function, so it is left out, and only the function
+    // covers the statement: its copies in `c` and `d` are shown nowhere else.
+    assert_eq!(
+        lines(&found),
+        [
+            vec![
+                ("a.py".to_owned(), 3, 3),
+                ("b.py".to_owned(), 3, 3),
+                ("c.py".to_owned(), 2, 2),
+                ("d.py".to_owned(), 1, 1),
+            ],
+            vec![("a.py".to_owned(), 1, 4), ("b.py".to_owned(), 1, 4)],
+        ]
+    );
+}
+
+#[test]
 fn a_string_is_one_name_whatever_it_holds() {
-    let fsharp = |texts: &[&str]| compared(Grammar::FSharp, texts);
+    let fsharp = |texts: &[&str]| grouped(Grammar::FSharp, texts, &SMALL);
     let a = "let f x =\n    call (x, \"add\", \"add\", x)\n";
     let b = "let f x =\n    call (x, \"a longer\\ttext\", \"a longer\\ttext\", x)\n";
     let c = "let f x =\n    call (x, \"add\", \"other\", x)\n";
 
-    assert_eq!(groups(&fsharp(&[a, b]), &SMALL).len(), 1);
-    assert_eq!(groups(&fsharp(&[a, c]), &SMALL), []);
+    assert_eq!(fsharp(&[a, b]).len(), 1);
+    assert_eq!(fsharp(&[a, c]), []);
 }
 
 #[test]
@@ -130,9 +180,7 @@ fn imports_and_test_scopes_are_no_part_of_a_copy() {
         "#[cfg(test)]\nmod tests {\n    #[test]\n    fn t() { assert_eq!(1 + 1 + 1 + 1, 4); }\n}\n";
     let text = format!("{imports}{tests}");
 
-    let files = compared(Grammar::Rust, &[&text, &text]);
-
-    assert_eq!(groups(&files, &SMALL), []);
+    assert_eq!(grouped(Grammar::Rust, &[&text, &text], &SMALL), []);
 }
 
 #[test]
@@ -143,7 +191,7 @@ fn fewer_copies_than_asked_for_are_no_group() {
         ..SMALL
     };
 
-    assert_eq!(groups(&python(&[text, text]), &three), []);
+    assert_eq!(grouped(Grammar::Python, &[text, text], &three), []);
 }
 
 #[test]
@@ -174,10 +222,11 @@ fn the_differences_are_the_names_the_copies_disagree_on() {
         .map(|text| {
             let file = SourceFile { name: "a.py", text };
             let whole = 0..text.encode_utf16().count();
-            names_in(file, Grammar::Python, &SMALL, &[whole])
+            Source::read(file, Grammar::Python, &SMALL)
                 .unwrap()
+                .names(&[whole])
                 .remove(0)
-                .names
+                .value
         })
         .collect();
 

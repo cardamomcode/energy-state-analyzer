@@ -4,22 +4,23 @@
 //! several places and differ only in the names and literals they use. Unlike a rule, this reads
 //! every file of a run together, so it is a mode of its own and adds nothing to a file's score.
 //!
-//! Reading path: `marks` and `shape` (what makes two pieces the same code) → `fragments` (the pieces of one
-//! file, each with its shape) → `groups` (the pieces of all files that share a shape) → `names`
-//! (what the copies of one group call things, and where they disagree) → `report::duplicates`
-//! (printing).
+//! Reading path: `shape` and `marks` (what makes two pieces the same code) → `fragments` (the
+//! pieces of one file, each with its outline) → `names` (how a piece uses its names) → `groups`
+//! and `nesting` (the pieces of all files that are copies of each other, and which of those to
+//! report) → `report::duplicates` (printing).
 
 mod fragments;
 mod groups;
 mod marks;
 mod names;
+mod nesting;
 mod shape;
 #[cfg(test)]
 mod tests;
 
 pub use fragments::{Fragment, fragments, is_compared};
 pub use groups::{FileFragments, Group, Occurrence, groups};
-pub use names::{PieceNames, differences, names_in};
+pub use names::{Piece, Source, differences};
 pub use shape::Shape;
 
 /// The fewest tokens a piece needs when the reader names no number.

@@ -1,14 +1,17 @@
 //! # Groups
 //!
-//! The pieces of all files of a run that share a shape, and which of them are worth reporting.
+//! The pieces of all files of a run that are copies of each other, and which of them are worth
+//! reporting.
 
 use std::collections::BTreeMap;
+use std::mem;
 use std::ops::Range;
 
 use esa_grammars::Grammar;
 
 use super::Settings;
 use super::fragments::Fragment;
+use super::nesting::{Pending, Verdict, verdicts};
 use super::shape::Shape;
 
 /// The fragments of one file of a run.
@@ -38,7 +41,7 @@ pub struct Group {
 
 impl Occurrence {
     /// What orders the copies of a report: the file, then where the copy starts.
-    fn place(&self) -> (&str, usize, usize) {
+    pub(super) fn place(&self) -> (&str, usize, usize) {
         (&self.file, self.span.start, self.span.end)
     }
 }
@@ -50,16 +53,17 @@ impl Group {
     }
 }
 
-/// Every shape of a run with the places it occurs in, each list in the order of a report.
+/// Every outline of a run that occurs in at least `min_copies` places, with those places in
+/// the order of a report.
 ///
 /// invariant: pieces are compared within one grammar. Two languages that parse to the same
-/// shape share no code.
-fn groups_by_shape(files: &[FileFragments]) -> Vec<Group> {
-    let mut by_shape: BTreeMap<(&str, Shape), Group> = BTreeMap::new();
+/// outline share no code.
+fn groups_by_outline(files: &[FileFragments], min_copies: usize) -> Vec<Group> {
+    let mut by_outline: BTreeMap<(&str, Shape), Group> = BTreeMap::new();
     for file in files {
         for fragment in &file.fragments {
-            by_shape
-                .entry((file.grammar.language_id(), fragment.shape))
+            by_outline
+                .entry((file.grammar.language_id(), fragment.outline))
                 .or_insert_with(|| Group {
                     tokens: fragment.tokens,
                     copies: Vec::new(),
@@ -72,73 +76,100 @@ fn groups_by_shape(files: &[FileFragments]) -> Vec<Group> {
                 });
         }
     }
-    by_shape
+    by_outline
         .into_values()
-        .map(|mut group| {
-            group.copies.sort_by(|a, b| a.place().cmp(&b.place()));
-            group
+        .filter(|group| group.copies.len() >= min_copies)
+        .map(in_report_order)
+        .collect()
+}
+
+fn in_report_order(mut group: Group) -> Group {
+    group.copies.sort_by(|a, b| a.place().cmp(&b.place()));
+    group
+}
+
+/// The groups among pieces of one outline: those that also share a pattern of names, where
+/// `patterns` holds the pattern of each piece in their order, or `None` for a piece that is no
+/// longer there.
+fn groups_by_pattern(group: Group, patterns: Vec<Option<Shape>>, min_copies: usize) -> Vec<Group> {
+    let mut by_pattern: BTreeMap<Shape, Vec<Occurrence>> = BTreeMap::new();
+    for (copy, pattern) in group.copies.into_iter().zip(patterns) {
+        if let Some(pattern) = pattern {
+            by_pattern.entry(pattern).or_default().push(copy);
+        }
+    }
+    by_pattern
+        .into_values()
+        .filter(|copies| copies.len() >= min_copies)
+        .map(|copies| Group {
+            tokens: group.tokens,
+            copies,
         })
         .collect()
 }
 
 /// The groups of at least `min_copies` copies, the one that repeats the most code first.
+/// `patterns` is asked for the pattern of names of each piece it is given
+/// (`names::Source::patterns`), in their order, with `None` for a piece that is no longer there.
 ///
 /// invariant: a group is left out when fewer than two of its copies lie outside the copies of
-/// larger groups. When a whole function is copied, so is every statement in it, and only the
-/// function is reported; one more occurrence of such a statement elsewhere is no group of its
-/// own.
+/// the larger groups that are reported. When a whole function is copied, so is every statement
+/// in it, and only the function is reported; one more occurrence of such a statement elsewhere
+/// is no group of its own. A group that is left out hides nothing: a copy inside it is outside
+/// every reported group unless a reported copy encloses it too.
 /// invariant: the order depends only on the copies, not on the fingerprints, so it is the same
 /// on every platform and for every order of the files.
-pub fn groups(files: &[FileFragments], settings: &Settings) -> Vec<Group> {
-    let found: Vec<Group> = groups_by_shape(files)
+/// decision: the largest pieces are settled first, and a piece inside a reported copy is never
+/// asked about. Asking for the pattern of every piece that shares an outline would walk each
+/// statement of a copied file once for every piece around it.
+/// invariant: every round settles at least the pending group of the most tokens, which no
+/// pending group can enclose, so the rounds end.
+pub fn groups<E>(
+    files: &[FileFragments],
+    settings: &Settings,
+    mut patterns: impl FnMut(&[Occurrence]) -> Result<Vec<Option<Shape>>, E>,
+) -> Result<Vec<Group>, E> {
+    let mut pending: Vec<Pending> = groups_by_outline(files, settings.min_copies)
         .into_iter()
-        .filter(|group| group.copies.len() >= settings.min_copies)
+        .map(|group| Pending {
+            group,
+            compared: false,
+        })
         .collect();
-    let nested = nested_groups(&found);
-    let mut kept: Vec<Group> = found
-        .into_iter()
-        .zip(nested)
-        .filter(|(_, nested)| !nested)
-        .map(|(group, _)| group)
-        .collect();
-    kept.sort_by(|a, b| {
+    let mut reported: Vec<Group> = Vec::new();
+    while !pending.is_empty() {
+        let verdicts = verdicts(&pending, &reported);
+        let mut waiting: Vec<Pending> = Vec::new();
+        let mut asked: Vec<Group> = Vec::new();
+        for (settled, verdict) in mem::take(&mut pending).into_iter().zip(verdicts) {
+            match (verdict, settled.compared) {
+                (Verdict::Nested, _) => {}
+                (Verdict::Waiting, _) => waiting.push(settled),
+                (Verdict::Free, true) => reported.push(settled.group),
+                (Verdict::Free, false) => asked.push(settled.group),
+            }
+        }
+        let wanted: Vec<Occurrence> = asked
+            .iter()
+            .flat_map(|group| group.copies.iter().cloned())
+            .collect();
+        let mut answers = patterns(&wanted)?.into_iter();
+        let compared = asked.into_iter().flat_map(|group| {
+            let patterns: Vec<Option<Shape>> = answers.by_ref().take(group.copies.len()).collect();
+            groups_by_pattern(group, patterns, settings.min_copies)
+        });
+        pending = waiting
+            .into_iter()
+            .chain(compared.map(|group| Pending {
+                group,
+                compared: true,
+            }))
+            .collect();
+    }
+    reported.sort_by(|a, b| {
         b.repeated_tokens()
             .cmp(&a.repeated_tokens())
             .then_with(|| a.copies[0].place().cmp(&b.copies[0].place()))
     });
-    kept
-}
-
-/// How many copies of a group must lie outside the copies of larger groups for it to be reported.
-const LEAST_FREE_COPIES: usize = 2;
-
-/// For each group, whether fewer than two of its copies lie outside the copies of other groups.
-fn nested_groups(groups: &[Group]) -> Vec<bool> {
-    let mut by_file: BTreeMap<&str, Vec<(Range<usize>, usize)>> = BTreeMap::new();
-    for (index, group) in groups.iter().enumerate() {
-        for copy in &group.copies {
-            by_file
-                .entry(&copy.file)
-                .or_default()
-                .push((copy.span.clone(), index));
-        }
-    }
-    let mut free = vec![0_usize; groups.len()];
-    for spans in by_file.values_mut() {
-        // Outermost first: a span that starts where another does and ends later contains it.
-        spans.sort_by(|(a, _), (b, _)| a.start.cmp(&b.start).then(b.end.cmp(&a.end)));
-        let mut enclosing: Vec<usize> = Vec::new();
-        for (span, group) in spans.iter() {
-            while enclosing.last().is_some_and(|end| *end <= span.start) {
-                enclosing.pop();
-            }
-            if enclosing.is_empty() {
-                free[*group] += 1;
-            }
-            enclosing.push(span.end);
-        }
-    }
-    free.into_iter()
-        .map(|free| free < LEAST_FREE_COPIES)
-        .collect()
+    Ok(reported)
 }

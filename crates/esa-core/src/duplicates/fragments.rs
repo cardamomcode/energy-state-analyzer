@@ -1,6 +1,6 @@
 //! # Fragments
 //!
-//! The pieces of one file that are large enough to compare, each with its shape.
+//! The pieces of one file that are large enough to compare, each with its outline.
 
 use std::ops::Range;
 
@@ -8,7 +8,7 @@ use esa_grammars::{Grammar, Node, ParsedSource};
 
 use super::Settings;
 use super::marks::{Marks, marks};
-use super::shape::{Shape, shape_of};
+use super::shape::{Outline, Shape};
 use crate::analyze::{AnalysisError, SourceFile};
 use crate::languages::adapter_for;
 use crate::test_file::is_test_file;
@@ -17,7 +17,8 @@ use crate::traversal::{Step, walk};
 /// One piece of a file that is large enough to compare.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fragment {
-    pub shape: Shape,
+    /// The piece's outline (`shape`): what it shares with every piece that could be a copy.
+    pub outline: Shape,
     /// How many tokens the piece holds, comments left out.
     pub tokens: usize,
     /// The offsets the piece spans, in UTF-16 units from the start of the text.
@@ -26,23 +27,32 @@ pub struct Fragment {
     pub lines: (usize, usize),
 }
 
-/// A node that holds enough tokens to be a fragment, while the walk is still under way.
+/// A node the walk has left: what it holds, for its parent and for the list of fragments.
 struct Candidate<'tree> {
     node: Node<'tree>,
     tokens: usize,
+    outline: Shape,
     /// Whether one child holds all of the node's tokens, so the node only wraps that child.
     wrapper: bool,
 }
 
 /// A node the walk has entered and not yet left.
-#[derive(Default)]
 struct Open {
     tokens: usize,
+    outline: Outline,
     /// The candidates among the node's children, by their place in the list of candidates.
     large_children: Vec<usize>,
 }
 
 impl Open {
+    fn of(node: Node) -> Self {
+        Self {
+            tokens: 0,
+            outline: Outline::of_kind(node.kind_id()),
+            large_children: Vec::new(),
+        }
+    }
+
     /// The node as a candidate, now that all its children are counted.
     fn close<'tree>(
         self,
@@ -50,12 +60,15 @@ impl Open {
         marks: &Marks,
         found: &[Candidate],
     ) -> Candidate<'tree> {
-        let tokens = if marks.left_out.contains(&node.id()) {
-            0
-        } else if marks.is_name(node) || node.child_count() == 0 {
-            1
+        let kind = node.kind_id();
+        let (tokens, outline) = if marks.left_out.contains(&node.id()) {
+            (0, Outline::of_token(kind))
+        } else if marks.is_name(node) {
+            (1, Outline::of_name(kind))
+        } else if node.child_count() == 0 {
+            (1, Outline::of_token(kind))
         } else {
-            self.tokens
+            (self.tokens, self.outline.closed())
         };
         let wrapper = self
             .large_children
@@ -64,13 +77,20 @@ impl Open {
         Candidate {
             node,
             tokens,
+            outline,
             wrapper,
         }
     }
 
     /// Count a child that was just closed, which is listed at `place` when it is large enough.
+    ///
+    /// invariant: a child without tokens adds nothing to the outline, so a comment, an import,
+    /// or a test scope between two statements does not make them a different piece.
     fn count(&mut self, child: &Candidate, place: Option<usize>) {
-        self.tokens += child.tokens;
+        if child.tokens > 0 {
+            self.tokens += child.tokens;
+            self.outline.child(child.outline);
+        }
         self.large_children.extend(place);
     }
 }
@@ -81,8 +101,9 @@ impl Open {
 /// of an expression and the statement that only wraps it, the expression is the fragment. The
 /// same code then has the same shape as a statement and as a part of a larger expression, and
 /// any fragment that lies inside another holds fewer tokens than it.
-/// invariant: a comment is no token and no part of a shape, so commenting a copy does not hide
-/// it.
+/// invariant: a comment is no token and no part of an outline, so commenting a copy does not
+/// hide it.
+/// invariant: the cost is one walk of the file, however deeply its tree nests.
 /// decision: a piece that contains a syntax error is left out. Its tree is the parser's guess,
 /// and two guesses that agree say nothing about the code.
 /// decision: test code has no fragments unless the settings include test files: a test file
@@ -104,7 +125,7 @@ pub fn fragments(
         .into_iter()
         .filter(|candidate| !candidate.wrapper && !candidate.node.has_error())
         .map(|candidate| Fragment {
-            shape: shape_of(&parsed, candidate.node, &marks),
+            outline: candidate.outline,
             tokens: candidate.tokens,
             span: parsed.span_of(candidate.node),
             lines: (
@@ -132,10 +153,33 @@ fn last_line(parsed: &ParsedSource, node: Node) -> usize {
     }
 }
 
+/// The nodes a walk has left and is still inside.
+#[derive(Default)]
+struct Walked<'tree> {
+    /// Every node left so far that holds enough tokens, parents after their children.
+    found: Vec<Candidate<'tree>>,
+    /// The nodes entered and not yet left, outermost first.
+    open: Vec<Open>,
+}
+
+impl<'tree> Walked<'tree> {
+    /// Leave a node: count it in its parent, and list it when it holds enough tokens.
+    fn leave(&mut self, node: Node<'tree>, marks: &Marks, min_tokens: usize) {
+        let Some(left) = self.open.pop() else { return };
+        let closed = left.close(node, marks, &self.found);
+        let place = (closed.tokens >= min_tokens).then_some(self.found.len());
+        if let Some(parent) = self.open.last_mut() {
+            parent.count(&closed, place);
+        }
+        if place.is_some() {
+            self.found.push(closed);
+        }
+    }
+}
+
 /// Every node under `root` that holds at least `min_tokens` tokens, parents after their children.
 fn candidates<'tree>(root: Node<'tree>, marks: &Marks, min_tokens: usize) -> Vec<Candidate<'tree>> {
-    let mut found: Vec<Candidate> = Vec::new();
-    let mut open: Vec<Open> = Vec::new();
+    let mut walked = Walked::default();
     let mut steps = walk(root);
     while let Some(step) = steps.next() {
         match step {
@@ -143,19 +187,10 @@ fn candidates<'tree>(root: Node<'tree>, marks: &Marks, min_tokens: usize) -> Vec
                 if marks.is_opaque(node) {
                     steps.skip_children();
                 }
-                open.push(Open::default());
+                walked.open.push(Open::of(node));
             }
-            Step::Leave(node) => {
-                let closed = open.pop().unwrap_or_default().close(node, marks, &found);
-                let place = (closed.tokens >= min_tokens).then_some(found.len());
-                if let Some(parent) = open.last_mut() {
-                    parent.count(&closed, place);
-                }
-                if place.is_some() {
-                    found.push(closed);
-                }
-            }
+            Step::Leave(node) => walked.leave(node, marks, min_tokens),
         }
     }
-    found
+    walked.found
 }
