@@ -35,6 +35,8 @@ enum Inside {
 /// parameters of a function, their types, and its bounds are dictated; so are an `impl` of a
 /// trait, its list of items, and each method in it. A body and what is in it are not, and
 /// neither is a callable that no contract asks for, taken whole.
+/// invariant: a body that is itself a callable, as that of `a => b => …` is, is a body to the
+/// callable around it and has a signature of its own, which is dictated like any other.
 /// decision: a signature is no piece of its own. Whoever calls the function decides what it
 /// takes, a dispatcher or a callback type as much as a trait, so a hundred functions with the
 /// same parameters have not written the same code a hundred times. What they do with the
@@ -57,12 +59,11 @@ impl Dictated {
         parsed: &ParsedSource,
         language: &LanguageAdapter,
     ) -> bool {
-        let around = self.inside.last().map(|(_, inside)| *inside);
-        let in_form = matches!(around, Some(Inside::Contract | Inside::Signature));
         if self.bodies.remove(&node.id()) {
             self.inside.push((node.id(), Inside::Body));
-            return false;
         }
+        let around = self.inside.last().map(|(_, inside)| *inside);
+        let in_form = matches!(around, Some(Inside::Contract | Inside::Signature));
         if (language.implements_contract)(node) {
             self.inside.push((node.id(), Inside::Contract));
             return true;
@@ -111,6 +112,11 @@ impl Dictated {
     }
 
     pub(super) fn leave(&mut self, node: Node) {
-        self.inside.pop_if(|(inside, _)| *inside == node.id());
+        // A body that is itself a callable was entered as both.
+        while self
+            .inside
+            .pop_if(|(inside, _)| *inside == node.id())
+            .is_some()
+        {}
     }
 }

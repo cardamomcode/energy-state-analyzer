@@ -493,3 +493,13 @@ fn a_signature_is_no_copy_where_the_grammar_gives_a_body_no_field() {
 
     assert_eq!(grouped(Grammar::Kotlin, &[&a, &b, &c], &SMALL), []);
 }
+
+#[test]
+fn the_signature_of_a_callable_that_is_the_body_of_another_is_no_copy() {
+    let header = "(x: number) => (compiler: Compiler, context: Context, kind: Kind, info: Info) =>";
+    let a = format!("export const a = {header} {{ return x + 1; }};\n");
+    let b = format!("export const b = {header} {{ return compiler.run(info); }};\n");
+    let c = format!("export const c = {header} {{ context.note(kind); return 1; }};\n");
+
+    assert_eq!(grouped(Grammar::TypeScript, &[&a, &b, &c], &SMALL), []);
+}
