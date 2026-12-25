@@ -10,12 +10,13 @@
 //!
 //! Reading path: `args` (what was asked) → `config` and `ignore` (project files) → `project`
 //! (which of them govern a file) → `scan` (which files) → `source` (reading and analyzing one file) → `diff` (comparing with a base
-//! revision) → `hotspots` (ranking by history) → this file (the two modes, printing, and the exit code).
+//! revision) → `hotspots` (ranking by history) → `duplicates` (comparing the files with each other) → this file (the two modes, printing, and the exit code).
 //! `lsp` is the same analysis served to an editor (`--lsp`) and has a reading path of its own.
 
 mod args;
 mod config;
 mod diff;
+mod duplicates;
 mod host;
 mod hotspots;
 mod ignore;
@@ -48,12 +49,15 @@ const USAGE: &str = "\
 Usage: energy-state-analyzer <path...> [--report json|md|human|sarif] [options]              (scan files, directories, or dir/**/*.ext)
        energy-state-analyzer --base-ref <ref> [<path...>] [--report md|human|json] [options]  (diff HEAD against a base ref; md and human print the table)
        energy-state-analyzer --hotspots [<path...>] [--since 6.months] [--report md|json] [options]  (rank files by commits x score)
+       energy-state-analyzer --duplicates [<path...>] [--min-tokens N] [--min-copies N] [--report md|json] [options]  (list code written more than once)
        energy-state-analyzer --lsp  (serve an editor: a language server on standard input and output)
 Thresholds: --medium-nesting N --high-nesting N --medium-cyclomatic N --high-cyclomatic N --medium-cognitive N --high-cognitive N --medium-parameter-count N --high-parameter-count N
 Options: --config <path> (read this .esaconfig.json instead of searching upward from the current directory)
          --fail-on low|medium|high (scan mode: lowest severity that exits 1; default medium)
          --top N | --full (scan mode, --report human: sections for the N highest-scoring files, default 50, or for every flagged file)
          --hotspots [--since <when>] [--min-commits N] [--max-files-per-commit N] (rank files that score badly and change often; --top N | --full apply, default 20)
+         --duplicates [--min-tokens N] [--min-copies N] (list code that occurs in several places, differing only in names and literals; --top N | --full apply, default 20)
+         --with-duplicates [--min-tokens N] [--min-copies N] (scan mode: add that list to the scan's report, the 20 groups that repeat the most; it fails nothing)
          --only <rules> | --disable <rules> (comma-separated report types, e.g. magic,coherence)
          --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)
          --help, --version
@@ -166,12 +170,31 @@ fn serve_editor() -> ExitCode {
     }
 }
 
-/// The scan in the requested format, without a trailing newline.
-fn render(report: Report, results: &[FileResult]) -> String {
+/// The scan in the requested format, without a trailing newline, with the duplicates of the
+/// run when it listed them.
+///
+/// decision: in JSON the list is the `duplicates` member of the scan's report, so that what
+/// reads the scan today reads it unchanged. In Markdown and in a human report it is a section
+/// after the scan. SARIF has no form for it, and the arguments refuse the two together.
+fn render(
+    report: Report,
+    results: &[FileResult],
+    duplicates: Option<&duplicates::Listing>,
+) -> String {
+    let after = |scan: String| match duplicates {
+        Some(listing) => format!("{scan}\n\n{}", listing.markdown()),
+        None => scan,
+    };
     match report {
-        Report::Json => render_json(&scan_report(results)),
-        Report::Markdown => render_markdown(results),
-        Report::Human(files) => render_human(results, files),
+        Report::Json => {
+            let scan = scan_report(results);
+            render_json(&match duplicates {
+                Some(listing) => listing.added_to(scan),
+                None => scan,
+            })
+        }
+        Report::Markdown => after(render_markdown(results)),
+        Report::Human(files) => after(render_human(results, files)),
         Report::Sarif => render_json(&sarif_report(results, VERSION)),
     }
 }
@@ -223,16 +246,43 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
         ignore_patterns: &ignore_patterns,
     };
     let outcome = match &request.mode {
-        Mode::Scan { fail_on, report } => {
+        Mode::Scan {
+            fail_on,
+            report,
+            duplicates,
+        } => {
             let results = scan_files(&request.paths, &root, &mut projects, &|_| true)?;
+            let listing = match duplicates {
+                Some(duplicates) => Some(duplicates::find(
+                    duplicates,
+                    request.include_test_files,
+                    &request.paths,
+                    &root,
+                    &mut projects,
+                )?),
+                None => None,
+            };
+            // invariant: the duplicates of a scan fail nothing and change no score.
             Outcome {
-                report: render(*report, &results),
+                report: render(*report, &results, listing.as_ref()),
                 blocking: SeverityCounts::total(&results).has_at_or_above(*fail_on),
             }
         }
         // invariant: a hotspots run reports and never fails: a ranking is not a gate.
         Mode::Hotspots(hotspots) => Outcome {
             report: hotspots::report(hotspots, &request.paths, &root, &mut projects)?,
+            blocking: false,
+        },
+        // invariant: a duplicates run reports and never fails, and adds nothing to a score.
+        Mode::Duplicates(duplicates) => Outcome {
+            report: duplicates::find(
+                duplicates,
+                request.include_test_files,
+                &request.paths,
+                &root,
+                &mut projects,
+            )?
+            .render(duplicates.format),
             blocking: false,
         },
         // invariant: only a file that got worse fails a comparison. Existing debt and new

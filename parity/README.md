@@ -51,7 +51,9 @@ then named from it, and not from the checkout, which would make every fixture a 
 ## Golden files
 
 A `json` case is split into one document per reported file, named `<file path>.json`, plus
-`_run.json` with the exit code and scan totals. A file with no findings has no document; if it gains
+`_run.json` with the exit code and scan totals. The JSON of a duplicates run (`--duplicates`) is
+a list of groups and names no file of its own, so it is stored whole as `duplicates.json`. With
+`--with-duplicates` the list is a member of the scan's report and is stored in `_run.json`. A file with no findings has no document; if it gains
 one, the check reports the document as unexpected. The other formats are stored as one report
 document plus `_run.json` with the exit code.
 
@@ -76,6 +78,20 @@ fixtures shows up as a changed score there.
 The SARIF report carries the tool's version, which the harness masks. The native analyzer reports
 the workspace version from `Cargo.toml`, which a test keeps equal to the version in `package.json`.
 
+## Duplicates
+
+`parity/duplicates/` is the corpus of the cases that run `--duplicates` and `--with-duplicates`.
+It holds three files in each of four languages that were written by copying, so that every file
+has a whole function the others repeat, a run of statements inside functions that otherwise
+differ, and code that looks alike and is no copy: functions that share only their parameters, a
+Rust `impl` of a trait, a function whose names repeat in another pattern, imports, a test file,
+and test modules. The cases cover the defaults, small pieces in pairs, test files included, a
+run over some of the paths, and a scan with the list added.
+
+The files are compared with each other, so adding, removing, or editing one changes what the
+others are reported with. Keep the directory apart from `src/test/fixtures/`, where every file
+stands alone.
+
 ## Command lines
 
 A golden case holds a report, so it cannot hold a run that fails or what a run prints on standard
@@ -83,7 +99,8 @@ error. `parity/command-line/` records those: for each of a fixed set of command 
 code, standard error, and standard output, in one text file. `just command-line-parity` compares
 the native analyzer with them, and `just command-line-parity --bless` rewrites them after an
 intended change. The runs cover a missing path, an unsupported file, an unknown git ref, mixed
-file and directory arguments, wildcards, and diff mode.
+file and directory arguments, wildcards, diff mode, and what the hotspots and duplicates flags
+refuse.
 
 Every golden case and most of these runs pass `parity/empty.esaconfig.json`, so no configuration
 file on disk takes part. The runs in `parity/projects/` are the exception: that directory is a

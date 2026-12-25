@@ -265,6 +265,43 @@ energy-state-analyzer --hotspots --report json        # for scripts and agents
 - It reads history, so a shallow clone is refused: in GitHub Actions use `fetch-depth: 0` on `actions/checkout`.
 - A hotspots run reports and never fails: the exit code is `0` unless the run itself fails. It cannot be combined with `--base-ref`, `--fail-on`, or `--report sarif`.
 
+## Code written more than once: `--duplicates`
+
+`--duplicates` compares the files of a run with each other and lists the code that occurs in several places and differs only in the names and literals it uses:
+
+```bash
+energy-state-analyzer --duplicates                    # the working directory, the top 20 groups
+energy-state-analyzer src --duplicates --min-tokens 30 --top 10
+energy-state-analyzer --duplicates --report json      # for scripts and agents
+```
+
+```markdown
+# Duplicates: Code Written More Than Once
+
+## 1. 3 copies of 49 tokens, differing in 1 name
+
+- `src/billing/invoice.py:21-25`
+- `src/billing/refund.py:97-101`
+- `src/orders/receipt.py:128-132`
+
+Differs in:
+
+  - `invoice`, `refund`, `receipt`
+```
+
+- A copy is a piece of syntax tree with the same shape as another: the same keywords, operators, and structure, with names and literals used in the same pattern. `a = b + b` and `x = y + y` are copies; `x = y + z` is not, and neither is a copy with a statement added or removed. Comments and formatting do not matter.
+- A copy can also be a run of statements: two or more that follow each other in a block, such as three lines repeated in the middle of functions that otherwise differ. The longest run that repeats is listed, and two runs that share only some statements are listed both. The declarations at the top of a file are not read as a run.
+- A group needs at least `--min-copies N` copies (default 3) of at least `--min-tokens N` tokens each (default 30). Two pieces that look alike may do so by coincidence; a third is the evidence that one decision was written several times.
+- Groups are ordered by how much code they repeat: the tokens of every copy but one. When a whole function is copied, the statements inside it are not listed again.
+- **Differs in** lists, for each name that is not the same in every copy, what the copies call it. One or two differences mean a shared function would take one or two parameters. Many differences mean the copies share a shape and little else, and are often better left alone.
+- Imports are not compared. Test files and the test scopes inside other files are not compared either, unless `--include-test-files` is given.
+- A signature is not a copy. What a function takes is decided by what calls it, so functions with the same parameters, types, or bounds are not listed for that, and neither is a function declared without a body, as in an interface, a trait, or a header; their bodies are compared like any other code, and a function that is the same from its first token to its last is still a copy. In the same way a Rust `impl Trait for Type` is not a copy, since no two types can share it.
+- The files compared are the files the run names, and nothing decides where a project ends: a run in a subdirectory compares that subdirectory. Pieces are compared within one language.
+- `--top N` and `--full` choose how many groups are listed; the JSON's `groupsFound` counts all of them.
+- `--with-duplicates` adds the list to a scan, so that one run gives both: `energy-state-analyzer src --with-duplicates`. The scan is what it is without the flag, with the same findings, scores, and exit code; the duplicates fail nothing. In JSON the list is the `duplicates` member of the scan's report, and in Markdown and a human report it is a section after the scan. It holds the 20 groups that repeat the most, since `--top` and `--full` there are about the files of a human report. `--min-tokens` and `--min-copies` apply, and `--report sarif` is refused.
+- The paths, `.esaconfig.json`, and `.esaignore` work as in a scan. With no path the run covers the working directory.
+- A duplicates run reports and never fails, and adds nothing to a file's score: the exit code is `0` unless the run itself fails. It cannot be combined with `--base-ref`, `--hotspots`, `--fail-on`, or `--report sarif`.
+
 ## Findings in an editor: `--lsp`
 
 `--lsp` runs the analyzer as a server of the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/), for an editor other than VS Code, which has [its own extension](../README.md). The editor starts the command, sends the text of each open document as it changes, and shows the findings it gets back among its other diagnostics:

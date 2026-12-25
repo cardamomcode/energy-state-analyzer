@@ -66,8 +66,8 @@ the test entry point. These files and the [Justfile](../Justfile) are the source
 generated output. JSON manifests and settings remain data; their ownership is explained here
 instead of adding invalid JSON comments.
 
-Analyzer input fixtures under `src/test/fixtures/` and `tests/scan-fixtures/` are not
-annotated. Fixture text is behaviorally significant: adding comments can change line ranges and
+Analyzer input fixtures under `src/test/fixtures/`, `tests/scan-fixtures/`, and
+`parity/duplicates/` are not annotated. Fixture text is behaviorally significant: adding comments can change line ranges and
 deliberately measured source shapes.
 
 ## Source inventory

@@ -108,6 +108,16 @@ check hotspots-with-base-ref $fixtures . --hotspots --base-ref HEAD
 check hotspots-with-fail-on $fixtures . --hotspots --fail-on low
 check hotspots-report-sarif $fixtures . --hotspots --report sarif
 check since-without-hotspots $fixtures . --since 1.week
+# What a duplicates run refuses. What it prints is in the golden files.
+check duplicates-with-base-ref $fixtures . --duplicates --base-ref HEAD
+check duplicates-with-hotspots $fixtures . --duplicates --hotspots
+check duplicates-with-fail-on $fixtures . --duplicates --fail-on low
+check duplicates-report-sarif $fixtures . --duplicates --report sarif
+check duplicates-with-scan-flag $fixtures . --duplicates --with-duplicates
+check min-tokens-without-duplicates $fixtures . --min-tokens 40
+check min-copies-zero $fixtures . --duplicates --min-copies 0
+check with-duplicates-report-sarif $fixtures . --with-duplicates --report sarif
+check with-duplicates-with-base-ref $fixtures . --with-duplicates --base-ref HEAD
 check lsp-with-argument $fixtures --lsp .
 
 check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'

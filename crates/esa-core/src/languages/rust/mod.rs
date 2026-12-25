@@ -40,6 +40,9 @@ const CALL_EXPRESSION: &str = "call_expression";
 const ARGUMENTS: &str = "arguments";
 const IDENTIFIER: &str = "identifier";
 const FIELD_EXPRESSION: &str = "field_expression";
+const IMPL_ITEM: &str = "impl_item";
+/// A function a trait or an `extern` block declares without a body.
+const FUNCTION_SIGNATURE_ITEM: &str = "function_signature_item";
 pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     grammar: Grammar::Rust,
     import_info,
@@ -73,7 +76,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     module_scope_kinds: &["mod_item"],
     // decision: an `impl` block owns its methods. A struct holds fields only, and methods must
     // not count as free functions.
-    is_class_definition: |node| node.kind() == "impl_item",
+    is_class_definition: |node| node.kind() == IMPL_ITEM,
     class_name: |node, parsed| {
         node.child_by_field_name("type")
             .map(|name| parsed.text_of(name))
@@ -87,6 +90,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     is_inline_test_code,
     is_test_scope,
+    // decision: an `impl` of a trait is the contract's form. No two types can share it short of
+    // a macro, so its header and its method signatures are not code written twice.
+    implements_contract: |node| {
+        node.kind() == IMPL_ITEM && node.child_by_field_name("trait").is_some()
+    },
+    is_signature: |node| node.kind() == FUNCTION_SIGNATURE_ITEM,
     kinds: NodeKinds {
         number_literals: &[INTEGER_LITERAL, FLOAT_LITERAL],
         assignment: Some("let_declaration"),

@@ -1,0 +1,31 @@
+{
+  "filePath": "rust/meter.rs",
+  "score": 5,
+  "counts": {
+    "low": 1,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "magic": 1,
+    "primitive-obsession": 1
+  },
+  "violations": [
+    {
+      "line": 30,
+      "column": 18,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: &str' and 'name: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 38,
+      "column": 15,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 100.0. Consider extracting to a const item.",
+      "hotspots": []
+    }
+  ]
+}

@@ -62,6 +62,30 @@ pub fn declarator_name(declarator: Node, parsed: &ParsedSource) -> Option<String
 /// The field of a function definition or a lambda that holds its declarator.
 const DECLARATOR_FIELD: &str = "declarator";
 
+/// The declarations that can declare a function without defining it: one in a file or a
+/// function, and one in a class.
+const DECLARATION_KINDS: [&str; 2] = ["declaration", "field_declaration"];
+const FUNCTION_DECLARATOR: &str = "function_declarator";
+/// The declarators that wrap the declarator of what a function returns a pointer or a reference
+/// to, as in `Node* next(int)`.
+const INDIRECTION_KINDS: [&str; 2] = ["pointer_declarator", "reference_declarator"];
+
+/// Whether a node declares a function without a body: a prototype, or a member function that
+/// is defined elsewhere or is pure.
+///
+/// invariant: the declarator is followed through pointers and references only, and nothing
+/// below a function declarator is read. An initializer that holds a lambda declares a variable.
+pub fn declares_function(node: Node) -> bool {
+    if !DECLARATION_KINDS.contains(&node.kind()) {
+        return false;
+    }
+    let mut declarator = node.child_by_field_name(DECLARATOR_FIELD);
+    while let Some(inner) = declarator.filter(|inner| INDIRECTION_KINDS.contains(&inner.kind())) {
+        declarator = children(inner).into_iter().find(is_declarator_node);
+    }
+    declarator.is_some_and(|declarator| declarator.kind() == FUNCTION_DECLARATOR)
+}
+
 /// The parameter list of a function definition or a lambda: the first one in its declarator.
 ///
 /// invariant: only the declarator is searched. A parameter list in the return type, such as that

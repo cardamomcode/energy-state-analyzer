@@ -55,6 +55,7 @@ const NAMED_FUNCTION_KINDS: [&str; 3] = [
     "constructor_declaration",
     "local_function_statement",
 ];
+const DELEGATE_DECLARATION: &str = "delegate_declaration";
 const ANONYMOUS_FUNCTION_KINDS: [&str; 2] = ["lambda_expression", "anonymous_method_expression"];
 
 /// The pattern nodes a constant pattern can sit in, inside `switch` cases and `is` expressions.
@@ -113,6 +114,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // C# has no test code inside production files.
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
+    implements_contract: |_| false,
+    is_signature,
     kinds: NodeKinds {
         number_literals: &[INTEGER_LITERAL, "real_literal"],
         assignment: Some("variable_declaration"),
@@ -226,6 +229,15 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement or expression",
 };
+
+/// A delegate, and a method or local function without a body: one of an interface, or an
+/// abstract, partial, or extern one.
+fn is_signature(node: Node) -> bool {
+    match node.kind() {
+        DELEGATE_DECLARATION => true,
+        kind => NAMED_FUNCTION_KINDS.contains(&kind) && node.child_by_field_name("body").is_none(),
+    }
+}
 
 /// Methods, constructors, local functions, lambdas, and anonymous methods. Each is measured over
 /// its `body` field, or over its last named child when the grammar gives the body no field.

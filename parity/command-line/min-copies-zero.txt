@@ -1,0 +1,5 @@
+$ esa . --duplicates --min-copies 0
+exit code 2
+--- standard error ---
+energy-state-analyzer: Invalid value for --min-copies: 0 (expected a positive integer)
+--- standard output ---

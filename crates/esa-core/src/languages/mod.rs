@@ -279,6 +279,16 @@ pub struct LanguageAdapter {
     /// Whether a node is itself a module of tests or a test function inside a production file.
     /// The literal rules skip its whole subtree, as they skip a test file.
     pub is_test_scope: fn(Node, &ParsedSource) -> bool,
+    /// Whether a node implements a contract that is defined elsewhere and that dictates the
+    /// node's form: a Rust `impl Trait for Type`. What such a node holds outside the bodies of
+    /// its callables is written because the contract asks for it, not because the author chose
+    /// to write it again.
+    pub implements_contract: fn(Node) -> bool,
+    /// Whether a node declares a callable and gives it no body: a method of an interface or a
+    /// trait, an abstract method, an overload, or a prototype. Such a node is a signature from
+    /// its first token to its last, and `callable_views` reports no callable for it or one
+    /// without a body of its own.
+    pub is_signature: fn(Node) -> bool,
     pub kinds: NodeKinds,
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.

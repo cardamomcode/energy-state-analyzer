@@ -130,6 +130,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // F# has no test code inside production files.
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
+    implements_contract: |_| false,
+    // decision: a body is never left out here, or a declaration without one names no parameters.
+    is_signature: |_| false,
     kinds: NodeKinds {
         number_literals: &NUMBER_LITERALS,
         // invariant: a `let` is the same node in every scope, and the detector asks where it

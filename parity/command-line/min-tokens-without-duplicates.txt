@@ -1,0 +1,5 @@
+$ esa . --min-tokens 40
+exit code 2
+--- standard error ---
+energy-state-analyzer: --min-tokens applies to --duplicates and --with-duplicates
+--- standard output ---

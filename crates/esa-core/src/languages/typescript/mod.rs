@@ -31,6 +31,18 @@ const FUNCTION_DECLARATION: &str = "function_declaration";
 const METHOD_DEFINITION: &str = "method_definition";
 const ARROW_FUNCTION: &str = "arrow_function";
 const FUNCTION_EXPRESSION: &str = "function_expression";
+/// The declarations of a callable without a body: an overload or an ambient function, a method
+/// of an interface or an abstract one, and what an interface says of calling or constructing it.
+///
+/// decision: a function type (`(a: A) => B`) is none. It is a type its author chose to write
+/// out, and one written in several places can be given a name.
+const SIGNATURE_KINDS: [&str; 5] = [
+    "function_signature",
+    "method_signature",
+    "abstract_method_signature",
+    "call_signature",
+    "construct_signature",
+];
 const IF_STATEMENT: &str = "if_statement";
 const FOR_STATEMENT: &str = "for_statement";
 const FOR_IN_STATEMENT: &str = "for_in_statement";
@@ -114,6 +126,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     // TypeScript has no test code inside production files.
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
+    implements_contract: |_| false,
+    is_signature: |node| SIGNATURE_KINDS.contains(&node.kind()),
     kinds: NodeKinds {
         // The grammar has one kind for every number.
         number_literals: &[NUMBER],

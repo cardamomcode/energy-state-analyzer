@@ -1,0 +1,5 @@
+$ esa . --duplicates --fail-on low
+exit code 2
+--- standard error ---
+energy-state-analyzer: --fail-on applies to scan mode; --duplicates never fails the run
+--- standard output ---

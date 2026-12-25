@@ -1,0 +1,5 @@
+$ esa . --with-duplicates --base-ref HEAD
+exit code 2
+--- standard error ---
+energy-state-analyzer: --with-duplicates and --base-ref cannot be combined
+--- standard output ---
