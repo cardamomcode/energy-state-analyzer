@@ -109,6 +109,9 @@ impl Open {
 /// decision: test code has no fragments unless the settings include test files: a test file
 /// (`is_compared`), and a test scope inside another file. Tests repeat their arrangement on
 /// purpose, and each case is clearer for being whole.
+/// decision: what a contract dictates is no fragment (`marks`): the `impl` of a trait and the
+/// signatures of its methods. It is still a part of the fragments around it, so a file that is
+/// copied whole is found, and the bodies of the methods are fragments as any other code is.
 /// decision: an import is no token either. Files that use the same things import the same
 /// things, and that is not a decision written twice.
 pub fn fragments(
@@ -123,7 +126,7 @@ pub fn fragments(
     let marks = marks(&parsed, adapter_for(grammar), settings);
     let found = candidates(parsed.tree().root_node(), &marks, settings.min_tokens)
         .into_iter()
-        .filter(|candidate| !candidate.wrapper && !candidate.node.has_error())
+        .filter(|candidate| is_fragment(candidate, &marks))
         .map(|candidate| Fragment {
             outline: candidate.outline,
             tokens: candidate.tokens,
@@ -135,6 +138,13 @@ pub fn fragments(
         })
         .collect();
     Ok(found)
+}
+
+/// Whether a node that holds enough tokens is a fragment.
+fn is_fragment(candidate: &Candidate, marks: &Marks) -> bool {
+    !candidate.wrapper
+        && !candidate.node.has_error()
+        && !marks.dictated.contains(&candidate.node.id())
 }
 
 /// Whether a file's code is compared: every file but a test file, unless test files are included.

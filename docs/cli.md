@@ -294,6 +294,7 @@ Differs in:
 - Groups are ordered by how much code they repeat: the tokens of every copy but one. When a whole function is copied, the statements inside it are not listed again.
 - **Differs in** lists, for each name that is not the same in every copy, what the copies call it. One or two differences mean a shared function would take one or two parameters. Many differences mean the copies share a shape and little else, and are often better left alone.
 - Imports are not compared. Test files and the test scopes inside other files are not compared either, unless `--include-test-files` is given.
+- What a contract dictates is not a copy. A Rust `impl Trait for Type` and the signatures of its methods are written the way the trait asks, and no two types can share them. The bodies of those methods are compared like any other code.
 - The files compared are the files the run names, and nothing decides where a project ends: a run in a subdirectory compares that subdirectory. Pieces are compared within one language.
 - `--top N` and `--full` choose how many groups are listed; the JSON's `groupsFound` counts all of them.
 - The paths, `.esaconfig.json`, and `.esaignore` work as in a scan. With no path the run covers the working directory.

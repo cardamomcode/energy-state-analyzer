@@ -82,6 +82,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // Python has no test code inside production files.
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
+    implements_contract: |_| false,
     kinds: NodeKinds {
         number_literals: &["integer", "float"],
         assignment: Some("assignment"),

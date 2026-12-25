@@ -235,3 +235,41 @@ fn the_differences_are_the_names_the_copies_disagree_on() {
         [["load".to_owned(), "read".to_owned()]]
     );
 }
+
+/// An implementation that returns its type's one field, under a header such as `impl A`.
+fn rust_impl(header: &str) -> String {
+    format!(
+        "{header} {{\n    fn value(&self, scale: u8, offset: u8) -> u8 {{\n        self.0\n    }}\n}}\n"
+    )
+}
+
+#[test]
+fn what_a_trait_dictates_is_no_copy() {
+    let of_trait = [
+        rust_impl("impl Scaled for A"),
+        rust_impl("impl Scaled for B"),
+    ];
+    let inherent = [rust_impl("impl A"), rust_impl("impl B")];
+
+    let dictated = grouped(Grammar::Rust, &[&of_trait[0], &of_trait[1]], &SMALL);
+    let chosen = grouped(Grammar::Rust, &[&inherent[0], &inherent[1]], &SMALL);
+
+    assert_eq!(lines(&dictated), Vec::<Vec<(String, usize, usize)>>::new());
+    assert_eq!(
+        lines(&chosen),
+        [[("a.rs".to_owned(), 1, 5), ("b.rs".to_owned(), 1, 5)]]
+    );
+}
+
+#[test]
+fn the_body_of_a_method_a_trait_asks_for_is_still_compared() {
+    let text = "impl Scaled for A {\n    fn value(&self, scale: u8) -> u8 {\n        let scaled = self.0 * scale + self.0;\n        scaled * scaled\n    }\n}\n";
+    let other = text.replace("for A", "for B");
+
+    let found = grouped(Grammar::Rust, &[text, &other], &SMALL);
+
+    assert_eq!(
+        lines(&found),
+        [[("a.rs".to_owned(), 2, 5), ("b.rs".to_owned(), 2, 5)]]
+    );
+}

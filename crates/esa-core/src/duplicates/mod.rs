@@ -4,11 +4,12 @@
 //! several places and differ only in the names and literals they use. Unlike a rule, this reads
 //! every file of a run together, so it is a mode of its own and adds nothing to a file's score.
 //!
-//! Reading path: `shape` and `marks` (what makes two pieces the same code) → `fragments` (the
+//! Reading path: `shape`, `marks`, and `dictated` (what makes two pieces the same code) → `fragments` (the
 //! pieces of one file, each with its outline) → `names` (how a piece uses its names) → `groups`
 //! and `nesting` (the pieces of all files that are copies of each other, and which of those to
 //! report) → `report::duplicates` (printing).
 
+mod dictated;
 mod fragments;
 mod groups;
 mod marks;
