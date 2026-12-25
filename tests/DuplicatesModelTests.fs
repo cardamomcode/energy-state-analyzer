@@ -259,6 +259,7 @@ let tests =
                                                 Reason = "Syntax error"
                                             }
                                         ]
+                                    Waited = 0.0
                                 }
                         ))
             )

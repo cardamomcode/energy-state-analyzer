@@ -16,6 +16,7 @@ open System.Threading.Tasks
 
 open Energy.Extension.Debounce
 open Energy.Extension.Duplicates.Model
+open Energy.Extension.Duplicates.Pace
 open Energy.Extension.Duplicates.Reading
 open Energy.Extension.Grammar
 open Energy.Extension.Scoping.Cover
@@ -35,13 +36,6 @@ let private refreshCommand = "energy-state-analyzer.refreshDuplicates"
 /// included does.
 let private analysisSection = "energyStateAnalyzer"
 
-/// How long a reading may take, in milliseconds, for the view to repeat it without being asked.
-///
-/// decision: a module compares its files in one call that the editor waits for (Compare.fs), so a reading
-/// that takes longer than this would hold the editor after every save. Most folders are compared in well
-/// under a second; a folder of very large files can take several.
-let private quickReading = 1000.0
-
 /// What the header says when the files changed after a slow reading.
 let private outOfDate = "out of date · refresh to compare again"
 
@@ -52,7 +46,7 @@ type private View =
         mutable Folders: FolderDuplicates list option
         /// Whether something changed while the view was hidden.
         mutable Stale: bool
-        /// Whether the last reading took longer than `quickReading`.
+        /// Whether the last reading held the editor too long to be repeated without being asked (Pace.fs).
         mutable Slow: bool
         /// The scopes the last reading covered, as the header names them.
         mutable Scope: string
@@ -135,9 +129,8 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
         coalesce (fun () ->
             withViewProgress window viewId (fun () ->
                 task {
-                    let watch = System.Diagnostics.Stopwatch.StartNew()
                     do! read getGrammar view
-                    view.Slow <- watch.Elapsed.TotalMilliseconds > quickReading
+                    view.Slow <- isSlow (defaultArg view.Folders [])
                     setDescription tree view.Scope
                 }))
 

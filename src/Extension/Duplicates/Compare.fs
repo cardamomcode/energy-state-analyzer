@@ -90,7 +90,7 @@ let private byModule (read: (string * SentFile) list) : ModuleFiles list =
 /// Have one module compare its files.
 ///
 /// tradeoff: the module compares all its files in one call, which the editor waits for. The files a view
-/// sends are bounded by its scope (Scoping/Scope.fs).
+/// sends are bounded by its scope (Scoping/Scope.fs), and how long the call took is told with its answer.
 let private compareModule
     grammar
     (settings: DuplicateSettings)
@@ -104,7 +104,15 @@ let private compareModule
             match loaded with
             | Error error -> Error(analysisErrorMessage error)
             | Ok None -> Ok(nothingCompared settings)
-            | Ok(Some language) -> askComparison language settings files.Files
+            | Ok(Some language) ->
+                // Only the call is timed: loading the module and reading the files give the editor its turn.
+                let watch = System.Diagnostics.Stopwatch.StartNew()
+
+                askComparison language settings files.Files
+                |> Result.map (fun compared ->
+                    { compared with
+                        Waited = watch.Elapsed.TotalMilliseconds
+                    })
     }
 
 /// Have every module compare its files, stopping at the first that cannot.

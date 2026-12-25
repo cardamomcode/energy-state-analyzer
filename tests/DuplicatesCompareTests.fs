@@ -152,6 +152,8 @@ let tests =
                             let! comparison = compareFolder root defaultSettings
 
                             assertThat comparison.FilesCompared (isEqualTo 3)
+                            // The time the module took is told with what it found.
+                            assertThat (comparison.Waited > 0.0) (isEqualTo true)
                             assertThat (copiesOf comparison.Groups) (isEqualTo [ "a.py:1-8 b.py:1-8 c.py:1-8" ])
 
                             assertThat

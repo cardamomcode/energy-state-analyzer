@@ -48,6 +48,7 @@
     <Compile Include="Extension/Duplicates/Requests.fs" />
     <Compile Include="Extension/Duplicates/Exchange.fs" />
     <Compile Include="Extension/Duplicates/Model.fs" />
+    <Compile Include="Extension/Duplicates/Pace.fs" />
     <Compile Include="Extension/Duplicates/Compare.fs" />
     <Compile Include="Extension/Hotspots/Requests.fs" />
     <Compile Include="Extension/Hotspots/Exchange.fs" />

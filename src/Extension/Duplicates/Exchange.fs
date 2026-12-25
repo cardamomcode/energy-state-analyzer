@@ -67,6 +67,7 @@ let comparisonFromResponse (responseText: string) : Result<Comparison, string> =
                     GroupsFound = report?groupsFound
                     Groups = items report?groups |> Array.map groupOf |> Array.toList
                     Skipped = items response?skipped |> Array.map skippedOf |> Array.toList
+                    Waited = 0.0
                 }
     with error ->
         Error("the module returned an unreadable response: " + string<exn> error)

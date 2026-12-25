@@ -78,6 +78,9 @@ type Comparison =
         Groups: DuplicateGroup list
         /// The files that could not be compared, each with why.
         Skipped: SkippedFile list
+        /// How long the modules took to compare, in milliseconds: the time the editor waited and did
+        /// nothing else.
+        Waited: float
     }
 
 /// A comparison of no files.
@@ -89,6 +92,7 @@ let nothingCompared (settings: DuplicateSettings) : Comparison =
         GroupsFound = 0
         Groups = []
         Skipped = []
+        Waited = 0.0
     }
 
 /// The request that compares files with each other and asks for the groups that repeat the most.
@@ -142,4 +146,5 @@ let together (settings: DuplicateSettings) (parts: Comparison list) : Comparison
             |> List.sortWith listedBefore
             |> List.truncate listedGroups
         Skipped = parts |> List.collect _.Skipped
+        Waited = parts |> List.sumBy _.Waited
     }

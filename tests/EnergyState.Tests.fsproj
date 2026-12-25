@@ -18,6 +18,7 @@
     <Compile Include="HotspotsModelTests.fs" />
     <Compile Include="HighEnergyFilesModelTests.fs" />
     <Compile Include="DuplicatesModelTests.fs" />
+    <Compile Include="DuplicatesPaceTests.fs" />
     <Compile Include="ScopeTests.fs" />
     <Compile Include="HotspotsScopeTests.fs" />
     <Compile Include="HotspotsHistoryTests.fs" />
