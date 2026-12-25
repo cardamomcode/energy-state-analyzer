@@ -247,6 +247,7 @@ let private start (context: obj) : Task<unit> =
         let grammar () = state |> Option.map _.Grammar
         Energy.Extension.Hotspots.View.register context scans grammar
         Energy.Extension.HighEnergyFiles.View.register context scans grammar
+        Energy.Extension.Duplicates.View.register context grammar
 
         subscribeEvents context
         requestAnalysis ()
