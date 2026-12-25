@@ -30,6 +30,16 @@ type FolderState =
 /// A workspace folder with what the view knows of it.
 type FolderDuplicates = { Folder: Folder; State: FolderState }
 
+/// The scopes the folders were compared by, as the header of the view names them.
+let scopesOf (folders: FolderDuplicates list) : string =
+    folders
+    |> List.choose (fun shown ->
+        match shown.State with
+        | Found found -> Some found.Cover
+        | Loading
+        | Unavailable _ -> None)
+    |> scopeOf
+
 /// What separates a folder's path from the number of a group in the key of the group's rows. No path holds
 /// a line break, so a key is never a folder's path.
 let private keySeparator = "\n"

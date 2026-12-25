@@ -18,12 +18,18 @@ open Energy.Extension.Scoping.Scope
 /// are compared in well under a second; a folder of very large files can take several.
 let private quickReading = 1000.0
 
-/// Whether a reading held the editor too long to be repeated without being asked.
+/// How long a reading held the editor.
+type Pace =
+    | Quick
+    /// Too long to be repeated without being asked.
+    | Slow
+
+/// How long a reading of these folders held the editor.
 ///
 /// invariant: only the time the modules took to compare counts (`Comparison.Waited`), over all folders
 /// together. Walking the folders, reading the files and loading a module the first time give the editor
 /// its turn, and other work that runs meanwhile is not the reading's.
-let isSlow (folders: FolderDuplicates list) : bool =
+let paceOf (folders: FolderDuplicates list) : Pace =
     let waited =
         folders
         |> List.sumBy (fun shown ->
@@ -32,7 +38,7 @@ let isSlow (folders: FolderDuplicates list) : bool =
             | Loading
             | Unavailable _ -> 0.0)
 
-    waited > quickReading
+    if waited > quickReading then Slow else Quick
 
 /// Whether other open files can change what is compared: some folder was compared by the scopes of the
 /// open files, or is not compared yet.
@@ -56,3 +62,30 @@ let settingsOfTheList: string list =
         "energyStateAnalyzer.includeTestFiles"
         "energyStateAnalyzer.scope"
     ]
+
+/// Where the view is with its readings.
+type Readings =
+    /// One is running. How long it holds the editor is not known before it ends.
+    | Running
+    /// None is running, and the last one held the editor so long.
+    | Ended of Pace
+
+/// What the view does about a change that came by itself: a file, the open files, or the commit.
+type Reaction =
+    | CompareAgain
+    /// The header says that the list is out of date, and the reader decides when to wait.
+    | SayOutOfDate
+    /// What the reading that runs finds says what to do: the view asks again when it has ended.
+    | DecideAfterReading
+
+/// What a change that came by itself asks for.
+///
+/// decision: only a quick reading is repeated without being asked.
+/// invariant: nothing is decided while a reading runs. A first reading that turns out slow would else be
+/// followed by a second, and a note that the list is out of date would be replaced by the header of the
+/// reading that missed the change.
+let reactionTo (readings: Readings) : Reaction =
+    match readings with
+    | Running -> DecideAfterReading
+    | Ended Quick -> CompareAgain
+    | Ended Slow -> SayOutOfDate

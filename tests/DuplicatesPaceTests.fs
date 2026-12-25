@@ -1,7 +1,8 @@
 // # DuplicatesPaceTests
 //
 // This suite covers when the duplicates view compares again without being asked: which readings are too
-// slow to repeat, and when other open files change the list. It needs no module and no editor.
+// slow to repeat, when other open files change the list, and what a change does while a reading
+// runs. It needs no module and no editor.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 
@@ -48,8 +49,8 @@ let tests =
                     let quick = [ comparedIn "app" everything 400.0; comparedIn "lib" everything 500.0 ]
                     let slow = [ comparedIn "app" everything 400.0; comparedIn "lib" everything 700.0 ]
 
-                    assertThat (isSlow quick) (isEqualTo false)
-                    assertThat (isSlow slow) (isEqualTo true)
+                    assertThat (paceOf quick) (isEqualTo Quick)
+                    assertThat (paceOf slow) (isEqualTo Slow)
             )
             test (
                 "a folder that was not compared held the editor for no time",
@@ -61,7 +62,7 @@ let tests =
                             comparedIn "web" everything 900.0
                         ]
 
-                    assertThat (isSlow folders) (isEqualTo false)
+                    assertThat (paceOf folders) (isEqualTo Quick)
             )
             test (
                 "other open files change nothing where every folder was compared whole",
@@ -82,6 +83,16 @@ let tests =
                 fun _ ->
                     assertThat (scopeDecides [ folderIn "app" Loading ]) (isEqualTo true)
                     assertThat (scopeDecides [ folderIn "app" (Unavailable "No files") ]) (isEqualTo true)
+            )
+            test (
+                "a change that comes by itself repeats a quick reading and only notes a slow one",
+                fun _ ->
+                    assertThat (reactionTo (Ended Quick)) (isEqualTo CompareAgain)
+                    assertThat (reactionTo (Ended Slow)) (isEqualTo SayOutOfDate)
+            )
+            test (
+                "a change that comes while a reading runs is decided when the reading has ended",
+                fun _ -> assertThat (reactionTo Running) (isEqualTo DecideAfterReading)
             )
         ]
     )

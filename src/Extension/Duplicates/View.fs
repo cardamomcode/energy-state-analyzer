@@ -19,7 +19,6 @@ open Energy.Extension.Duplicates.Model
 open Energy.Extension.Duplicates.Pace
 open Energy.Extension.Duplicates.Reading
 open Energy.Extension.Grammar
-open Energy.Extension.Scoping.Cover
 open Energy.Extension.Tree
 open Energy.Extension.Tree.Rows
 open Energy.Extension.Vscode.Host
@@ -42,8 +41,11 @@ type private View =
         mutable Folders: FolderDuplicates list option
         /// Whether something changed while the view was hidden.
         mutable Stale: bool
-        /// Whether the last reading held the editor too long to be repeated without being asked (Pace.fs).
-        mutable Slow: bool
+        /// Whether a reading is running, and else how long the last one held the editor (Pace.fs).
+        mutable Readings: Readings
+        /// Whether something changed by itself while a reading was running, which that reading may have
+        /// missed.
+        mutable ChangedMeanwhile: bool
         /// The scopes the last reading covered, as the header names them.
         mutable Scope: string
         Rows: obj
@@ -97,14 +99,7 @@ let private read (getGrammar: unit -> GrammarContext option) (view: View) : Task
 
             fire view.Rows null
 
-        view.Scope <-
-            defaultArg view.Folders []
-            |> List.choose (fun shown ->
-                match shown.State with
-                | Found found -> Some found.Cover
-                | Loading
-                | Unavailable _ -> None)
-            |> scopeOf
+        view.Scope <- scopesOf (defaultArg view.Folders [])
     }
 
 /// Register the view, its command, and what makes it compare again.
@@ -113,25 +108,46 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
         {
             Folders = None
             Stale = false
-            Slow = false
+            Readings = Ended Quick
+            ChangedMeanwhile = false
             Scope = ""
             Rows = createEmitter ()
         }
 
     let mutable tree: obj = null
 
+    // What follows a reading that a change came during. It is set below, where what a change does is
+    // defined, since that starts the reading this follows.
+    let mutable follow: Reaction -> unit = ignore
+
     // invariant: one reading runs at a time, so a slow one never replaces the result of a newer one.
+    // invariant: a change that came while a reading ran is answered when the reading ends (Pace.fs), so
+    // the header never names a list as current that may have missed the change.
     let requestReading =
         coalesce (fun () ->
             withViewProgress window viewId (fun () ->
                 task {
-                    do! read getGrammar view
-                    view.Slow <- isSlow (defaultArg view.Folders [])
-                    setDescription tree view.Scope
+                    let before = view.Readings
+                    view.Readings <- Running
+
+                    try
+                        do! read getGrammar view
+                        view.Readings <- Ended(paceOf (defaultArg view.Folders []))
+                        setDescription tree view.Scope
+                    finally
+                        // A reading that failed says nothing of how long one takes.
+                        if view.Readings = Running then
+                            view.Readings <- before
+
+                    if view.ChangedMeanwhile then
+                        view.ChangedMeanwhile <- false
+                        follow (reactionTo view.Readings)
                 }))
 
     let startReading () =
         view.Stale <- false
+        // The reading that is asked for starts after the one that runs, and so misses nothing so far.
+        view.ChangedMeanwhile <- false
 
         // The view asks for its rows again while the progress indicator is still starting.
         if view.Folders.IsNone then
@@ -162,11 +178,15 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
 
     // decision: what changes by itself, a file, the open files, the commit, repeats only a quick reading.
     // After a slow one the header says that the list is out of date, and the reader decides when to wait.
+    follow <-
+        function
+        | CompareAgain -> changed ()
+        | SayOutOfDate -> setDescription tree outOfDate
+        | DecideAfterReading -> view.ChangedMeanwhile <- true
+
     let changedByItself () =
-        if view.Slow && view.Folders.IsSome then
-            setDescription tree outOfDate
-        else
-            changed ()
+        if view.Folders.IsSome then
+            follow (reactionTo view.Readings)
 
     onDidChangeVisibility tree (fun () ->
         if view.Stale && isVisible tree then
