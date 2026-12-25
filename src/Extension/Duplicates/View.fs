@@ -32,10 +32,6 @@ let private viewId = "energyStateAnalyzer.duplicates"
 /// The command that compares the files again.
 let private refreshCommand = "energy-state-analyzer.refreshDuplicates"
 
-/// The settings section of the extension: its checks do not change the list, but whether test files are
-/// included does.
-let private analysisSection = "energyStateAnalyzer"
-
 /// What the header says when the files changed after a slow reading.
 let private outOfDate = "out of date · refresh to compare again"
 
@@ -178,11 +174,15 @@ let register (context: obj) (getGrammar: unit -> GrammarContext option) : unit =
     |> addSubscription context
 
     registerCommand commands refreshCommand startReading |> addSubscription context
-    Triggers.onScopeChanged context changedByItself
+    // Other open files change the list only where a folder is compared by their scopes (Pace.fs).
+    Triggers.onScopeChanged context (fun () ->
+        if scopeDecides (defaultArg view.Folders []) then
+            changedByItself ())
+
     Triggers.onFilesChanged context changedByItself
     Triggers.onWorkspaceMoved context changedByItself
 
     onDidChangeConfiguration workspace (fun event ->
-        if affectsConfiguration event analysisSection then
+        if settingsOfTheList |> List.exists (affectsConfiguration event) then
             changed ())
     |> addSubscription context

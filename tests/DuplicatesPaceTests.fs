@@ -1,7 +1,7 @@
 // # DuplicatesPaceTests
 //
 // This suite covers when the duplicates view compares again without being asked: which readings are too
-// slow to repeat. It needs no module and no editor.
+// slow to repeat, and when other open files change the list. It needs no module and no editor.
 //
 // Reading path: [Source guide](../docs/source-guide.md).
 
@@ -14,6 +14,7 @@ open Energy.Extension.Duplicates.Model
 open Energy.Extension.Duplicates.Pace
 open Energy.Extension.Duplicates.Requests
 open Energy.Extension.Scoping.Cover
+open Energy.Extension.Scoping.Scope
 open Energy.Extension.Tree.Rows
 
 /// A folder in some state.
@@ -61,6 +62,26 @@ let tests =
                         ]
 
                     assertThat (isSlow folders) (isEqualTo false)
+            )
+            test (
+                "other open files change nothing where every folder was compared whole",
+                fun _ ->
+                    let scoped =
+                        { everything with
+                            Coverage = Scoped([ "svc" ], [])
+                        }
+
+                    let whole = [ comparedIn "app" everything 10.0; comparedIn "lib" everything 10.0 ]
+                    let one = [ comparedIn "app" everything 10.0; comparedIn "lib" scoped 10.0 ]
+
+                    assertThat (scopeDecides whole) (isEqualTo false)
+                    assertThat (scopeDecides one) (isEqualTo true)
+            )
+            test (
+                "a folder that is not compared yet may be compared by the open files",
+                fun _ ->
+                    assertThat (scopeDecides [ folderIn "app" Loading ]) (isEqualTo true)
+                    assertThat (scopeDecides [ folderIn "app" (Unavailable "No files") ]) (isEqualTo true)
             )
         ]
     )
