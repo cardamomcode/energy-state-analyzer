@@ -1,0 +1,5 @@
+$ esa . --duplicates --hotspots
+exit code 2
+--- standard error ---
+energy-state-analyzer: --duplicates and --hotspots cannot be combined
+--- standard output ---

@@ -1,0 +1,22 @@
+{
+  "filePath": "typescript/rooms.ts",
+  "score": 1,
+  "counts": {
+    "low": 1,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "magic": 1
+  },
+  "violations": [
+    {
+      "line": 9,
+      "column": 24,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 401. Consider extracting to a named const.",
+      "hotspots": []
+    }
+  ]
+}

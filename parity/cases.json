@@ -29,6 +29,29 @@
       "paths": ["ignored-directories/**/*.py", "*.hpp.in"],
       "report": "json"
     },
+    { "name": "duplicates-report-md", "corpus": "parity/duplicates", "report": "md", "args": ["--duplicates"] },
+    { "name": "duplicates-report-json", "corpus": "parity/duplicates", "report": "json", "args": ["--duplicates"] },
+    {
+      "name": "duplicates-small-pieces",
+      "corpus": "parity/duplicates",
+      "report": "md",
+      "args": ["--duplicates", "--min-tokens", "15", "--min-copies", "2", "--full"]
+    },
+    {
+      "name": "duplicates-include-test-files",
+      "corpus": "parity/duplicates",
+      "report": "md",
+      "args": ["--duplicates", "--include-test-files", "--top", "3"]
+    },
+    {
+      "name": "duplicates-one-language",
+      "corpus": "parity/duplicates",
+      "paths": ["python", "rust/meter.rs"],
+      "report": "json",
+      "args": ["--duplicates", "--min-copies", "2"]
+    },
+    { "name": "scan-with-duplicates", "corpus": "parity/duplicates", "report": "json", "args": ["--with-duplicates"] },
+    { "name": "scan-with-duplicates-md", "corpus": "parity/duplicates", "report": "md", "args": ["--with-duplicates"] },
     {
       "name": "diff-against-head",
       "corpus": "src/test/fixtures",

@@ -1,0 +1,109 @@
+{
+  "minTokens": 30,
+  "minCopies": 2,
+  "filesCompared": 4,
+  "groupsFound": 2,
+  "groups": [
+    {
+      "tokens": 32,
+      "repeatedTokens": 64,
+      "copies": [
+        {
+          "filePath": "python/invoices.py",
+          "startLine": 19,
+          "endLine": 21
+        },
+        {
+          "filePath": "python/orders.py",
+          "startLine": 20,
+          "endLine": 22
+        },
+        {
+          "filePath": "python/refunds.py",
+          "startLine": 19,
+          "endLine": 21
+        }
+      ],
+      "differences": [
+        [
+          "invoice",
+          "order",
+          "refund"
+        ],
+        [
+          "items",
+          "lines",
+          "entries"
+        ],
+        [
+          "\"send\"",
+          "\"submit\"",
+          "\"approve\""
+        ],
+        [
+          "number",
+          "identifier",
+          "reference"
+        ]
+      ]
+    },
+    {
+      "tokens": 60,
+      "repeatedTokens": 60,
+      "copies": [
+        {
+          "filePath": "python/invoices.py",
+          "startLine": 8,
+          "endLine": 14
+        },
+        {
+          "filePath": "python/refunds.py",
+          "startLine": 8,
+          "endLine": 13
+        }
+      ],
+      "differences": [
+        [
+          "invoice_total",
+          "refund_total"
+        ],
+        [
+          "invoice",
+          "refund"
+        ],
+        [
+          "country",
+          "area"
+        ],
+        [
+          "net",
+          "amount"
+        ],
+        [
+          "item",
+          "entry"
+        ],
+        [
+          "items",
+          "entries"
+        ],
+        [
+          "rebate",
+          "reduction"
+        ],
+        [
+          "rebate_rate",
+          "reduction_rate"
+        ],
+        [
+          "base",
+          "remaining"
+        ],
+        [
+          "vat",
+          "duty"
+        ]
+      ]
+    }
+  ]
+}

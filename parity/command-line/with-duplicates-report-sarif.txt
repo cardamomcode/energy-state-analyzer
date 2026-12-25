@@ -1,0 +1,5 @@
+$ esa . --with-duplicates --report sarif
+exit code 2
+--- standard error ---
+energy-state-analyzer: --report sarif has no form for duplicates; with --with-duplicates use --report json, md, or human
+--- standard output ---

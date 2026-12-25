@@ -33,7 +33,8 @@ const VERSION_PLACEHOLDER: &str = "<version>";
 /// Render a run as documents.
 ///
 /// A JSON report becomes one document per reported file, named `<filePath>.json`, plus the run
-/// document. The other formats become a single report document plus the run document.
+/// document. The other formats become a single report document plus the run document, and so
+/// does the JSON report of a duplicates run.
 ///
 /// decision: JSON reports are split per file rather than stored whole — a build that holds one
 /// language can then match that language's documents, and a change to one fixture touches one
@@ -69,6 +70,10 @@ fn per_file_documents(outcome: &Outcome) -> Result<Snapshot, String> {
     let Value::Object(mut report) = parse_json(&outcome.stdout)? else {
         return Err("the JSON report is not an object".to_owned());
     };
+    if is_duplicates_report(&report) {
+        let text = pretty(&Value::Object(report));
+        return Ok(whole_report(DUPLICATES_DOCUMENT, text, outcome));
+    }
     let Some(Value::Array(files)) = report.shift_remove("files") else {
         return Err("the JSON report has no \"files\" array".to_owned());
     };
@@ -85,6 +90,17 @@ fn per_file_documents(outcome: &Outcome) -> Result<Snapshot, String> {
         }
     }
     Ok(documents)
+}
+
+/// The document holding the JSON report of a duplicates run.
+const DUPLICATES_DOCUMENT: &str = "duplicates.json";
+
+/// Whether a JSON report is that of a duplicates run: a list of groups, and no list of files.
+///
+/// decision: kept as one document. A group names several files, so it belongs to none of them,
+/// and the list is short where a scan's is every file of the corpus.
+fn is_duplicates_report(report: &Map<String, Value>) -> bool {
+    !report.contains_key("files") && matches!(report.get("groups"), Some(Value::Array(_)))
 }
 
 /// The path a report entry names, checked to stay inside the golden directory.
@@ -150,6 +166,18 @@ mod tests {
             documents["python/a.py.json"]
                 .starts_with("{\n  \"filePath\": \"python/a.py\",\n  \"score\": 4")
         );
+    }
+
+    #[test]
+    fn the_json_report_of_a_duplicates_run_is_one_document() {
+        let report = r#"{"minTokens":30,"groups":[{"tokens":40,"copies":[]}]}"#;
+        let documents = snapshot(ReportFormat::Json, &outcome(0, report)).unwrap();
+
+        assert_eq!(
+            documents.keys().collect::<Vec<_>>(),
+            ["_run.json", "duplicates.json"]
+        );
+        assert!(documents["duplicates.json"].starts_with("{\n  \"minTokens\": 30,"));
     }
 
     #[test]
