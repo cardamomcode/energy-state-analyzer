@@ -3,6 +3,7 @@
 //! The pieces of all files of a run that are copies of each other, and which of them are worth
 //! reporting.
 
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::mem;
 use std::ops::Range;
@@ -10,8 +11,9 @@ use std::ops::Range;
 use esa_grammars::Grammar;
 
 use super::Settings;
-use super::fragments::Fragment;
+use super::fragments::Pieces;
 use super::nesting::{Pending, Verdict, verdicts};
+use super::runs::run_groups;
 use super::shape::Shape;
 
 /// The fragments of one file of a run.
@@ -20,7 +22,7 @@ pub struct FileFragments {
     /// The path the report names the file by.
     pub file: String,
     pub grammar: Grammar,
-    pub fragments: Vec<Fragment>,
+    pub fragments: Pieces,
 }
 
 /// One place a duplicated piece occurs in.
@@ -61,7 +63,7 @@ impl Group {
 fn groups_by_outline(files: &[FileFragments], min_copies: usize) -> Vec<Group> {
     let mut by_outline: BTreeMap<(&str, Shape), Group> = BTreeMap::new();
     for file in files {
-        for fragment in &file.fragments {
+        for fragment in &file.fragments.nodes {
             by_outline
                 .entry((file.grammar.language_id(), fragment.outline))
                 .or_insert_with(|| Group {
@@ -81,6 +83,14 @@ fn groups_by_outline(files: &[FileFragments], min_copies: usize) -> Vec<Group> {
         .filter(|group| group.copies.len() >= min_copies)
         .map(in_report_order)
         .collect()
+}
+
+/// The order pending groups are settled in (`nesting::verdicts`): more tokens first, then more
+/// copies, then the order of a report, so that it is the same for every order of the files.
+fn settled_before(a: &Group, b: &Group) -> Ordering {
+    (b.tokens.cmp(&a.tokens))
+        .then(b.copies.len().cmp(&a.copies.len()))
+        .then_with(|| a.copies[0].place().cmp(&b.copies[0].place()))
 }
 
 fn in_report_order(mut group: Group) -> Group {
@@ -131,6 +141,7 @@ pub fn groups<E>(
 ) -> Result<Vec<Group>, E> {
     let mut pending: Vec<Pending> = groups_by_outline(files, settings.min_copies)
         .into_iter()
+        .chain(run_groups(files, settings).into_iter().map(in_report_order))
         .map(|group| Pending {
             group,
             compared: false,
@@ -138,6 +149,7 @@ pub fn groups<E>(
         .collect();
     let mut reported: Vec<Group> = Vec::new();
     while !pending.is_empty() {
+        pending.sort_by(|a, b| settled_before(&a.group, &b.group));
         let verdicts = verdicts(&pending, &reported);
         let mut waiting: Vec<Pending> = Vec::new();
         let mut asked: Vec<Group> = Vec::new();

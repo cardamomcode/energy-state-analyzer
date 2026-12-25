@@ -3,7 +3,7 @@
 //! How a piece of code uses its names: the pattern that decides whether two pieces of one
 //! outline are copies, and the names themselves, which say where the copies of a group disagree.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::ops::Range;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
@@ -13,7 +13,7 @@ use super::marks::{Marks, marks};
 use super::shape::{Mixer, Shape};
 use crate::analyze::{AnalysisError, SourceFile};
 use crate::languages::adapter_for;
-use crate::traversal::{Step, walk};
+use crate::traversal::{Step, children, walk};
 
 /// Something read from one piece of a file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,38 +23,98 @@ pub struct Piece<T> {
     pub value: T,
 }
 
-/// How a piece uses its names and literals.
+/// How a piece uses its names and literals, as read so far.
 struct Uses<'source> {
+    /// Where each distinct one is in `distinct`.
+    places: HashMap<&'source [u16], usize>,
     /// Each distinct one once, in the order they first occur.
     distinct: Vec<&'source [u16]>,
-    /// The fingerprint of the order they are used in, each known by where it first occurs.
-    pattern: Shape,
+    /// The order they are used in, each known by where it first occurs.
+    pattern: Mixer,
 }
 
-/// The uses of names and literals under `root`.
-fn uses_of<'source>(parsed: &'source ParsedSource, root: Node, marks: &Marks) -> Uses<'source> {
-    let mut places: HashMap<&[u16], usize> = HashMap::new();
-    let mut distinct: Vec<&[u16]> = Vec::new();
-    let mut pattern = Mixer::START;
-    let mut steps = walk(root);
+impl<'source> Uses<'source> {
+    fn none() -> Self {
+        Self {
+            places: HashMap::new(),
+            distinct: Vec::new(),
+            pattern: Mixer::START,
+        }
+    }
+
+    /// Read the next name or literal.
+    fn name(&mut self, text: &'source [u16]) {
+        let place = *self.places.entry(text).or_insert_with(|| {
+            self.distinct.push(text);
+            self.distinct.len() - 1
+        });
+        self.pattern.add(place as u64);
+    }
+}
+
+/// Where a node lies with respect to a piece.
+enum Lies {
+    /// All of the node is in the piece.
+    Inside,
+    /// None of the node is in the piece.
+    Outside,
+    /// The node holds some or all of the piece, and more.
+    Around,
+}
+
+fn lies(node: &Range<usize>, piece: &Range<usize>) -> Lies {
+    if node.start >= piece.start && node.end <= piece.end {
+        Lies::Inside
+    } else if node.end <= piece.start || node.start >= piece.end {
+        Lies::Outside
+    } else {
+        Lies::Around
+    }
+}
+
+/// The uses of names and literals in a piece, or `None` when no node lies in it.
+///
+/// invariant: a piece is a node or a run of statements, so it is read as every node that lies
+/// inside its span, and no one node needs to span it.
+fn uses_of<'source>(
+    parsed: &'source ParsedSource,
+    piece: &Range<usize>,
+    marks: &Marks,
+) -> Option<Uses<'source>> {
+    let mut read = Uses::none();
+    let mut any_inside = false;
+    let mut steps = walk(smallest_around(parsed, piece));
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
+        match lies(&parsed.span_of(node), piece) {
+            Lies::Around => continue,
+            Lies::Outside => {
+                steps.skip_children();
+                continue;
+            }
+            Lies::Inside => any_inside = true,
+        }
         if marks.left_out.contains(&node.id()) {
             steps.skip_children();
         } else if marks.is_name(node) {
-            let text = parsed.units_of(node);
-            let place = *places.entry(text).or_insert_with(|| {
-                distinct.push(text);
-                distinct.len() - 1
-            });
-            pattern.add(place as u64);
+            read.name(parsed.units_of(node));
             steps.skip_children();
         }
     }
-    Uses {
-        distinct,
-        pattern: pattern.shape(),
+    any_inside.then_some(read)
+}
+
+/// The smallest node that holds all of a piece, so that reading the piece does not walk the
+/// file.
+fn smallest_around<'tree>(parsed: &'tree ParsedSource, piece: &Range<usize>) -> Node<'tree> {
+    let mut around = parsed.tree().root_node();
+    while let Some(child) = children(around).into_iter().find(|child| {
+        let span = parsed.span_of(*child);
+        span.start <= piece.start && span.end >= piece.end
+    }) {
+        around = child;
     }
+    around
 }
 
 /// A file that is ready to be asked about its pieces: parsed, with its marks.
@@ -85,21 +145,16 @@ impl Source {
     /// The uses of each piece that spans one of `spans`. A span that is no piece of the file
     /// gets none.
     fn uses<T>(&self, spans: &[Range<usize>], read: impl Fn(Uses) -> T) -> Vec<Piece<T>> {
-        let mut wanted: HashSet<(usize, usize)> =
-            spans.iter().map(|span| (span.start, span.end)).collect();
-        let mut found: Vec<Piece<T>> = Vec::new();
-        for step in walk(self.parsed.tree().root_node()) {
-            let Step::Enter(node) = step else { continue };
-            let span = self.parsed.span_of(node);
-            // Nodes that span the same text hold the same names, so the first one answers.
-            if wanted.remove(&(span.start, span.end)) {
-                found.push(Piece {
-                    span,
-                    value: read(uses_of(&self.parsed, node, &self.marks)),
-                });
-            }
-        }
-        found
+        spans
+            .iter()
+            .filter_map(|span| {
+                let uses = uses_of(&self.parsed, span, &self.marks)?;
+                Some(Piece {
+                    span: span.clone(),
+                    value: read(uses),
+                })
+            })
+            .collect()
     }
 
     /// The pattern of names of each piece that spans one of `spans`: equal for two pieces of
@@ -109,7 +164,7 @@ impl Source {
     /// another. A name is known by where it first occurs in the piece, so a piece that uses one
     /// name twice does not match a piece that uses two.
     pub fn patterns(&self, spans: &[Range<usize>]) -> Vec<Piece<Shape>> {
-        self.uses(spans, |uses| uses.pattern)
+        self.uses(spans, |uses| uses.pattern.shape())
     }
 
     /// The names and literals of each piece that spans one of `spans`: each distinct one once,

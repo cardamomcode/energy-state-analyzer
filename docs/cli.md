@@ -290,6 +290,7 @@ Differs in:
 ```
 
 - A copy is a piece of syntax tree with the same shape as another: the same keywords, operators, and structure, with names and literals used in the same pattern. `a = b + b` and `x = y + y` are copies; `x = y + z` is not, and neither is a copy with a statement added or removed. Comments and formatting do not matter.
+- A copy can also be a run of statements: two or more that follow each other in a block, such as three lines repeated in the middle of functions that otherwise differ. The longest run that repeats is listed, and two runs that share only some statements are listed both. The declarations at the top of a file are not read as a run.
 - A group needs at least `--min-copies N` copies (default 3) of at least `--min-tokens N` tokens each (default 30). Two pieces that look alike may do so by coincidence; a third is the evidence that one decision was written several times.
 - Groups are ordered by how much code they repeat: the tokens of every copy but one. When a whole function is copied, the statements inside it are not listed again.
 - **Differs in** lists, for each name that is not the same in every copy, what the copies call it. One or two differences mean a shared function would take one or two parameters. Many differences mean the copies share a shape and little else, and are often better left alone.

@@ -4,10 +4,14 @@
 //! several places and differ only in the names and literals they use. Unlike a rule, this reads
 //! every file of a run together, so it is a mode of its own and adds nothing to a file's score.
 //!
-//! Reading path: `shape`, `marks`, and `dictated` (what makes two pieces the same code) → `fragments` (the
-//! pieces of one file, each with its outline) → `names` (how a piece uses its names) → `groups`
-//! and `nesting` (the pieces of all files that are copies of each other, and which of those to
-//! report) → `report::duplicates` (printing).
+//! A piece is a node of the tree, or a run of statements: several that follow each other in a
+//! block, which can be a copy where the block and each statement alone are not.
+//!
+//! Reading path: `shape`, `marks`, and `dictated` (what makes two pieces the same code) →
+//! `fragments` (the nodes and the lists of statements of one file, each with its outline) →
+//! `runs` (the runs that repeat) → `names` (how a piece uses its names) → `groups` and `nesting`
+//! (the pieces of all files that are copies of each other, and which of those to report) →
+//! `report::duplicates` (printing).
 
 mod dictated;
 mod fragments;
@@ -15,11 +19,12 @@ mod groups;
 mod marks;
 mod names;
 mod nesting;
+mod runs;
 mod shape;
 #[cfg(test)]
 mod tests;
 
-pub use fragments::{Fragment, fragments, is_compared};
+pub use fragments::{Fragment, Pieces, fragments, is_compared};
 pub use groups::{FileFragments, Group, Occurrence, groups};
 pub use names::{Piece, Source, differences};
 pub use shape::Shape;

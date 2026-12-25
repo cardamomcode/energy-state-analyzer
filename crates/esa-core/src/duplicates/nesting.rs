@@ -19,11 +19,11 @@ pub(super) struct Pending {
 /// ones.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Verdict {
-    /// Enough of its copies lie outside every larger group, reported or pending.
+    /// Enough of its copies lie outside every group it could be inside, reported or pending.
     Free,
     /// Too few of its copies lie outside the reported groups, whatever becomes of the pending.
     Nested,
-    /// Some of its copies lie inside a larger pending group, which must be settled first.
+    /// Some of its copies lie inside a pending group before it, which must be settled first.
     Waiting,
 }
 
@@ -33,31 +33,87 @@ const LEAST_FREE_COPIES: usize = 2;
 /// Who a span of a file belongs to: a reported group, or the pending group at this place.
 type Owner = Option<usize>;
 
-/// How many spans that enclose the current one are open, of each kind.
+/// The pending spans of a file that started at or before the one looked at, as what is needed
+/// to say whether one of them holds it: for each end, the first pending group with a span that
+/// reaches at least that far.
+///
+/// invariant: a span that reaches further is kept only when its group comes before those of
+/// every span that reaches less far, so the groups are in the order of the ends.
 #[derive(Default)]
-struct Enclosing {
-    ends: Vec<(usize, Owner)>,
-    reported: usize,
-    pending: usize,
+struct Reaching {
+    first_by_end: BTreeMap<usize, usize>,
 }
 
-impl Enclosing {
-    /// Forget the spans that end before `start`.
-    fn close_before(&mut self, start: usize) {
-        while let Some((_, owner)) = self.ends.pop_if(|(end, _)| *end <= start) {
-            match owner {
-                None => self.reported -= 1,
-                Some(_) => self.pending -= 1,
-            }
-        }
+impl Reaching {
+    /// The first pending group with a span that reaches `end` or further.
+    fn first_to(&self, end: usize) -> Option<usize> {
+        self.first_by_end
+            .range(end..)
+            .next()
+            .map(|(_, group)| *group)
     }
 
-    fn open(&mut self, end: usize, owner: Owner) {
-        match owner {
-            None => self.reported += 1,
-            Some(_) => self.pending += 1,
+    /// Add a span of a pending group, by where it ends.
+    fn add(&mut self, Reach { end, group }: Reach) {
+        if self.first_to(end).is_some_and(|first| first <= group) {
+            return;
         }
-        self.ends.push((end, owner));
+        // The spans that reach no further and belong to no earlier group say nothing more.
+        while let Some((shorter, _)) = self
+            .first_by_end
+            .range(..=end)
+            .next_back()
+            .filter(|(_, other)| **other >= group)
+        {
+            let shorter = *shorter;
+            self.first_by_end.remove(&shorter);
+        }
+        self.first_by_end.insert(end, group);
+    }
+}
+
+/// A span of a pending group: where it ends, and the group's place among the pending.
+struct Reach {
+    end: usize,
+    group: usize,
+}
+
+/// How many of each pending group's copies lie outside other groups.
+struct Outside {
+    /// Outside the reported groups and the pending groups before it.
+    free: Vec<usize>,
+    /// Outside the reported groups.
+    unreported: Vec<usize>,
+}
+
+impl Outside {
+    /// Count the copies in one file, whose spans are given with who they belong to.
+    fn count(&mut self, mut spans: Vec<(&Range<usize>, Owner)>) {
+        // A span that holds another comes before it: it starts no later, and of two that start
+        // together it ends later, or is the same span and belongs to a group before.
+        spans.sort_by(|(a, first), (b, second)| {
+            (a.start.cmp(&b.start))
+                .then(b.end.cmp(&a.end))
+                .then(first.cmp(second))
+        });
+        let mut reported_to = 0_usize;
+        let mut reaching = Reaching::default();
+        for (span, owner) in spans {
+            let Some(group) = owner else {
+                reported_to = reported_to.max(span.end);
+                continue;
+            };
+            let in_reported = reported_to >= span.end;
+            let in_pending = reaching
+                .first_to(span.end)
+                .is_some_and(|first| first < group);
+            self.unreported[group] += usize::from(!in_reported);
+            self.free[group] += usize::from(!in_reported && !in_pending);
+            reaching.add(Reach {
+                end: span.end,
+                group,
+            });
+        }
     }
 }
 
@@ -72,10 +128,18 @@ fn spans_of(
         .map(move |copy| (copy.file.as_str(), &copy.span, owner))
 }
 
-/// The verdict on each pending group.
+/// The verdict on each pending group, which are in the order they are settled in: the group
+/// of more tokens first, and of two with as many, the one with more copies.
 ///
-/// invariant: a span that encloses another belongs to a group of more tokens, because the
-/// fragments of a file that nest differ in tokens (`fragments`).
+/// invariant: a copy lies inside another when the other's span holds all of its span. Two runs
+/// of statements that share only some statements lie beside each other, and both can be
+/// reported.
+/// invariant: a pending group waits only for pending groups before it. A span that holds
+/// another holds at least its tokens, so the first pending group waits for none and every round
+/// settles it.
+/// decision: of a block and the run of all its statements, which span the same text, the one
+/// with more copies is settled first. The run also occurs where the block around it differs,
+/// and reporting the block would hide those places.
 pub(super) fn verdicts(pending: &[Pending], reported: &[Group]) -> Vec<Verdict> {
     let mut by_file: BTreeMap<&str, Vec<(&Range<usize>, Owner)>> = BTreeMap::new();
     let spans = reported
@@ -90,22 +154,14 @@ pub(super) fn verdicts(pending: &[Pending], reported: &[Group]) -> Vec<Verdict> 
     for (file, span, owner) in spans {
         by_file.entry(file).or_default().push((span, owner));
     }
-    // For each pending group: its copies outside every larger group, and outside the reported.
-    let mut free = vec![0_usize; pending.len()];
-    let mut unreported = vec![0_usize; pending.len()];
-    for spans in by_file.values_mut() {
-        // Outermost first: a span that starts where another does and ends later contains it.
-        spans.sort_by(|(a, _), (b, _)| a.start.cmp(&b.start).then(b.end.cmp(&a.end)));
-        let mut enclosing = Enclosing::default();
-        for (span, owner) in spans.iter() {
-            enclosing.close_before(span.start);
-            if let Some(place) = owner {
-                unreported[*place] += usize::from(enclosing.reported == 0);
-                free[*place] += usize::from(enclosing.reported == 0 && enclosing.pending == 0);
-            }
-            enclosing.open(span.end, *owner);
-        }
+    let mut outside = Outside {
+        free: vec![0; pending.len()],
+        unreported: vec![0; pending.len()],
+    };
+    for spans in by_file.into_values() {
+        outside.count(spans);
     }
+    let Outside { free, unreported } = outside;
     free.into_iter()
         .zip(unreported)
         .map(|(free, unreported)| {

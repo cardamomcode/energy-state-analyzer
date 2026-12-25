@@ -2,6 +2,7 @@
 //!
 //! The pieces of one file that are large enough to compare, each with its outline.
 
+use std::collections::VecDeque;
 use std::ops::Range;
 
 use esa_grammars::{Grammar, Node, ParsedSource};
@@ -10,7 +11,7 @@ use super::Settings;
 use super::marks::{Marks, marks};
 use super::shape::{Outline, Shape};
 use crate::analyze::{AnalysisError, SourceFile};
-use crate::languages::adapter_for;
+use crate::languages::{LanguageAdapter, adapter_for};
 use crate::test_file::is_test_file;
 use crate::traversal::{Step, walk};
 
@@ -27,6 +28,68 @@ pub struct Fragment {
     pub lines: (usize, usize),
 }
 
+/// The pieces of one file: its nodes that are large enough to compare, and its lists of
+/// statements, in which a run of several can be a copy where no single node is (`runs`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Pieces {
+    /// Every node that holds enough tokens.
+    pub nodes: Vec<Fragment>,
+    /// Every list of two or more statements, each statement as a piece whatever its size.
+    pub lists: Vec<Vec<Fragment>>,
+}
+
+/// The statements of a list the walk is inside, in their order.
+///
+/// invariant: a list is the statements of a block or the links of a chain. A chain is how a grammar without blocks writes a sequence, each link holding the
+/// rest: `a; b; c` is `a` and the chain `b; c`. The chains directly inside a chain are read as
+/// one list, so that `b; c` after `a` is the same run as `b; c` after anything else.
+/// decision: the items of a file are no list. What follows what at the top of a file is a row
+/// of declarations, `mod a; mod b;` or a type and its `impl`s, and two files that declare
+/// alike have not written the same code twice.
+/// invariant: a statement is a named child that holds a token. Braces and separators are
+/// between statements, and a comment or an import is none.
+struct Listing {
+    statements: VecDeque<Fragment>,
+    /// Whether the list is the links of a chain.
+    chain: bool,
+}
+
+impl Listing {
+    /// The list a node starts, when it starts one.
+    fn of(node: Node, language: &LanguageAdapter) -> Option<Self> {
+        let kind = node.kind();
+        let chain = language.arm_syntax.chains.contains(&kind);
+        (chain || language.kinds.block == Some(kind)).then(|| Self {
+            statements: VecDeque::new(),
+            chain,
+        })
+    }
+
+    /// Add the statements of a chain that is the next link of this one.
+    ///
+    /// decision: the shorter list is moved into the longer. A chain of a thousand links is a
+    /// thousand lists inside each other, and copying the rest at each link is its square.
+    fn join(&mut self, mut rest: VecDeque<Fragment>) {
+        if self.statements.len() < rest.len() {
+            for statement in self.statements.drain(..).rev() {
+                rest.push_front(statement);
+            }
+            self.statements = rest;
+        } else {
+            self.statements.extend(rest);
+        }
+    }
+
+    /// The statements read so far as a list, when there are enough to hold a run.
+    fn finished(&mut self) -> Option<Vec<Fragment>> {
+        let statements: Vec<Fragment> = self.statements.drain(..).collect();
+        (statements.len() >= SHORTEST_RUN).then_some(statements)
+    }
+}
+
+/// How many statements make a run. One statement is a node, which is compared as it is.
+pub(super) const SHORTEST_RUN: usize = 2;
+
 /// A node the walk has left: what it holds, for its parent and for the list of fragments.
 struct Candidate<'tree> {
     node: Node<'tree>,
@@ -42,14 +105,17 @@ struct Open {
     outline: Outline,
     /// The candidates among the node's children, by their place in the list of candidates.
     large_children: Vec<usize>,
+    /// The node's statements, when it is a list of them.
+    listing: Option<Listing>,
 }
 
 impl Open {
-    fn of(node: Node) -> Self {
+    fn of(node: Node, language: &LanguageAdapter) -> Self {
         Self {
             tokens: 0,
             outline: Outline::of_kind(node.kind_id()),
             large_children: Vec::new(),
+            listing: Listing::of(node, language),
         }
     }
 
@@ -95,7 +161,7 @@ impl Open {
     }
 }
 
-/// The fragments of one file.
+/// The pieces of one file.
 ///
 /// invariant: a node that only wraps one child, adding no token, is no fragment of its own, so
 /// of an expression and the statement that only wraps it, the expression is the fragment. The
@@ -105,7 +171,8 @@ impl Open {
 /// hide it.
 /// invariant: the cost is one walk of the file, however deeply its tree nests.
 /// decision: a piece that contains a syntax error is left out. Its tree is the parser's guess,
-/// and two guesses that agree say nothing about the code.
+/// and two guesses that agree say nothing about the code. A list ends at such a statement and
+/// another starts after it.
 /// decision: test code has no fragments unless the settings include test files: a test file
 /// (`is_compared`), and a test scope inside another file. Tests repeat their arrangement on
 /// purpose, and each case is clearer for being whole.
@@ -118,26 +185,30 @@ pub fn fragments(
     file: SourceFile,
     grammar: Grammar,
     settings: &Settings,
-) -> Result<Vec<Fragment>, AnalysisError> {
+) -> Result<Pieces, AnalysisError> {
     if !is_compared(file.name, settings) {
-        return Ok(Vec::new());
+        return Ok(Pieces::default());
     }
     let parsed = ParsedSource::parse(grammar, file.text).map_err(AnalysisError::Parse)?;
-    let marks = marks(&parsed, adapter_for(grammar), settings);
-    let found = candidates(parsed.tree().root_node(), &marks, settings.min_tokens)
-        .into_iter()
+    let language = adapter_for(grammar);
+    let marks = marks(&parsed, language, settings);
+    let reading = Reading {
+        parsed: &parsed,
+        language,
+        marks: &marks,
+        min_tokens: settings.min_tokens,
+    };
+    let walked = reading.walk();
+    let nodes = walked
+        .found
+        .iter()
         .filter(|candidate| is_fragment(candidate, &marks))
-        .map(|candidate| Fragment {
-            outline: candidate.outline,
-            tokens: candidate.tokens,
-            span: parsed.span_of(candidate.node),
-            lines: (
-                parsed.start_of(candidate.node).line + 1,
-                last_line(&parsed, candidate.node),
-            ),
-        })
+        .map(|candidate| reading.fragment(candidate))
         .collect();
-    Ok(found)
+    Ok(Pieces {
+        nodes,
+        lists: walked.lists,
+    })
 }
 
 /// Whether a node that holds enough tokens is a fragment.
@@ -163,44 +234,110 @@ fn last_line(parsed: &ParsedSource, node: Node) -> usize {
     }
 }
 
+/// What a walk of a file reads its nodes with.
+struct Reading<'file> {
+    parsed: &'file ParsedSource,
+    language: &'static LanguageAdapter,
+    marks: &'file Marks,
+    min_tokens: usize,
+}
+
+impl<'file> Reading<'file> {
+    /// A node as a piece.
+    fn fragment(&self, candidate: &Candidate) -> Fragment {
+        Fragment {
+            outline: candidate.outline,
+            tokens: candidate.tokens,
+            span: self.parsed.span_of(candidate.node),
+            lines: (
+                self.parsed.start_of(candidate.node).line + 1,
+                last_line(self.parsed, candidate.node),
+            ),
+        }
+    }
+
+    /// Walk the file: every node that holds at least `min_tokens` tokens, parents after their
+    /// children, and every list of statements.
+    fn walk(&self) -> Walked<'file> {
+        let mut walked = Walked::default();
+        let mut steps = walk(self.parsed.tree().root_node());
+        while let Some(step) = steps.next() {
+            match step {
+                Step::Enter(node) => {
+                    if self.marks.is_opaque(node) {
+                        steps.skip_children();
+                    }
+                    walked.open.push(Open::of(node, self.language));
+                }
+                Step::Leave(node) => walked.leave(node, self),
+            }
+        }
+        walked
+    }
+}
+
 /// The nodes a walk has left and is still inside.
 #[derive(Default)]
 struct Walked<'tree> {
     /// Every node left so far that holds enough tokens, parents after their children.
     found: Vec<Candidate<'tree>>,
+    /// Every list of statements left so far.
+    lists: Vec<Vec<Fragment>>,
     /// The nodes entered and not yet left, outermost first.
     open: Vec<Open>,
 }
 
 impl<'tree> Walked<'tree> {
     /// Leave a node: count it in its parent, and list it when it holds enough tokens.
-    fn leave(&mut self, node: Node<'tree>, marks: &Marks, min_tokens: usize) {
-        let Some(left) = self.open.pop() else { return };
-        let closed = left.close(node, marks, &self.found);
-        let place = (closed.tokens >= min_tokens).then_some(self.found.len());
+    fn leave(&mut self, node: Node<'tree>, reading: &Reading) {
+        let Some(mut left) = self.open.pop() else {
+            return;
+        };
+        let listing = left.listing.take();
+        let closed = left.close(node, reading.marks, &self.found);
+        let place = (closed.tokens >= reading.min_tokens).then_some(self.found.len());
         if let Some(parent) = self.open.last_mut() {
             parent.count(&closed, place);
         }
+        self.list(listing, &closed, reading);
         if place.is_some() {
             self.found.push(closed);
         }
     }
-}
 
-/// Every node under `root` that holds at least `min_tokens` tokens, parents after their children.
-fn candidates<'tree>(root: Node<'tree>, marks: &Marks, min_tokens: usize) -> Vec<Candidate<'tree>> {
-    let mut walked = Walked::default();
-    let mut steps = walk(root);
-    while let Some(step) = steps.next() {
-        match step {
-            Step::Enter(node) => {
-                if marks.is_opaque(node) {
-                    steps.skip_children();
-                }
-                walked.open.push(Open::of(node));
+    /// Put a node that was left, and the list it held, where they belong: the node is a
+    /// statement of the list around it, unless it is the next link of that chain, and its own
+    /// list is finished unless the chain around it goes on with it.
+    fn list(&mut self, listing: Option<Listing>, closed: &Candidate, reading: &Reading) {
+        let around = self.open.last_mut().and_then(|open| open.listing.as_mut());
+        let finished = match (around, listing) {
+            (Some(around), Some(link)) if around.chain && link.chain => {
+                around.join(link.statements);
+                return;
             }
-            Step::Leave(node) => walked.leave(node, marks, min_tokens),
-        }
+            (Some(around), listing) => {
+                let ended = Self::statement(around, closed, reading);
+                [ended, listing.and_then(|mut listing| listing.finished())]
+            }
+            (None, listing) => [None, listing.and_then(|mut listing| listing.finished())],
+        };
+        self.lists.extend(finished.into_iter().flatten());
     }
-    walked.found
+
+    /// Add a node to the list around it when it is a statement. A statement with a syntax
+    /// error ends the list instead, and the list so far is returned.
+    fn statement(
+        around: &mut Listing,
+        closed: &Candidate,
+        reading: &Reading,
+    ) -> Option<Vec<Fragment>> {
+        if !closed.node.is_named() || closed.tokens == 0 {
+            return None;
+        }
+        if closed.node.has_error() {
+            return around.finished();
+        }
+        around.statements.push_back(reading.fragment(closed));
+        None
+    }
 }

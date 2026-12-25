@@ -205,10 +205,12 @@ fn a_test_file_is_compared_only_when_asked() {
         ..SMALL
     };
 
-    assert_eq!(fragments(file, Grammar::Python, &SMALL).unwrap(), []);
+    let left_out = fragments(file, Grammar::Python, &SMALL).unwrap();
+    assert!(left_out.nodes.is_empty() && left_out.lists.is_empty());
     assert!(
         !fragments(file, Grammar::Python, &included)
             .unwrap()
+            .nodes
             .is_empty()
     );
 }
@@ -271,5 +273,79 @@ fn the_body_of_a_method_a_trait_asks_for_is_still_compared() {
     assert_eq!(
         lines(&found),
         [[("a.rs".to_owned(), 2, 5), ("b.rs".to_owned(), 2, 5)]]
+    );
+}
+
+/// Settings under which no single statement of the run tests is large enough to be a piece.
+const RUNS: Settings = Settings {
+    min_tokens: 12,
+    min_copies: 2,
+    include_test_files: false,
+};
+
+#[test]
+fn a_run_of_statements_inside_functions_that_differ_is_a_copy() {
+    let a = "def f(r):\n    start(r)\n    u = auth(r)\n    check(u)\n    audit(u, r)\n    return make(u)\n";
+    let b = "def g(q, k):\n    i = load(k)\n    w = auth(q)\n    check(w)\n    audit(w, q)\n    i.apply(q)\n    return i\n";
+
+    let found = grouped(Grammar::Python, &[a, b], &RUNS);
+
+    assert_eq!(
+        lines(&found),
+        [[("a.py".to_owned(), 3, 5), ("b.py".to_owned(), 3, 5)]]
+    );
+}
+
+#[test]
+fn a_run_whose_names_repeat_in_another_way_is_no_copy() {
+    let a = "def f(r):\n    start(r)\n    u = auth(r)\n    check(u)\n    audit(u, r)\n    return make(u)\n";
+    let b = "def g(q, k):\n    i = load(k)\n    w = auth(q)\n    check(q)\n    audit(w, q)\n    i.apply(q)\n    return i\n";
+
+    assert_eq!(grouped(Grammar::Python, &[a, b], &RUNS), []);
+}
+
+#[test]
+fn runs_that_share_only_some_statements_are_both_reported() {
+    let middle =
+        "    u = auth(r)\n    check(u)\n    audit(u, r)\n    v = seal(u)\n    store(v, r)\n";
+    let a = format!("def f(r):\n    start(r)\n{middle}    finish(r)\n");
+    let head = "def g(r):\n    u = auth(r)\n    check(u)\n    audit(u, r)\n    return 2\n";
+    let tail = "def h(u, r):\n    audit(u, r)\n    v = seal(u)\n    store(v, r)\n    return v\n";
+
+    let found = grouped(Grammar::Python, &[&a, head, tail], &RUNS);
+
+    assert_eq!(
+        lines(&found),
+        [
+            [("a.py".to_owned(), 5, 7), ("c.py".to_owned(), 2, 4)],
+            [("a.py".to_owned(), 3, 5), ("b.py".to_owned(), 2, 4)],
+        ]
+    );
+}
+
+#[test]
+fn the_copies_of_a_run_share_no_statement() {
+    let text =
+        "def f(a):\n    add(a, 1)\n    add(a, 1)\n    add(a, 1)\n    add(a, 1)\n    return a\n";
+
+    let found = grouped(Grammar::Python, &[text], &RUNS);
+
+    // Two runs of two, and not the three that start at each of the first three statements.
+    assert_eq!(
+        lines(&found),
+        [[("a.py".to_owned(), 2, 3), ("a.py".to_owned(), 4, 5)]]
+    );
+}
+
+#[test]
+fn a_run_in_a_chain_is_found_wherever_it_is_in_the_chain() {
+    let a = "let f r =\n    start r\n    let u = auth r\n    check u\n    audit u r\n    make u\n";
+    let b = "let g q k =\n    let w = auth q\n    check w\n    audit w q\n    let i = load k\n    apply i q\n";
+
+    let found = grouped(Grammar::FSharp, &[a, b], &SMALL);
+
+    assert_eq!(
+        lines(&found),
+        [[("a.fs".to_owned(), 3, 5), ("b.fs".to_owned(), 2, 4)]]
     );
 }
