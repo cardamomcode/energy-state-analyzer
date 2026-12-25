@@ -242,7 +242,7 @@ mod tests {
             ("python/a.py.json", "a"),
             ("python3/b.py.json", "b"),
         ]);
-        let python = RelativePath::try_from("python/").unwrap();
+        let python: RelativePath = "python/".parse().unwrap();
 
         assert_eq!(under(&all, &python), snapshot(&[("python/a.py.json", "a")]));
     }

@@ -108,7 +108,7 @@ fn reported_path(file: &Value) -> Result<RelativePath, String> {
     file.get("filePath")
         .and_then(Value::as_str)
         .ok_or_else(|| "a reported file has no \"filePath\" string".to_owned())
-        .and_then(RelativePath::try_from)
+        .and_then(str::parse)
 }
 
 /// Replace `runs[].tool.driver.version` with a placeholder.

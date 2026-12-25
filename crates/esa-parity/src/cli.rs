@@ -130,7 +130,7 @@ fn parse_options(tokens: &[String]) -> Result<Options, String> {
         match flag.as_str() {
             "--root" => options.root = Some(PathBuf::from(value()?)),
             "--case" => options.cases.push(value()?.clone()),
-            "--only" => options.only = Some(RelativePath::try_from(value()?.as_str())?),
+            "--only" => options.only = Some(value()?.parse()?),
             other => return Err(format!("unknown option: {other}")),
         }
     }
@@ -170,7 +170,7 @@ mod tests {
         assert_eq!(
             parsed.mode,
             Mode::Check {
-                only: Some(RelativePath::try_from("python").unwrap())
+                only: Some("python".parse().unwrap())
             }
         );
         assert_eq!(parsed.root, Some(PathBuf::from("/repo")));
