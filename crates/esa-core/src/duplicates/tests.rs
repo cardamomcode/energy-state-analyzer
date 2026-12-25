@@ -66,6 +66,7 @@ fn python(texts: &[&str]) -> Vec<Group> {
     grouped(Grammar::Python, texts, &SMALL)
 }
 
+#[cfg(any(feature = "fsharp", feature = "python", feature = "rust"))]
 fn lines(groups: &[Group]) -> Vec<Vec<(String, usize, usize)>> {
     groups
         .iter()
@@ -422,15 +423,23 @@ fn a_signature_is_no_copy_where_a_callable_is_measured_whole() {
 
 /// Whether three files that share only the declaration `signature`, each with other
 /// declarations around it, hold a copy.
+#[cfg(any(
+    feature = "cpp",
+    feature = "csharp",
+    feature = "kotlin",
+    feature = "rust",
+    feature = "typescript"
+))]
 fn shares_a_signature(grammar: Grammar, around: [(&str, &str); 3], signature: &str) -> bool {
     let texts = around.map(|(before, after)| format!("{before}{signature}\n{after}"));
     let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
     !grouped(grammar, &texts, &SMALL).is_empty()
 }
 
+#[cfg(feature = "rust")]
 #[test]
-fn a_callable_declared_without_a_body_is_no_copy() {
-    let rust = [
+fn a_function_a_trait_declares_is_no_copy() {
+    let around = [
         ("trait A {\n    fn one(&self) -> u8;\n", "}\n"),
         (
             "trait B {\n",
@@ -438,17 +447,42 @@ fn a_callable_declared_without_a_body_is_no_copy() {
         ),
         ("trait C {\n    const N: u8;\n", "}\n"),
     ];
-    let typescript = [
+    let signature =
+        "fn handle(&self, compiler: &Compiler, context: &mut Context, kind: Kind) -> Outcome;";
+
+    assert!(!shares_a_signature(Grammar::Rust, around, signature));
+}
+
+#[cfg(feature = "typescript")]
+#[test]
+fn a_method_of_an_interface_an_abstract_method_and_an_ambient_function_are_no_copies() {
+    let around = [
         ("interface A {\n    one(): number;\n", "}\n"),
         ("abstract class B {\n    abstract ", "    q: number;\n}\n"),
         ("declare function ", "let z = [1, 2];\n"),
     ];
-    let cpp = [
+    let signature = "handle(compiler: Compiler, context: Context, kind: Kind): Outcome;";
+
+    assert!(!shares_a_signature(Grammar::TypeScript, around, signature));
+}
+
+#[cfg(feature = "cpp")]
+#[test]
+fn a_prototype_and_a_member_function_declared_in_a_class_are_no_copies() {
+    let around = [
         ("struct A {\n    int one();\n", "};\n"),
         ("class B {\n    virtual ", "    int q;\n};\n"),
         ("", "extern int z;\nvoid f(int);\n"),
     ];
-    let csharp = [
+    let signature = "Outcome* handle(Compiler& compiler, Context& context, Kind kind);";
+
+    assert!(!shares_a_signature(Grammar::Cpp, around, signature));
+}
+
+#[cfg(feature = "csharp")]
+#[test]
+fn a_method_of_an_interface_an_abstract_method_and_a_delegate_are_no_copies() {
+    let around = [
         ("interface A {\n    int One();\n", "}\n"),
         (
             "abstract class B {\n    public abstract ",
@@ -456,7 +490,15 @@ fn a_callable_declared_without_a_body_is_no_copy() {
         ),
         ("delegate ", ""),
     ];
-    let kotlin = [
+    let signature = "Outcome Handle(Compiler compiler, Context context, Kind kind);";
+
+    assert!(!shares_a_signature(Grammar::CSharp, around, signature));
+}
+
+#[cfg(feature = "kotlin")]
+#[test]
+fn a_function_of_an_interface_and_an_abstract_or_external_function_are_no_copies() {
+    let around = [
         ("interface A {\n    fun one(): Int\n", "}\n"),
         (
             "abstract class B {\n    abstract ",
@@ -464,34 +506,12 @@ fn a_callable_declared_without_a_body_is_no_copy() {
         ),
         ("external ", "val z = 1\n"),
     ];
+    let signature = "fun handle(compiler: Compiler, context: Context, kind: Kind): Outcome";
 
-    assert!(!shares_a_signature(
-        Grammar::Rust,
-        rust,
-        "fn handle(&self, compiler: &Compiler, context: &mut Context, kind: Kind) -> Outcome;",
-    ));
-    assert!(!shares_a_signature(
-        Grammar::TypeScript,
-        typescript,
-        "handle(compiler: Compiler, context: Context, kind: Kind): Outcome;",
-    ));
-    assert!(!shares_a_signature(
-        Grammar::Cpp,
-        cpp,
-        "Outcome* handle(Compiler& compiler, Context& context, Kind kind);",
-    ));
-    assert!(!shares_a_signature(
-        Grammar::CSharp,
-        csharp,
-        "Outcome Handle(Compiler compiler, Context context, Kind kind);",
-    ));
-    assert!(!shares_a_signature(
-        Grammar::Kotlin,
-        kotlin,
-        "fun handle(compiler: Compiler, context: Context, kind: Kind): Outcome",
-    ));
+    assert!(!shares_a_signature(Grammar::Kotlin, around, signature));
 }
 
+#[cfg(feature = "kotlin")]
 #[test]
 fn a_signature_is_no_copy_where_the_grammar_gives_a_body_no_field() {
     let header = "(compiler: Compiler, context: Context, kind: Kind, info: Info): Outcome";
@@ -502,6 +522,7 @@ fn a_signature_is_no_copy_where_the_grammar_gives_a_body_no_field() {
     assert_eq!(grouped(Grammar::Kotlin, &[&a, &b, &c], &SMALL), []);
 }
 
+#[cfg(feature = "typescript")]
 #[test]
 fn the_signature_of_a_callable_that_is_the_body_of_another_is_no_copy() {
     let header = "(x: number) => (compiler: Compiler, context: Context, kind: Kind, info: Info) =>";
@@ -513,11 +534,13 @@ fn the_signature_of_a_callable_that_is_the_body_of_another_is_no_copy() {
 }
 
 /// A function of one statement written `count` times, each `rows` a row of the table.
+#[cfg(feature = "python")]
 fn table(rows: &[&str], count: usize) -> String {
     let body: String = rows.iter().map(|row| format!("    {row}\n")).collect();
     format!("def f(a):\n{}    return a\n", body.repeat(count))
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_statement_written_many_times_is_one_group() {
     let found = grouped(Grammar::Python, &[&table(&["add(a, 1)"], 31)], &RUNS);
@@ -529,6 +552,7 @@ fn a_statement_written_many_times_is_one_group() {
     assert_eq!(found[0].copies[14].lines, (30, 31));
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn rows_of_several_statements_written_many_times_are_one_group() {
     let found = grouped(
@@ -543,6 +567,7 @@ fn rows_of_several_statements_written_many_times_are_one_group() {
     assert_eq!(found[0].copies[0].lines, (2, 3));
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_large_statement_written_many_times_is_listed_as_the_statement() {
     let found = python(&[&table(&["add(a, 1, a, 2, a, 3)"], 9)]);
@@ -553,6 +578,7 @@ fn a_large_statement_written_many_times_is_listed_as_the_statement() {
 
 /// A function that is one chain of `links` branches, each inside the one before, and ends in
 /// `last`.
+#[cfg(feature = "typescript")]
 fn chain(links: usize, last: &str) -> String {
     let arms: String = (0..links)
         .map(|link| format!("    if (kind === {link}) {{ return compute(a, b, {link}); }} else\n"))
@@ -560,6 +586,7 @@ fn chain(links: usize, last: &str) -> String {
     format!("function handle(kind: number, a: number, b: number) {{\n{arms}    {{ {last} }}\n}}\n")
 }
 
+#[cfg(feature = "typescript")]
 #[test]
 fn pieces_inside_each_other_that_share_only_an_outline_are_settled_in_few_rounds() {
     const LINKS: usize = 48;
@@ -578,6 +605,7 @@ fn pieces_inside_each_other_that_share_only_an_outline_are_settled_in_few_rounds
     assert!(rounds < LINKS / 4, "{rounds} rounds");
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_piece_asked_about_early_is_reported_as_when_it_is_asked_in_turn() {
     // The first two branches differ in how they use their names, and the third is a copy:
@@ -596,6 +624,7 @@ fn a_piece_asked_about_early_is_reported_as_when_it_is_asked_in_turn() {
     );
 }
 
+#[cfg(feature = "python")]
 #[test]
 fn a_piece_without_a_name_is_still_a_piece() {
     let text = "def f():\n    return [[], [], [], [], []]\n";

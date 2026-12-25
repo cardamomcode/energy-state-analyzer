@@ -23,8 +23,19 @@ mod periods;
 mod rounds;
 mod runs;
 mod shape;
-// The tests are written in these three languages, so a build that holds none of them has none.
-#[cfg(all(test, any(feature = "fsharp", feature = "python", feature = "rust")))]
+// No test is written in Erlang, so a build that holds only that has none.
+#[cfg(all(
+    test,
+    any(
+        feature = "cpp",
+        feature = "csharp",
+        feature = "fsharp",
+        feature = "kotlin",
+        feature = "python",
+        feature = "rust",
+        feature = "typescript"
+    )
+))]
 mod tests;
 
 pub use fragments::{Fragment, Pieces, fragments, is_compared};
