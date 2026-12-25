@@ -18,6 +18,7 @@ use std::ops::Range;
 use super::Settings;
 use super::fragments::{Fragment, SHORTEST_RUN};
 use super::groups::{FileFragments, Group, Occurrence};
+use super::periods::Places;
 use super::shape::Shape;
 
 /// One statement in the text of all lists, or the end of a list.
@@ -161,9 +162,12 @@ fn shared_with_previous(symbols: &[usize], places: &[usize]) -> Vec<usize> {
 
 /// A stretch that occurs at several places: the places `sorted[among]` all start with the same
 /// `length` symbols, and no place outside them does.
-struct Repeat {
-    length: usize,
-    among: Range<usize>,
+pub(super) struct Repeat {
+    pub(super) length: usize,
+    pub(super) among: Range<usize>,
+    /// The length of the repeat around this one: the longest stretch that these places share
+    /// with a place outside them, or 0 when they share none.
+    pub(super) around: usize,
 }
 
 /// Every stretch that occurs at more than one place and cannot be made longer at its end
@@ -176,9 +180,11 @@ fn repeats(shared: &[usize]) -> Vec<Repeat> {
         let here = shared.get(at).copied().unwrap_or(0);
         let mut begins = at - 1;
         while let Some((length, from)) = open.pop_if(|(length, _)| *length > here) {
+            let around = here.max(open.last().map_or(0, |(length, _)| *length));
             found.push(Repeat {
                 length,
                 among: from..at,
+                around,
             });
             begins = from;
         }
@@ -221,13 +227,22 @@ fn apart(mut starts: Vec<usize>, length: usize) -> Vec<usize> {
 /// invariant: a run is listed with every place it occurs, and so are the runs inside it that
 /// occur in more places, or that are what is left when its first statement is taken away.
 /// Which of them is reported is for the nesting to say (`nesting`).
+/// invariant: a run that repeats itself is listed once, as the fewest periods of it that are
+/// large enough (`periods`).
 pub(super) fn run_groups(files: &[FileFragments], settings: &Settings) -> Vec<Group> {
     let text = Text::of(files);
     let sorted = sorted_places(&text.symbols);
     let shared = shared_with_previous(&text.symbols, &sorted);
+    let places = Places::of(&text.symbols, &sorted);
+    // How many periods of a run hold enough tokens. Every period holds as many as the first.
+    let periods_needed = |first: Range<usize>| {
+        let tokens = text.tokens(first).max(1);
+        settings.min_tokens.div_ceil(tokens).max(1)
+    };
     let mut large: Vec<(usize, Repeat)> = repeats(&shared)
         .into_iter()
         .filter(|repeat| repeat.length >= SHORTEST_RUN && repeat.among.len() >= settings.min_copies)
+        .filter_map(|repeat| places.listed(repeat, periods_needed))
         .map(|repeat| {
             let start = sorted[repeat.among.start];
             (text.tokens(start..start + repeat.length), repeat)

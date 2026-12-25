@@ -503,3 +503,42 @@ fn the_signature_of_a_callable_that_is_the_body_of_another_is_no_copy() {
 
     assert_eq!(grouped(Grammar::TypeScript, &[&a, &b, &c], &SMALL), []);
 }
+
+/// A function of one statement written `count` times, each `rows` a row of the table.
+fn table(rows: &[&str], count: usize) -> String {
+    let body: String = rows.iter().map(|row| format!("    {row}\n")).collect();
+    format!("def f(a):\n{}    return a\n", body.repeat(count))
+}
+
+#[test]
+fn a_statement_written_many_times_is_one_group() {
+    let found = grouped(Grammar::Python, &[&table(&["add(a, 1)"], 31)], &RUNS);
+
+    // Fifteen pairs, and not also the runs of three, four, and more that fit twice.
+    let copies: Vec<usize> = found.iter().map(|group| group.copies.len()).collect();
+    assert_eq!(copies, [15]);
+    assert_eq!(found[0].copies[0].lines, (2, 3));
+    assert_eq!(found[0].copies[14].lines, (30, 31));
+}
+
+#[test]
+fn rows_of_several_statements_written_many_times_are_one_group() {
+    let found = grouped(
+        Grammar::Python,
+        &[&table(&["b = get(a)", "put(a, b, 1)"], 10)],
+        &RUNS,
+    );
+
+    // The rows, and not the same statements read from the second of each row.
+    let copies: Vec<usize> = found.iter().map(|group| group.copies.len()).collect();
+    assert_eq!(copies, [10]);
+    assert_eq!(found[0].copies[0].lines, (2, 3));
+}
+
+#[test]
+fn a_large_statement_written_many_times_is_listed_as_the_statement() {
+    let found = python(&[&table(&["add(a, 1, a, 2, a, 3)"], 9)]);
+
+    let copies: Vec<usize> = found.iter().map(|group| group.copies.len()).collect();
+    assert_eq!(copies, [9]);
+}
