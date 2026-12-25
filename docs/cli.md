@@ -298,6 +298,7 @@ Differs in:
 - What a contract dictates is not a copy. A Rust `impl Trait for Type` and the signatures of its methods are written the way the trait asks, and no two types can share them. The bodies of those methods are compared like any other code.
 - The files compared are the files the run names, and nothing decides where a project ends: a run in a subdirectory compares that subdirectory. Pieces are compared within one language.
 - `--top N` and `--full` choose how many groups are listed; the JSON's `groupsFound` counts all of them.
+- `--with-duplicates` adds the list to a scan, so that one run gives both: `energy-state-analyzer src --with-duplicates`. The scan is what it is without the flag, with the same findings, scores, and exit code; the duplicates fail nothing. In JSON the list is the `duplicates` member of the scan's report, and in Markdown and a human report it is a section after the scan. It holds the 20 groups that repeat the most, since `--top` and `--full` there are about the files of a human report. `--min-tokens` and `--min-copies` apply, and `--report sarif` is refused.
 - The paths, `.esaconfig.json`, and `.esaignore` work as in a scan. With no path the run covers the working directory.
 - A duplicates run reports and never fails, and adds nothing to a file's score: the exit code is `0` unless the run itself fails. It cannot be combined with `--base-ref`, `--hotspots`, `--fail-on`, or `--report sarif`.
 
