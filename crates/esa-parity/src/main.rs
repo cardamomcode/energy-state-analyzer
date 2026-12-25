@@ -296,7 +296,7 @@ mod tests {
     #[test]
     fn a_narrowed_check_keeps_only_whole_corpus_json_cases() {
         let cases = cases();
-        let python = RelativePath::try_from("python").unwrap();
+        let python: RelativePath = "python".parse().unwrap();
 
         let narrowed: Vec<_> = cases
             .iter()

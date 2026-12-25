@@ -6,6 +6,7 @@
 
 use std::fmt;
 use std::path::{Component, Path};
+use std::str::FromStr;
 
 use serde::Deserialize;
 
@@ -47,10 +48,10 @@ impl TryFrom<String> for RelativePath {
     }
 }
 
-impl TryFrom<&str> for RelativePath {
-    type Error = String;
+impl FromStr for RelativePath {
+    type Err = String;
 
-    fn try_from(text: &str) -> Result<Self, Self::Error> {
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         Self::try_from(text.to_owned())
     }
 }
@@ -68,8 +69,8 @@ mod tests {
     #[test]
     fn a_path_that_escapes_its_directory_is_rejected() {
         for escaping in ["../x", "a/../../x", "/etc", "", "a\\b"] {
-            assert!(RelativePath::try_from(escaping).is_err(), "{escaping:?}");
+            assert!(escaping.parse::<RelativePath>().is_err(), "{escaping:?}");
         }
-        assert!(RelativePath::try_from("python/coherence/a.py").is_ok());
+        assert!("python/coherence/a.py".parse::<RelativePath>().is_ok());
     }
 }
