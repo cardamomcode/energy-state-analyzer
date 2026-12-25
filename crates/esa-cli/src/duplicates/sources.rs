@@ -1,7 +1,7 @@
 //! # Sources
 //!
-//! The files of a duplicates run: where each is, how it is read, and the parsed files that are
-//! kept between the rounds of a run.
+//! The files of a duplicates run: where each is, how it is read, and the pieces the first pass
+//! finds in each.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use esa_core::Grammar;
 use esa_core::analyze::SourceFile;
-use esa_core::duplicates::{FileFragments, Settings, Source, fragments, is_compared};
+use esa_core::duplicates::{FileFragments, Settings, fragments, is_compared};
 
 use crate::project::Projects;
 use crate::scan::{self, ScanRoot};
@@ -94,59 +94,4 @@ fn fragments_of(
         grammar: file.grammar,
         fragments,
     }))
-}
-
-/// How much text the parsed files that are kept may hold together, in bytes.
-///
-/// tradeoff: a parsed file takes many times the memory of its text, so the files kept are
-/// bounded by their text, and a run over more text than this parses some files again.
-const KEPT_TEXT: usize = 4 * 1024 * 1024;
-
-/// A parsed file that is kept, with its name in the report and the bytes of its text.
-struct Kept {
-    name: String,
-    text: usize,
-    source: Source,
-}
-
-/// The parsed files that are kept between the rounds of a run, the one used last at the end.
-#[derive(Default)]
-pub(super) struct Sources {
-    kept: Vec<Kept>,
-}
-
-impl Sources {
-    /// The parsed file of this name, read now when it is not kept.
-    ///
-    /// decision: the file that was used longest ago is let go first. The last rounds of a run
-    /// ask again and again about the few files that hold copies inside copies.
-    /// invariant: the file asked for is kept, whatever its size, so the answer can borrow it.
-    pub(super) fn of(
-        &mut self,
-        name: &str,
-        file: &ComparedFile,
-        settings: &Settings,
-    ) -> Result<&Source, Failure> {
-        let kept = match self.kept.iter().position(|kept| kept.name == name) {
-            Some(place) => self.kept.remove(place),
-            None => {
-                let text = read(&file.path, name)?;
-                let source = Source::read(SourceFile { name, text: &text }, file.grammar, settings)
-                    .map_err(|error| {
-                        Failure::Analysis(format!("Could not analyze {name}: {error}"))
-                    })?;
-                Kept {
-                    name: name.to_owned(),
-                    text: text.len(),
-                    source,
-                }
-            }
-        };
-        let mut held: usize = self.kept.iter().map(|kept| kept.text).sum();
-        while held + kept.text > KEPT_TEXT && !self.kept.is_empty() {
-            held -= self.kept.remove(0).text;
-        }
-        self.kept.push(kept);
-        Ok(&self.kept[self.kept.len() - 1].source)
-    }
 }

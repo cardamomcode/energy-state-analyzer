@@ -11,8 +11,9 @@
 //! `fragments` (the nodes and the lists of statements of one file, each with its outline) →
 //! `runs` and `periods` (the runs that repeat) → `names` (how a piece uses its names) → `groups`, `nesting`, and `rounds`
 //! (the pieces of all files that are copies of each other, and which of those to report) →
-//! `report::duplicates` (printing).
+//! `compare` (a whole comparison, for a host) → `report::duplicates` (printing).
 
+mod compare;
 mod dictated;
 mod fragments;
 mod groups;
@@ -38,6 +39,7 @@ mod shape;
 ))]
 mod tests;
 
+pub use compare::{CompareError, Described, Found, compare};
 pub use fragments::{Fragment, Pieces, fragments, is_compared};
 pub use groups::{FileFragments, Group, Occurrence, groups};
 pub use names::{Piece, Source, differences};
