@@ -112,8 +112,10 @@ let compareRequest (settings: DuplicateSettings) (files: SentFile list) : string
         ]
     |> Fable.Core.JS.JSON.stringify
 
-/// The order groups are listed in: the most repeated code first, then the largest copy, then where the first
-/// copy is.
+/// The order groups are listed in: the most repeated code first, then where the first copy is.
+///
+/// invariant: this is the order of the command line's `--duplicates`
+/// (crates/esa-core/src/duplicates/groups.rs), so the view lists the same groups in the same order.
 let private listedBefore (left: DuplicateGroup) (right: DuplicateGroup) : int =
     let place (group: DuplicateGroup) =
         group.Copies
@@ -121,10 +123,7 @@ let private listedBefore (left: DuplicateGroup) (right: DuplicateGroup) : int =
         |> Option.map (fun copy -> copy.FilePath, copy.StartLine)
 
     match compare right.RepeatedTokens left.RepeatedTokens with
-    | 0 ->
-        match compare right.Tokens left.Tokens with
-        | 0 -> compare (place left) (place right)
-        | larger -> larger
+    | 0 -> compare (place left) (place right)
     | more -> more
 
 /// The comparisons of the files of each language as one: every group, in the order of one comparison.

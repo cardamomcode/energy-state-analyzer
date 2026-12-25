@@ -305,6 +305,19 @@ let tests =
                     assertThat all.GroupsFound (isEqualTo 31)
             )
             test (
+                "groups that repeat as much are listed by where their first copy is, as the command line lists them",
+                fun _ ->
+                    // Both repeat 90 tokens: four copies of 30, and three of 45.
+                    let short =
+                        group 30 [ copy "a.py" 1 4; copy "a.py" 11 14; copy "a.py" 21 24; copy "a.py" 31 34 ] []
+
+                    let long = group 45 [ copy "b.ts" 1 6; copy "c.ts" 1 6; copy "d.ts" 1 6 ] []
+
+                    let all = together defaultSettings [ comparison [ long ]; comparison [ short ] ]
+
+                    assertThat all.Groups (isEqualTo [ short; long ])
+            )
+            test (
                 "no more groups are kept of several modules than one lists",
                 fun _ ->
                     let groups first =
