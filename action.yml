@@ -23,9 +23,11 @@ inputs:
     required: false
     default: 'md'
   version:
-    description: 'energy-state-analyzer npm version or dist-tag to run via npx (e.g. 0.2.0, latest).'
+    description: 'energy-state-analyzer npm version or dist-tag to run via npx (e.g. 0.2.0, latest). Defaults to the version this action was released with.'
     required: false
-    default: 'latest'
+    # decision: a version, not `latest`, so a caller that pins the action also pins the analyzer it
+    # runs. Release tooling updates it (CHANGELOG.md).
+    default: '2.6.0'
   fail-on-regression:
     description: 'Fail the step when the analyzer reports a blocking result (scan mode: any medium/high violation; diff mode: any worsened file).'
     required: false
@@ -60,7 +62,7 @@ runs:
   using: composite
   steps:
     - name: Setup Node
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: 22
 
@@ -68,22 +70,38 @@ runs:
       id: run
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      # decision: inputs reach the script through the environment, never pasted into its text.
+      env:
+        SCAN_PATHS: ${{ inputs.path }}
+        BASE_REF: ${{ inputs.base-ref }}
+        REPORT_FORMAT: ${{ inputs.report-format }}
+        ESA_VERSION: ${{ inputs.version }}
+        FOOTER: ${{ inputs.footer }}
       run: |
         set +e
         # decision: the report is written to the checkout root whatever the working directory is,
         # so `report-path` is the same for every caller and later steps, which run there, find it.
         report="$GITHUB_WORKSPACE/energy-state-report.md"
-        if [ -n "${{ inputs.base-ref }}" ]; then
-          npx --yes "energy-state-analyzer@${{ inputs.version }}" --base-ref "${{ inputs.base-ref }}" --report "${{ inputs.report-format }}" > "$report"
+        if [ -n "$BASE_REF" ]; then
+          npx --yes "energy-state-analyzer@$ESA_VERSION" --base-ref "$BASE_REF" --report "$REPORT_FORMAT" > "$report"
         else
-          npx --yes "energy-state-analyzer@${{ inputs.version }}" ${{ inputs.path }} --report "${{ inputs.report-format }}" > "$report"
+          # decision: shell syntax in `path` is refused. As plain text, a wildcard with quotes,
+          # braces, or `~` matches no file, and a scan of no files passes.
+          case "$SCAN_PATHS" in
+            *[\'\"\`\$\{]* | \~* | *' ~'*)
+              echo "::error::path takes plain paths and wildcards separated by spaces, without quotes, backticks, braces, \$, or a leading ~"
+              exit 2
+              ;;
+          esac
+          # Unquoted, so the shell splits the paths and expands wildcards.
+          npx --yes "energy-state-analyzer@$ESA_VERSION" $SCAN_PATHS --report "$REPORT_FORMAT" > "$report"
         fi
         code=$?
         # decision: the link is appended to the report file, not to the comment step, so a
         # workflow that posts the uploaded report itself (a fork-safe two-workflow setup) shows
         # it too. Only a non-empty Markdown report gets one: JSON would be corrupted, and a
         # failed run leaves an empty file that must not turn into a comment of just a link.
-        if [ "${{ inputs.footer }}" = "true" ] && [ "${{ inputs.report-format }}" = "md" ] && [ -s "$report" ]; then
+        if [ "$FOOTER" = "true" ] && [ "$REPORT_FORMAT" = "md" ] && [ -s "$report" ]; then
           printf '\n\n<sub>Analyzed by [Energy State Analyzer](https://github.com/cardamomcode/energy-state-analyzer) · [how to read this report](https://github.com/cardamomcode/energy-state-analyzer/blob/main/docs/cli.md#diffing-a-pr-against-a-base-branch)</sub>\n' >> "$report"
         fi
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
@@ -96,7 +114,7 @@ runs:
 
     - name: Comment on PR
       if: ${{ inputs.post-comment == 'true' && github.event_name == 'pull_request' }}
-      uses: marocchino/sticky-pull-request-comment@v4.0.2
+      uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
       with:
         header: ${{ inputs.comment-header }}
         path: ${{ steps.run.outputs.report-path }}
