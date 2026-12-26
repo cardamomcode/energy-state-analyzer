@@ -1,14 +1,14 @@
 {
   "filePath": "cpp/impedance_mismatch.cpp",
-  "score": 76,
+  "score": 85,
   "counts": {
     "low": 3,
     "medium": 16,
-    "high": 1
+    "high": 2
   },
   "byType": {
     "impedance-mismatch": 3,
-    "parameters": 17
+    "parameters": 18
   },
   "violations": [
     {
@@ -169,6 +169,14 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 3 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into a struct passed by const reference, or split the function.",
       "hotspots": []
     }
   ]

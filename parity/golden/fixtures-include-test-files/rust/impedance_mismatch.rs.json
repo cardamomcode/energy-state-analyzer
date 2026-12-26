@@ -1,19 +1,35 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 20,
+  "score": 28,
   "counts": {
     "low": 3,
-    "medium": 2,
+    "medium": 4,
     "high": 1
   },
   "byType": {
     "coherence": 1,
     "impedance-mismatch": 3,
-    "primitive-obsession": 2
+    "primitive-obsession": 4
   },
   "violations": [
     {
-      "line": 83,
+      "line": 82,
+      "column": 42,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: &String' and 'second: &String' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 82,
+      "column": 58,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: &String' and 'third: &String' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 89,
       "column": 34,
       "type": "primitive-obsession",
       "severity": "medium",
@@ -21,7 +37,7 @@
       "hotspots": []
     },
     {
-      "line": 83,
+      "line": 89,
       "column": 46,
       "type": "primitive-obsession",
       "severity": "medium",
@@ -57,7 +73,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 19 functions in one file spanning 6 unrelated types (most used: Store ×4, String ×4, Distribution ×3). They form 16 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption}, and 15 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 20 functions in one file spanning 6 unrelated types (most used: Store ×4, String ×4, Distribution ×3). They form 17 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption}, and 16 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

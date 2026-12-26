@@ -238,7 +238,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement",
     call_site: |node, parsed| CALLS.site(node, parsed),
-    dictated_conversions: &[],
+    own_receiver_prefixes: &["this->"],
+    names_by_arity: false,
+    dictated_conversions: &["std::move", "move", "std::forward", "forward"],
     is_constructor_name: |_| false,
 };
 

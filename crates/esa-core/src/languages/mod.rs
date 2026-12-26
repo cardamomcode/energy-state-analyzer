@@ -425,8 +425,16 @@ pub struct LanguageAdapter {
     /// invariant: one call yields one site, at one node. In a grammar that nests a node per
     /// argument, that is the outermost one.
     pub call_site: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CallSite<'tree>>,
-    /// The conversions a call site must write because the language asks for them, by the name
-    /// of the method: a Rust `clone`. They say nothing about the shape of what is called.
+    /// How a call names the object a method works on, each with the separator after it:
+    /// `self.`, `this->`, `Self::`. A call written with one of these is a call of a function
+    /// the enclosing type defines, by the name after it.
+    pub own_receiver_prefixes: &'static [&'static str],
+    /// Whether functions of one name that take different numbers of arguments are different
+    /// functions, as in Erlang. A call site then names its callee with the count, `load/2`.
+    pub names_by_arity: bool,
+    /// The conversions a call site must write because the language asks for them: a method by
+    /// its name, a Rust `clone`, and a function by the name it is called by, a C++ `std::move`.
+    /// They say nothing about the shape of what is called.
     pub dictated_conversions: &'static [&'static str],
     /// Whether a function called by this name gives a value its type and converts nothing: a
     /// union case, an enum variant, a tuple struct, or a value class. A typed function asks its

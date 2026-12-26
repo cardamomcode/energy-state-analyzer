@@ -80,6 +80,12 @@ fn clean_dictated(index: &mut Index, first: &Key, second: &Key, third: &Key) {
     register(index, third.clone());
 }
 
+fn clean_dictated_view(index: &mut Index, first: &String, second: &String, third: &String) {
+    lookup(index, first.as_str());
+    lookup(index, second.as_str());
+    lookup(index, Arc::clone(third));
+}
+
 // clean — a tuple struct gives a value its type; a typed function asks its callers for it
 fn clean_typed(route: &mut Route, first: f64, second: f64, third: f64) {
     extend(route, Meters(first));

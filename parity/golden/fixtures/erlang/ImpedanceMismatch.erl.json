@@ -1,22 +1,22 @@
 {
   "filePath": "erlang/ImpedanceMismatch.erl",
-  "score": 7,
+  "score": 8,
   "counts": {
-    "low": 3,
+    "low": 4,
     "medium": 1,
     "high": 0
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 3
+    "impedance-mismatch": 4
   },
   "violations": [
     {
       "line": 5,
-      "column": 18,
+      "column": 4,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'distributions:load' in this file pass argument 2 as 'canonicalize(…)' (lines 6, 9, 13). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'distributions:load/2' in this file pass argument 2 as 'canonicalize(…)' (lines 6, 9, 13). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -24,7 +24,7 @@
       "column": 4,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 4 calls to 'open_store' in this file pass argument 2 as '\"readonly\"' (lines 17, 20, 23). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 4 calls to 'open_store/2' in this file pass argument 2 as '\"readonly\"' (lines 17, 20, 23). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -32,7 +32,15 @@
       "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as 'trim(…)' (lines 33, 36, 39). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe/1' in this file pass argument 1 as 'trim(…)' (lines 33, 36, 39). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 63,
+      "column": 5,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'records:put/2' in this file pass argument 2 as 'string:trim(…)' (lines 64, 65, 66). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -40,7 +48,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 17 functions in one file. They form 14 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption}, and 13 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 20 functions in one file. They form 16 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption} and {label, clean_arity}, and 14 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

@@ -13,14 +13,14 @@ An argument passed by name is compared by its name, and any other argument by it
 
 A callee is known by the name it is called by: `load`, `json.dumps`, `fs::read_to_string`, `self.store`. Calls on a receiver are one callee only when the receiver is written in the same way, so `item.invoke()` and `job.invoke()` are two callees. A callee that is not a name or a path of names, such as the result of another call, is not considered.
 
-The finding is reported at the function's definition when the file defines exactly one function of that name, and otherwise at the first agreeing call. Its message states how many calls agree and names the lines of the first three. When the calls of one callee agree on several arguments, the message names each of them.
+The finding is reported at the function's definition when the file defines exactly one function of that name, and otherwise at the first agreeing call. A method called on its own object, `self.record(…)` or `this.record(…)`, is looked up by its plain name. In Erlang the number of arguments is part of a function's name, so `label/1` and `label/2` are two callees. Its message states how many calls agree and names the lines of the first three. When the calls of one callee agree on several arguments, the message names each of them.
 
 All findings have low severity. The finding does not prove that the function is wrong, and it suggests no rewrite. It asks for a review of the function's shape.
 
 ## What it does not flag
 
 - **The only argument of a function the file does not define.** `Some(count.into())` and `list(found.values())` compose two functions. Syntax cannot tell a general container, which has no other shape to take, from a function of your project, and a definition in the same file is the evidence there is. A function the file defines is reported for its only argument too.
-- **Conversions the language dictates.** In Rust, `clone`, `to_owned`, `as_ref`, `as_mut`, `borrow`, and `borrow_mut` follow from ownership, not from the shape of the function. A borrow written as `&value` is no call and is never a conversion.
+- **Conversions the language dictates.** In Rust, the methods `clone`, `to_owned`, `as_ref`, `as_mut`, `borrow`, `borrow_mut`, `as_str`, `as_deref`, and `as_deref_mut`, and the functions `Arc::clone` and `Rc::clone`, follow from ownership, not from the shape of the function. A borrow written as `&value` is no call and is never a conversion. In C++, `std::move` and `std::forward` are left out for the same reason.
 - **Constructors that give a value its type.** A typed function asks its callers for a typed value, so `join(root, Path("settings.json"))` is how the function is meant to be called, and it is what [primitive obsession](primitive-obsession.md) advises. This covers an F# union case written without a path, and in Rust and Kotlin any function whose last name starts with an uppercase letter: an enum variant, a tuple struct, or a class. The other languages construct with a keyword or spell conversions the same way (`Number(text)`, `Decimal(text)`), so there a capitalized function counts as a conversion.
 - **Test code.** A test file calls its helpers with the same literals on purpose. Recognition follows the same test-directory and file-name rules as [magic numbers](magic-numbers.md), and covers test scopes inside a production file. `--include-test-files` does not change this.
 
@@ -66,7 +66,7 @@ Runs for Python, F#, TypeScript, Kotlin, C++, C#, Erlang, and Rust.
 
 The rule reads one file at a time. It does not see the calls of a function in other files, so a function whose callers are spread thinly over many files is not reported, and callers that agree only within one file are.
 
-Two functions of the same name on different types count as one callee when they are called by the same written name. A name that is bound to different values in different functions of one file, such as a local `row` in each, is one callee too.
+Two functions of the same name on different types count as one callee when they are called by the same written name. A method called on its own object is matched to a definition by name alone, so two classes of one file that each define `record` leave the finding at the first call. A name that is bound to different values in different functions of one file, such as a local `row` in each, is one callee too.
 
 Only the argument side is read. What every caller does with the result (`.unwrap()`, `[0]`, a conversion of the error) and what every caller wraps the call in (the same guard, the same `try`) are not reported yet.
 

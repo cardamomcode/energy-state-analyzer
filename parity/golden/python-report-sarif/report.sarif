@@ -12242,6 +12242,30 @@
           }
         },
         {
+          "ruleId": "ESA020",
+          "level": "note",
+          "message": {
+            "text": "Impedance mismatch: 3 of 3 calls to 'self.record' in this file pass argument 1 as 'summarize(…)' (lines 82, 85, 88). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 78,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA005",
           "level": "warning",
           "message": {

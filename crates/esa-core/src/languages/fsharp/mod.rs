@@ -230,6 +230,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/elif",
     dispatch_advice: "a match expression",
     call_site,
+    own_receiver_prefixes: &["this.", "self."],
+    names_by_arity: false,
     dictated_conversions: &[],
     is_constructor_name: |name| !name.contains('.') && super::call_syntax::ends_in_type_name(name),
 };

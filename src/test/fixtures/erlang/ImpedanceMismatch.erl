@@ -58,3 +58,19 @@ clean_second_of_two(Queue, Job) ->
 %% clean — the only argument of a function defined elsewhere: composing, not adapting
 clean_composed(First, Second, Third) ->
     [wrap:one(encode(First)), wrap:one(encode(Second)), wrap:one(encode(Third))].
+
+%% flagged — a conversion by a function of another module, before a call of arity 2
+flagged_remote(Store, First, Second, Third) ->
+    [records:put(Store, string:trim(First)),
+     records:put(Store, string:trim(Second)),
+     records:put(Store, string:trim(Third))].
+
+%% clean — label/1 and label/2 are two functions, so their calls are counted apart
+label(Text) ->
+    label(Text, plain).
+
+label(Text, Style) ->
+    {Text, Style}.
+
+clean_arity(First, Second) ->
+    [label(trim(First)), label(trim(Second)), label(First, bold), label(Second, bold)].

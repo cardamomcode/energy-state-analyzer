@@ -71,3 +71,18 @@ def cleanSecondOfTwo(queue, job):
 # clean — the only argument of a function defined elsewhere: composing, not adapting
 def cleanComposed(first, second, third):
     return [wrap(encode(first)), wrap(encode(second)), wrap(encode(third))]
+
+
+# flagged at the definition — a method called on its own object is defined in this file
+class Journal:
+    def record(self, entry):
+        self.entries.append(entry)
+
+    def flaggedOpened(self, event):
+        self.record(summarize(event))
+
+    def flaggedClosed(self, event):
+        self.record(summarize(event))
+
+    def flaggedFailed(self, event):
+        self.record(summarize(event))

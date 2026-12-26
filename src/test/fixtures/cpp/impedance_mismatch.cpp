@@ -72,3 +72,10 @@ void cleanSecondOfTwo(Queue& queue, const Job& job) {
 std::vector<Wrapped> cleanComposed(const Item& first, const Item& second, const Item& third) {
     return {wrap(encode(first)), wrap(encode(second)), wrap(encode(third))};
 }
+
+// clean — ownership dictates the move, not the shape of the function
+void cleanDictated(Index& index, Key first, Key second, Key third) {
+    registerKey(index, std::move(first));
+    registerKey(index, std::move(second));
+    registerKey(index, std::move(third));
+}

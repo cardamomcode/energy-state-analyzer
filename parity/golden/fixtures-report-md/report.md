@@ -75,7 +75,7 @@
 | erlang/ControlFlow.erl | 17 | 0 | 4 | 1 |
 | erlang/FlatArms.erl | 4 | 0 | 1 | 0 |
 | erlang/FlowForms.erl | 1 | 0 | 0 | 1 |
-| erlang/ImpedanceMismatch.erl | 7 | 0 | 1 | 3 |
+| erlang/ImpedanceMismatch.erl | 8 | 0 | 1 | 4 |
 | erlang/MagicString.erl | 2 | 0 | 0 | 2 |
 | erlang/OversizedBlock.erl | 12 | 0 | 2 | 4 |
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
@@ -199,7 +199,7 @@
 | python/cyclomatic_complexity.py | 44 | 1 | 2 | 27 |
 | python/flag_argument.py | 4 | 0 | 0 | 4 |
 | python/flat_arms.py | 4 | 0 | 1 | 0 |
-| python/impedance_mismatch.py | 7 | 0 | 1 | 3 |
+| python/impedance_mismatch.py | 8 | 0 | 1 | 4 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
@@ -238,7 +238,7 @@
 | rust/explicit_imports.rs | 4 | 0 | 1 | 0 |
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/flat_arms.rs | 4 | 0 | 1 | 0 |
-| rust/impedance_mismatch.rs | 20 | 1 | 2 | 3 |
+| rust/impedance_mismatch.rs | 28 | 1 | 4 | 3 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_test_functions.rs | 2 | 0 | 0 | 2 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
@@ -301,4 +301,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7139** (141 high, 870 medium, 2390 low)
+**Total score: 7149** (141 high, 872 medium, 2392 low)

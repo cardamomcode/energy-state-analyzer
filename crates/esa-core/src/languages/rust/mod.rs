@@ -200,6 +200,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/else if",
     dispatch_advice: "a match expression",
     call_site: |node, parsed| CALLS.site(node, parsed),
+    own_receiver_prefixes: &["self.", "Self::"],
+    names_by_arity: false,
     dictated_conversions: &[
         "clone",
         "to_owned",
@@ -207,6 +209,11 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "as_mut",
         "borrow",
         "borrow_mut",
+        "as_str",
+        "as_deref",
+        "as_deref_mut",
+        "Arc::clone",
+        "Rc::clone",
     ],
     is_constructor_name: super::call_syntax::ends_in_type_name,
 };

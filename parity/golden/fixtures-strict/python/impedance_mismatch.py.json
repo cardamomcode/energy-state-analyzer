@@ -1,15 +1,15 @@
 {
   "filePath": "python/impedance_mismatch.py",
-  "score": 80,
+  "score": 97,
   "counts": {
-    "low": 3,
-    "medium": 17,
+    "low": 4,
+    "medium": 21,
     "high": 1
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 3,
-    "parameters": 17
+    "impedance-mismatch": 4,
+    "parameters": 21
   },
   "violations": [
     {
@@ -34,6 +34,14 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….strip()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'self.record' in this file pass argument 1 as 'summarize(…)' (lines 82, 85, 88). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -170,6 +178,38 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 3 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 77,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 80,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 83,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 86,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {

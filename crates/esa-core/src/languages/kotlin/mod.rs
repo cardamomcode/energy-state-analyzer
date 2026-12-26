@@ -246,6 +246,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/else if",
     dispatch_advice: "a when expression",
     call_site: |node, parsed| CALLS.site(node, parsed),
+    own_receiver_prefixes: &["this."],
+    names_by_arity: false,
     dictated_conversions: &[],
     is_constructor_name: super::call_syntax::ends_in_type_name,
 };

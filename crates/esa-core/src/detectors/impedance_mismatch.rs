@@ -40,7 +40,8 @@ enum Slot {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct Adaptation {
     slot: Slot,
-    /// The adaptation as a message quotes it: `canonicalize_name(…)`, `….to_string()`, `"0"`.
+    /// The adaptation in full: `canonicalize_name(…)`, `….to_string()`, `"0"`. Calls agree on
+    /// an adaptation when this text is the same; a message quotes it shortened.
     written: String,
 }
 
@@ -63,7 +64,8 @@ struct Agreement<'calls, 'tree> {
 /// agreements of the same callee are named in the same message. The finding is about the
 /// function, not about each call.
 /// decision: the finding is reported at the function's definition when the document defines
-/// exactly one function of that plain name, and otherwise at the first agreeing call.
+/// exactly one function of that plain name, and otherwise at the first agreeing call. A method
+/// called on the object it works on, `self.load`, is looked up by its plain name.
 /// decision: a callee is known by the name it is called by. Calls on a receiver count as one
 /// callee only when the receiver is written the same way, so `item.invoke()` and
 /// `job.invoke()` are two callees.
@@ -86,7 +88,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
             continue;
         };
         if let Some(name) = site.name.clone() {
-            let is_defined_here = definitions.contains_key(&name);
+            let is_defined_here = definitions.contains_key(defined_name(&name, document));
             calls_by_callee.entry(name).or_default().push(Call {
                 node,
                 adaptations: adaptations(&site, is_defined_here, document),
@@ -99,7 +101,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
             let agreed = agreements(calls);
             let first = agreed.first()?;
             let anchor = definitions
-                .get(callee.as_str())
+                .get(defined_name(callee, document))
                 .copied()
                 .flatten()
                 .unwrap_or(first.calls[0].node);
@@ -115,8 +117,22 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     findings
 }
 
+/// The name a callee is defined by when the document defines it: the name it is called by,
+/// without the object a method works on.
+fn defined_name<'name>(callee: &'name str, document: &Document) -> &'name str {
+    document
+        .language
+        .own_receiver_prefixes
+        .iter()
+        .find_map(|prefix| callee.strip_prefix(prefix))
+        .unwrap_or(callee)
+}
+
 /// The functions the document defines or binds to a name, by that name; `None` for a name it
 /// defines more than once, since a call cannot then be matched to one of them.
+///
+/// invariant: where functions of one name and different numbers of parameters are different
+/// functions, the name ends in the number, as a call site writes it: `load/2`.
 fn definitions_by_name<'tree>(document: &Document<'tree>) -> BTreeMap<String, Option<Node<'tree>>> {
     let mut definitions = BTreeMap::new();
     for callable in callables(document) {
@@ -124,6 +140,10 @@ fn definitions_by_name<'tree>(document: &Document<'tree>) -> BTreeMap<String, Op
             continue;
         }
         if let Some(name) = callable.binding_name {
+            let name = match document.language.names_by_arity {
+                true => format!("{name}/{}", callable.parameters.len()),
+                false => name,
+            };
             definitions
                 .entry(name)
                 .and_modify(|anchor| *anchor = None)
@@ -161,8 +181,8 @@ fn adaptations(site: &CallSite, is_defined_here: bool, document: &Document) -> V
 /// only argument, `canonicalize(name)` or `json.dumps(record)`, or a call of a method on the
 /// value with no arguments, `title.strip()`.
 ///
-/// invariant: a method the language dictates at a call site, such as a Rust `clone`, is no
-/// conversion, and neither is a constructor that only gives a value its type, such as an F#
+/// invariant: a method or a function the language dictates at a call site, such as a Rust
+/// `clone` or a C++ `std::move`, is no conversion, and neither is a constructor that only gives a value its type, such as an F#
 /// union case.
 fn conversion(argument: &Argument, document: &Document) -> Option<String> {
     let inner = (document.language.call_site)(argument.value, document.parsed)?;
@@ -176,16 +196,30 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
             Some(format!("….{method}()"))
         }
         (Some(name), _, [only])
-            if only.label.is_none() && !(document.language.is_constructor_name)(name) =>
+            if only.label.is_none()
+                && !(document.language.is_constructor_name)(name)
+                && !document
+                    .language
+                    .dictated_conversions
+                    .contains(&name.as_str()) =>
         {
-            Some(format!("{name}(…)"))
+            let function = match document.language.names_by_arity {
+                true => name
+                    .rsplit_once('/')
+                    .map_or(name.as_str(), |(function, _)| function),
+                false => name,
+            };
+            Some(format!("{function}(…)"))
         }
         _ => None,
     }
 }
 
-/// The text of a constant: a number, a string, a boolean, or the language's null. A node that
-/// only wraps one literal is that literal.
+/// The text of a constant as written: a number, a string, a boolean, or the language's null. A
+/// node that only wraps one literal is that literal.
+///
+/// invariant: the whole text, so that two constants are the same only when they are written
+/// the same. A message shortens it.
 fn constant(value: Node, document: &Document) -> Option<String> {
     let language = document.language;
     let mut node = value;
@@ -197,7 +231,7 @@ fn constant(value: Node, document: &Document) -> Option<String> {
             || (language.is_boolean_literal)(node, document.parsed)
             || language.null_literals.contains(&text.as_str());
         if is_literal {
-            return Some(shortened(&text));
+            return Some(text);
         }
         match named_children(node).as_slice() {
             [only] if node.child_count() == 1 => node = *only,
@@ -242,11 +276,12 @@ fn agreements<'calls, 'tree>(calls: &'calls [Call<'tree>]) -> Vec<Agreement<'cal
 
 /// An adaptation as a clause of the message: which argument, and how it is written.
 fn described(adaptation: &Adaptation) -> String {
+    let written = shortened(&adaptation.written);
     match &adaptation.slot {
         Slot::Position(position) => {
-            format!("argument {} as '{}'", position + 1, adaptation.written)
+            format!("argument {} as '{written}'", position + 1)
         }
-        Slot::Label(label) => format!("'{label}' as '{}'", adaptation.written),
+        Slot::Label(label) => format!("'{label}' as '{written}'"),
     }
 }
 
@@ -288,7 +323,8 @@ fn message(callee: &str, total: usize, agreed: &[Agreement], document: &Document
 mod tests {
     use super::*;
     use crate::detectors::test_support::{
-        fsharp_findings, kotlin_findings, python_findings, python_findings_in, rust_findings,
+        cpp_findings, erlang_findings, fsharp_findings, kotlin_findings, python_findings,
+        python_findings_in, rust_findings,
     };
     use crate::options::Options;
 
@@ -441,6 +477,73 @@ mod tests {
             claim.contains(&format!("'\"{}…'", "x".repeat(39))),
             "{claim}"
         );
+    }
+
+    #[test]
+    fn constants_that_differ_past_where_a_message_cuts_them_do_not_agree() {
+        let shared = "y".repeat(50);
+        let source: String = ["one", "two", "three"]
+            .iter()
+            .map(|end| format!("log(a, \"{shared} {end}\")\n"))
+            .collect();
+        assert!(stated(&source).is_empty());
+    }
+
+    #[test]
+    fn a_method_called_on_its_own_object_is_a_function_the_file_defines() {
+        let source = "class Store:\n    def put(self, value):\n        pass\n    def fill(self, a, b, c):\n        self.put(encode(a))\n        self.put(encode(b))\n        self.put(encode(c))\n";
+        assert_eq!(
+            stated(source),
+            [(
+                1,
+                "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 1 as 'encode(…)' (lines 5, 6, 7)"
+                    .to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn erlang_functions_of_one_name_and_different_arity_are_different_callees() {
+        let source = "-module(m).\nwrap(T) -> wrap(T, 0).\nwrap(T, N) -> {T, N}.\nf(A, B, C) -> [wrap(trim(A)), wrap(trim(B)), wrap(trim(C))].\n";
+        let found = erlang_findings(impedance_mismatch, source, &Options::default());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].line, 1);
+        assert!(
+            found[0]
+                .message
+                .contains("3 of 3 calls to 'wrap/1' in this file pass argument 1 as 'trim(…)'"),
+            "{}",
+            found[0].message
+        );
+    }
+
+    #[test]
+    fn an_erlang_call_in_another_module_is_one_call_and_can_be_a_conversion() {
+        let source = "-module(m).\nf(W, A, B, C) ->\n    store:load(W, string:trim(A)),\n    store:load(W, string:trim(B)),\n    store:load(W, string:trim(C)).\n";
+        let found = erlang_findings(impedance_mismatch, source, &Options::default());
+        assert_eq!(found.len(), 1);
+        assert!(
+            found[0].message.contains(
+                "3 of 3 calls to 'store:load/2' in this file pass argument 2 as 'string:trim(…)'"
+            ),
+            "{}",
+            found[0].message
+        );
+    }
+
+    #[test]
+    fn a_function_the_language_dictates_is_no_adaptation() {
+        let moved = "void f() {\n    add(index, std::move(a));\n    add(index, std::move(b));\n    add(index, std::move(c));\n}\n";
+        assert!(cpp_findings(impedance_mismatch, moved, &Options::default()).is_empty());
+
+        let shared = "fn f() {\n    add(index, Arc::clone(&a));\n    add(index, Arc::clone(&b));\n    add(index, Arc::clone(&c));\n}\n";
+        assert!(rust_findings(impedance_mismatch, shared, &Options::default()).is_empty());
+
+        let viewed = shared
+            .replace("Arc::clone(&a)", "a.as_str()")
+            .replace("Arc::clone(&b)", "b.as_str()")
+            .replace("Arc::clone(&c)", "c.as_str()");
+        assert!(rust_findings(impedance_mismatch, &viewed, &Options::default()).is_empty());
     }
 
     #[test]

@@ -206,6 +206,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/elif",
     dispatch_advice: "a match statement",
     call_site: |node, parsed| CALLS.site(node, parsed),
+    own_receiver_prefixes: &["self.", "cls."],
+    names_by_arity: false,
     dictated_conversions: &[],
     is_constructor_name: |_| false,
 };
