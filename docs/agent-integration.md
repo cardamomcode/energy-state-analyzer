@@ -232,9 +232,8 @@ syntax in `path`: quotes, backticks, braces, backslashes, `$`, `;`, `|`, `&`, `<
 parentheses, and a leading `~`. A refused `path` gives exit code `2`, as a usage error does.
 
 Replace `<tag>` with a published release tag. From the first release after 2.6.0, the action runs
-the analyzer version it was released with, and that tag works once npm has the version, a few
-minutes after the release. An earlier tag runs the newest analyzer on npm. Set `version` to run
-another. The job needs `contents: read` and
+the analyzer version it was released with. An earlier tag runs the newest analyzer on npm. Set
+`version` to run another. The job needs `contents: read` and
 `pull-requests: write` permissions to check out the code and post the PR comment.
 
 See [`action.yml`](../action.yml).

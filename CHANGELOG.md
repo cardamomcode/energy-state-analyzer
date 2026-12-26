@@ -12,6 +12,9 @@ updaters:
   - regex:
       file: action.yml
       pattern: (?<=default:\s')\d+\.\d+\.\d+[^']*(?=')
+  - regex:
+      file: README.md
+      pattern: (?<=uses: cardamomcode/energy-state-analyzer@v)\d+\.\d+\.\d+\S*
   - command: cargo update --workspace
 ---
 

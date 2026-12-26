@@ -420,4 +420,13 @@ mod tests {
         // Once, so a release that also rewrote another input's default fails here.
         assert_eq!(text.matches(&format!("default: '{VERSION}'")).count(), 1);
     }
+
+    #[test]
+    fn the_readme_example_uses_the_action_of_this_version() {
+        let readme = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../README.md");
+        let text = fs::read_to_string(readme).unwrap();
+        let action = "uses: cardamomcode/energy-state-analyzer@v";
+        assert_eq!(text.matches(action).count(), 1);
+        assert!(text.contains(&format!("{action}{VERSION}\n")));
+    }
 }

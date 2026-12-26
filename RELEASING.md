@@ -27,18 +27,19 @@ Releases are driven entirely by CI — there's nothing to run locally:
 2. On every push to `main`, ShipIt analyzes commits since the last release and
    opens/updates a `chore: release energy-state-analyzer@<version>` PR that bumps
    `package.json`'s version (via `npm version`), the `toolVersion` constant in
-   `src/Core/ReportSarif.fs`, the workspace version in `Cargo.toml` and the default `version`
-   in `action.yml` (via regex updaters),
+   `src/Core/ReportSarif.fs`, the workspace version in `Cargo.toml`, the default `version`
+   in `action.yml` and the action tag in the `README.md` example (via regex updaters),
    refreshes `Cargo.lock` (via `cargo update --workspace`), and updates `CHANGELOG.md`.
    Configure additional updaters in `CHANGELOG.md`'s frontmatter, not by hand-editing
    version literals.
 3. Merging that PR triggers the release job, which packages the extension once
    and publishes that VSIX to the VS Code Marketplace (`vsce publish`) and to
    [Open VSX](https://open-vsx.org/extension/cardamom-code/energy-state-analyzer)
-   (`ovsx publish`), then tags the commit and creates a GitHub release.
+   (`ovsx publish`), then creates the GitHub release as a draft. The draft has no
+   tag yet.
 4. A second job then builds the native analyzer (`esa`) for six platforms
    (`.github/workflows/native-binaries.yml`) and attaches one archive per platform,
-   each with a `.sha256` file, to that GitHub release: `esa-<rust target>.tar.gz`, or
+   each with a `.sha256` file, to that draft: `esa-<rust target>.tar.gz`, or
    `.zip` for Windows. A platform that fails does not undo the release; re-run the
    failed job and it attaches what is missing.
 5. A third job publishes to npm (`npm/publish-packages.sh`): first one package per
@@ -46,6 +47,11 @@ Releases are driven entirely by CI — there's nothing to run locally:
    the main package with those six as optional dependencies, so the headless CLI is
    installable via `npx energy-state-analyzer`. A version already published is
    skipped, so the job can be re-run.
+6. A last job pushes the tag `v<version>` and publishes the draft, once npm has the
+   main package at that version. The action (`action.yml`) runs the npm package of
+   its own version, so the tag must not exist before the package does. If npm does
+   not have the version, the job fails and the release stays a draft: re-run the npm
+   job, then this one.
 
 To preview what the next release PR would contain without pushing anything,
 run `just shipit` locally (requires `dotnet tool restore` once, and a `GH_TOKEN`

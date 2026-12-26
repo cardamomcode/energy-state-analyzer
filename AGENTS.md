@@ -160,14 +160,15 @@ the npm command runs it natively or as WebAssembly.
   patterns are matched against the slash-separated form. Go through
   `crates/esa-cli/src/paths.rs`, and do not split a path on `/` elsewhere in `esa-cli`.
 - **One version.** The crates take the workspace version in `Cargo.toml`, which equals the version
-  in `package.json` and the default `version` in `action.yml`; tests in `crates/esa-cli` fail when
-  they differ. Release tooling updates all three (`RELEASING.md`).
+  in `package.json`, the default `version` in `action.yml`, and the action tag in the `README.md`
+  example; tests in `crates/esa-cli` fail when they differ. Release tooling updates all four
+  (`RELEASING.md`).
 - **One folder per language.** A language's adapter lives in `crates/esa-core/src/languages/<language>/`,
   with `mod.rs` holding the adapter and its other files named by what they cover (`literals.rs`,
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
 - **Release binaries.** `.github/workflows/native-binaries.yml` builds `esa` with the `dist` profile
   for Linux, macOS, and Windows on x86-64 and ARM64, and `crates/esa-cli/pack-binary.sh` tries and
-  packs each. It runs after a release, and on pull requests that change either file. The Linux
+  packs each. It runs in a release, before the tag is pushed, and on pull requests that change either file. The Linux
   binaries are built in the manylinux_2_28 image and need glibc 2.28.
 - **npm packages.** The npm command is `npm/cli.js`: it runs the native analyzer from the
   platform package (`energy-state-analyzer-<os>-<cpu>`) when one is installed, and otherwise the

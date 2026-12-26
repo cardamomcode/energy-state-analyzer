@@ -2,7 +2,7 @@ name: Native binaries
 
 # Builds the native analyzer (`esa`) for each platform and packs one archive per platform. The
 # release job in publish.yml calls this with the release's tag, and the archives are attached to
-# that GitHub release. Without a tag the archives are only kept as workflow artifacts.
+# that GitHub release, which is still a draft. Without a tag the archives are only kept as workflow artifacts.
 #
 # decision: this does not run for every pull request; it takes six runners. It runs when this
 # file, the packing script, or the npm packaging changes, so a change to the build is tried before
