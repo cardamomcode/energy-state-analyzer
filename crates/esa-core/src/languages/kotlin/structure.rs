@@ -3,7 +3,7 @@
 //! What the Kotlin adapter knows about a file's structure: its imports, its classes, the role of
 //! a lambda, and which declarations are compile-time constants.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{
     ANONYMOUS_FUNCTION, FUNCTION_DECLARATION, FUNCTION_VALUE_PARAMETERS, LAMBDA_LITERAL,
@@ -33,7 +33,7 @@ fn property_name(property: Node, parsed: &ParsedSource) -> Option<String> {
 /// declaration.
 fn property_of(lambda: Node) -> Option<Node> {
     lambda.parent().filter(|property| {
-        property.kind() == PROPERTY_DECLARATION
+        property.kind_name() == PROPERTY_DECLARATION
             && named_children(*property)
                 .last()
                 .is_some_and(|value| value.id() == lambda.id())
@@ -51,7 +51,7 @@ fn property_of(lambda: Node) -> Option<Node> {
 /// into one no longer counts toward the complexity of the function around it. One that captures
 /// and mutates outer state is a weaker extraction, and this does not weigh that.
 pub fn is_function_definition(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         FUNCTION_DECLARATION => true,
         LAMBDA_LITERAL | ANONYMOUS_FUNCTION => property_of(node).is_some(),
         _ => false,
@@ -61,7 +61,7 @@ pub fn is_function_definition(node: Node) -> bool {
 /// The parameter list a function or lambda declares itself: the nearest list below it could
 /// belong to a function nested in a lambda that declares none.
 pub fn parameter_list(node: Node) -> Option<Node> {
-    let kind = if node.kind() == LAMBDA_LITERAL {
+    let kind = if node.kind_name() == LAMBDA_LITERAL {
         LAMBDA_PARAMETERS
     } else {
         FUNCTION_VALUE_PARAMETERS
@@ -82,7 +82,7 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
     let Some(property) = property_of(node) else {
         return (CallableRole::InlineAnonymous, None);
     };
-    let role = match property.parent().map(|owner| owner.kind()) {
+    let role = match property.parent().map(|owner| owner.kind_name()) {
         Some(SOURCE_FILE) => CallableRole::BoundAnonymous(AnonymousBindingScope::Module),
         Some("class_body") => CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember),
         _ => CallableRole::InlineAnonymous,
@@ -134,7 +134,8 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
 fn is_const_property(property: Node) -> bool {
     child_of_kind(property, "modifiers").is_some_and(|modifiers| {
         children(modifiers).into_iter().any(|modifier| {
-            modifier.kind() == "property_modifier" && child_of_kind(modifier, "const").is_some()
+            modifier.kind_name() == "property_modifier"
+                && child_of_kind(modifier, "const").is_some()
         })
     })
 }
@@ -151,7 +152,7 @@ fn is_misparsed_annotated_const(assignment: Node, parsed: &ParsedSource) -> bool
         .map(children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|part| part.kind() == IDENTIFIER)
+        .filter(|part| part.kind_name() == IDENTIFIER)
         .collect();
     identifiers.len() == MISPARSED_CONST_VAL_IDENTIFIERS
         && parsed.text_of(identifiers[0]) == "const"
@@ -163,10 +164,10 @@ fn is_misparsed_annotated_const(assignment: Node, parsed: &ParsedSource) -> bool
 /// decision: the entry names these values. Its class body is not covered, so numbers computed by
 /// an entry's own members stay visible.
 fn is_enum_entry_arguments(node: Node) -> bool {
-    node.kind() == "value_arguments"
+    node.kind_name() == "value_arguments"
         && node
             .parent()
-            .is_some_and(|parent| parent.kind() == "enum_entry")
+            .is_some_and(|parent| parent.kind_name() == "enum_entry")
 }
 
 /// Whether a node declares a compile-time constant or names the values of an enum entry.
@@ -175,7 +176,7 @@ fn is_enum_entry_arguments(node: Node) -> bool {
 /// example in a companion object. It is therefore a signal of its own and not part of the
 /// module-level rule.
 pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         PROPERTY_DECLARATION => is_const_property(node),
         "assignment" => is_misparsed_annotated_const(node, parsed),
         _ => is_enum_entry_arguments(node),
@@ -203,7 +204,7 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
         .map(children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|part| part.kind() == "delegation_specifier")
+        .filter(|part| part.kind_name() == "delegation_specifier")
         .filter_map(|specifier| delegation_specifier_name(specifier, parsed))
         .collect()
 }

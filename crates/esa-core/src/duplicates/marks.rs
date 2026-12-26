@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::Settings;
 use super::dictated::Dictated;
@@ -49,19 +49,22 @@ struct Reader<'file> {
 impl Reader<'_> {
     fn is_import(&self, node: Node) -> bool {
         let kinds = &self.language.kinds;
-        let kind = node.kind();
+        let kind = node.kind_name();
         kinds.import_statement == Some(kind)
             || kinds.import_from_statement == Some(kind)
             || kinds.additional_import_kinds.contains(&kind)
     }
 
     fn is_string(&self, node: Node) -> bool {
-        self.language.kinds.string_literals.contains(&node.kind())
+        self.language
+            .kinds
+            .string_literals
+            .contains(&node.kind_name())
     }
 
     fn is_literal(&self, node: Node) -> bool {
         let numbers = self.language.kinds.number_literals;
-        node.is_named() && (self.is_string(node) || numbers.contains(&node.kind()))
+        node.is_named() && (self.is_string(node) || numbers.contains(&node.kind_name()))
     }
 
     /// Whether a node is a comment, or a statement that is only a string without code in it.
@@ -71,7 +74,7 @@ impl Reader<'_> {
                 && !(self.language.is_formatted_or_interpolated_string)(string, self.parsed)
         };
         let is_bare_string = || {
-            Some(node.kind()) == self.language.kinds.expression_statement
+            Some(node.kind_name()) == self.language.kinds.expression_statement
                 && matches!(named_children(node)[..], [only] if is_plain(only))
         };
         is_comment(node) || is_bare_string()

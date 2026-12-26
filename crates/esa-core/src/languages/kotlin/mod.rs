@@ -10,7 +10,7 @@ mod recovery;
 mod structure;
 mod validation;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::recovery::error_handling_region;
 use self::structure::{
@@ -92,7 +92,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     import_brings_members_into_scope: false,
     member_import_fan_out_bar: Some(MEMBER_IMPORT_FAN_OUT_BAR),
     module_scope_kinds: &[],
-    is_class_definition: |node| node.kind() == "class_declaration",
+    is_class_definition: |node| node.kind_name() == "class_declaration",
     class_name,
     base_class_names,
     separate_declarations: |_, _| Vec::new(),
@@ -107,7 +107,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     implements_contract: |_| false,
     // A function of an interface, or an abstract or external one.
     is_signature: |node| {
-        node.kind() == FUNCTION_DECLARATION && child_of_kind(node, FUNCTION_BODY).is_none()
+        node.kind_name() == FUNCTION_DECLARATION && child_of_kind(node, FUNCTION_BODY).is_none()
     },
     kinds: NodeKinds {
         number_literals: &[NUMBER_LITERAL, FLOAT_LITERAL],
@@ -158,13 +158,13 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     arm_syntax: arms::ARM_SYNTAX,
     is_trailing_block: |node| {
         node.parent()
-            .is_some_and(|parent| parent.kind() == "annotated_lambda")
+            .is_some_and(|parent| parent.kind_name() == "annotated_lambda")
     },
     cognitive_structure,
     is_formatted_or_interpolated_string: |node, _| {
         children(node)
             .into_iter()
-            .any(|part| part.kind() == "interpolation")
+            .any(|part| part.kind_name() == "interpolation")
     },
     equality_comparisons: |node, parsed| {
         binary_comparisons(&EQUALITY_OPERATORS, BINARY_EXPRESSION, node, parsed)
@@ -192,7 +192,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         method_name: |call, parsed| {
             named_children(call)
                 .first()
-                .filter(|callee| callee.kind() == NAVIGATION_EXPRESSION)
+                .filter(|callee| callee.kind_name() == NAVIGATION_EXPRESSION)
                 .and_then(|callee| named_children(*callee).last().copied())
                 .map(|name| parsed.text_of(name))
         },
@@ -229,7 +229,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     return_type,
     variable_reference_kinds: &["identifier", NAVIGATION_EXPRESSION],
     is_match_case_literal: |node, _| {
-        matches!(node.kind(), STRING_LITERAL | NUMBER_LITERAL | FLOAT_LITERAL)
+        matches!(
+            node.kind_name(),
+            STRING_LITERAL | NUMBER_LITERAL | FLOAT_LITERAL
+        )
     },
     is_boolean_literal: |node, parsed| boolean_literal_polarity(node, parsed).is_some(),
     is_positional_call_argument,
@@ -285,7 +288,7 @@ fn items_of<'tree>(container: Option<Node<'tree>>, item: &str) -> Vec<Node<'tree
         .map(children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|child| child.kind() == item)
+        .filter(|child| child.kind_name() == item)
         .collect()
 }
 
@@ -296,7 +299,7 @@ fn items_of<'tree>(container: Option<Node<'tree>>, item: &str) -> Vec<Node<'tree
 /// `function_value_parameters`, as in a declaration, found as a direct child: a receiver type
 /// (`fun Int.(a: Int)`) sits beside the list, and a function nested in the body is deeper.
 fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    let (role, binding_name, parameters) = match node.kind() {
+    let (role, binding_name, parameters) = match node.kind_name() {
         FUNCTION_DECLARATION => (
             CallableRole::NamedDefinition,
             node.child_by_field_name("name")
@@ -362,7 +365,7 @@ fn cognitive_structure<'tree>(
 /// the value follows an `=` that follows the parameter, as siblings.
 fn is_default_parameter_value(node: Node) -> bool {
     node.parent()
-        .filter(|list| list.kind() == FUNCTION_VALUE_PARAMETERS)
+        .filter(|list| list.kind_name() == FUNCTION_VALUE_PARAMETERS)
         .is_some_and(|list| {
             let siblings = children(list);
             siblings
@@ -370,8 +373,8 @@ fn is_default_parameter_value(node: Node) -> bool {
                 .position(|sibling| sibling.id() == node.id())
                 .filter(|index| *index >= DEFAULT_VALUE_OFFSET)
                 .is_some_and(|index| {
-                    siblings[index - 1].kind() == "="
-                        && siblings[index - DEFAULT_VALUE_OFFSET].kind() == PARAMETER
+                    siblings[index - 1].kind_name() == "="
+                        && siblings[index - DEFAULT_VALUE_OFFSET].kind_name() == PARAMETER
                 })
         })
 }
@@ -382,7 +385,7 @@ fn is_default_parameter_value(node: Node) -> bool {
 /// with its name and `=`, so the node must be the wrapper's first child.
 fn is_positional_call_argument(node: Node) -> bool {
     node.parent()
-        .filter(|argument| argument.kind() == VALUE_ARGUMENT)
+        .filter(|argument| argument.kind_name() == VALUE_ARGUMENT)
         .is_some_and(|argument| {
             CALL_ARGUMENTS.holds(argument)
                 && argument

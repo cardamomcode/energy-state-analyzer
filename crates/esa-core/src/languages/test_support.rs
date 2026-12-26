@@ -2,7 +2,7 @@
 //!
 //! What the unit tests under `languages/` share: finding a node of a kind in parsed source.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::ErrorHandlingRegion;
 use crate::traversal::{Step, walk};
@@ -14,7 +14,7 @@ use crate::traversal::{Step, walk};
 pub fn first<'tree>(parsed: &'tree ParsedSource, kind: &str) -> Node<'tree> {
     for step in walk(parsed.tree().root_node()) {
         if let Step::Enter(node) = step
-            && node.kind() == kind
+            && node.kind_name() == kind
             && node.is_named()
         {
             return node;

@@ -144,6 +144,8 @@ parses. Three rules follow:
   `crates/esa-grammars/src/grammar.rs`. A Rust test fails when they differ.
 - **Parse through `ParsedSource::parse`**, which hands the text to the parser as UTF-16. With
   UTF-8 input the parser recovers from syntax errors differently, which changes findings.
+- **Ask a node's kind with `NodeKind::kind_name`**, never the runtime's `Node::kind`, which
+  measures and validates the name on every call. `clippy.toml` refuses `Node::kind`.
 
 `grammars/` holds each grammar's license and notice; they ship in every package.
 

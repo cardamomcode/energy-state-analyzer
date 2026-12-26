@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::has_callable_view;
 use super::cyclomatic::is_flat;
@@ -37,7 +37,7 @@ fn is_counted_as_block(language: &LanguageAdapter, body: &[Node]) -> bool {
     let significant: Vec<&Node> = body
         .iter()
         .filter(|node| {
-            !is_comment(**node) && !language.arm_syntax.terminators.contains(&node.kind())
+            !is_comment(**node) && !language.arm_syntax.terminators.contains(&node.kind_name())
         })
         .collect();
     significant.first().is_some_and(|first| {
@@ -62,7 +62,7 @@ fn steps_of_bare_body(language: &LanguageAdapter, body: &[Node]) -> usize {
     let links: HashSet<usize> = steps
         .iter()
         .filter_map(|step| step.parent())
-        .filter(|parent| language.arm_syntax.chains.contains(&parent.kind()))
+        .filter(|parent| language.arm_syntax.chains.contains(&parent.kind_name()))
         .map(|parent| parent.id())
         .collect();
     if steps.is_empty() {
@@ -144,7 +144,7 @@ fn steps_of_block(document: &Document, block: Node, counted: &mut Counted) -> us
             .iter()
             .copied()
             .filter(|node| {
-                !is_comment(*node) && !language.arm_syntax.terminators.contains(&node.kind())
+                !is_comment(*node) && !language.arm_syntax.terminators.contains(&node.kind_name())
             })
             .collect();
         match significant[..] {
@@ -183,7 +183,7 @@ fn steps_of_bodies(document: &Document, node: Node, counted: &mut Counted) -> us
             .filter(|branch| !is_block(language, *branch))
             .count();
     }
-    if language.loop_kinds.contains(&node.kind()) {
+    if language.loop_kinds.contains(&node.kind_name()) {
         return loop_body(language, node).map_or(0, |body| steps_of_bare_body(language, &[body]));
     }
     if let Some(region) = (language.error_handling_region)(node) {
@@ -211,7 +211,7 @@ fn nested_steps(document: &Document, step: Node) -> usize {
             visits.skip_children();
             continue;
         }
-        total += usize::from(chains.contains(&node.kind()))
+        total += usize::from(chains.contains(&node.kind_name()))
             + steps_of_bodies(document, node, &mut counted);
     }
     total

@@ -11,6 +11,7 @@ mod test_code;
 mod validation;
 
 use esa_grammars::Grammar;
+use esa_grammars::NodeKind;
 
 use self::callables::{
     SOURCE_FILE, callable_views, function_heads, has_self_parameter, is_function_definition,
@@ -78,7 +79,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     module_scope_kinds: &["mod_item"],
     // decision: an `impl` block owns its methods. A struct holds fields only, and methods must
     // not count as free functions.
-    is_class_definition: |node| node.kind() == IMPL_ITEM,
+    is_class_definition: |node| node.kind_name() == IMPL_ITEM,
     class_name,
     base_class_names: |_, _| Vec::new(),
     separate_declarations,
@@ -93,9 +94,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // decision: an `impl` of a trait is the contract's form. No two types can share it short of
     // a macro, so its header and its method signatures are not code written twice.
     implements_contract: |node| {
-        node.kind() == IMPL_ITEM && node.child_by_field_name("trait").is_some()
+        node.kind_name() == IMPL_ITEM && node.child_by_field_name("trait").is_some()
     },
-    is_signature: |node| node.kind() == FUNCTION_SIGNATURE_ITEM,
+    is_signature: |node| node.kind_name() == FUNCTION_SIGNATURE_ITEM,
     kinds: NodeKinds {
         number_literals: &[INTEGER_LITERAL, FLOAT_LITERAL],
         assignment: Some("let_declaration"),
@@ -115,10 +116,13 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     // The length of an array type is part of the type.
     is_structural_number: |node, _| {
         node.parent()
-            .is_some_and(|parent| parent.kind() == "array_type")
+            .is_some_and(|parent| parent.kind_name() == "array_type")
     },
     is_explicit_constant: |node, _| {
-        matches!(node.kind(), "const_item" | "static_item" | "enum_variant")
+        matches!(
+            node.kind_name(),
+            "const_item" | "static_item" | "enum_variant"
+        )
     },
     is_default_parameter_value: |_| false,
     nesting_control_kinds: &[
@@ -153,7 +157,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         argument_item: None,
         method_name: |call, parsed| {
             call.child_by_field_name("function")
-                .filter(|callee| callee.kind() == FIELD_EXPRESSION)
+                .filter(|callee| callee.kind_name() == FIELD_EXPRESSION)
                 .and_then(|callee| callee.child_by_field_name("field"))
                 .map(|name| parsed.text_of(name))
         },
@@ -184,11 +188,11 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     variable_reference_kinds: &[IDENTIFIER, FIELD_EXPRESSION, SCOPED_IDENTIFIER],
     is_match_case_literal: |node, _| {
         matches!(
-            node.kind(),
+            node.kind_name(),
             INTEGER_LITERAL | CHAR_LITERAL | BOOLEAN_LITERAL | STRING_LITERAL
         )
     },
-    is_boolean_literal: |node, _| node.kind() == BOOLEAN_LITERAL,
+    is_boolean_literal: |node, _| node.kind_name() == BOOLEAN_LITERAL,
     is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
     boolean_label_advice: "Rust has no named arguments, so bind it to a named local or constant",

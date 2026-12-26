@@ -1,0 +1,5 @@
+# `Node::kind` measures and validates the name on every call; `NodeKind::kind_name` reads it from
+# a table (crates/esa-grammars/src/kinds.rs).
+disallowed-methods = [
+    { path = "tree_sitter::Node::kind", reason = "use `NodeKind::kind_name`, which does not validate the name on every call" },
+]

@@ -3,7 +3,7 @@
 //! The branches of a conditional, read the same way from every grammar: what runs when the
 //! condition holds, and each alternative after it. And the body of a loop.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::LanguageAdapter;
 use crate::traversal::{code_children, has_kind, is_comment, named_children};
@@ -24,7 +24,7 @@ pub fn condition_of<'tree>(
     field: &str,
 ) -> Option<Node<'tree>> {
     conditionals
-        .contains(&node.kind())
+        .contains(&node.kind_name())
         .then(|| node.child_by_field_name(field))
         .flatten()
 }
@@ -57,7 +57,7 @@ fn alternatives<'tree>(language: &LanguageAdapter, part: Node<'tree>) -> Vec<Alt
             Alternative::Body(node)
         }
     };
-    if ELIF_KINDS.contains(&part.kind()) {
+    if ELIF_KINDS.contains(&part.kind_name()) {
         return ELIF_BODY_FIELDS
             .iter()
             .find_map(|field| part.child_by_field_name(field))
@@ -65,7 +65,7 @@ fn alternatives<'tree>(language: &LanguageAdapter, part: Node<'tree>) -> Vec<Alt
             .into_iter()
             .collect();
     }
-    if part.kind() == ELSE_CLAUSE {
+    if part.kind_name() == ELSE_CLAUSE {
         return code_children(part).into_iter().map(classify).collect();
     }
     vec![classify(part)]

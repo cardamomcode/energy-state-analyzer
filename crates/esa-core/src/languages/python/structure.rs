@@ -4,7 +4,7 @@
 //! role of a lambda.
 
 use super::literals::{IDENTIFIER, STRING};
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::structure::{
     AnonymousBindingScope, CallableRole, ImportBinding, ImportInfo, ImportKind,
@@ -35,7 +35,7 @@ fn imported(node: Node) -> Vec<Node> {
 /// The part of an imported item that names what is imported: the item itself, or the name in
 /// front of `as`.
 fn imported_part(item: Node) -> Node {
-    (item.kind() == ALIASED_IMPORT)
+    (item.kind_name() == ALIASED_IMPORT)
         .then(|| item.child_by_field_name(NAME_FIELD))
         .flatten()
         .unwrap_or(item)
@@ -68,7 +68,7 @@ fn import_from_info(node: Node, parsed: &ParsedSource) -> ImportInfo {
     let source = parsed.text_of(module);
     let is_wildcard = children(node)
         .into_iter()
-        .any(|part| part.kind() == WILDCARD_IMPORT);
+        .any(|part| part.kind_name() == WILDCARD_IMPORT);
     if is_wildcard {
         return ImportInfo {
             kind: ImportKind::Wildcard,
@@ -92,7 +92,7 @@ fn import_from_info(node: Node, parsed: &ParsedSource) -> ImportInfo {
 /// decision: a `from` import's names are kept apart from module imports — they enter the file's
 /// own vocabulary, while a module import keeps its names qualified.
 pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    if node.kind() == IMPORT_FROM_STATEMENT {
+    if node.kind_name() == IMPORT_FROM_STATEMENT {
         return vec![import_from_info(node, parsed)];
     }
     imported(node)
@@ -113,10 +113,10 @@ fn static_all_names(statement: Node, parsed: &ParsedSource) -> Option<Vec<String
     let left = assignment.child_by_field_name("left")?;
     let right = assignment.child_by_field_name("right")?;
     let names = named_children(right);
-    let is_static_list = assignment.kind() == ASSIGNMENT
+    let is_static_list = assignment.kind_name() == ASSIGNMENT
         && parsed.text_of(left) == ALL_NAME
-        && matches!(right.kind(), "list" | "tuple")
-        && names.iter().all(|name| name.kind() == STRING);
+        && matches!(right.kind_name(), "list" | "tuple")
+        && names.iter().all(|name| name.kind_name() == STRING);
     is_static_list.then(|| {
         names
             .into_iter()
@@ -131,12 +131,12 @@ fn static_all_names(statement: Node, parsed: &ParsedSource) -> Option<Vec<String
 /// Whether a top-level statement is one a package facade may hold: an import, a comment, a
 /// docstring, or a static `__all__` list.
 fn is_facade_item(node: Node, parsed: &ParsedSource) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         IMPORT_STATEMENT | IMPORT_FROM_STATEMENT | "comment" => true,
         "expression_statement" => {
             named_children(node)
                 .iter()
-                .any(|child| child.kind() == STRING)
+                .any(|child| child.kind_name() == STRING)
                 || static_all_names(node, parsed).is_some()
         }
         _ => false,
@@ -147,7 +147,7 @@ fn is_facade_item(node: Node, parsed: &ParsedSource) -> bool {
 fn same_name_aliases(import: Node, parsed: &ParsedSource) -> Vec<String> {
     named_children(import)
         .into_iter()
-        .filter(|child| child.kind() == "aliased_import")
+        .filter(|child| child.kind_name() == "aliased_import")
         .filter_map(|alias| {
             let name = parsed.text_of(alias.child_by_field_name("name")?);
             let local = parsed.text_of(alias.child_by_field_name("alias")?);
@@ -169,7 +169,8 @@ pub fn is_re_export(file_name: &str, node: Node, parsed: &ParsedSource) -> bool 
     else {
         return false;
     };
-    if !in_initializer || node.kind() != IMPORT_FROM_STATEMENT || parent.kind() != MODULE {
+    if !in_initializer || node.kind_name() != IMPORT_FROM_STATEMENT || parent.kind_name() != MODULE
+    {
         return false;
     }
     let items = named_children(parent);
@@ -180,7 +181,7 @@ pub fn is_re_export(file_name: &str, node: Node, parsed: &ParsedSource) -> bool 
         .collect();
     public_names.extend(same_name_aliases(node, parsed));
     let bindings = import_from_info(node, parsed).bindings;
-    source.kind() == "relative_import"
+    source.kind_name() == "relative_import"
         && items.iter().all(|item| is_facade_item(*item, parsed))
         && !bindings.is_empty()
         && bindings
@@ -192,7 +193,7 @@ pub fn is_re_export(file_name: &str, node: Node, parsed: &ParsedSource) -> bool 
 /// stands directly in a module or a class body, inline otherwise. Aliases are not followed.
 pub fn anonymous_binding(lambda: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
     let assignment = lambda.parent().filter(|parent| {
-        parent.kind() == ASSIGNMENT
+        parent.kind_name() == ASSIGNMENT
             && parent
                 .child_by_field_name("right")
                 .is_some_and(|right| right == lambda)
@@ -202,17 +203,17 @@ pub fn anonymous_binding(lambda: Node, parsed: &ParsedSource) -> (CallableRole, 
     };
     let name = assignment
         .child_by_field_name("left")
-        .filter(|left| left.kind() == IDENTIFIER)
+        .filter(|left| left.kind_name() == IDENTIFIER)
         .map(|left| parsed.text_of(left));
     let container = assignment.parent().and_then(|statement| statement.parent());
     let in_class_body = |block: Node| {
-        block.kind() == BLOCK
+        block.kind_name() == BLOCK
             && block
                 .parent()
-                .is_some_and(|owner| owner.kind() == CLASS_DEFINITION)
+                .is_some_and(|owner| owner.kind_name() == CLASS_DEFINITION)
     };
     let role = match container {
-        Some(module) if module.kind() == MODULE => {
+        Some(module) if module.kind_name() == MODULE => {
             CallableRole::BoundAnonymous(AnonymousBindingScope::Module)
         }
         Some(block) if in_class_body(block) => {
@@ -224,7 +225,7 @@ pub fn anonymous_binding(lambda: Node, parsed: &ParsedSource) -> (CallableRole, 
 }
 
 pub fn is_class_definition(node: Node) -> bool {
-    node.kind() == CLASS_DEFINITION
+    node.kind_name() == CLASS_DEFINITION
 }
 
 pub fn class_name(class: Node, parsed: &ParsedSource) -> Option<String> {
@@ -241,7 +242,7 @@ pub fn base_class_names(class: Node, parsed: &ParsedSource) -> Vec<String> {
         .map(children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|base| matches!(base.kind(), IDENTIFIER | "attribute"))
+        .filter(|base| matches!(base.kind_name(), IDENTIFIER | "attribute"))
         .map(|base| parsed.text_of(base))
         .collect()
 }
@@ -250,12 +251,12 @@ pub fn base_class_names(class: Node, parsed: &ParsedSource) -> Vec<String> {
 pub fn is_static_method(function: Node, parsed: &ParsedSource) -> bool {
     function
         .parent()
-        .filter(|parent| parent.kind() == "decorated_definition")
+        .filter(|parent| parent.kind_name() == "decorated_definition")
         .is_some_and(|decorated| {
             children(decorated).into_iter().any(|child| {
-                child.kind() == "decorator"
+                child.kind_name() == "decorator"
                     && matches!(named_children(child)[..], [name]
-                        if name.kind() == IDENTIFIER && parsed.text_of(name) == STATIC_METHOD)
+                        if name.kind_name() == IDENTIFIER && parsed.text_of(name) == STATIC_METHOD)
             })
         })
 }
@@ -330,7 +331,7 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
         let import = named_children(parsed.tree().root_node())
             .into_iter()
-            .find(|node| node.kind() == IMPORT_FROM_STATEMENT)
+            .find(|node| node.kind_name() == IMPORT_FROM_STATEMENT)
             .unwrap();
         is_re_export("pkg/__init__.py", import, &parsed)
     }

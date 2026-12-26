@@ -5,7 +5,7 @@
 //! code is collapsed, and every decision replaces the current exit edges with one edge per
 //! outcome. Each finding carries the decisions as hotspots for an editor heatmap.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::{Measure, MeasuredRule, callables, finding_above, has_callable_view};
 use crate::analyze::Document;
@@ -33,7 +33,7 @@ const MOST_FLAT_STEPS: usize = 1;
 /// invariant: the complexity and the hotspots use this one predicate, so they agree on what counts.
 fn is_decision(document: &Document, node: Node) -> bool {
     let language = document.language;
-    language.decision_kinds.contains(&node.kind())
+    language.decision_kinds.contains(&node.kind_name())
         || (language.boolean_operator)(node, document.parsed).is_some()
         || (language.is_try_else_clause)(node)
 }
@@ -44,11 +44,11 @@ fn is_work(document: &Document, node: Node) -> bool {
     let language = document.language;
     let syntax = &language.arm_syntax;
     is_decision(document, node)
-        || syntax.steps.contains(&node.kind())
+        || syntax.steps.contains(&node.kind_name())
         || (language.cognitive_structure)(node, document.parsed)
             == Some(CognitiveStructure::Closure)
         || has_callable_view(document, node)
-        || (syntax.wrappers.contains(&node.kind())
+        || (syntax.wrappers.contains(&node.kind_name())
             && syntax.unwrapped(named_children(node)).len() > MOST_FLAT_STEPS)
 }
 

@@ -3,7 +3,7 @@
 //! What the C# adapter knows about a file's structure: its `using` directives, its types, the
 //! role of a lambda or anonymous method, and what is static or constant.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::validation::PARAMETER;
 use super::{ANONYMOUS_FUNCTION_KINDS, NAMED_FUNCTION_KINDS};
@@ -20,10 +20,10 @@ const CONST: &str = "const";
 /// written without parentheses.
 pub fn parameters_of(node: Node) -> Vec<Node> {
     match node.child_by_field_name("parameters") {
-        Some(single) if single.kind() == "implicit_parameter" => vec![single],
+        Some(single) if single.kind_name() == "implicit_parameter" => vec![single],
         Some(list) => children(list)
             .into_iter()
-            .filter(|child| child.kind() == PARAMETER)
+            .filter(|child| child.kind_name() == PARAMETER)
             .collect(),
         None => Vec::new(),
     }
@@ -42,12 +42,12 @@ pub fn parameters_of(node: Node) -> Vec<Node> {
 /// counts toward the complexity of the function around it. A lambda that captures and mutates
 /// outer state is a weaker extraction, and this does not weigh that.
 pub fn is_function_definition(node: Node) -> bool {
-    let kind = node.kind();
+    let kind = node.kind_name();
     NAMED_FUNCTION_KINDS.contains(&kind)
         || (ANONYMOUS_FUNCTION_KINDS.contains(&kind)
             && node
                 .parent()
-                .is_some_and(|parent| parent.kind() == VARIABLE_DECLARATOR))
+                .is_some_and(|parent| parent.kind_name() == VARIABLE_DECLARATOR))
 }
 
 /// The role and name of a lambda or anonymous method: bound when it initializes a field of a
@@ -61,7 +61,7 @@ pub fn is_function_definition(node: Node) -> bool {
 pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
     let Some(declarator) = node
         .parent()
-        .filter(|parent| parent.kind() == VARIABLE_DECLARATOR)
+        .filter(|parent| parent.kind_name() == VARIABLE_DECLARATOR)
     else {
         return (CallableRole::InlineAnonymous, None);
     };
@@ -71,9 +71,9 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
     let is_class_member = declarator
         .parent()
         .and_then(|declaration| declaration.parent())
-        .filter(|field| field.kind() == FIELD_DECLARATION)
+        .filter(|field| field.kind_name() == FIELD_DECLARATION)
         .and_then(|field| field.parent())
-        .is_some_and(|owner| owner.kind() == DECLARATION_LIST);
+        .is_some_and(|owner| owner.kind_name() == DECLARATION_LIST);
     let role = if is_class_member {
         CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember)
     } else {
@@ -88,10 +88,10 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
 /// spelling. The tree is asked, and no text is compared.
 fn has_modifier(node: Node, keyword: &str) -> bool {
     children(node).into_iter().any(|child| {
-        child.kind() == "modifier"
+        child.kind_name() == "modifier"
             && children(child)
                 .into_iter()
-                .any(|token| token.kind() == keyword)
+                .any(|token| token.kind_name() == keyword)
     })
 }
 
@@ -104,7 +104,7 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
         if has_modifier(candidate, STATIC) {
             return true;
         }
-        if candidate.kind() == DECLARATION_LIST {
+        if candidate.kind_name() == DECLARATION_LIST {
             return false;
         }
     }
@@ -116,13 +116,13 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
 /// decision: a member names its value only. Its attributes are not covered, so their numbers stay
 /// visible.
 pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
-    is_enum_member_value(node) || node.kind() == FIELD_DECLARATION && has_modifier(node, CONST)
+    is_enum_member_value(node) || node.kind_name() == FIELD_DECLARATION && has_modifier(node, CONST)
 }
 
 /// Whether a node is the `value` of an enum member declaration.
 fn is_enum_member_value(node: Node) -> bool {
     node.parent().is_some_and(|parent| {
-        parent.kind() == "enum_member_declaration"
+        parent.kind_name() == "enum_member_declaration"
             && parent
                 .child_by_field_name("value")
                 .is_some_and(|value| value.id() == node.id())
@@ -147,7 +147,7 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
 /// A class, struct, record, or interface.
 pub fn is_class_definition(node: Node) -> bool {
     matches!(
-        node.kind(),
+        node.kind_name(),
         "class_declaration" | "struct_declaration" | "record_declaration" | "interface_declaration"
     )
 }

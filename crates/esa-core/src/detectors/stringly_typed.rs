@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::own_nodes;
 use super::primitive_obsession::finding;
@@ -57,8 +57,12 @@ fn string_equality<'tree>(
     comparison: &EqualityComparison<'tree>,
 ) -> Option<(Node<'tree>, String)> {
     let language = document.language;
-    let is_variable = |node: Node| language.variable_reference_kinds.contains(&node.kind());
-    let is_string = |node: Node| language.kinds.string_literals.contains(&node.kind());
+    let is_variable = |node: Node| {
+        language
+            .variable_reference_kinds
+            .contains(&node.kind_name())
+    };
+    let is_string = |node: Node| language.kinds.string_literals.contains(&node.kind_name());
     let (variable, literal) = if is_variable(comparison.left) && is_string(comparison.right) {
         (comparison.left, comparison.right)
     } else if is_variable(comparison.right) && is_string(comparison.left) {
@@ -85,7 +89,7 @@ fn record_node<'tree>(document: &Document, node: Node<'tree>, choices: &mut Stri
     for comparison in (language.membership_comparisons)(node, document.parsed) {
         if language
             .variable_reference_kinds
-            .contains(&comparison.left.kind())
+            .contains(&comparison.left.kind_name())
             && !comparison.values.is_empty()
         {
             choices.record(document, comparison.left, comparison.values);

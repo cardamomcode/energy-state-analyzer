@@ -2,7 +2,7 @@
 //!
 //! What the Erlang adapter knows about error boundaries: the parts of a `try` expression.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::clauses::body_items;
 use super::control_flow::{CATCH_CLAUSE, CR_CLAUSE};
@@ -24,20 +24,20 @@ const TRY_CONTINUATIONS: [&str; 2] = [CATCH_CLAUSE, TRY_AFTER];
 /// invariant: the protected items are the named children before the first clause, comments left
 /// out.
 pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
-    if node.kind() != TRY_EXPR {
+    if node.kind_name() != TRY_EXPR {
         return None;
     }
     let parts = named_children(node);
-    if parts.iter().any(|part| part.kind() == CR_CLAUSE) {
+    if parts.iter().any(|part| part.kind_name() == CR_CLAUSE) {
         return None;
     }
-    let of_kind = |kind: &'static str| parts.iter().filter(move |part| part.kind() == kind);
+    let of_kind = |kind: &'static str| parts.iter().filter(move |part| part.kind_name() == kind);
     let recovery_bodies: Vec<RecoveryBody> = of_kind(CATCH_CLAUSE)
         .chain(of_kind(TRY_AFTER))
         .map(|clause| RecoveryBody {
             anchor: *clause,
             items: body_items(*clause),
-            is_cleanup: clause.kind() == TRY_AFTER,
+            is_cleanup: clause.kind_name() == TRY_AFTER,
         })
         .collect();
     if recovery_bodies.is_empty() {
@@ -46,7 +46,7 @@ pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
     let protected = without_comments(
         parts
             .iter()
-            .take_while(|part| !TRY_CONTINUATIONS.contains(&part.kind()))
+            .take_while(|part| !TRY_CONTINUATIONS.contains(&part.kind_name()))
             .copied()
             .collect(),
     );

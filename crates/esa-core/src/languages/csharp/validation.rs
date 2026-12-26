@@ -2,7 +2,7 @@
 //!
 //! What the C# adapter knows about types in a signature and about check-only validators.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::structure::parameters_of;
 use crate::languages::validation_syntax::{GuardSyntax, extract};
@@ -27,7 +27,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     empty_values: &[],
     is_non_executable: |_| false,
     boolean_literal_value: |node, parsed| {
-        if node.kind() != BOOLEAN_LITERAL {
+        if node.kind_name() != BOOLEAN_LITERAL {
             return None;
         }
         match parsed.text_of(node).as_str() {
@@ -40,7 +40,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
 };
 
 fn is_not_null_when_attribute(node: Node, parsed: &ParsedSource) -> bool {
-    node.kind() == "attribute"
+    node.kind_name() == "attribute"
         && node.child_by_field_name("name").is_some_and(|name| {
             let name = parsed.text_of(name);
             let short = name.strip_suffix(ATTRIBUTE_SUFFIX).unwrap_or(&name);
@@ -54,7 +54,7 @@ fn is_not_null_when_attribute(node: Node, parsed: &ParsedSource) -> bool {
 /// Whether any identifier inside `condition` is spelled `name`.
 fn references(condition: Node, name: &str, parsed: &ParsedSource) -> bool {
     walk(condition).any(|step| {
-        matches!(step, Step::Enter(node) if node.kind() == IDENTIFIER && parsed.text_of(node) == name)
+        matches!(step, Step::Enter(node) if node.kind_name() == IDENTIFIER && parsed.text_of(node) == name)
     })
 }
 
@@ -65,7 +65,7 @@ fn is_narrowed_by(condition: Node, parameter: Node, parsed: &ParsedSource) -> bo
     };
     named_children(parameter)
         .into_iter()
-        .filter(|part| part.kind() == ATTRIBUTE_LIST)
+        .filter(|part| part.kind_name() == ATTRIBUTE_LIST)
         .flat_map(named_children)
         .any(|attribute| is_not_null_when_attribute(attribute, parsed))
         && references(condition, &parsed.text_of(name), parsed)
@@ -76,7 +76,7 @@ fn is_narrowed_by(condition: Node, parameter: Node, parsed: &ParsedSource) -> bo
 /// hide a discarded check. A constructor is left out as well: the object it builds is the
 /// evidence.
 fn carries_narrowing(function: Node, condition: Option<Node>, parsed: &ParsedSource) -> bool {
-    function.kind() == "constructor_declaration"
+    function.kind_name() == "constructor_declaration"
         || condition.is_some_and(|condition| {
             parameters_of(function)
                 .into_iter()
@@ -95,7 +95,7 @@ const MODIFIER: &str = "modifier";
 fn is_extension_receiver(parameter: Node, parsed: &ParsedSource) -> bool {
     named_children(parameter)
         .into_iter()
-        .any(|part| part.kind() == MODIFIER && parsed.text_of(part) == THIS)
+        .any(|part| part.kind_name() == MODIFIER && parsed.text_of(part) == THIS)
 }
 
 /// The name and type of a parameter, read from its `name` and `type` fields, so an attribute
@@ -104,7 +104,7 @@ fn is_extension_receiver(parameter: Node, parsed: &ParsedSource) -> bool {
 /// invariant: the `this` parameter of an extension method is the receiver; a call writes it in
 /// front of the dot.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
-    if node.kind() != PARAMETER {
+    if node.kind_name() != PARAMETER {
         return None;
     }
     Some(TypedParameter {
@@ -117,12 +117,12 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
 /// The return type of a method declaration: its first named child that is neither a modifier nor
 /// an attribute list. Constructors, local functions, and lambdas have none.
 pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
-    if function.kind() != "method_declaration" {
+    if function.kind_name() != "method_declaration" {
         return None;
     }
     named_children(function)
         .into_iter()
-        .find(|part| !matches!(part.kind(), MODIFIER | ATTRIBUTE_LIST))
+        .find(|part| !matches!(part.kind_name(), MODIFIER | ATTRIBUTE_LIST))
         .map(|stated| parsed.text_of(stated))
 }
 

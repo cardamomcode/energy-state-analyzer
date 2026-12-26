@@ -6,7 +6,7 @@
 
 use std::sync::LazyLock;
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 use regex::Regex;
 
 use crate::languages::comparison_syntax::ComparisonOperators;
@@ -54,25 +54,25 @@ fn is_matches_name(name: Node, parsed: &ParsedSource) -> bool {
 /// macro's arguments, as in `assert!(matches!(…))`.
 fn is_matches_arguments(tree: Node, parsed: &ParsedSource) -> bool {
     match tree.parent() {
-        Some(invocation) if invocation.kind() == "macro_invocation" => invocation
+        Some(invocation) if invocation.kind_name() == "macro_invocation" => invocation
             .child_by_field_name("macro")
             .and_then(|name| {
-                if name.kind() == SCOPED_IDENTIFIER {
+                if name.kind_name() == SCOPED_IDENTIFIER {
                     name.child_by_field_name("name")
                 } else {
                     Some(name)
                 }
             })
             .is_some_and(|name| is_matches_name(name, parsed)),
-        Some(enclosing) if enclosing.kind() == TOKEN_TREE => {
+        Some(enclosing) if enclosing.kind_name() == TOKEN_TREE => {
             let preceding: Vec<Node> = children(enclosing)
                 .into_iter()
                 .take_while(|sibling| sibling.id() != tree.id())
                 .collect();
             match preceding.as_slice() {
                 [.., name, bang] => {
-                    bang.kind() == "!"
-                        && name.kind() == IDENTIFIER
+                    bang.kind_name() == "!"
+                        && name.kind_name() == IDENTIFIER
                         && is_matches_name(*name, parsed)
                 }
                 _ => false,
@@ -92,7 +92,7 @@ fn is_in_matches_pattern(arguments: Node, item: Node) -> bool {
     let keyword = |spelling: &str| {
         tokens
             .iter()
-            .position(|token| !token.is_named() && token.kind() == spelling)
+            .position(|token| !token.is_named() && token.kind_name() == spelling)
     };
     let position = tokens.iter().position(|token| token.id() == item.id());
     match (position, keyword(",")) {
@@ -105,7 +105,7 @@ fn is_in_matches_pattern(arguments: Node, item: Node) -> bool {
 /// The search climbs through enclosing token trees to the nearest `matches!` arguments and tests
 /// the item it came through there.
 fn is_matches_pattern(tree: Node, literal: Node, parsed: &ParsedSource) -> bool {
-    if tree.kind() != TOKEN_TREE {
+    if tree.kind_name() != TOKEN_TREE {
         return false;
     }
     let (mut current, mut item) = (tree, literal);
@@ -114,7 +114,7 @@ fn is_matches_pattern(tree: Node, literal: Node, parsed: &ParsedSource) -> bool 
             return is_in_matches_pattern(current, item);
         }
         match current.parent() {
-            Some(enclosing) if enclosing.kind() == TOKEN_TREE => {
+            Some(enclosing) if enclosing.kind_name() == TOKEN_TREE => {
                 item = current;
                 current = enclosing;
             }
@@ -126,7 +126,7 @@ fn is_matches_pattern(tree: Node, literal: Node, parsed: &ParsedSource) -> bool 
 /// invariant: the guard of a match arm sits inside its `match_pattern` as the `condition` field
 /// and is not a pattern.
 fn is_pattern_slot(parent: Node, child: Node, parsed: &ParsedSource) -> bool {
-    let is_arm_pattern = parent.kind() == "match_pattern"
+    let is_arm_pattern = parent.kind_name() == "match_pattern"
         && parent
             .child_by_field_name("condition")
             .is_none_or(|guard| guard.id() != child.id());
@@ -182,7 +182,7 @@ pub fn numeric_literal_text(node: Node, parsed: &ParsedSource) -> String {
 /// Whether a callee names a constructor: an identifier, or the last name of a path, that starts
 /// with a capital letter.
 fn is_constructor(callee: Node, parsed: &ParsedSource) -> bool {
-    let name = match callee.kind() {
+    let name = match callee.kind_name() {
         SCOPED_IDENTIFIER => callee.child_by_field_name("name"),
         IDENTIFIER => Some(callee),
         _ => None,
@@ -197,13 +197,14 @@ fn is_constructor(callee: Node, parsed: &ParsedSource) -> bool {
 /// decision: a capitalized callee is a tuple struct or enum variant by naming convention. A
 /// lowercase call stays opaque: its argument is an input, not the value compared.
 fn constructor_literal<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Node<'tree> {
-    let wrapped = (node.kind() == "call_expression")
+    let wrapped = (node.kind_name() == "call_expression")
         .then(|| {
             let callee = node.child_by_field_name("function")?;
             let arguments = named_children(node.child_by_field_name("arguments")?);
             match arguments.as_slice() {
                 [only]
-                    if is_constructor(callee, parsed) && LITERAL_KINDS.contains(&only.kind()) =>
+                    if is_constructor(callee, parsed)
+                        && LITERAL_KINDS.contains(&only.kind_name()) =>
                 {
                     Some(*only)
                 }
@@ -223,7 +224,7 @@ pub fn equality_comparisons<'tree>(
         .child_by_field_name("operator")
         .and_then(|operator| EQUALITY_OPERATORS.polarity(&parsed.text_of(operator)));
     match (
-        node.kind() == "binary_expression",
+        node.kind_name() == "binary_expression",
         node.child_by_field_name("left"),
         node.child_by_field_name("right"),
         polarity,
@@ -249,7 +250,9 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Rust, source).unwrap();
         walk(parsed.tree().root_node())
             .filter_map(|step| match step {
-                Step::Enter(node) if [INTEGER_LITERAL, FLOAT_LITERAL].contains(&node.kind()) => {
+                Step::Enter(node)
+                    if [INTEGER_LITERAL, FLOAT_LITERAL].contains(&node.kind_name()) =>
+                {
                     Some(numeric_literal_text(node, &parsed))
                 }
                 _ => None,

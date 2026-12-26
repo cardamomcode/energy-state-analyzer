@@ -4,7 +4,7 @@
 //! returns the parameter unchanged, returns nothing, or returns only a boolean. Callers must then
 //! remember the property instead of receiving a type that carries it.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::function_heads;
 use crate::analyze::Document;
@@ -49,7 +49,7 @@ fn refers_to(document: &Document, node: Node, name: &str) -> bool {
     document
         .language
         .variable_reference_kinds
-        .contains(&node.kind())
+        .contains(&node.kind_name())
         && document.parsed.text_of(node) == name
 }
 

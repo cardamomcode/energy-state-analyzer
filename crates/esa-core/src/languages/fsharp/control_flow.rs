@@ -3,7 +3,7 @@
 //! What the F# adapter knows about decisions: the short-circuit operators, the outcomes of a
 //! `match`, the branches of an else-if chain, and the cognitive role of a node.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::expressions::{INFIX_EXPRESSION, MATCH_EXPRESSION, operator_of};
 use crate::languages::cognitive_syntax::classify;
@@ -33,7 +33,7 @@ pub const CONTROL_KINDS: [&str; 6] = [
 ];
 
 pub fn boolean_operator(node: Node, parsed: &ParsedSource) -> Option<BooleanOperator> {
-    if node.kind() != INFIX_EXPRESSION {
+    if node.kind_name() != INFIX_EXPRESSION {
         return None;
     }
     match parsed.text_of(operator_of(node)?).as_str() {
@@ -79,7 +79,7 @@ fn is_fallback_rule(rule: Node, parsed: &ParsedSource) -> bool {
     rule.child_by_field_name("guard").is_none()
         && rule
             .child_by_field_name("pattern")
-            .is_some_and(|pattern| match pattern.kind() {
+            .is_some_and(|pattern| match pattern.kind_name() {
                 WILDCARD_PATTERN => true,
                 IDENTIFIER_PATTERN => is_variable_name(&parsed.text_of(pattern)),
                 _ => false,
@@ -101,13 +101,13 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
 /// invariant: the fallback is read from each rule's pattern, so a `_ ->` in a nested lambda or
 /// a nested `match` in a rule's body does not count.
 pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
-    if node.kind() != MATCH_EXPRESSION {
+    if node.kind_name() != MATCH_EXPRESSION {
         return None;
     }
     let rules: Vec<Node> = named_children(node)
         .into_iter()
         .flat_map(named_children)
-        .filter(|child| child.kind() == RULE)
+        .filter(|child| child.kind_name() == RULE)
         .collect();
     let has_fallback = rules.iter().any(|rule| is_fallback_rule(*rule, parsed));
     let arms = rules
@@ -127,6 +127,6 @@ pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispa
 pub fn else_if_branches(node: Node) -> Vec<Node> {
     children(node)
         .into_iter()
-        .filter(|child| child.kind() == ELIF_EXPRESSION)
+        .filter(|child| child.kind_name() == ELIF_EXPRESSION)
         .collect()
 }

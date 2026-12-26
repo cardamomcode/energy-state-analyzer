@@ -2,7 +2,7 @@
 //!
 //! What the C++ adapter knows about types in a signature and about check-only validators.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::declarators::{find_kind, is_declarator_node, is_type_node, name_node};
 use crate::languages::validation_syntax::{GuardSyntax, extract};
@@ -42,7 +42,7 @@ pub fn value_type(stated: &str) -> &str {
 
 /// The polarity of a `true` or `false` literal; `None` for any other node.
 pub fn boolean_literal_polarity(node: Node) -> Option<BooleanLiteralPolarity> {
-    match node.kind() {
+    match node.kind_name() {
         "true" => Some(BooleanLiteralPolarity::True),
         "false" => Some(BooleanLiteralPolarity::False),
         _ => None,
@@ -76,7 +76,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
         .collect();
     let qualifiers: String = parts
         .iter()
-        .filter(|part| part.kind() == TYPE_QUALIFIER && !shape.is_empty())
+        .filter(|part| part.kind_name() == TYPE_QUALIFIER && !shape.is_empty())
         .map(|qualifier| parsed.text_of(*qualifier) + " ")
         .collect();
     Some(TypedParameter {

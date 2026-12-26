@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use crate::analyze::Document;
 use crate::languages::{ComparisonPolarity, EqualityComparison, LanguageAdapter};
@@ -56,7 +56,11 @@ fn compared_variable<'tree>(
     comparison: &EqualityComparison<'tree>,
 ) -> Option<Node<'tree>> {
     let language = document.language;
-    let is_variable = |node: Node| language.variable_reference_kinds.contains(&node.kind());
+    let is_variable = |node: Node| {
+        language
+            .variable_reference_kinds
+            .contains(&node.kind_name())
+    };
     let (left, right) = (comparison.left, comparison.right);
     match comparison.polarity {
         ComparisonPolarity::NotEqual => None,
@@ -86,7 +90,11 @@ fn compared_names(document: &Document, node: Node) -> Vec<String> {
     let by_membership = memberships
         .iter()
         .map(|comparison| comparison.left)
-        .filter(|left| language.variable_reference_kinds.contains(&left.kind()));
+        .filter(|left| {
+            language
+                .variable_reference_kinds
+                .contains(&left.kind_name())
+        });
     by_equality
         .chain(by_membership)
         .map(|variable| document.parsed.text_of(variable))

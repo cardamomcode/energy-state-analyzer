@@ -3,7 +3,7 @@
 //! What the TypeScript adapter knows about types in a signature and about check-only validators.
 
 use super::IDENTIFIER;
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
@@ -23,7 +23,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     failure_calls: &[],
     empty_values: &["undefined"],
     is_non_executable: |_| false,
-    boolean_literal_value: |node, _| match node.kind() {
+    boolean_literal_value: |node, _| match node.kind_name() {
         "true" => Some(BooleanLiteralPolarity::True),
         "false" => Some(BooleanLiteralPolarity::False),
         _ => None,
@@ -37,7 +37,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
 fn carries_narrowing(function: Node, _condition: Option<Node>, parsed: &ParsedSource) -> bool {
     named_children(function)
         .into_iter()
-        .any(|part| match part.kind() {
+        .any(|part| match part.kind_name() {
             "asserts_annotation" | "type_predicate_annotation" => true,
             "property_identifier" => parsed.text_of(part) == CONSTRUCTOR,
             _ => false,
@@ -49,14 +49,14 @@ fn annotated_type(node: Node, parsed: &ParsedSource) -> Option<String> {
     let annotation = child_of_kind(node, TYPE_ANNOTATION)?;
     children(annotation)
         .into_iter()
-        .find(|part| part.kind() != COLON)
+        .find(|part| part.kind_name() != COLON)
         .map(|stated| parsed.text_of(stated))
 }
 
 /// The name and type of a required or optional parameter that has both an identifier and a type
 /// annotation among its children. A destructured parameter has no identifier and yields nothing.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
-    if !PARAMETER_KINDS.contains(&node.kind()) {
+    if !PARAMETER_KINDS.contains(&node.kind_name()) {
         return None;
     }
     let name = child_of_kind(node, IDENTIFIER)?;
@@ -100,7 +100,7 @@ mod tests {
             if let Some(parameter) = typed_parameter(node, &parsed) {
                 found.push(format!("{}: {}", parameter.name, parameter.type_name));
             }
-            if node.kind() == "function_declaration"
+            if node.kind_name() == "function_declaration"
                 && let Some(returned) = return_type(node, &parsed)
             {
                 found.push(format!("-> {returned}"));

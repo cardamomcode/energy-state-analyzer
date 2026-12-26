@@ -10,7 +10,7 @@ mod control_flow;
 mod recovery;
 mod validation;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::clauses::{CLAUSE_BODY, FUN_DECL, callable_views, declaration_clause};
 use self::control_flow::{
@@ -101,13 +101,16 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     subscript_kinds: &[],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     // The number of a `name/arity` reference is part of the name.
-    is_structural_number: |node, _| node.parent().is_some_and(|parent| parent.kind() == "arity"),
-    is_explicit_constant: |node, _| node.kind() == "pp_define",
+    is_structural_number: |node, _| {
+        node.parent()
+            .is_some_and(|parent| parent.kind_name() == "arity")
+    },
+    is_explicit_constant: |node, _| node.kind_name() == "pp_define",
     is_default_parameter_value: |_| false,
     nesting_control_kinds: &[CASE_EXPR, IF_EXPR, RECEIVE_EXPR, TRY_EXPR],
     decision_kinds: &[CASE_EXPR, IF_EXPR, RECEIVE_EXPR, CATCH_CLAUSE],
     callable_views,
-    is_function_definition: |node| node.kind() == FUN_DECL,
+    is_function_definition: |node| node.kind_name() == FUN_DECL,
     boolean_operator,
     is_try_else_clause: |_| false,
     dispatch,
@@ -153,9 +156,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     typed_parameter: |_, _| None,
     return_type: |_, _| None,
     variable_reference_kinds: &["var"],
-    is_match_case_literal: |node, _| matches!(node.kind(), ATOM | INTEGER),
+    is_match_case_literal: |node, _| matches!(node.kind_name(), ATOM | INTEGER),
     is_boolean_literal: |node, parsed| {
-        node.kind() == ATOM && BOOLEAN_ATOMS.contains(&parsed.text_of(node).as_str())
+        node.kind_name() == ATOM && BOOLEAN_ATOMS.contains(&parsed.text_of(node).as_str())
     },
     is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
     is_sole_call_argument: |node| CALL_ARGUMENTS.is_sole(node),
@@ -204,7 +207,7 @@ fn equality_comparisons<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
 ) -> Vec<EqualityComparison<'tree>> {
-    if node.kind() != "binary_op_expr" {
+    if node.kind_name() != "binary_op_expr" {
         return Vec::new();
     }
     let polarity = children(node)
@@ -227,11 +230,11 @@ fn equality_comparisons<'tree>(
 /// What an attribute brings in. An `-import` names a module and the functions taken from it. An
 /// `-include` or `-include_lib` names a header, one per string, without its quotes.
 fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
-    match node.kind() {
+    match node.kind_name() {
         IMPORT_ATTRIBUTE => {
             let bindings = named_children(node)
                 .into_iter()
-                .filter(|child| child.kind() == "fa")
+                .filter(|child| child.kind_name() == "fa")
                 .filter_map(|item| item.child_by_field_name("fun"))
                 .map(|name| {
                     let name = parsed.text_of(name);
@@ -253,7 +256,7 @@ fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
         }
         INCLUDE | INCLUDE_LIB => named_children(node)
             .into_iter()
-            .filter(|child| child.kind() == STRING)
+            .filter(|child| child.kind_name() == STRING)
             .map(|path| ImportInfo {
                 kind: ImportKind::Header,
                 source: parsed.text_of(path).trim_matches('"').to_owned(),
@@ -274,13 +277,13 @@ fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
 fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite<'tree>> {
     let is_remote_call = |call: Node| {
         call.parent().is_some_and(|remote| {
-            remote.kind() == REMOTE && remote.child_by_field_name("fun") == Some(call)
+            remote.kind_name() == REMOTE && remote.child_by_field_name("fun") == Some(call)
         })
     };
-    let (call, module) = match node.kind() {
+    let (call, module) = match node.kind_name() {
         REMOTE => (
             node.child_by_field_name("fun")
-                .filter(|call| call.kind() == CALL_ARGUMENTS.call)?,
+                .filter(|call| call.kind_name() == CALL_ARGUMENTS.call)?,
             Some(node.child_by_field_name("module")?.named_child(0)?),
         ),
         kind if kind == CALL_ARGUMENTS.call && !is_remote_call(node) => (node, None),
@@ -293,7 +296,7 @@ fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite
         .into_iter()
         .map(Argument::positional)
         .collect();
-    let atom = |name: Node| (name.kind() == ATOM).then(|| parsed.text_of(name));
+    let atom = |name: Node| (name.kind_name() == ATOM).then(|| parsed.text_of(name));
     let function = atom(call.child_by_field_name("expr")?);
     let name = match module {
         None => function,

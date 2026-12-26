@@ -25,7 +25,7 @@ mod union_find;
 use std::cmp::Reverse;
 use std::collections::BTreeSet;
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use self::collection::{ClassInfo, Collected, ImportSite, collect};
 use crate::analyze::Document;
@@ -65,8 +65,8 @@ fn finding(
 /// docstring, and no supported language gives such a statement work to do.
 fn is_documentation(document: &Document, node: Node) -> bool {
     let kinds = &document.language.kinds;
-    let kind = Some(node.kind());
-    let is_bare_string = || matches!(named_children(node)[..], [only] if kinds.string_literals.contains(&only.kind()));
+    let kind = Some(node.kind_name());
+    let is_bare_string = || matches!(named_children(node)[..], [only] if kinds.string_literals.contains(&only.kind_name()));
     is_comment(node) || (kind == kinds.expression_statement && is_bare_string())
 }
 

@@ -3,7 +3,7 @@
 //! What the adapter says about the arms of a multi-way decision: its `switch` sections, which of them
 //! are guarded, and what each one's body is.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{DEFAULT, SWITCH_SECTION, SWITCH_STATEMENT};
 use crate::languages::{Arm, ArmSyntax, Dispatch};
@@ -21,7 +21,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
 fn section_statements(section: Node) -> Vec<Node> {
     children(section)
         .into_iter()
-        .skip_while(|child| child.is_named() || child.kind() != ":")
+        .skip_while(|child| child.is_named() || child.kind_name() != ":")
         .filter(|child| child.is_named())
         .collect()
 }
@@ -32,13 +32,13 @@ fn section_statements(section: Node) -> Vec<Node> {
 /// invariant: the grammar gives every label a section of its own, so `case 1: case 2:` are two,
 /// and the first has no statements.
 pub fn dispatch<'tree>(node: Node<'tree>, _: &ParsedSource) -> Option<Dispatch<'tree>> {
-    if node.kind() != SWITCH_STATEMENT {
+    if node.kind_name() != SWITCH_STATEMENT {
         return None;
     }
     let sections: Vec<Node> = named_children(node)
         .into_iter()
         .flat_map(named_children)
-        .filter(|child| child.kind() == SWITCH_SECTION)
+        .filter(|child| child.kind_name() == SWITCH_SECTION)
         .collect();
     let has_fallback = sections.iter().any(|section| has_token(*section, DEFAULT));
     let arms = sections
@@ -46,7 +46,7 @@ pub fn dispatch<'tree>(node: Node<'tree>, _: &ParsedSource) -> Option<Dispatch<'
         .map(|section| Arm {
             guarded: named_children(section)
                 .iter()
-                .any(|part| part.kind() == "when_clause"),
+                .any(|part| part.kind_name() == "when_clause"),
             body: section_statements(section),
         })
         .collect();

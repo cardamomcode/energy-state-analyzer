@@ -4,7 +4,7 @@
 //! guard clauses, or failing that, whose conditions nest deeply. Each function gets at most one
 //! finding, anchored at the condition the advice is about.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::function_definitions;
 use crate::analyze::Document;
@@ -61,7 +61,7 @@ fn unwrapped<'tree>(language: &LanguageAdapter, node: Node<'tree>) -> Node<'tree
         return node;
     };
     let wraps_flow =
-        is_conditional(language, *only) || language.return_kinds.contains(&only.kind());
+        is_conditional(language, *only) || language.return_kinds.contains(&only.kind_name());
     if has_kind(node, language.kinds.expression_statement) && wraps_flow {
         *only
     } else {
@@ -79,15 +79,15 @@ fn has_else(language: &LanguageAdapter, conditional: Node) -> bool {
     !(language.else_if_branches)(conditional).is_empty()
         || children(conditional).iter().any(|child| {
             has_kind(*child, language.kinds.else_clause)
-                || language.else_keyword == Some(child.kind())
+                || language.else_keyword == Some(child.kind_name())
         })
 }
 
 /// Whether a statement ends a function the way a fallback `return` does: a return, or the plain
 /// value a block yields in a language whose blocks have one.
 fn is_fallback(language: &LanguageAdapter, statement: &Node) -> bool {
-    language.return_kinds.contains(&statement.kind())
-        || language.tail_value_kinds.contains(&statement.kind())
+    language.return_kinds.contains(&statement.kind_name())
+        || language.tail_value_kinds.contains(&statement.kind_name())
 }
 
 /// The conditional a function body consists of: its only statement, or its first of two when the

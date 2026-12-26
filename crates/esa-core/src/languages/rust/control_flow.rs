@@ -3,7 +3,7 @@
 //! What the Rust adapter knows about control flow: the outcomes of a `match`, the cognitive role
 //! of a node, and the short-circuit operators.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::cognitive_syntax::{BooleanSyntax, classify};
 
@@ -32,7 +32,7 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
 ///
 /// invariant: a `match` that compiles is exhaustive, so there is no unmatched path.
 pub fn dispatch<'tree>(node: Node<'tree>, _parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
-    if node.kind() != MATCH_EXPRESSION {
+    if node.kind_name() != MATCH_EXPRESSION {
         return None;
     }
     let arms = node
@@ -40,7 +40,7 @@ pub fn dispatch<'tree>(node: Node<'tree>, _parsed: &ParsedSource) -> Option<Disp
         .map(named_children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|child| child.kind() == "match_arm")
+        .filter(|child| child.kind_name() == "match_arm")
         .map(|arm| Arm {
             guarded: arm
                 .child_by_field_name("pattern")
@@ -65,7 +65,7 @@ pub fn cognitive_structure<'tree>(
         WHILE_EXPRESSION,
         LOOP_EXPRESSION,
     ];
-    if node.kind() == MATCH_EXPRESSION {
+    if node.kind_name() == MATCH_EXPRESSION {
         let arms = node.child_by_field_name(BODY).into_iter().collect();
         return Some(CognitiveStructure::Flow(
             CognitiveIncrement::Structural,

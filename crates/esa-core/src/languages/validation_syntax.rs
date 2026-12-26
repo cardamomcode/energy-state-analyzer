@@ -4,7 +4,7 @@
 //! rejecting guard, optionally followed by a return. Adapters supply the node kinds; this module
 //! decides whether the shape is there and what the function returns on success.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{
     BooleanLiteralPolarity, FunctionHead, GuardedValidation, IdentityReturnPolicy,
@@ -53,7 +53,7 @@ fn statements<'tree>(syntax: &GuardSyntax, node: Node<'tree>) -> Vec<Node<'tree>
     let mut found = Vec::new();
     let mut pending = vec![node];
     while let Some(next) = pending.pop() {
-        if syntax.containers.contains(&next.kind()) {
+        if syntax.containers.contains(&next.kind_name()) {
             pending.extend(executable_children(syntax, next).into_iter().rev());
         } else {
             found.push(next);
@@ -65,7 +65,7 @@ fn statements<'tree>(syntax: &GuardSyntax, node: Node<'tree>) -> Vec<Node<'tree>
 /// The text of the leftmost callee of an application, however many arguments are applied.
 fn callee(syntax: &GuardSyntax, application: Node, parsed: &ParsedSource) -> Option<String> {
     let mut current = application;
-    while current.kind() == APPLICATION {
+    while current.kind_name() == APPLICATION {
         current = *executable_children(syntax, current).first()?;
     }
     Some(parsed.text_of(current))
@@ -73,7 +73,7 @@ fn callee(syntax: &GuardSyntax, application: Node, parsed: &ParsedSource) -> Opt
 
 /// Whether a return statement returns exactly a `false` literal.
 fn is_falsy_return(syntax: &GuardSyntax, statement: Node, parsed: &ParsedSource) -> bool {
-    syntax.return_kind == Some(statement.kind())
+    syntax.return_kind == Some(statement.kind_name())
         && match executable_children(syntax, statement).as_slice() {
             [value] => {
                 (syntax.boolean_literal_value)(*value, parsed)
@@ -93,8 +93,8 @@ fn is_falsy_return(syntax: &GuardSyntax, statement: Node, parsed: &ParsedSource)
 fn rejects(syntax: &GuardSyntax, branch: Node, parsed: &ParsedSource) -> bool {
     match statements(syntax, branch).as_slice() {
         [statement] => {
-            syntax.rejections.contains(&statement.kind())
-                || (statement.kind() == APPLICATION
+            syntax.rejections.contains(&statement.kind_name())
+                || (statement.kind_name() == APPLICATION
                     && callee(syntax, *statement, parsed)
                         .is_some_and(|name| syntax.failure_calls.contains(&name.as_str())))
                 || is_falsy_return(syntax, *statement, parsed)
@@ -140,7 +140,7 @@ fn success<'tree>(
 ) -> Option<ValidationSuccess<'tree>> {
     match syntax.return_kind {
         None => Some(value_or_empty(syntax, returned, parsed)),
-        Some(kind) if returned.kind() != kind => None,
+        Some(kind) if returned.kind_name() != kind => None,
         Some(_) => match executable_children(syntax, returned).as_slice() {
             [] => Some(ValidationSuccess::NoValue),
             [value] => Some(value_or_empty(syntax, *value, parsed)),
@@ -152,8 +152,9 @@ fn success<'tree>(
 /// The statements of a function's body, whether the body is a block, a single conditional, or a
 /// definition node that holds them among its children.
 fn body_statements<'tree>(syntax: &GuardSyntax, head: &FunctionHead<'tree>) -> Vec<Node<'tree>> {
-    let groups_statements =
-        |node: &Node| syntax.containers.contains(&node.kind()) || node.kind() == syntax.conditional;
+    let groups_statements = |node: &Node| {
+        syntax.containers.contains(&node.kind_name()) || node.kind_name() == syntax.conditional
+    };
     if groups_statements(&head.body) {
         return statements(syntax, head.body);
     }
@@ -193,7 +194,7 @@ pub fn extract<'tree>(
         return None;
     }
     let (guard, result) = guard_and_success(syntax, head, parsed)?;
-    if guard.kind() != syntax.conditional {
+    if guard.kind_name() != syntax.conditional {
         return None;
     }
     let (condition, success) = match executable_children(syntax, guard).as_slice() {

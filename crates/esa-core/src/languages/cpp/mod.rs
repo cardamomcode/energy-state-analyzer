@@ -8,7 +8,7 @@ mod recovery;
 mod structure;
 mod validation;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::declarators::declares_function;
 use self::recovery::error_handling_region;
@@ -296,14 +296,14 @@ fn cognitive_structure<'tree>(
 /// in a function body is never a default value of an enclosing declaration.
 fn is_default_parameter_value(node: Node) -> bool {
     for owner in std::iter::successors(node.parent(), |owner| owner.parent()) {
-        if owner.kind() == OPTIONAL_PARAMETER {
+        if owner.kind_name() == OPTIONAL_PARAMETER {
             return owner
                 .child_by_field_name("default_value")
                 .is_some_and(|value| {
                     node.start_byte() >= value.start_byte() && node.end_byte() <= value.end_byte()
                 });
         }
-        if owner.kind() == FUNCTION_DEFINITION {
+        if owner.kind_name() == FUNCTION_DEFINITION {
             return false;
         }
     }
@@ -316,7 +316,7 @@ fn is_default_parameter_value(node: Node) -> bool {
 /// or an exponent marks a float. A hexadecimal integer may contain `e`, so after `0x` only `p`
 /// is an exponent.
 fn is_match_case_literal(node: Node, parsed: &ParsedSource) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         "char_literal" => true,
         NUMBER_LITERAL => {
             let text = parsed.text_of(node).to_lowercase();

@@ -3,7 +3,7 @@
 //! Reads equality comparisons from grammars that spell one as a binary node: an operand, an
 //! anonymous operator token, and an operand.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{ComparisonPolarity, EqualityComparison};
 use crate::traversal::children;
@@ -37,7 +37,7 @@ pub fn binary_comparisons<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
 ) -> Vec<EqualityComparison<'tree>> {
-    if node.kind() != binary_kind {
+    if node.kind_name() != binary_kind {
         return Vec::new();
     }
     let parts = children(node);

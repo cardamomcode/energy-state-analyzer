@@ -4,7 +4,7 @@
 //! numbers a type alias or a parameter default names, which strings are templates, and which
 //! comparisons test equality or membership.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::structure::base_class_names;
 use crate::languages::{ComparisonPolarity, EqualityComparison, MembershipComparison};
@@ -30,12 +30,12 @@ const ENUM_BASES: [&str; 6] = ["Enum", "IntEnum", "StrEnum", "Flag", "IntFlag", 
 /// decision: the type is recognized by the bare name `Literal`, without symbol resolution. A
 /// qualified `typing.Literal[4]` parses as a subscript, whose key is exempt anyway.
 fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
-    node.kind() == "generic_type"
+    node.kind_name() == "generic_type"
         && node
             .named_child(0)
-            .is_some_and(|name| name.kind() == IDENTIFIER && parsed.text_of(name) == "Literal")
+            .is_some_and(|name| name.kind_name() == IDENTIFIER && parsed.text_of(name) == "Literal")
         && std::iter::successors(node.parent(), Node::parent)
-            .any(|above| above.kind() == "type_alias_statement")
+            .any(|above| above.kind_name() == "type_alias_statement")
 }
 
 /// Whether an enum class makes a member of an assignment to this target.
@@ -43,7 +43,7 @@ fn is_aliased_literal_type(node: Node, parsed: &ParsedSource) -> bool {
 /// decision: `_sunder_`, `__dunder__` and private names are ordinary attributes, as `enum` treats
 /// them.
 fn is_member_name(target: Node, parsed: &ParsedSource) -> bool {
-    match target.kind() {
+    match target.kind_name() {
         IDENTIFIER => {
             let name = parsed.text_of(target);
             let is_sunder_or_dunder = name.starts_with('_') && name.ends_with('_');
@@ -66,11 +66,11 @@ fn is_member_name(target: Node, parsed: &ParsedSource) -> bool {
 pub fn is_enum_member(node: Node, parsed: &ParsedSource) -> bool {
     let class = node
         .parent()
-        .filter(|statement| statement.kind() == "expression_statement")
+        .filter(|statement| statement.kind_name() == "expression_statement")
         .and_then(|statement| statement.parent())
         .and_then(|body| body.parent())
-        .filter(|class| class.kind() == "class_definition");
-    node.kind() == "assignment"
+        .filter(|class| class.kind_name() == "class_definition");
+    node.kind_name() == "assignment"
         && node
             .child_by_field_name("left")
             .is_some_and(|target| is_member_name(target, parsed))
@@ -91,7 +91,7 @@ pub fn is_explicit_constant(node: Node, parsed: &ParsedSource) -> bool {
 pub fn is_default_parameter_value(node: Node) -> bool {
     node.parent().is_some_and(|parent| {
         matches!(
-            parent.kind(),
+            parent.kind_name(),
             "default_parameter" | "typed_default_parameter"
         ) && parent
             .child_by_field_name("value")
@@ -106,7 +106,7 @@ pub fn is_default_parameter_value(node: Node) -> bool {
 pub fn is_formatted_or_interpolated_string(node: Node, parsed: &ParsedSource) -> bool {
     if children(node)
         .iter()
-        .any(|child| child.kind() == "interpolation")
+        .any(|child| child.kind_name() == "interpolation")
     {
         return true;
     }
@@ -117,12 +117,14 @@ pub fn is_formatted_or_interpolated_string(node: Node, parsed: &ParsedSource) ->
     if siblings.first() != Some(&node) {
         return false;
     }
-    match parent.kind() {
-        "binary_operator" => siblings.iter().any(|child| child.kind() == "%"),
+    match parent.kind_name() {
+        "binary_operator" => siblings.iter().any(|child| child.kind_name() == "%"),
         ATTRIBUTE => {
-            let method = siblings.iter().find(|child| child.kind() == IDENTIFIER);
+            let method = siblings
+                .iter()
+                .find(|child| child.kind_name() == IDENTIFIER);
             method.is_some_and(|name| parsed.text_of(*name) == "format")
-                && parent.parent().is_some_and(|call| call.kind() == CALL)
+                && parent.parent().is_some_and(|call| call.kind_name() == CALL)
         }
         _ => false,
     }
@@ -131,7 +133,7 @@ pub fn is_formatted_or_interpolated_string(node: Node, parsed: &ParsedSource) ->
 /// The children of a comparison with their neighbours: `(left, operator, right)` for every child
 /// that has one on each side.
 fn operator_positions<'tree>(node: Node<'tree>) -> Vec<(Node<'tree>, Node<'tree>, Node<'tree>)> {
-    if node.kind() != "comparison_operator" {
+    if node.kind_name() != "comparison_operator" {
         return Vec::new();
     }
     children(node)
@@ -167,7 +169,7 @@ pub fn equality_comparisons<'tree>(
 fn string_values(collection: Node, parsed: &ParsedSource) -> Option<Vec<String>> {
     let elements = named_children(collection);
     let all_strings =
-        !elements.is_empty() && elements.iter().all(|element| element.kind() == STRING);
+        !elements.is_empty() && elements.iter().all(|element| element.kind_name() == STRING);
     all_strings.then(|| {
         elements
             .into_iter()
@@ -185,7 +187,7 @@ pub fn membership_comparisons<'tree>(
     operator_positions(node)
         .into_iter()
         .filter(|(_, operator, right)| {
-            operator.kind() == "in" && matches!(right.kind(), "tuple" | "list" | "set")
+            operator.kind_name() == "in" && matches!(right.kind_name(), "tuple" | "list" | "set")
         })
         .filter_map(|(left, _, right)| {
             string_values(right, parsed).map(|values| MembershipComparison { left, values })

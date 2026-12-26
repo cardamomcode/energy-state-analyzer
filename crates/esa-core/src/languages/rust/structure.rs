@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::SeparateDeclaration;
 use crate::traversal::{Step, named_children, walk};
@@ -48,10 +48,10 @@ fn is_in_own_module(scoped: Node, parsed: &ParsedSource) -> bool {
 /// with no single name, such as a tuple or a slice.
 fn local_type_name(written: Node, parsed: &ParsedSource) -> Option<String> {
     let mut named = written;
-    while WRAPPING_TYPE_KINDS.contains(&named.kind()) {
+    while WRAPPING_TYPE_KINDS.contains(&named.kind_name()) {
         named = named.child_by_field_name(TYPE_FIELD)?;
     }
-    match named.kind() {
+    match named.kind_name() {
         TYPE_IDENTIFIER => Some(parsed.text_of(named)),
         SCOPED_TYPE_IDENTIFIER if is_in_own_module(named, parsed) => named
             .child_by_field_name(NAME_FIELD)
@@ -69,14 +69,14 @@ fn local_type_name(written: Node, parsed: &ParsedSource) -> Option<String> {
 fn type_names_in(node: Node, parsed: &ParsedSource) -> Vec<String> {
     let is_foreign = |name: Node| {
         name.parent().is_some_and(|scoped| {
-            scoped.kind() == SCOPED_TYPE_IDENTIFIER
+            scoped.kind_name() == SCOPED_TYPE_IDENTIFIER
                 && scoped.child_by_field_name(NAME_FIELD).map(|last| last.id()) == Some(name.id())
                 && !is_in_own_module(scoped, parsed)
         })
     };
     walk(node)
         .filter_map(|step| match step {
-            Step::Enter(name) if name.kind() == TYPE_IDENTIFIER && !is_foreign(name) => {
+            Step::Enter(name) if name.kind_name() == TYPE_IDENTIFIER && !is_foreign(name) => {
                 Some(parsed.text_of(name))
             }
             _ => None,
@@ -89,7 +89,7 @@ fn module_types<'tree>(module: Node<'tree>, parsed: &ParsedSource) -> ModuleType
     let mut types = ModuleTypes::new();
     for item in named_children(module) {
         let declares_type =
-            TYPE_DECLARATION_KINDS.contains(&item.kind()) || item.kind() == TYPE_ALIAS;
+            TYPE_DECLARATION_KINDS.contains(&item.kind_name()) || item.kind_name() == TYPE_ALIAS;
         if let Some(name) = item
             .child_by_field_name(NAME_FIELD)
             .filter(|_| declares_type)
@@ -102,7 +102,7 @@ fn module_types<'tree>(module: Node<'tree>, parsed: &ParsedSource) -> ModuleType
 
 /// The type an alias stands for, as written; `None` for a declaration that is not an alias.
 fn aliased_type(item: Node) -> Option<Node> {
-    (item.kind() == TYPE_ALIAS)
+    (item.kind_name() == TYPE_ALIAS)
         .then(|| item.child_by_field_name(TYPE_FIELD))
         .flatten()
 }

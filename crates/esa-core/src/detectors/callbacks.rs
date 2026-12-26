@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::own_nodes;
 use crate::analyze::Document;
@@ -122,7 +122,7 @@ impl<'tree> Surroundings<'tree> {
             let kinds = document.language.variable_reference_kinds;
             let mut by_name: BTreeMap<String, Vec<Node>> = BTreeMap::new();
             for node in own_nodes(document, function) {
-                if kinds.contains(&node.kind()) {
+                if kinds.contains(&node.kind_name()) {
                     by_name
                         .entry(document.parsed.text_of(node))
                         .or_default()

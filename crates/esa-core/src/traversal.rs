@@ -3,7 +3,7 @@
 //! Walking a syntax tree without recursion, so the depth of the source never becomes the depth of
 //! the call stack.
 
-use esa_grammars::{Node, TreeCursor};
+use esa_grammars::{Node, NodeKind, TreeCursor};
 
 /// One step of a depth-first walk: a node is entered before its children and left after them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -118,7 +118,7 @@ const COMMENT_KINDS: [&str; 4] = ["comment", "line_comment", "block_comment", "x
 
 /// Whether a node is a comment, in any supported language and of either form (`//` or `/* */`).
 pub fn is_comment(node: Node) -> bool {
-    COMMENT_KINDS.contains(&node.kind())
+    COMMENT_KINDS.contains(&node.kind_name())
 }
 
 /// The nodes of a list that are not comments, in their order.
@@ -150,7 +150,7 @@ pub fn code_children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
 pub fn has_token(node: Node, token: &str) -> bool {
     children(node)
         .into_iter()
-        .any(|child| !child.is_named() && child.kind() == token)
+        .any(|child| !child.is_named() && child.kind_name() == token)
 }
 
 /// The first node of `kind` that is a direct child of `root` or, failing that, of a descendant,
@@ -172,20 +172,20 @@ pub fn nearest_child_of_kind<'tree>(root: Node<'tree>, kind: &str) -> Option<Nod
 pub fn child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
     children(node)
         .into_iter()
-        .find(|child| child.kind() == kind)
+        .find(|child| child.kind_name() == kind)
 }
 
 /// The first direct named child of a node that has the kind `kind`.
 pub fn named_child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
     named_children(node)
         .into_iter()
-        .find(|child| child.kind() == kind)
+        .find(|child| child.kind_name() == kind)
 }
 
 /// Whether a node has the kind an adapter names; never, when the adapter names none because
 /// its grammar has no such node.
 pub fn has_kind(node: Node, kind: Option<&str>) -> bool {
-    kind == Some(node.kind())
+    kind == Some(node.kind_name())
 }
 
 /// The direct named children of a node in source order.
@@ -206,8 +206,8 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Python, "x = 1\n").unwrap();
         let trace: Vec<String> = walk(parsed.tree().root_node())
             .map(|step| match step {
-                Step::Enter(node) => format!("+{}", node.kind()),
-                Step::Leave(node) => format!("-{}", node.kind()),
+                Step::Enter(node) => format!("+{}", node.kind_name()),
+                Step::Leave(node) => format!("-{}", node.kind_name()),
             })
             .collect();
 
@@ -239,12 +239,16 @@ mod tests {
         let mut around = Vec::new();
         while let Some(step) = steps.next() {
             let (Step::Enter(node) | Step::Leave(node)) = step;
-            let kinds: Vec<&str> = steps.ancestors().iter().map(|above| above.kind()).collect();
+            let kinds: Vec<&str> = steps
+                .ancestors()
+                .iter()
+                .map(|above| above.kind_name())
+                .collect();
             let climbed: Vec<&str> = std::iter::successors(node.parent(), Node::parent)
-                .map(|above| above.kind())
+                .map(|above| above.kind_name())
                 .collect();
             assert_eq!(kinds.iter().rev().copied().collect::<Vec<_>>(), climbed);
-            if matches!(step, Step::Enter(_)) && node.kind() == "integer" {
+            if matches!(step, Step::Enter(_)) && node.kind_name() == "integer" {
                 around.push(kinds.join(" > "));
             }
         }
@@ -265,12 +269,12 @@ mod tests {
                 parent_below(function, node),
                 node.parent(),
                 "{}",
-                node.kind()
+                node.kind_name()
             );
             assert_eq!(parent_below(root, node), node.parent());
         }
-        let elsewhere = find_descendant(root, |node| node.kind() == "integer").unwrap();
-        let condition = find_descendant(root, |node| node.kind() == "identifier").unwrap();
+        let elsewhere = find_descendant(root, |node| node.kind_name() == "integer").unwrap();
+        let condition = find_descendant(root, |node| node.kind_name() == "identifier").unwrap();
         assert_eq!(parent_below(elsewhere, condition), condition.parent());
     }
 
@@ -296,12 +300,12 @@ mod tests {
         while let Some(step) = steps.next() {
             match step {
                 Step::Enter(node) => {
-                    trace.push(format!("+{}", node.kind()));
-                    if node.kind() == "expression_statement" {
+                    trace.push(format!("+{}", node.kind_name()));
+                    if node.kind_name() == "expression_statement" {
                         steps.skip_children();
                     }
                 }
-                Step::Leave(node) => trace.push(format!("-{}", node.kind())),
+                Step::Leave(node) => trace.push(format!("-{}", node.kind_name())),
             }
         }
 

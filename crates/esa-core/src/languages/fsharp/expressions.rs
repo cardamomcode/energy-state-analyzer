@@ -4,7 +4,7 @@
 //! of its own for a boolean operator, a comparison, or a named argument: all are infix
 //! expressions, told apart by operator text and position.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::arguments::{APPLICATION, PAREN_EXPRESSION, TUPLE, is_argument_of};
 use crate::languages::EqualityComparison;
@@ -37,7 +37,7 @@ pub fn operator_of(node: Node) -> Option<Node> {
 fn is_named_argument_position(node: Node) -> bool {
     let mut current = node;
     while let Some(parent) = current.parent() {
-        match parent.kind() {
+        match parent.kind_name() {
             PAREN_EXPRESSION | TUPLE => current = parent,
             APPLICATION => return is_argument_of(parent, current),
             _ => return false,
@@ -49,7 +49,7 @@ fn is_named_argument_position(node: Node) -> bool {
 /// A literal without the `const` node around it, so its kind is the literal's own.
 fn unwrapped(node: Node) -> Node {
     match children(node).as_slice() {
-        [literal] if node.kind() == CONST => *literal,
+        [literal] if node.kind_name() == CONST => *literal,
         _ => node,
     }
 }
@@ -62,7 +62,7 @@ pub fn equality_comparisons<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
 ) -> Vec<EqualityComparison<'tree>> {
-    if node.kind() != INFIX_EXPRESSION {
+    if node.kind_name() != INFIX_EXPRESSION {
         return Vec::new();
     }
     let Some(operator) = operator_of(node) else {
@@ -93,7 +93,7 @@ pub fn equality_comparisons<'tree>(
 /// first named child.
 fn string_case(rule: Node) -> Option<Node> {
     let pattern = *named_children(rule).first()?;
-    if pattern.kind() == STRING {
+    if pattern.kind_name() == STRING {
         return Some(pattern);
     }
     named_child_of_kind(pattern, STRING)
@@ -104,16 +104,16 @@ fn string_case(rule: Node) -> Option<Node> {
 /// decision: a `match` on string literals is the idiomatic stringly-typed dispatch in this
 /// language. Only a plain variable is taken as the scrutinee, so the dispatch has one name.
 pub fn match_string_cases(node: Node) -> Option<(Node, Vec<Node>)> {
-    if node.kind() != MATCH_EXPRESSION {
+    if node.kind_name() != MATCH_EXPRESSION {
         return None;
     }
     let parts = named_children(node);
     let scrutinee = *parts
         .iter()
-        .find(|part| part.kind() == VARIABLE_REFERENCE)?;
+        .find(|part| part.kind_name() == VARIABLE_REFERENCE)?;
     let cases: Vec<Node> = parts
         .iter()
-        .filter(|part| part.kind() == "rules")
+        .filter(|part| part.kind_name() == "rules")
         .flat_map(|rules| named_children(*rules))
         .filter_map(string_case)
         .collect();

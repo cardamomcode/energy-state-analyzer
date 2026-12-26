@@ -3,7 +3,7 @@
 //! What the adapter says about the arms of a multi-way decision: its `switch` cases, which of them
 //! are guarded, and what each one's body is.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::SWITCH_STATEMENT;
 use crate::languages::{Arm, ArmSyntax, Dispatch};
@@ -24,18 +24,18 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
 /// The cases of a `switch`: the body of a case is what follows its value. No case is guarded.
 /// An input can match none unless one case is the default.
 pub fn dispatch<'tree>(node: Node<'tree>, _parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
-    if node.kind() != SWITCH_STATEMENT {
+    if node.kind_name() != SWITCH_STATEMENT {
         return None;
     }
     let cases: Vec<Node> = named_children(node)
         .into_iter()
         .flat_map(named_children)
-        .filter(|child| child.kind() == "case_statement")
+        .filter(|child| child.kind_name() == "case_statement")
         .collect();
     let has_default = cases.iter().any(|case| {
         children(*case)
             .into_iter()
-            .any(|child| child.kind() == "default")
+            .any(|child| child.kind_name() == "default")
     });
     let arms = cases
         .into_iter()

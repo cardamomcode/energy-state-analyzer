@@ -12,7 +12,7 @@ mod callee;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use self::callee::{Callee, Definition, definitions_by_name, imported_names};
 use super::test_code::TestCode;
@@ -251,17 +251,18 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
 fn result_handling(call: Node, document: &Document) -> Option<String> {
     let language = document.language;
     let mut result = call;
-    while let Some(parent) = result
-        .parent()
-        .filter(|parent| language.result_passthrough_kinds.contains(&parent.kind()))
-    {
+    while let Some(parent) = result.parent().filter(|parent| {
+        language
+            .result_passthrough_kinds
+            .contains(&parent.kind_name())
+    }) {
         result = parent;
     }
     if let Some(pipe) = (language.piped_into)(result, document.parsed) {
         return Some(on_one_line(&pipe));
     }
     let parent = result.parent()?;
-    if language.subscript_kinds.contains(&parent.kind()) {
+    if language.subscript_kinds.contains(&parent.kind_name()) {
         return match named_children(parent)[..] {
             [value, index] if value == result => {
                 constant(index, document).map(|index| format!("[{index}]"))
@@ -298,7 +299,7 @@ fn constant(value: Node, document: &Document) -> Option<String> {
     let language = document.language;
     let mut node = value;
     loop {
-        let kind = node.kind();
+        let kind = node.kind_name();
         let text = document.parsed.text_of(node);
         let is_literal = language.kinds.number_literals.contains(&kind)
             || language.kinds.string_literals.contains(&kind)

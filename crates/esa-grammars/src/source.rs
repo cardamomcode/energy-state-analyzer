@@ -203,13 +203,15 @@ mod tests {
         use std::fs;
         use std::path::Path;
 
+        use crate::kinds::NodeKind;
+
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../src/test/fixtures/kotlin/coherence/CohesiveValueType.kt");
         let parsed =
             ParsedSource::parse(Grammar::Kotlin, &fs::read_to_string(fixture).unwrap()).unwrap();
         let root = parsed.tree().root_node();
 
-        assert_eq!(root.kind(), "source_file");
+        assert_eq!(root.kind_name(), "source_file");
         assert!(root.has_error());
     }
 }
