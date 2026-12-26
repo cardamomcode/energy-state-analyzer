@@ -141,19 +141,20 @@ fn deepest_conditional<'tree>(
 ) -> Option<(usize, Node<'tree>)> {
     let language = document.language;
     let mut deepest: Option<(usize, Node)> = None;
-    // Nodes still to visit with the number of conditional levels enclosing them, the next one last.
-    let mut pending = vec![(body, 0usize)];
+    let continues = |parent: Node, node: Node| (language.else_if_branches)(parent).contains(&node);
+    // Nodes still to visit, the next one last, each with whether it is an else-if branch of its
+    // parent and the number of conditional levels enclosing it. The branches are read once for a
+    // parent, not once for each of its children: a block has as many children as statements.
+    let continued = body.parent().is_some_and(|parent| continues(parent, body));
+    let mut pending = vec![(body, continued, 0usize)];
 
-    while let Some((node, depth)) = pending.pop() {
+    while let Some((node, continued, depth)) = pending.pop() {
         let structure = (language.cognitive_structure)(node, document.parsed);
         if (language.is_function_definition)(node) || structure == Some(CognitiveStructure::Closure)
         {
             continue;
         }
-        let conditional = is_conditional(language, node)
-            || node
-                .parent()
-                .is_some_and(|parent| (language.else_if_branches)(parent).contains(&node));
+        let conditional = is_conditional(language, node) || continued;
         if conditional && deepest.is_none_or(|(level, _)| depth + 1 > level) {
             deepest = Some((depth + 1, node));
         }
@@ -162,12 +163,11 @@ fn deepest_conditional<'tree>(
             Some(CognitiveStructure::Flow(_, nested)) if conditional => nested,
             _ => Vec::new(),
         };
-        pending.extend(
-            children(node)
-                .into_iter()
-                .rev()
-                .map(|child| (child, depth + usize::from(bodies.contains(&child)))),
-        );
+        let branches = (language.else_if_branches)(node);
+        pending.extend(children(node).into_iter().rev().map(|child| {
+            let level = depth + usize::from(bodies.contains(&child));
+            (child, branches.contains(&child), level)
+        }));
     }
     deepest
 }
