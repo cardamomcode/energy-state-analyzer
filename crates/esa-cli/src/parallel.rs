@@ -9,9 +9,9 @@ use std::thread;
 
 /// The stack of a thread started here, in bytes.
 ///
-/// decision: the size of the main thread's stack on Linux and macOS, and not the smaller one a
-/// new thread gets otherwise, so no file that could be analyzed on the main thread is too deeply
-/// nested for a thread started here.
+/// decision: the usual size of the main thread's stack on Linux and macOS, and not the smaller
+/// one a new thread gets otherwise. Every file of a scan with several files is analyzed on a
+/// stack of this size, whatever the platform and whatever stack the main thread has.
 const STACK_BYTES: usize = 8 * 1024 * 1024;
 
 /// How many threads share `count` items: one per processor the run may use, and no more than
@@ -45,8 +45,9 @@ fn work_through<T, R>(
 ///
 /// invariant: `work` runs exactly once for every item, also for those after one it failed on:
 /// the caller decides what a failure ends. The result does not depend on how many threads ran.
-/// invariant: the calling thread works too, so a thread that cannot be started costs speed and
-/// nothing else.
+/// invariant: with several threads, the calling thread works only when none could be started,
+/// so every item is worked on with the same size of stack, and a thread that cannot be started
+/// costs speed and nothing else.
 /// invariant: a panic in `work` is raised again on the calling thread, once the other threads
 /// have finished.
 ///
@@ -61,7 +62,7 @@ pub fn map_in_order<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync
     let next = AtomicUsize::new(0);
     let (next, work) = (&next, &work);
     let mut indexed: Vec<(usize, R)> = thread::scope(|scope| {
-        let started: Vec<_> = (1..threads)
+        let started: Vec<_> = (0..threads)
             .filter_map(|_| {
                 thread::Builder::new()
                     .stack_size(STACK_BYTES)
@@ -69,7 +70,11 @@ pub fn map_in_order<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync
                     .ok()
             })
             .collect();
-        let mut done = work_through(items, next, work);
+        let mut done = if started.is_empty() {
+            work_through(items, next, work)
+        } else {
+            Vec::new()
+        };
         for thread in started {
             match thread.join() {
                 Ok(more) => done.extend(more),
@@ -120,6 +125,17 @@ mod tests {
         assert!(map_in_order(&[] as &[usize], |item| *item).is_empty());
         let caller = thread::current().id();
         assert_eq!(map_in_order(&[7], |_| thread::current().id()), [caller]);
+    }
+
+    #[test]
+    fn several_items_are_worked_on_away_from_the_calling_thread() {
+        let items: Vec<usize> = (0..200).collect();
+        // With one processor there is no other thread to work on.
+        if threads_for(items.len()) > 1 {
+            let caller = thread::current().id();
+            let workers = map_in_order(&items, |_| thread::current().id());
+            assert!(workers.iter().all(|worker| *worker != caller));
+        }
     }
 
     #[test]
