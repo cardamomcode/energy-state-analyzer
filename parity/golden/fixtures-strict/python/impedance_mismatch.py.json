@@ -1,14 +1,14 @@
 {
   "filePath": "python/impedance_mismatch.py",
-  "score": 129,
+  "score": 138,
   "counts": {
     "low": 0,
     "medium": 21,
-    "high": 5
+    "high": 6
   },
   "byType": {
     "coherence": 1,
-    "parameters": 25
+    "parameters": 26
   },
   "violations": [
     {
@@ -212,11 +212,19 @@
       "hotspots": []
     },
     {
+      "line": 111,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 21 functions in one file. They form 18 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 17 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 22 functions in one file. They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

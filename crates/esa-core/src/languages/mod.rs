@@ -431,6 +431,14 @@ pub struct LanguageAdapter {
     /// The function a node's value is passed on to by an operator, by the name it is called
     /// by: `g` for the `f x` of an F# `f x |> g`. `None` where the language has no such operator.
     pub piped_into: fn(Node, &ParsedSource) -> Option<String>,
+    /// The functions of the language and its standard library that take a constant by design,
+    /// by the name they are called by: Python's `getattr`, F#'s `defaultArg`. The constants
+    /// callers pass them, and what callers do with their result, say nothing about the shape
+    /// of anything the project can change.
+    ///
+    /// decision: the list is short and holds only what is called by a fixed name. A function
+    /// of that name which the document defines is the project's own and is read.
+    pub builtin_functions: &'static [&'static str],
     /// Whether what callers do with the result of a function of this name says nothing about
     /// the function's shape: a constructor, whose result is an object made to be used, or a
     /// function of the language's own collections, which are made to be chained.

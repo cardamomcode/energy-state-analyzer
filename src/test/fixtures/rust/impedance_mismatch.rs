@@ -123,3 +123,8 @@ fn clean_built(counts: &mut Counts, first: Key, second: Key, third: Key) {
     counts.entry(second).or_default();
     counts.entry(third).or_default();
 }
+
+// clean — a constant passed to a method on a value: how the value is meant to be used
+fn clean_library_constants(dfa: &Dfa, first: StateId, second: StateId, third: StateId) -> [Pattern; 3] {
+    [dfa.match_pattern(first, 0), dfa.match_pattern(second, 0), dfa.match_pattern(third, 0)]
+}

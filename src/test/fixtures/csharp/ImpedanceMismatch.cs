@@ -109,4 +109,12 @@ public static class ImpedanceMismatch
     {
         return new[] { counts.Get(first).Total(), counts.Get(second).Total(), counts.Get(third).Total() };
     }
+
+    // clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+    public static object[] CleanLibraryConstants(Headers headers, int first, int second, int third)
+    {
+        var kinds = new[] { headers.Get("accept", ""), headers.Get("content-type", ""), headers.Get("etag", "") };
+        var sizes = new[] { Math.Max(first, 0), Math.Max(second, 0), Math.Max(third, 0) };
+        return new object[] { kinds, sizes };
+    }
 }

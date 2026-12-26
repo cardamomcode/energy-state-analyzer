@@ -92,3 +92,7 @@ let cleanChained first second third =
         List.map render second |> String.concat ", "
         List.map render third |> String.concat ", "
     ]
+
+// clean — a constant passed to a built-in: how it is meant to be called
+let cleanBuiltin first second third =
+    [ defaultArg first false; defaultArg second false; defaultArg third false ]

@@ -1,14 +1,15 @@
 {
   "filePath": "fsharp/ImpedanceMismatch.fs",
-  "score": 10,
+  "score": 13,
   "counts": {
-    "low": 6,
+    "low": 9,
     "medium": 1,
     "high": 0
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 6
+    "impedance-mismatch": 6,
+    "opaque-boolean": 3
   },
   "violations": [
     {
@@ -60,11 +61,35 @@
       "hotspots": []
     },
     {
+      "line": 97,
+      "column": 23,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 48,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 72,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
       "line": 3,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 23 functions in one file. They form 20 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 19 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 24 functions in one file. They form 21 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 20 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

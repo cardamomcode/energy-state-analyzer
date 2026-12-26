@@ -94,3 +94,11 @@ std::vector<std::string> cleanHandledApart(Id first, Id second, Id third) {
 std::vector<int> cleanChained(Counts& counts, Key first, Key second, Key third) {
     return {counts.get(first).total(), counts.get(second).total(), counts.get(third).total()};
 }
+
+// clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+std::vector<int> cleanLibraryConstants(const Headers& headers, int first, int second, int third) {
+    headers.get("accept", "");
+    headers.get("content-type", "");
+    headers.get("etag", "");
+    return {std::max(first, 0), std::max(second, 0), std::max(third, 0)};
+}

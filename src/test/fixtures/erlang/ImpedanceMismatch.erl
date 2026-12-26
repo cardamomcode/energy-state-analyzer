@@ -74,3 +74,7 @@ label(Text, Style) ->
 
 clean_arity(First, Second) ->
     [label(trim(First)), label(trim(Second)), label(First, bold), label(Second, bold)].
+
+%% clean — a constant passed to a built-in: how it is meant to be called
+clean_builtin(First, Second, Third) ->
+    [element(1, First), element(1, Second), element(1, Third)].

@@ -94,3 +94,10 @@ fun cleanHandledApart(first: Id, second: Id, third: Id): List<Any?> {
 fun cleanChained(counts: Counts, first: Key, second: Key, third: Key): List<Int> {
     return listOf(counts.get(first).total(), counts.get(second).total(), counts.get(third).total())
 }
+
+// clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+fun cleanLibraryConstants(headers: Headers, first: Int, second: Int, third: Int): List<Any> {
+    val kinds = listOf(headers.get("accept", ""), headers.get("content-type", ""), headers.get("etag", ""))
+    val sizes = listOf(maxOf(first, 0), maxOf(second, 0), maxOf(third, 0))
+    return kinds + sizes
+}

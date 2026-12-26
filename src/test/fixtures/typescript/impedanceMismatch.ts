@@ -92,3 +92,10 @@ function cleanHandledApart(first: Id, second: Id, third: Id) {
 function cleanChained(counts: Counts, first: Key, second: Key, third: Key) {
     return [counts.get(first).total(), counts.get(second).total(), counts.get(third).total()];
 }
+
+// clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+function cleanLibraryConstants(headers: Headers, first: string, second: string, third: string) {
+    const kinds = [headers.get("accept", ""), headers.get("content-type", ""), headers.get("etag", "")];
+    const sizes = [parseInt(first, 10), parseInt(second, 10), parseInt(third, 10)];
+    return [kinds, sizes];
+}

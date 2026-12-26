@@ -1,14 +1,14 @@
 {
   "filePath": "erlang/ImpedanceMismatch.erl",
-  "score": 98,
+  "score": 107,
   "counts": {
     "low": 0,
     "medium": 20,
-    "high": 2
+    "high": 3
   },
   "byType": {
     "coherence": 1,
-    "parameters": 21
+    "parameters": 22
   },
   "violations": [
     {
@@ -180,11 +180,19 @@
       "hotspots": []
     },
     {
+      "line": 78,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record or a map, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 4,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 20 functions in one file. They form 16 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption} and {label, clean_arity}, and 14 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 21 functions in one file. They form 17 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption} and {label, clean_arity}, and 15 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

@@ -49,6 +49,28 @@ struct Adaptation {
     /// result `.unwrap()`, `[0]`, `|> Option.defaultValue 0`. Calls agree on an adaptation when
     /// this text is the same; a message quotes it shortened.
     written: String,
+    /// Whether the argument is a constant, and not a conversion of a value.
+    is_constant: bool,
+}
+
+/// Which adaptations of a callee's calls say something about the callee.
+///
+/// decision: a conversion of an argument is always read. A constant argument and a handling
+/// of the result are read only for a function the project can shape; see
+/// `Callee::is_a_function` and `LanguageAdapter::builtin_functions`.
+#[derive(Clone, Copy)]
+struct Read {
+    constants: bool,
+    result: bool,
+}
+
+impl Read {
+    fn reads(self, adaptation: &Adaptation) -> bool {
+        match adaptation.slot {
+            Slot::Result => self.result,
+            Slot::Position(_) | Slot::Label(_) => self.constants || !adaptation.is_constant,
+        }
+    }
 }
 
 /// One call of a callee and the adaptations it makes.
@@ -100,11 +122,16 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     let mut findings: Vec<Violation> = calls_by_callee
         .iter()
         .filter_map(|(callee, calls)| {
-            let reads_result = callee.is_a_function(&imported, document)
-                && !(document.language.result_says_nothing)(&callee.name);
-            let agreed = agreements(calls, reads_result, document.options.impedance_mismatch);
+            let defined = callee.definitions(&definitions, document);
+            let can_be_shaped = callee.is_a_function(&imported, document)
+                && (!defined.is_empty() || !callee.is_builtin(document));
+            let read = Read {
+                constants: can_be_shaped,
+                result: can_be_shaped && !(document.language.result_says_nothing)(&callee.name),
+            };
+            let agreed = agreements(calls, read, document.options.impedance_mismatch);
             let first = agreed.first()?;
-            let anchor = match callee.definitions(&definitions, document)[..] {
+            let anchor = match defined[..] {
                 [only] => only.anchor,
                 _ => first.calls[0].node,
             };
@@ -133,6 +160,7 @@ fn named_call<'tree>(
     adaptations.extend(result_handling(node, document).map(|written| Adaptation {
         slot: Slot::Result,
         written,
+        is_constant: false,
     }));
     Some((callee, Call { node, adaptations }))
 }
@@ -150,13 +178,18 @@ fn adaptations(site: &CallSite, is_defined_here: bool, document: &Document) -> V
         .enumerate()
         .filter(|(_, argument)| !is_sole || is_defined_here || argument.label.is_some())
         .filter_map(|(position, argument)| {
-            let written =
-                conversion(argument, document).or_else(|| constant(argument.value, document))?;
+            let converted = conversion(argument, document);
+            let is_constant = converted.is_none();
+            let written = converted.or_else(|| constant(argument.value, document))?;
             let slot = match &argument.label {
                 Some(label) => Slot::Label(label.clone()),
                 None => Slot::Position(position),
             };
-            Some(Adaptation { slot, written })
+            Some(Adaptation {
+                slot,
+                written,
+                is_constant,
+            })
         })
         .collect()
 }
@@ -295,11 +328,11 @@ fn shortened(text: &str) -> String {
 /// otherwise in the order of their arguments.
 ///
 /// invariant: an agreement holds at least `min_calls` calls, and never fewer than two, and at
-/// least `min_share` of all calls of the callee. Without `reads_result`, what the calls do with
-/// the result is no agreement.
+/// least `min_share` of all calls of the callee. An adaptation that `read` leaves out is no
+/// agreement.
 fn agreements<'calls, 'tree>(
     calls: &'calls [Call<'tree>],
-    reads_result: bool,
+    read: Read,
     thresholds: ImpedanceMismatchOptions,
 ) -> Vec<Agreement<'calls, 'tree>> {
     let min_calls = usize::try_from(thresholds.min_calls)
@@ -308,7 +341,7 @@ fn agreements<'calls, 'tree>(
     let mut by_adaptation: BTreeMap<&Adaptation, Vec<&Call>> = BTreeMap::new();
     for call in calls {
         for adaptation in &call.adaptations {
-            if reads_result || adaptation.slot != Slot::Result {
+            if read.reads(adaptation) {
                 by_adaptation.entry(adaptation).or_default().push(call);
             }
         }
@@ -803,6 +836,51 @@ mod tests {
         // One call agrees with nothing, whatever is asked for.
         assert_eq!(with(2, 1.0, &converting(2)), 1);
         assert_eq!(with(0, 0.0, &converting(1)), 0);
+    }
+
+    #[test]
+    fn a_constant_passed_to_a_method_on_a_value_is_not_read_and_a_conversion_is() {
+        let constant = "a = meta.get(x, \"\")\nb = meta.get(y, \"\")\nc = meta.get(z, \"\")\n";
+        assert!(stated(constant).is_empty());
+
+        let of_a_module = format!("import meta\n{constant}");
+        assert_eq!(stated(&of_a_module).len(), 1);
+
+        let on_its_own_object = constant.replace("meta.", "self.");
+        assert_eq!(stated(&on_its_own_object).len(), 1);
+
+        let conversion =
+            "pre.find(i.haystack(), a)\npre.find(j.haystack(), b)\npre.find(k.haystack(), c)\n";
+        assert_eq!(stated(conversion).len(), 1);
+    }
+
+    #[test]
+    fn a_builtin_is_read_for_conversions_only_unless_the_file_defines_it() {
+        let constant =
+            "a = getattr(x, k, None)\nb = getattr(y, j, None)\nc = getattr(z, i, None)\n";
+        assert!(stated(constant).is_empty());
+
+        let result = "a = open(x, m).read()\nb = open(y, n).read()\nc = open(z, o).read()\n";
+        assert!(stated(result).is_empty());
+
+        let conversion = "print(a, encode(x))\nprint(b, encode(y))\nprint(c, encode(z))\n";
+        assert_eq!(stated(conversion).len(), 1);
+
+        let defined = format!("def getattr(o, k, d):\n    pass\n{constant}");
+        assert_eq!(stated(&defined).len(), 1);
+    }
+
+    #[test]
+    fn an_erlang_builtin_is_known_without_its_number_of_arguments() {
+        let source =
+            "-module(m).\nf(A, B, C) ->\n    [element(1, A), element(1, B), element(1, C)].\n";
+        assert!(erlang_findings(impedance_mismatch, source, &Options::default()).is_empty());
+
+        let own = "-module(m).\nf(A, B, C) ->\n    [field(1, A), field(1, B), field(1, C)].\n";
+        assert_eq!(
+            erlang_findings(impedance_mismatch, own, &Options::default()).len(),
+            1
+        );
     }
 
     #[test]

@@ -106,3 +106,10 @@ def cleanHandledApart(first, second, third):
 # clean — a method on a value: chaining is how the value is used
 def cleanChained(counts, first, second, third):
     return [counts.get(first).total(), counts.get(second).total(), counts.get(third).total()]
+
+
+# clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+def cleanLibraryConstants(metadata, first, second, third):
+    summary = [metadata.get("Summary", ""), metadata.get("Author", ""), metadata.get("License", "")]
+    owners = [getattr(first, "owner", None), getattr(second, "owner", None), getattr(third, "owner", None)]
+    return summary, owners

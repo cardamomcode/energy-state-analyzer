@@ -1,15 +1,15 @@
 {
   "filePath": "kotlin/ImpedanceMismatch.kt",
-  "score": 21,
+  "score": 29,
   "counts": {
     "low": 4,
-    "medium": 2,
+    "medium": 4,
     "high": 1
   },
   "byType": {
     "coherence": 1,
     "impedance-mismatch": 4,
-    "primitive-obsession": 2
+    "primitive-obsession": 4
   },
   "violations": [
     {
@@ -26,6 +26,22 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: Double' and 'third: Double' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 98,
+      "column": 44,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: Int' and 'second: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 98,
+      "column": 56,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: Int' and 'third: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -65,7 +81,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 21 functions in one file spanning 17 unrelated types (most used: Store ×7, List ×4, Distribution ×3). They form 18 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 17 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 22 functions in one file spanning 18 unrelated types (most used: Store ×7, List ×5, Distribution ×3). They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

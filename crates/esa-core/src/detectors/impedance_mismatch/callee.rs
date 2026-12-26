@@ -99,15 +99,33 @@ impl Callee {
     /// Whether the callee is a function and not a method of some value, as far as the document
     /// says: a plain name, a method on its own object, or a member of a module or a type.
     ///
-    /// decision: what callers do with the result of a method on a value is not read.
-    /// `counts.entry(key).or_default()` and `text.rsplit(',').next()` are how a library is
-    /// meant to be used, and the file cannot say whose method it is. A path that starts with
+    /// decision: the constants callers pass to a method on a value, and what they do with its
+    /// result, are not read. `metadata.get(key, "")`, `counts.entry(key).or_default()`, and
+    /// `text.rsplit(',').next()` are how a library is meant to be used, and the file cannot
+    /// say whose method it is. This also leaves out a method of the project's own type called
+    /// on a value, `dfa.match_pattern(id, 0)`, which syntax cannot tell from the others. A path that starts with
     /// an uppercase letter is taken for a type, and where a member access can reach into a
     /// module, a path whose first name the document imports is taken for a module.
     pub(super) fn is_a_function(&self, imported: &BTreeSet<String>, document: &Document) -> bool {
         self.value_name.as_ref().is_none_or(|name| {
             document.language.member_access_reaches_modules && imported.contains(name)
         })
+    }
+
+    /// Whether the callee is a function of the language or its standard library, by the name
+    /// it is called by; see `LanguageAdapter::builtin_functions`.
+    ///
+    /// invariant: where a function's name ends in its number of parameters, `element/2`, the
+    /// list holds the name without it.
+    pub(super) fn is_builtin(&self, document: &Document) -> bool {
+        let name = match document.language.names_by_arity {
+            true => self
+                .name
+                .rsplit_once('/')
+                .map_or(&*self.name, |(name, _)| name),
+            false => &self.name,
+        };
+        document.language.builtin_functions.contains(&name)
     }
 
     /// The definitions in the document this callee can be: for a method called on its own

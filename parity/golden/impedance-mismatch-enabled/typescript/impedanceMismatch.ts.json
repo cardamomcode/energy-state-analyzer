@@ -1,15 +1,16 @@
 {
   "filePath": "typescript/impedanceMismatch.ts",
-  "score": 22,
+  "score": 33,
   "counts": {
-    "low": 5,
-    "medium": 2,
+    "low": 8,
+    "medium": 4,
     "high": 1
   },
   "byType": {
     "coherence": 1,
     "impedance-mismatch": 5,
-    "primitive-obsession": 2
+    "magic": 3,
+    "primitive-obsession": 4
   },
   "violations": [
     {
@@ -23,6 +24,22 @@
     {
       "line": 76,
       "column": 39,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: string' and 'third: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 49,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: string' and 'second: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 64,
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: string' and 'third: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
@@ -69,11 +86,35 @@
       "hotspots": []
     },
     {
+      "line": 98,
+      "column": 35,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named const.",
+      "hotspots": []
+    },
+    {
+      "line": 98,
+      "column": 57,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named const.",
+      "hotspots": []
+    },
+    {
+      "line": 98,
+      "column": 78,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic number: 10. Consider extracting to a named const.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 21 functions in one file spanning 14 unrelated types (most used: Store ×3, StoredRecord ×3, Job ×2). They form 18 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 17 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 22 functions in one file spanning 15 unrelated types (most used: Store ×3, StoredRecord ×3, Job ×2). They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

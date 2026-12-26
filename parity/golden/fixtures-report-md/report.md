@@ -1,6 +1,6 @@
 # Energy State Report
 
-**296 files scanned** — 68 with no findings, 228 with findings
+**296 files scanned** — 66 with no findings, 230 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | cpp/cyclomatic_complexity.cpp | 193 | 16 | 6 | 25 |
 | cpp/flag_argument.cpp | 3 | 0 | 0 | 3 |
 | cpp/flat_arms.cpp | 4 | 0 | 1 | 0 |
-| cpp/impedance_mismatch.cpp | 0 | 0 | 0 | 0 |
+| cpp/impedance_mismatch.cpp | 8 | 0 | 2 | 0 |
 | cpp/inversion.cpp | 19 | 0 | 4 | 3 |
 | cpp/inversion_feedback.cpp | 91 | 0 | 22 | 3 |
 | cpp/logical_control_flow.cpp | 3 | 0 | 0 | 3 |
@@ -51,7 +51,7 @@
 | csharp/CyclomaticComplexity.cs | 193 | 16 | 6 | 25 |
 | csharp/FlagArgument.cs | 12 | 1 | 0 | 3 |
 | csharp/FlatArms.cs | 4 | 0 | 1 | 0 |
-| csharp/ImpedanceMismatch.cs | 0 | 0 | 0 | 0 |
+| csharp/ImpedanceMismatch.cs | 8 | 0 | 2 | 0 |
 | csharp/Inversion.cs | 31 | 1 | 4 | 6 |
 | csharp/InversionFeedback.cs | 91 | 0 | 22 | 3 |
 | csharp/LogicalControlFlow.cs | 1 | 0 | 0 | 1 |
@@ -89,7 +89,7 @@
 | fsharp/CyclomaticComplexity.fs | 44 | 1 | 2 | 27 |
 | fsharp/FlagArgument.fs | 3 | 0 | 0 | 3 |
 | fsharp/FlatArms.fs | 4 | 0 | 1 | 0 |
-| fsharp/ImpedanceMismatch.fs | 4 | 0 | 1 | 0 |
+| fsharp/ImpedanceMismatch.fs | 7 | 0 | 1 | 3 |
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
 | fsharp/MagicNumber.fs | 10 | 0 | 0 | 10 |
@@ -122,7 +122,7 @@
 | kotlin/CyclomaticComplexity.kt | 195 | 16 | 6 | 27 |
 | kotlin/FlagArgument.kt | 3 | 0 | 0 | 3 |
 | kotlin/FlatArms.kt | 8 | 0 | 2 | 0 |
-| kotlin/ImpedanceMismatch.kt | 17 | 1 | 2 | 0 |
+| kotlin/ImpedanceMismatch.kt | 25 | 1 | 4 | 0 |
 | kotlin/Inversion.kt | 27 | 0 | 6 | 3 |
 | kotlin/InversionFeedback.kt | 91 | 0 | 22 | 3 |
 | kotlin/LogicalControlFlow.kt | 1 | 0 | 0 | 1 |
@@ -285,7 +285,7 @@
 | typescript/cyclomaticComplexity.ts | 195 | 16 | 6 | 27 |
 | typescript/flagArgument.ts | 3 | 0 | 0 | 3 |
 | typescript/flatArms.ts | 4 | 0 | 1 | 0 |
-| typescript/impedanceMismatch.ts | 17 | 1 | 2 | 0 |
+| typescript/impedanceMismatch.ts | 28 | 1 | 4 | 3 |
 | typescript/import_comment_in_list.ts | 0 | 0 | 0 | 0 |
 | typescript/inversion.ts | 19 | 0 | 4 | 3 |
 | typescript/inversionFeedback.ts | 91 | 0 | 22 | 3 |
@@ -301,4 +301,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7144** (140 high, 880 medium, 2364 low)
+**Total score: 7182** (140 high, 888 medium, 2370 low)
