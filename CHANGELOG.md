@@ -9,6 +9,9 @@ updaters:
   - regex:
       file: Cargo.toml
       pattern: (?<=version = ").*(?=")
+  - regex:
+      file: action.yml
+      pattern: (?<=default:\s')\d[^']*(?=')
   - command: cargo update --workspace
 ---
 

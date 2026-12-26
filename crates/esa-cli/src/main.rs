@@ -412,4 +412,11 @@ mod tests {
         let package: Value = serde_json::from_str(&fs::read_to_string(manifest).unwrap()).unwrap();
         assert_eq!(package["version"], VERSION);
     }
+
+    #[test]
+    fn the_action_runs_this_version_unless_told_otherwise() {
+        let action = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../action.yml");
+        let text = fs::read_to_string(action).unwrap();
+        assert!(text.contains(&format!("default: '{VERSION}'")));
+    }
 }

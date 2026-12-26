@@ -226,7 +226,8 @@ To check one part of a monorepo, set `working-directory: services/api`: a diff t
 
 A Markdown report ends with a one-line link to the analyzer; set `footer: false` to leave it out.
 
-Replace `<tag>` with a published release tag. The job needs `contents: read` and
+Replace `<tag>` with a published release tag. The action runs the analyzer version it was released
+with; set `version` to run another. The job needs `contents: read` and
 `pull-requests: write` permissions to check out the code and post the PR comment.
 
 See [`action.yml`](../action.yml).

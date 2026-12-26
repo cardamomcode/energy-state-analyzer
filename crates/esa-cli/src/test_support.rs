@@ -24,21 +24,26 @@ impl AsRef<Path> for Scratch {
 impl Drop for Scratch {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
-        // The test process's own directory goes with its last test; while another is running the
-        // removal fails and the directory stays.
-        if let Some(process_directory) = self.0.parent() {
-            let _ = fs::remove_dir(process_directory);
-        }
     }
 }
 
 /// A fresh, empty directory for one test, under the system temporary directory and unique to this
 /// test process, so parallel test runs cannot see each other's files.
 pub fn scratch_directory(name: &str) -> Scratch {
-    let directory = env::temp_dir()
-        .join(format!("esa-cli-tests-{}", process::id()))
-        .join(name);
+    // invariant: tests share no directory that one of them removes. Removing a shared parent makes
+    // `create_dir_all` fail in a test that starts at that moment.
+    let directory = env::temp_dir().join(format!("esa-cli-tests-{}-{name}", process::id()));
     let _ = fs::remove_dir_all(&directory);
     fs::create_dir_all(&directory).unwrap();
     Scratch(directory)
+}
+
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_scratch_directory_is_directly_in_the_system_temporary_directory() {
+        let directory = scratch_directory("scratch-parent");
+        assert_eq!(directory.parent(), Some(env::temp_dir().as_path()));
+    }
 }

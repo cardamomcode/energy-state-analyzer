@@ -160,8 +160,8 @@ the npm command runs it natively or as WebAssembly.
   patterns are matched against the slash-separated form. Go through
   `crates/esa-cli/src/paths.rs`, and do not split a path on `/` elsewhere in `esa-cli`.
 - **One version.** The crates take the workspace version in `Cargo.toml`, which equals the version
-  in `package.json`; a test in `crates/esa-cli` fails when they differ. Release tooling updates
-  both (`RELEASING.md`).
+  in `package.json` and the default `version` in `action.yml`; tests in `crates/esa-cli` fail when
+  they differ. Release tooling updates all three (`RELEASING.md`).
 - **One folder per language.** A language's adapter lives in `crates/esa-core/src/languages/<language>/`,
   with `mod.rs` holding the adapter and its other files named by what they cover (`literals.rs`,
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
