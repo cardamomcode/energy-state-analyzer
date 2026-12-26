@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use esa_core::options::Options;
 
@@ -48,13 +48,13 @@ impl Project {
 /// The projects of one run, each read from disk once.
 pub struct Projects<'a> {
     directory: &'a Path,
-    whole_run: Rc<Project>,
+    whole_run: Arc<Project>,
     /// The request whose flags are laid over a nested project's configuration, or `None` when
     /// nested projects are not looked for.
     flags: Option<&'a Request>,
-    nested: HashMap<PathBuf, Rc<Project>>,
+    nested: HashMap<PathBuf, Arc<Project>>,
     /// The project of the files directly in each directory asked about so far.
-    by_directory: HashMap<PathBuf, Rc<Project>>,
+    by_directory: HashMap<PathBuf, Arc<Project>>,
 }
 
 impl<'a> Projects<'a> {
@@ -65,7 +65,7 @@ impl<'a> Projects<'a> {
     pub fn new(directory: &'a Path, options: Options, flags: Option<&'a Request>) -> Self {
         Projects {
             directory,
-            whole_run: Rc::new(Project {
+            whole_run: Arc::new(Project {
                 // decision: not the working directory, so that a run started in `tests/`
                 // still sees test files. It has no ignore patterns, so the root only names.
                 root: config::project_root(directory).to_owned(),
@@ -89,43 +89,43 @@ impl<'a> Projects<'a> {
     /// decision: the answer is remembered per directory, because every file in a directory has
     /// the same project. The file system is then asked once per directory and not once per file,
     /// which matters in a deep tree of many small files.
-    pub fn of(&mut self, file: &Path) -> Result<Rc<Project>, String> {
+    pub fn of(&mut self, file: &Path) -> Result<Arc<Project>, String> {
         let (Some(flags), Some(directory)) = (self.flags, file.parent()) else {
-            return Ok(Rc::clone(&self.whole_run));
+            return Ok(Arc::clone(&self.whole_run));
         };
         if let Some(known) = self.by_directory.get(directory) {
-            return Ok(Rc::clone(known));
+            return Ok(Arc::clone(known));
         }
         let project = self.in_directory(directory, flags)?;
         self.by_directory
-            .insert(directory.to_owned(), Rc::clone(&project));
+            .insert(directory.to_owned(), Arc::clone(&project));
         Ok(project)
     }
 
     /// The project of the files directly in `directory`, read from disk when it is a nested
     /// project not met before.
-    fn in_directory(&mut self, directory: &Path, flags: &Request) -> Result<Rc<Project>, String> {
+    fn in_directory(&mut self, directory: &Path, flags: &Request) -> Result<Arc<Project>, String> {
         let root = directory
             .ancestors()
             .take_while(|ancestor| ancestor.starts_with(self.directory))
             .find(|ancestor| ancestor.join(config::FILE_NAME).is_file());
         let root = match root {
             Some(root) if root != self.directory => root,
-            _ => return Ok(Rc::clone(&self.whole_run)),
+            _ => return Ok(Arc::clone(&self.whole_run)),
         };
         if let Some(known) = self.nested.get(root) {
-            return Ok(Rc::clone(known));
+            return Ok(Arc::clone(known));
         }
         let shown = paths::relative(self.directory, &root.join(config::FILE_NAME));
         let options = config::load(Path::new(&shown), self.directory)?;
         let ignore_file = paths::relative(self.directory, &root.join(ignore::FILE_NAME));
         let ignore_patterns = ignore::load_patterns(root, &ignore_file)?;
-        let project = Rc::new(Project {
+        let project = Arc::new(Project {
             root: root.to_owned(),
             options: with_flags(flags, options),
             ignore_patterns,
         });
-        self.nested.insert(root.to_owned(), Rc::clone(&project));
+        self.nested.insert(root.to_owned(), Arc::clone(&project));
         Ok(project)
     }
 }

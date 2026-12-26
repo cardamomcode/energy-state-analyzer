@@ -159,6 +159,10 @@ the npm command runs it natively or as WebAssembly.
 - **Paths follow the platform.** A reported path uses the platform's separator; `.esaignore`
   patterns are matched against the slash-separated form. Go through
   `crates/esa-cli/src/paths.rs`, and do not split a path on `/` elsewhere in `esa-cli`.
+- **Files are analyzed on several threads.** A scan reads and analyzes its files through
+  `crates/esa-cli/src/parallel.rs`, on every processor the run may use; the WASI build, which has
+  no threads, takes them one at a time. The report and the failure of a run never depend on the
+  number of threads. `esa-core` holds no state shared between files, and must not gain any.
 - **One version.** The crates take the workspace version in `Cargo.toml`, which equals the version
   in `package.json`, the default `version` in `action.yml`, and the action tag in the `README.md`
   example; tests in `crates/esa-cli` fail when they differ. Release tooling updates all four
