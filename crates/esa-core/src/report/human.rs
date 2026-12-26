@@ -118,7 +118,7 @@ struct Category {
 }
 
 /// invariant: every rule has exactly one row; a test checks it.
-const CATEGORIES: [Category; 16] = [
+const CATEGORIES: [Category; 17] = [
     Category {
         rule: Rule::Nesting,
         label: "Nesting depth",
@@ -198,6 +198,11 @@ const CATEGORIES: [Category; 16] = [
         rule: Rule::ParseDontValidate,
         label: "Parse, don't validate",
         blurb: Some("a checked property that is not preserved in the returned type"),
+    },
+    Category {
+        rule: Rule::ImpedanceMismatch,
+        label: "Impedance mismatches",
+        blurb: Some("a function whose callers in one file all adapt to it in the same way"),
     },
     Category {
         rule: Rule::Suppression,

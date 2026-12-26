@@ -42,6 +42,7 @@ let switchNames =
         "logicalControlFlow"
         "inversion"
         "oversizedBlock"
+        "impedanceMismatch"
         "magicNumber"
         "magicString"
     ]
@@ -85,9 +86,11 @@ type AnalysisSettings =
 /// decision: colors stay a VS Code setting (not read from .esaconfig.json) — this mapping still pulls
 /// its defaults from Core.Config, but the values themselves are host-only.
 let readEnergyColors (reader: SettingReader) : EnergyColors =
+    let color = reader.String "colors"
+
     {
-        HighEnergy = reader.String "colors" "highEnergy" defaultEnergyColors.HighEnergy
-        MediumEnergy = reader.String "colors" "mediumEnergy" defaultEnergyColors.MediumEnergy
-        LowEnergy = reader.String "colors" "lowEnergy" defaultEnergyColors.LowEnergy
+        HighEnergy = color "highEnergy" defaultEnergyColors.HighEnergy
+        MediumEnergy = color "mediumEnergy" defaultEnergyColors.MediumEnergy
+        LowEnergy = color "lowEnergy" defaultEnergyColors.LowEnergy
         BackgroundOpacity = reader.Float "colors" "backgroundOpacity" defaultEnergyColors.BackgroundOpacity
     }

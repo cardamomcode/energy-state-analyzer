@@ -1,0 +1,64 @@
+{
+  "filePath": "kotlin/ImpedanceMismatch.kt",
+  "score": 20,
+  "counts": {
+    "low": 3,
+    "medium": 2,
+    "high": 1
+  },
+  "byType": {
+    "coherence": 1,
+    "impedance-mismatch": 3,
+    "primitive-obsession": 2
+  },
+  "violations": [
+    {
+      "line": 76,
+      "column": 29,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: Double' and 'second: Double' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 44,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: Double' and 'third: Double' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 2,
+      "column": 11,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 11,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25), and 3 pass 'create' as 'false'. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….trim()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 18 functions in one file spanning 13 unrelated types (most used: Store ×7, Distribution ×3, Record ×3). They form 15 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 14 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "hotspots": []
+    }
+  ]
+}

@@ -50,7 +50,7 @@ enum Switch {
 ///
 /// decision: the names are the settings' names and not the rules' names, because the two do not
 /// map one to one: the `magic` rule has a switch for numbers and one for strings.
-const SWITCHES: [(&str, Switch); 14] = [
+const SWITCHES: [(&str, Switch); 15] = [
     ("nesting", Switch::Rule(Rule::Nesting)),
     ("cyclomaticComplexity", Switch::Rule(Rule::Complexity)),
     ("cognitiveComplexity", Switch::Rule(Rule::Cognitive)),
@@ -63,6 +63,7 @@ const SWITCHES: [(&str, Switch); 14] = [
     ("opaqueBoolean", Switch::Rule(Rule::OpaqueBoolean)),
     ("parseDontValidate", Switch::Rule(Rule::ParseDontValidate)),
     ("oversizedBlock", Switch::Rule(Rule::OversizedBlock)),
+    ("impedanceMismatch", Switch::Rule(Rule::ImpedanceMismatch)),
     ("magicNumber", Switch::MagicNumbers),
     ("magicString", Switch::MagicStrings),
 ];

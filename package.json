@@ -252,6 +252,11 @@
           "default": true,
           "description": "Whether to flag nested blocks that hold too many steps of their own: match arms, if branches, loop bodies, try bodies, handlers, cleanup blocks, and anonymous functions. Thresholds are set in .esaconfig.json."
         },
+        "energyStateAnalyzer.impedanceMismatch.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to flag a function whose callers in one file agree on how they adapt to it: most of them convert the same argument in the same way, or pass the same constant."
+        },
         "energyStateAnalyzer.hotspots.since": {
           "type": "string",
           "default": "6.months",

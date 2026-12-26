@@ -51,7 +51,7 @@ pub enum RuleSelection {
 ///
 /// decision: `suppression` and `syntax-error` are absent — both describe how far the report itself
 /// can be trusted, so no selection may hide them. `naming` is absent because no detector emits it.
-pub const SELECTABLE_RULES: [Rule; 13] = [
+pub const SELECTABLE_RULES: [Rule; 14] = [
     Rule::Nesting,
     Rule::Complexity,
     Rule::Cognitive,
@@ -65,6 +65,7 @@ pub const SELECTABLE_RULES: [Rule; 13] = [
     Rule::OpaqueBoolean,
     Rule::ParseDontValidate,
     Rule::OversizedBlock,
+    Rule::ImpedanceMismatch,
 ];
 
 impl RuleSelection {

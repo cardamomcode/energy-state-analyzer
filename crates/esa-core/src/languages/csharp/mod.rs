@@ -229,6 +229,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement or expression",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    dictated_conversions: &[],
+    is_constructor_name: |_| false,
 };
 
 /// A delegate, and a method or local function without a body: one of an interface, or an
@@ -316,6 +319,16 @@ fn is_positional_call_argument(node: Node) -> bool {
         })
         .is_some_and(|argument| CALL_ARGUMENTS.holds(argument))
 }
+
+/// How a call is written. A named argument states its name before `:`.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &["identifier", "member_access_expression", "this"],
+    member_kinds: &["member_access_expression"],
+    argument: |element, parsed| {
+        super::call_syntax::wrapped_argument(element, element.child_by_field_name("name"), parsed)
+    },
+};
 
 #[cfg(all(test, feature = "csharp"))]
 mod tests {

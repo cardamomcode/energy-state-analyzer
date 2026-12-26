@@ -120,9 +120,13 @@ let applyDecorations (editor: obj) (decorations: DecorationSet) (violations: Ene
         |> List.map (fun violation -> makeDecorationOption violation (documentLineText document violation.Line))
         |> List.toArray
 
-    setDecorations editor decorations.HighEnergy (rangesFor High)
-    setDecorations editor decorations.MediumEnergy (rangesFor Medium)
-    setDecorations editor decorations.LowEnergy (rangesFor Low)
+    /// Show the findings of one severity in that severity's decoration.
+    let show decoration severity =
+        setDecorations editor decoration (rangesFor severity)
+
+    show decorations.HighEnergy High
+    show decorations.MediumEnergy Medium
+    show decorations.LowEnergy Low
 
     heatRanges
         (LineCount(documentLineCount document))

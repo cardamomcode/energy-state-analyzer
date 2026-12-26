@@ -1,15 +1,24 @@
 {
   "filePath": "fsharp/Lists.fs",
-  "score": 4,
+  "score": 5,
   "counts": {
-    "low": 0,
+    "low": 1,
     "medium": 1,
     "high": 0
   },
   "byType": {
+    "impedance-mismatch": 1,
     "parameters": 1
   },
   "violations": [
+    {
+      "line": 4,
+      "column": 27,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'Helper.call' in this file pass argument 2 as '\"list\"' (lines 5, 6, 7). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
     {
       "line": 2,
       "column": 0,

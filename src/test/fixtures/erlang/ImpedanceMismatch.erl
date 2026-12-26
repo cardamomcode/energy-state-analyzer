@@ -1,0 +1,60 @@
+-module(impedance_mismatch).
+-export([flagged_wheel_lookup/2, flagged_lazy_lookup/2, flagged_cached_lookup/2]).
+
+%% flagged — every caller converts the name in the same way before the lookup
+flagged_wheel_lookup(Wheel, Name) ->
+    distributions:load(Wheel, canonicalize(Name)).
+
+flagged_lazy_lookup(Wheel, Request) ->
+    distributions:load(Wheel, canonicalize(request_name(Request))).
+
+flagged_cached_lookup(Cache, Name) ->
+    Wheel = cache:find(Cache, Name),
+    distributions:load(Wheel, canonicalize(Name)).
+
+%% flagged — every caller passes the same constant
+flagged_read_settings(Path) ->
+    open_store(Path, "readonly").
+
+flagged_read_history(Path) ->
+    open_store(Path, "readonly").
+
+flagged_read_index(Root) ->
+    open_store(index_of(Root), "readonly").
+
+clean_write_journal(Path) ->
+    open_store(Path, "append").
+
+%% flagged at the definition — the file defines the function, so its only argument counts
+describe(Label) ->
+    "[" ++ Label ++ "]".
+
+flagged_heading(Title) ->
+    describe(trim(Title)).
+
+flagged_footer(Note) ->
+    describe(trim(Note)).
+
+flagged_caption(Figure) ->
+    describe(trim(Figure)).
+
+%% clean — the callers convert in different ways
+clean_encoded(Store, Record) ->
+    save_record(Store, encode(Record)).
+
+clean_compressed(Store, Record) ->
+    save_record(Store, compress(Record)).
+
+clean_plain(Store, Record) ->
+    save_record(Store, Record).
+
+%% clean — two calls are too few to agree
+clean_first_of_two(Queue, Job) ->
+    enqueue(Queue, serialize(Job)).
+
+clean_second_of_two(Queue, Job) ->
+    enqueue(Queue, serialize(Job)).
+
+%% clean — the only argument of a function defined elsewhere: composing, not adapting
+clean_composed(First, Second, Third) ->
+    [wrap:one(encode(First)), wrap:one(encode(Second)), wrap:one(encode(Third))].

@@ -22,11 +22,12 @@ pub enum Rule {
     Suppression,
     ParseDontValidate,
     SyntaxError,
+    ImpedanceMismatch,
 }
 
 impl Rule {
     /// Every rule.
-    pub const ALL: [Rule; 16] = [
+    pub const ALL: [Rule; 17] = [
         Rule::Nesting,
         Rule::Complexity,
         Rule::Cognitive,
@@ -43,6 +44,7 @@ impl Rule {
         Rule::Suppression,
         Rule::ParseDontValidate,
         Rule::SyntaxError,
+        Rule::ImpedanceMismatch,
     ];
 
     /// The rule's public name: the `type` of a JSON finding and the word written after
@@ -68,6 +70,7 @@ impl Rule {
             Self::Suppression => "suppression",
             Self::ParseDontValidate => "parse-dont-validate",
             Self::SyntaxError => "syntax-error",
+            Self::ImpedanceMismatch => "impedance-mismatch",
         }
     }
 
@@ -121,7 +124,7 @@ const DOCUMENTATION_ROOT: &str =
 /// names, so renaming a rule never breaks a stored SARIF baseline, an editor link, or a
 /// documentation reference.
 /// invariant: every rule has exactly one row; a test checks it.
-const PUBLISHED: [Published; 16] = [
+const PUBLISHED: [Published; 17] = [
     Published {
         rule: Rule::Nesting,
         id: "ESA001",
@@ -217,6 +220,12 @@ const PUBLISHED: [Published; 16] = [
         id: "ESA018",
         type_name: "SyntaxError",
         page: "syntax-errors",
+    },
+    Published {
+        rule: Rule::ImpedanceMismatch,
+        id: "ESA020",
+        type_name: "ImpedanceMismatch",
+        page: "impedance-mismatch",
     },
 ];
 

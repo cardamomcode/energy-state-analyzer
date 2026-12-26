@@ -264,6 +264,9 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "a union of string literals or an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    dictated_conversions: &[],
+    is_constructor_name: |_| false,
 };
 
 pub static ADAPTER: LanguageAdapter = TYPESCRIPT;
@@ -354,6 +357,14 @@ fn is_default_parameter_value(node: Node) -> bool {
         .and_then(|parameter| parameter.child_by_field_name("value"))
         .is_some_and(|value| value.id() == node.id())
 }
+
+/// How a call is written. Every argument is passed by position.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &[IDENTIFIER, MEMBER_EXPRESSION, "property_identifier", "this"],
+    member_kinds: &[MEMBER_EXPRESSION],
+    argument: super::call_syntax::plain_argument,
+};
 
 #[cfg(all(test, feature = "typescript"))]
 mod tests {

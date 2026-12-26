@@ -245,6 +245,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "an enum class or a sealed class",
     branch_chain_name: "if/else if",
     dispatch_advice: "a when expression",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    dictated_conversions: &[],
+    is_constructor_name: super::call_syntax::ends_in_type_name,
 };
 
 /// The first direct child of `node` with the kind `kind`.
@@ -363,6 +366,20 @@ fn is_positional_call_argument(node: Node) -> bool {
                     .is_some_and(|first| first.id() == node.id())
         })
 }
+
+/// How a call is written. A named argument states its name before `=`.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &["identifier", "navigation_expression", "this_expression"],
+    member_kinds: &["navigation_expression"],
+    argument: |element, parsed| {
+        let label = named_children(element)
+            .first()
+            .copied()
+            .filter(|_| crate::traversal::has_token(element, "="));
+        super::call_syntax::wrapped_argument(element, label, parsed)
+    },
+};
 
 #[cfg(all(test, feature = "kotlin"))]
 mod tests {

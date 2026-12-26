@@ -23,8 +23,8 @@ use super::comparison_syntax::ComparisonOperators;
 use super::standard_library::is_erlang;
 use super::structure::{GenericBrackets, ImportBinding, ImportInfo, ImportKind};
 use super::{
-    ArgumentList, CasePatternSyntax, EqualityComparison, FieldSlot, FunctionHead, LanguageAdapter,
-    NodeKinds,
+    Argument, ArgumentList, CallSite, CasePatternSyntax, EqualityComparison, FieldSlot,
+    FunctionHead, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, named_children, nearest_child_of_kind};
 
@@ -166,6 +166,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "atoms named in a type specification",
     branch_chain_name: "if",
     dispatch_advice: "a case expression",
+    call_site,
+    dictated_conversions: &[],
+    is_constructor_name: |_| false,
 };
 
 /// The comparison a binary expression makes, between its `lhs` and `rhs` fields.
@@ -233,6 +236,42 @@ fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
             .collect(),
         _ => Vec::new(),
     }
+}
+
+/// The call a node is: a function named by an atom, in this module or, as `module:function`, in
+/// another one.
+///
+/// invariant: a call through a variable or a computed module has no name.
+fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite<'tree>> {
+    if node.kind() != CALL_ARGUMENTS.call {
+        return None;
+    }
+    let callee = node.child_by_field_name("expr")?;
+    let function = (callee.kind() == ATOM).then(|| parsed.text_of(callee));
+    let module = node
+        .parent()
+        .filter(|remote| remote.kind() == "remote")
+        .and_then(|remote| remote.child_by_field_name("module"))
+        .map(|module| module.named_child(0).filter(|name| name.kind() == ATOM));
+    let name = match module {
+        None => function,
+        Some(None) => None,
+        Some(Some(module)) => {
+            function.map(|function| format!("{}:{function}", parsed.text_of(module)))
+        }
+    };
+    let arguments = node
+        .child_by_field_name("args")
+        .map(named_children)
+        .unwrap_or_default()
+        .into_iter()
+        .map(Argument::positional)
+        .collect();
+    Some(CallSite {
+        name,
+        method: None,
+        arguments,
+    })
 }
 
 #[cfg(all(test, feature = "erlang"))]

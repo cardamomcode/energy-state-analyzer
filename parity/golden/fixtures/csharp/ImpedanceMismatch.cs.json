@@ -1,0 +1,38 @@
+{
+  "filePath": "csharp/ImpedanceMismatch.cs",
+  "score": 3,
+  "counts": {
+    "low": 3,
+    "medium": 0,
+    "high": 0
+  },
+  "byType": {
+    "impedance-mismatch": 3
+  },
+  "violations": [
+    {
+      "line": 5,
+      "column": 15,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'LoadDistribution' in this file pass argument 2 as 'Canonicalize(…)' (lines 6, 11, 17). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 22,
+      "column": 15,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'OpenStore' in this file pass argument 2 as '\"readonly\"' (lines 23, 28, 33), and 3 pass 'create' as 'false'. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'Describe' in this file pass argument 1 as '….Trim()' (lines 49, 54, 59). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    }
+  ]
+}

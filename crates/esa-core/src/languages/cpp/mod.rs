@@ -237,6 +237,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "an enum class",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    dictated_conversions: &[],
+    is_constructor_name: |_| false,
 };
 
 /// C++ also spells the two operators as the words `and` and `or`.
@@ -307,6 +310,23 @@ fn is_match_case_literal(node: Node, parsed: &ParsedSource) -> bool {
         _ => false,
     }
 }
+
+/// How a call is written. Every argument is passed by position.
+///
+/// invariant: a call that states template arguments has no name, since its callee holds types.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &[
+        "identifier",
+        "qualified_identifier",
+        "namespace_identifier",
+        "field_expression",
+        "field_identifier",
+        "this",
+    ],
+    member_kinds: &["field_expression"],
+    argument: super::call_syntax::plain_argument,
+};
 
 #[cfg(all(test, feature = "cpp"))]
 mod tests {
