@@ -27,7 +27,7 @@ use crate::languages::branch_syntax::{chain_branches, loop_body};
 use crate::languages::{CallableView, CognitiveStructure, LanguageAdapter};
 use crate::options::BlockThresholds;
 use crate::test_file::is_test_file;
-use crate::traversal::{Step, code_children, has_kind, named_children, walk};
+use crate::traversal::{Step, code_children, has_kind, named_children, parent_below, walk};
 use crate::violation::{Rule, Severity, Violation};
 
 /// What kind of block one is, for the wording of its finding.
@@ -66,7 +66,7 @@ fn branch_anchor<'tree>(
     conditional: Node<'tree>,
     body: Node<'tree>,
 ) -> Node<'tree> {
-    match body.parent() {
+    match parent_below(conditional, body) {
         Some(parent) if parent == conditional && is_first_after_condition(conditional, body) => {
             parent
         }

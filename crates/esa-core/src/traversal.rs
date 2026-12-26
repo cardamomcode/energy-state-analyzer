@@ -90,6 +90,23 @@ impl<'tree> Iterator for Walk<'tree> {
     }
 }
 
+/// The parent of `node`, found from a node known to be around it. Where `around` is not around
+/// it, the parser's own search from the root answers.
+///
+/// decision: the parser keeps no parents and finds one by descending from the root of the
+/// tree, which costs the depth of the node and the width of every level on the way. Starting
+/// at a node nearby costs only what lies between the two.
+pub fn parent_below<'tree>(around: Node<'tree>, node: Node<'tree>) -> Option<Node<'tree>> {
+    let mut above = around;
+    while let Some(next) = above.child_with_descendant(node) {
+        if next == node {
+            return Some(above);
+        }
+        above = next;
+    }
+    node.parent()
+}
+
 /// The direct children of a node, anonymous tokens included, in source order.
 pub fn children<'tree>(node: Node<'tree>) -> Vec<Node<'tree>> {
     let mut cursor = node.walk();
@@ -233,6 +250,28 @@ mod tests {
         }
 
         assert_eq!(around, ["module > expression_statement > assignment"; 2]);
+    }
+
+    #[test]
+    fn a_parent_found_from_a_node_around_is_the_parent_the_parser_finds() {
+        let source = "def f(x):\n    if x:\n        return [1, (2, 3)]\n    return 4\n";
+        let parsed = ParsedSource::parse(Grammar::Python, source).unwrap();
+        let root = parsed.tree().root_node();
+        let function = root.child(0).unwrap();
+
+        for step in walk(function) {
+            let Step::Enter(node) = step else { continue };
+            assert_eq!(
+                parent_below(function, node),
+                node.parent(),
+                "{}",
+                node.kind()
+            );
+            assert_eq!(parent_below(root, node), node.parent());
+        }
+        let elsewhere = find_descendant(root, |node| node.kind() == "integer").unwrap();
+        let condition = find_descendant(root, |node| node.kind() == "identifier").unwrap();
+        assert_eq!(parent_below(elsewhere, condition), condition.parent());
     }
 
     #[test]
