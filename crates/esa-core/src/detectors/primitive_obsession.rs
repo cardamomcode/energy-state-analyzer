@@ -6,10 +6,10 @@
 
 use esa_grammars::Node;
 
-use super::callables::{function_heads, own_nodes};
+use super::callables::function_heads;
+use super::callbacks::{Surroundings, is_callback};
 use super::stringly_typed::stringly_typed_control_flow;
 use crate::analyze::Document;
-use crate::languages::structure::CallableRole;
 use crate::languages::{FunctionHead, LanguageAdapter};
 use crate::text::js_trim;
 use crate::traversal::{Step, children, code_children, walk};
@@ -332,68 +332,20 @@ fn flag_argument(
     })
 }
 
-/// Whether a function is defined inside another function and only ever handed to calls by name
-/// there, so it has no call site of its own.
-///
-/// decision: such a callback is exempt from the swap-risk check only. Nobody writes its argument
-/// list, so only the code that invokes it can swap its arguments. Where that code is the
-/// project's own and the callback parameter states a function type, `callback_swap_risks` flags
-/// that declaration; where it is a library, the library fixes the order and no wrapper type can
-/// be applied. Its other findings stay.
-/// invariant: the exemption needs every reference to the name in the enclosing function to be a
-/// positional call argument, and at least one. A direct call, a return, an assignment or any
-/// other use gives the function a call site or an escape of its own, and a caller of it can swap
-/// its arguments. The binding that declares the name is not a reference: for a lambda or closure
-/// it is the part of the definition's parent that comes before the definition, such as a `let`
-/// pattern or a property's variable. A declared function names itself inside the definition, so
-/// nothing before it in its block is skipped.
-/// decision: this is read from syntax alone, at no cost of resolving callees.
-/// tradeoff: a callee that merely stores the function, such as `callbacks.append(keep)`, still
-/// exempts it, and a later call through the store is missed. References are matched by spelling
-/// in the enclosing function's own nodes, so a shadowing variable of the same name counts as a
-/// reference, and a use inside a deeper nested function is not seen.
-fn is_callback(document: &Document, head: &FunctionHead) -> bool {
-    let language = document.language;
-    let definition = head.parameters_root;
-    let Some((name, role)) = (language.callable_views)(definition, document.parsed)
-        .into_iter()
-        .find_map(|view| view.binding_name.map(|name| (name, view.role)))
-    else {
-        return false;
-    };
-    let mut ancestors = std::iter::successors(definition.parent(), |node| node.parent());
-    let Some(enclosing) = ancestors.find(|node| (language.is_function_definition)(*node)) else {
-        return false;
-    };
-    let is_declaring_binding = |node: Node| {
-        role != CallableRole::NamedDefinition
-            && node.end_byte() <= definition.start_byte()
-            && definition
-                .parent()
-                .is_some_and(|binding| binding.start_byte() <= node.start_byte())
-    };
-    let mut references = own_nodes(document, enclosing)
-        .into_iter()
-        .filter(|node| {
-            language.variable_reference_kinds.contains(&node.kind())
-                && document.parsed.text_of(*node) == name
-                && !is_declaring_binding(*node)
-        })
-        .peekable();
-    references.peek().is_some()
-        && references.all(|node| (language.is_positional_call_argument)(node))
-}
-
 /// The findings of one function head: swap risks, boolean blindness, a flag argument, then
 /// stringly-typed control flow.
 ///
 /// decision: a callback, as `is_callback` reads it, has no swap-risk finding.
-fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
+fn head_findings<'tree>(
+    document: &Document,
+    head: &FunctionHead<'tree>,
+    surroundings: &mut Surroundings<'tree>,
+) -> Vec<Violation> {
     let typed = head
         .parameters
         .map(|parameters| typed_parameters(document, parameters))
         .unwrap_or_default();
-    let swaps = if is_callback(document, head) {
+    let swaps = if is_callback(document, head, surroundings) {
         Vec::new()
     } else {
         swap_risks(document, &typed)
@@ -413,9 +365,11 @@ fn head_findings(document: &Document, head: &FunctionHead) -> Vec<Violation> {
 /// decision: each logical head of a definition is analyzed on its own, so comparisons on a
 /// same-named variable in two heads never add up to one finding.
 pub fn primitive_obsession(document: &Document) -> Vec<Violation> {
-    function_heads(document)
+    let heads = function_heads(document);
+    let mut surroundings = Surroundings::of(document, &heads);
+    heads
         .iter()
-        .flat_map(|head| head_findings(document, head))
+        .flat_map(|head| head_findings(document, head, &mut surroundings))
         .collect()
 }
 

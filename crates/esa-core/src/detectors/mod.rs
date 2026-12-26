@@ -4,6 +4,7 @@
 
 pub mod block_steps;
 pub mod callables;
+pub mod callbacks;
 pub mod cognitive;
 pub mod coherence;
 pub mod cyclomatic;
