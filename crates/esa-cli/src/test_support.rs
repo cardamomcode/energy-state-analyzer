@@ -23,12 +23,10 @@ impl AsRef<Path> for Scratch {
 
 impl Drop for Scratch {
     fn drop(&mut self) {
+        // tradeoff: the test process's own directory is left behind, empty. Removing it here
+        // raced with a test on another thread that was creating its directory inside it, and that
+        // test then failed with "File exists".
         let _ = fs::remove_dir_all(&self.0);
-        // The test process's own directory goes with its last test; while another is running the
-        // removal fails and the directory stays.
-        if let Some(process_directory) = self.0.parent() {
-            let _ = fs::remove_dir(process_directory);
-        }
     }
 }
 
