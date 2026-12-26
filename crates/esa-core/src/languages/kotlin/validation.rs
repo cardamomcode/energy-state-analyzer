@@ -3,7 +3,7 @@
 //! What the Kotlin adapter knows about types in a signature, boolean literals, and check-only
 //! validators.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::recovery::FUNCTION_BODY;
 use crate::languages::validation_syntax::{GuardSyntax, extract};
@@ -40,7 +40,7 @@ pub fn boolean_literal_polarity(
     node: Node,
     parsed: &ParsedSource,
 ) -> Option<BooleanLiteralPolarity> {
-    if node.kind() != IDENTIFIER {
+    if node.kind_name() != IDENTIFIER {
         return None;
     }
     match parsed.text_of(node).as_str() {
@@ -56,9 +56,9 @@ pub fn boolean_literal_polarity(
 /// a plain boolean leak. The call is recognized by its callee, the identifier `contract`.
 fn has_narrowing_contract(function: Node, _condition: Option<Node>, parsed: &ParsedSource) -> bool {
     let is_contract_call = |item: &Node| {
-        item.kind() == CALL_EXPRESSION
+        item.kind_name() == CALL_EXPRESSION
             && named_children(*item).first().is_some_and(|callee| {
-                callee.kind() == IDENTIFIER && parsed.text_of(*callee) == CONTRACT
+                callee.kind_name() == IDENTIFIER && parsed.text_of(*callee) == CONTRACT
             })
     };
     named_child_of_kind(function, FUNCTION_BODY)
@@ -69,11 +69,11 @@ fn has_narrowing_contract(function: Node, _condition: Option<Node>, parsed: &Par
 /// Whether a node is a parameter of a function or of a lambda. A `variable_declaration` is one
 /// only in a lambda's parameter list: elsewhere it is a property or a destructured name.
 fn is_declared_parameter(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         PARAMETER => true,
         LAMBDA_PARAMETER => node
             .parent()
-            .is_some_and(|list| list.kind() == "lambda_parameters"),
+            .is_some_and(|list| list.kind_name() == "lambda_parameters"),
         _ => false,
     }
 }
@@ -87,10 +87,13 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
         return None;
     }
     let parts = children(node);
-    let name = parts.iter().find(|part| part.kind() == IDENTIFIER)?;
-    let stated = parts
-        .iter()
-        .find(|part| matches!(part.kind(), "user_type" | "nullable_type" | "function_type"))?;
+    let name = parts.iter().find(|part| part.kind_name() == IDENTIFIER)?;
+    let stated = parts.iter().find(|part| {
+        matches!(
+            part.kind_name(),
+            "user_type" | "nullable_type" | "function_type"
+        )
+    })?;
     Some(TypedParameter {
         name: parsed.text_of(*name),
         type_name: parsed.text_of(*stated),
@@ -104,7 +107,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
 /// the parameter list, so it cannot be mistaken for the return type.
 pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
     let parts = children(function);
-    let colon = parts.iter().position(|part| part.kind() == COLON)?;
+    let colon = parts.iter().position(|part| part.kind_name() == COLON)?;
     parts.get(colon + 1).map(|stated| parsed.text_of(*stated))
 }
 

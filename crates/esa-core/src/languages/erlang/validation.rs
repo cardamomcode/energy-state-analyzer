@@ -3,7 +3,7 @@
 //! Recognizes a check-only validator: a function clause whose body is one `case` or `if` that
 //! either fails with a terminating built-in function or hands back a verdict or the input.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::control_flow::{CASE_EXPR, CR_CLAUSE, IF_CLAUSE, IF_EXPR, TRUE, is_always_true};
 use crate::languages::{FunctionHead, GuardedValidation, IdentityReturnPolicy, ValidationSuccess};
@@ -29,7 +29,7 @@ fn is_erlang_module(qualifier: Node, parsed: &ParsedSource) -> bool {
 fn expressions(node: Node) -> Vec<Node> {
     named_children(node)
         .into_iter()
-        .filter(|child| child.kind() != COMMENT)
+        .filter(|child| child.kind_name() != COMMENT)
         .collect()
 }
 
@@ -50,7 +50,7 @@ fn has_guard(clause: Node) -> bool {
 ///
 /// decision: only these count as a rejection. An arbitrary call may return.
 fn is_failure_call(node: Node, parsed: &ParsedSource) -> bool {
-    let call = match node.kind() {
+    let call = match node.kind_name() {
         "call" => Some(node),
         "remote"
             if node
@@ -81,7 +81,7 @@ fn validation_success<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
 ) -> Option<ValidationSuccess<'tree>> {
-    match node.kind() {
+    match node.kind_name() {
         "var" => Some(ValidationSuccess::UnchangedInput(node)),
         ATOM if matches!(parsed.text_of(node).as_str(), TRUE | FALSE) => {
             Some(ValidationSuccess::BareBoolean(node))
@@ -93,7 +93,7 @@ fn validation_success<'tree>(
 fn clauses_of<'tree>(decision: Node<'tree>, kind: &str) -> Vec<Node<'tree>> {
     named_children(decision)
         .into_iter()
-        .filter(|child| child.kind() == kind)
+        .filter(|child| child.kind_name() == kind)
         .collect()
 }
 
@@ -120,7 +120,7 @@ fn case_validation<'tree>(
     let [rejection, success] = clauses_of(decision, CR_CLAUSE).try_into().ok()?;
     let rejects_a_literal = rejection
         .child_by_field_name("pat")
-        .is_some_and(|pattern| LITERAL_PATTERNS.contains(&pattern.kind()));
+        .is_some_and(|pattern| LITERAL_PATTERNS.contains(&pattern.kind_name()));
     if !rejects_a_literal || has_guard(rejection) || has_guard(success) {
         return None;
     }
@@ -157,7 +157,7 @@ pub fn guarded_validation<'tree>(
         return None;
     }
     let [decision] = expressions(body).try_into().ok()?;
-    let (condition, success) = match decision.kind() {
+    let (condition, success) = match decision.kind_name() {
         CASE_EXPR => case_validation(decision, parsed),
         IF_EXPR => if_validation(decision, parsed),
         _ => None,

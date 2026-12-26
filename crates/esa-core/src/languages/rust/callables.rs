@@ -3,7 +3,7 @@
 //! What the Rust adapter knows about functions and closures: their parameters, their names, and
 //! the types in a signature.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::structure::{AnonymousBindingScope, CallableRole};
 use crate::languages::{CallableView, FunctionHead, TypedParameter};
@@ -35,10 +35,10 @@ const LET_DECLARATION: &str = "let_declaration";
 /// named closure is an extraction with a name, and is read as one. It is a weaker one when it
 /// captures and mutates outer state, which this does not weigh.
 pub fn is_function_definition(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         FUNCTION_ITEM => true,
         CLOSURE_EXPRESSION => node.parent().is_some_and(|binding| {
-            (binding.kind() == LET_DECLARATION || VALUE_ITEMS.contains(&binding.kind()))
+            (binding.kind_name() == LET_DECLARATION || VALUE_ITEMS.contains(&binding.kind_name()))
                 && binding
                     .child_by_field_name("value")
                     .is_some_and(|value| value.id() == node.id())
@@ -63,11 +63,11 @@ fn parameters_of(node: Node) -> Vec<Node> {
         return Vec::new();
     };
     let all = named_children(list);
-    if list.kind() == "closure_parameters" {
+    if list.kind_name() == "closure_parameters" {
         all
     } else {
         all.into_iter()
-            .filter(|child| child.kind() == "parameter")
+            .filter(|child| child.kind_name() == "parameter")
             .collect()
     }
 }
@@ -76,7 +76,7 @@ pub fn has_self_parameter(node: Node) -> bool {
     node.child_by_field_name("parameters").is_some_and(|list| {
         named_children(list)
             .iter()
-            .any(|child| child.kind() == "self_parameter")
+            .any(|child| child.kind_name() == "self_parameter")
     })
 }
 
@@ -86,10 +86,10 @@ const VALUE_ITEMS: [&str; 2] = ["const_item", "static_item"];
 /// Whether an item stands in a module: directly in the file, or in the body of a `mod`.
 fn is_in_module(item: Node) -> bool {
     item.parent().is_some_and(|owner| {
-        owner.kind() == SOURCE_FILE
+        owner.kind_name() == SOURCE_FILE
             || owner
                 .parent()
-                .is_some_and(|module| module.kind() == "mod_item")
+                .is_some_and(|module| module.kind_name() == "mod_item")
     })
 }
 
@@ -107,7 +107,7 @@ fn closure_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<S
             .child_by_field_name(field)
             .map(|name| parsed.text_of(name))
     };
-    match binding.kind() {
+    match binding.kind_name() {
         LET_DECLARATION => (CallableRole::InlineAnonymous, name("pattern")),
         kind if VALUE_ITEMS.contains(&kind) && is_in_module(binding) => (
             CallableRole::BoundAnonymous(AnonymousBindingScope::Module),
@@ -119,7 +119,7 @@ fn closure_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<S
 
 /// Functions and closures, each measured over its `body` field.
 pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    let (role, binding_name) = match node.kind() {
+    let (role, binding_name) = match node.kind_name() {
         FUNCTION_ITEM => {
             let name = node
                 .child_by_field_name("name")
@@ -146,7 +146,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
     let name = node
         .child_by_field_name("pattern")
-        .filter(|pattern| pattern.kind() == IDENTIFIER)?;
+        .filter(|pattern| pattern.kind_name() == IDENTIFIER)?;
     let stated = node.child_by_field_name("type")?;
     Some(TypedParameter {
         name: parsed.text_of(name),
@@ -193,7 +193,7 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Rust, source).unwrap();
         walk(parsed.tree().root_node())
             .filter_map(|step| match step {
-                Step::Enter(node) if node.kind() == CLOSURE_EXPRESSION => {
+                Step::Enter(node) if node.kind_name() == CLOSURE_EXPRESSION => {
                     Some(closure_binding(node, &parsed))
                 }
                 _ => None,

@@ -3,7 +3,7 @@
 //! What the Erlang adapter knows about functions. A function declaration holds one function
 //! clause, and a `fun` holds one or more; each clause is a callable of its own.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::CallableView;
 use crate::languages::structure::CallableRole;
@@ -17,7 +17,7 @@ pub const CLAUSE_BODY: &str = "clause_body";
 pub fn declaration_clause(declaration: Node) -> Option<Node> {
     declaration
         .child_by_field_name("clause")
-        .filter(|clause| clause.kind() == "function_clause")
+        .filter(|clause| clause.kind_name() == "function_clause")
 }
 
 fn field_items<'tree>(node: Node<'tree>, field: &str) -> Option<Vec<Node<'tree>>> {
@@ -35,7 +35,7 @@ fn name_of(clause: Node, parsed: &ParsedSource) -> Option<String> {
 ///
 /// invariant: a comment is not an expression of a body; see `recovery_syntax`.
 pub fn body_items(node: Node) -> Vec<Node> {
-    let owner = match node.kind() {
+    let owner = match node.kind_name() {
         CLAUSE_BODY => return code_children(node),
         FUN_DECL => declaration_clause(node),
         _ => Some(node),
@@ -68,7 +68,7 @@ fn continues_function(declaration: Node, parsed: &ParsedSource) -> bool {
     let own = declaration_clause(declaration).and_then(|clause| signature_of(clause, parsed));
     own.is_some()
         && previous
-            .filter(|sibling| sibling.kind() == FUN_DECL)
+            .filter(|sibling| sibling.kind_name() == FUN_DECL)
             .and_then(declaration_clause)
             .and_then(|clause| signature_of(clause, parsed))
             == own
@@ -100,7 +100,7 @@ fn clause_view<'tree>(
 /// clause.
 /// invariant: every argument pattern is a parameter, whatever its shape.
 pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    match node.kind() {
+    match node.kind_name() {
         FUN_DECL => declaration_clause(node)
             .map(|clause| CallableView {
                 continues: continues_function(node, parsed),
@@ -110,7 +110,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
             .collect(),
         ANONYMOUS_FUN => named_children(node)
             .into_iter()
-            .filter(|child| child.kind() == "fun_clause")
+            .filter(|child| child.kind_name() == "fun_clause")
             .map(|clause| clause_view(clause, clause, CallableRole::InlineAnonymous, parsed))
             .collect(),
         _ => Vec::new(),
@@ -155,7 +155,7 @@ mod tests {
         let mut continues = Vec::new();
         for step in crate::traversal::walk(parsed.tree().root_node()) {
             if let crate::traversal::Step::Enter(node) = step
-                && node.kind() == FUN_DECL
+                && node.kind_name() == FUN_DECL
             {
                 continues.push(callable_views(node, &parsed)[0].continues);
             }

@@ -5,7 +5,7 @@
 //! a subscript, or when it is a parameter's default value. Test files are left out unless the run
 //! includes them.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::has_callable_view;
 use super::test_code::TestCode;
@@ -139,7 +139,7 @@ fn finding(
     let exempt = document.options.magic_number.allowlist.contains(&value)
         || (language.is_structural_number)(literal, document.parsed)
         || contexts.of(document, literal, above).names_literals
-        || parent.is_some_and(|parent| language.subscript_kinds.contains(&parent.kind()))
+        || parent.is_some_and(|parent| language.subscript_kinds.contains(&parent.kind_name()))
         || (language.is_default_parameter_value)(literal);
     (!exempt).then(|| {
         Violation::new(
@@ -178,7 +178,7 @@ pub fn magic_number(document: &Document) -> Vec<Violation> {
         };
         if test_code.exempts_scope(document, node) {
             steps.skip_children();
-        } else if kinds.number_literals.contains(&node.kind()) {
+        } else if kinds.number_literals.contains(&node.kind_name()) {
             steps.skip_children();
             findings.extend(finding(document, node, steps.ancestors(), &mut contexts));
         }

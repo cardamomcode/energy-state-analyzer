@@ -7,7 +7,7 @@
 
 use std::sync::LazyLock;
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 use regex::Regex;
 
 use super::test_code::TestCode;
@@ -61,9 +61,12 @@ fn is_membership_value(document: &Document, above: &[Node], content: &str) -> bo
 }
 
 fn is_subscript_key(document: &Document, above: &[Node]) -> bool {
-    above
-        .last()
-        .is_some_and(|parent| document.language.subscript_kinds.contains(&parent.kind()))
+    above.last().is_some_and(|parent| {
+        document
+            .language
+            .subscript_kinds
+            .contains(&parent.kind_name())
+    })
 }
 
 /// Whether the literal sits in the pattern of a match or switch arm, reached by climbing only
@@ -76,7 +79,7 @@ fn is_case_pattern(
 ) -> bool {
     let mut child = literal;
     for parent in above.iter().rev().copied() {
-        if !syntax.wrappers.contains(&parent.kind()) {
+        if !syntax.wrappers.contains(&parent.kind_name()) {
             return (syntax.is_pattern_slot)(parent, child, parsed);
         }
         child = parent;
@@ -98,15 +101,15 @@ fn is_key_lookup_argument(
     let item = match syntax.argument_item {
         Some(wrapper_kind) => outward
             .next()
-            .filter(|wrapper| wrapper.kind() == wrapper_kind),
+            .filter(|wrapper| wrapper.kind_name() == wrapper_kind),
         None => Some(literal),
     };
     let arguments = item
         .and_then(|_| outward.next())
-        .filter(|list| list.kind() == syntax.argument_list);
+        .filter(|list| list.kind_name() == syntax.argument_list);
     let call = arguments
         .and_then(|_| outward.next())
-        .filter(|call| call.kind() == syntax.call);
+        .filter(|call| call.kind_name() == syntax.call);
     let (Some(item), Some(arguments), Some(call)) = (item, arguments, call) else {
         return false;
     };
@@ -114,9 +117,11 @@ fn is_key_lookup_argument(
     let passed = code_children(arguments);
     KEY_LIKE.is_match(content)
         && passed.len() <= syntax.max_arguments
-        && !passed
-            .iter()
-            .any(|argument| syntax.disqualifying_arguments.contains(&argument.kind()))
+        && !passed.iter().any(|argument| {
+            syntax
+                .disqualifying_arguments
+                .contains(&argument.kind_name())
+        })
         && passed.first() == Some(&item)
         && (syntax.method_name)(call, document.parsed).as_deref() == Some(KEY_LOOKUP_METHOD)
 }
@@ -141,7 +146,7 @@ fn is_decision_point(document: &Document, literal: Node, above: &[Node], content
 /// invariant: `above` holds the nodes around the literal, the root first.
 fn decision_string(document: &Document, node: Node, above: &[Node]) -> Option<String> {
     let language = document.language;
-    if !language.kinds.string_literals.contains(&node.kind()) {
+    if !language.kinds.string_literals.contains(&node.kind_name()) {
         return None;
     }
     let text = document.parsed.text_of(node);
@@ -149,7 +154,7 @@ fn decision_string(document: &Document, node: Node, above: &[Node]) -> Option<St
 
     let standalone = above
         .last()
-        .is_some_and(|parent| Some(parent.kind()) == language.kinds.expression_statement);
+        .is_some_and(|parent| Some(parent.kind_name()) == language.kinds.expression_statement);
     let exempt = standalone
         || (language.is_formatted_or_interpolated_string)(node, document.parsed)
         || document.options.magic_string.allowlist.contains(&content)

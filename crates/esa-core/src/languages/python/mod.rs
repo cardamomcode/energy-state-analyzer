@@ -8,7 +8,7 @@ mod recovery;
 mod structure;
 mod validation;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::literals::{
     ATTRIBUTE, CALL, IDENTIFIER, STRING, equality_comparisons, is_default_parameter_value,
@@ -123,7 +123,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         MATCH_STATEMENT,
     ],
     callable_views,
-    is_function_definition: |node| node.kind() == FUNCTION_DEFINITION,
+    is_function_definition: |node| node.kind_name() == FUNCTION_DEFINITION,
     boolean_operator,
     is_try_else_clause,
     dispatch: arms::dispatch,
@@ -145,7 +145,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
             "as_pattern",
         ],
         is_pattern_slot: |parent, child, _| {
-            parent.kind() == CASE_CLAUSE && child.kind() == "case_pattern"
+            parent.kind_name() == CASE_CLAUSE && child.kind_name() == "case_pattern"
         },
     },
     // decision: a second argument is allowed because `d.get(key, default)` is Python's idiomatic
@@ -156,7 +156,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         argument_item: None,
         method_name: |call, parsed| {
             call.child_by_field_name("function")
-                .filter(|callee| callee.kind() == ATTRIBUTE)
+                .filter(|callee| callee.kind_name() == ATTRIBUTE)
                 .and_then(|callee| callee.child_by_field_name("attribute"))
                 .map(|name| parsed.text_of(name))
         },
@@ -166,7 +166,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     else_if_branches: |node| {
         children(node)
             .into_iter()
-            .filter(|child| child.kind() == ELIF_CLAUSE)
+            .filter(|child| child.kind_name() == ELIF_CLAUSE)
             .collect()
     },
     primitive_type_names: &["str", "int", "float", "bool", "bytes"],
@@ -191,8 +191,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &[IDENTIFIER, ATTRIBUTE],
-    is_match_case_literal: |node, _| matches!(node.kind(), STRING | "integer" | "float"),
-    is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
+    is_match_case_literal: |node, _| matches!(node.kind_name(), STRING | "integer" | "float"),
+    is_boolean_literal: |node, _| matches!(node.kind_name(), "true" | "false"),
     // A keyword argument (`retries=True`) wraps the literal in its own `keyword_argument` node, so
     // a labelled boolean's parent is never the argument list itself.
     is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
@@ -260,7 +260,7 @@ fn parameters_of<'tree>(container: &str, node: Node<'tree>) -> Vec<Node<'tree>> 
     let explicit = |parameters: Node<'tree>| {
         children(parameters)
             .into_iter()
-            .filter(|child| PARAMETER_KINDS.contains(&child.kind()))
+            .filter(|child| PARAMETER_KINDS.contains(&child.kind_name()))
             .collect()
     };
     child_of_kind(node, container)
@@ -270,7 +270,7 @@ fn parameters_of<'tree>(container: &str, node: Node<'tree>) -> Vec<Node<'tree>> 
 
 /// Named functions and lambdas, each measured over its `body` field.
 fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    let (container, role, binding_name) = match node.kind() {
+    let (container, role, binding_name) = match node.kind_name() {
         FUNCTION_DEFINITION => {
             let name = node
                 .child_by_field_name("name")
@@ -310,10 +310,10 @@ fn boolean_operator(node: Node, _parsed: &ParsedSource) -> Option<BooleanOperato
 /// decision: `else_clause` is shared by `if`, `for`, `while`, and `try`, but only a `try`'s else
 /// is a decision point, as in ruff's C901.
 fn is_try_else_clause(node: Node) -> bool {
-    node.kind() == "else_clause"
+    node.kind_name() == "else_clause"
         && node
             .parent()
-            .is_some_and(|parent| parent.kind() == "try_statement")
+            .is_some_and(|parent| parent.kind_name() == "try_statement")
 }
 
 /// Whether a pattern matches every value: the wildcard `_`, a capture such as `rest`, or an
@@ -323,8 +323,8 @@ fn is_try_else_clause(node: Node) -> bool {
 fn is_irrefutable(pattern: Node, parsed: &ParsedSource) -> bool {
     match named_children(pattern).as_slice() {
         [] => parsed.text_of(pattern) == WILDCARD,
-        [name] if name.kind() == "dotted_name" => named_children(*name).len() == 1,
-        [alternatives] if alternatives.kind() == "union_pattern" => {
+        [name] if name.kind_name() == "dotted_name" => named_children(*name).len() == 1,
+        [alternatives] if alternatives.kind_name() == "union_pattern" => {
             has_token(*alternatives, WILDCARD)
         }
         _ => false,
@@ -338,7 +338,7 @@ fn is_irrefutable(pattern: Node, parsed: &ParsedSource) -> bool {
 fn is_fallback_case(case: Node, parsed: &ParsedSource) -> bool {
     let patterns: Vec<Node> = named_children(case)
         .into_iter()
-        .filter(|part| part.kind() == CASE_PATTERN)
+        .filter(|part| part.kind_name() == CASE_PATTERN)
         .collect();
     case.child_by_field_name("guard").is_none()
         && matches!(patterns.as_slice(), [only] if is_irrefutable(*only, parsed))
@@ -361,7 +361,7 @@ fn cognitive_structure<'tree>(
 
 /// The tested expression of an `if` statement, an `elif` clause, or a conditional expression.
 fn branch_condition(node: Node) -> Option<Node> {
-    match node.kind() {
+    match node.kind_name() {
         IF_STATEMENT | ELIF_CLAUSE => node.child_by_field_name("condition"),
         // `a if test else b` has no field names; the test is its second named child.
         "conditional_expression" => named_children(node).get(1).copied(),
@@ -377,7 +377,7 @@ const CALLS: super::CallSyntax = super::CallSyntax {
     argument: |element, parsed| {
         let label = element
             .child_by_field_name("name")
-            .filter(|_| element.kind() == "keyword_argument");
+            .filter(|_| element.kind_name() == "keyword_argument");
         match label {
             Some(_) => super::call_syntax::wrapped_argument(element, label, parsed),
             None => super::call_syntax::plain_argument(element, parsed),

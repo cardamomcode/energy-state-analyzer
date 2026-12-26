@@ -7,9 +7,11 @@
 //! out).
 
 mod grammar;
+mod kinds;
 mod source;
 
 pub use grammar::Grammar;
+pub use kinds::NodeKind;
 pub use source::{ParseError, ParsedSource, Position};
 /// The runtime's tree types, re-exported so dependants use the pinned runtime version.
 pub use tree_sitter::{Node, Tree, TreeCursor};

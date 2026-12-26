@@ -4,7 +4,7 @@
 //! primitive type that a caller can swap, several boolean parameters, a lone boolean parameter
 //! that selects a code path, and a variable compared against many string literals.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::callables::function_heads;
 use super::callbacks::{Surroundings, is_callback};
@@ -61,7 +61,10 @@ fn typed_parameters<'tree>(
     let mut keyword_only = false;
     let mut typed = Vec::new();
     for node in children(parameters) {
-        if language.keyword_only_boundary_kinds.contains(&node.kind()) {
+        if language
+            .keyword_only_boundary_kinds
+            .contains(&node.kind_name())
+        {
             keyword_only = true;
         } else if let Some(parameter) = (language.typed_parameter)(node, document.parsed) {
             let value = (language.value_type)(&parameter.type_name);

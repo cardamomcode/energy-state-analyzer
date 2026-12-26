@@ -4,7 +4,7 @@
 //! together: they neither reference one another, nor share a type vocabulary, nor share a naming
 //! pattern.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::naming::{ANONYMOUS, is_utils_file_name, looks_like_single_domain};
 use super::reference_cohesion::{largest_group_share, reference_groups};
@@ -128,7 +128,7 @@ fn enclosing_module<'tree>(
 ) -> Option<Node<'tree>> {
     let module_kinds = document.language.module_scope_kinds;
     std::iter::successors(callable.anchor.parent(), |node| node.parent())
-        .find(|node| module_kinds.contains(&node.kind()))
+        .find(|node| module_kinds.contains(&node.kind_name()))
 }
 
 /// A file's free functions split into the file's own and those of each named module, in source

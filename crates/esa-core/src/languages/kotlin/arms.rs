@@ -3,7 +3,7 @@
 //! What the adapter says about the arms of a multi-way decision: its `when` entries, which of them
 //! are guarded, and what each one's body is.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{ELSE, WHEN_ENTRY, WHEN_EXPRESSION};
 use crate::languages::{Arm, ArmSyntax, Dispatch};
@@ -25,14 +25,14 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
 /// invariant: the `else` entry is the one that starts with the `else` keyword, so the word in a
 /// string, a comment, or a nested `when` in an entry's body does not count.
 pub fn dispatch<'tree>(node: Node<'tree>, _: &ParsedSource) -> Option<Dispatch<'tree>> {
-    if node.kind() != WHEN_EXPRESSION {
+    if node.kind_name() != WHEN_EXPRESSION {
         return None;
     }
     let parts = named_children(node);
-    let has_subject = parts.iter().any(|part| part.kind() == "when_subject");
+    let has_subject = parts.iter().any(|part| part.kind_name() == "when_subject");
     let entries: Vec<Node> = parts
         .into_iter()
-        .filter(|child| child.kind() == WHEN_ENTRY)
+        .filter(|child| child.kind_name() == WHEN_ENTRY)
         .collect();
     let has_fallback = entries.iter().any(|entry| has_token(*entry, ELSE));
     let arms = entries

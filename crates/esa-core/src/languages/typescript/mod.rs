@@ -8,7 +8,7 @@ mod recovery;
 mod structure;
 mod validation;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::recovery::error_handling_region;
 use self::structure::{
@@ -128,7 +128,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_inline_test_code: |_, _| false,
     is_test_scope: |_, _| false,
     implements_contract: |_| false,
-    is_signature: |node| SIGNATURE_KINDS.contains(&node.kind()),
+    is_signature: |node| SIGNATURE_KINDS.contains(&node.kind_name()),
     kinds: NodeKinds {
         // The grammar has one kind for every number.
         number_literals: &[NUMBER],
@@ -150,7 +150,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_structural_number: |_, _| false,
     // An enum member names its value. `const` only scopes a binding to its block; it does not
     // mark a compile-time constant.
-    is_explicit_constant: |node, _| node.kind() == "enum_assignment",
+    is_explicit_constant: |node, _| node.kind_name() == "enum_assignment",
     is_default_parameter_value,
     // invariant: a multi-way branch is a level, as it is in every other language: what is in
     // one of its cases is indented under it.
@@ -187,7 +187,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     is_formatted_or_interpolated_string: |node, _| {
         named_children(node)
             .into_iter()
-            .any(|part| part.kind() == "template_substitution")
+            .any(|part| part.kind_name() == "template_substitution")
     },
     equality_comparisons: |node, parsed| {
         binary_comparisons(&EQUALITY_OPERATORS, BINARY_EXPRESSION, node, parsed)
@@ -210,7 +210,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         argument_item: None,
         method_name: |call, parsed| {
             call.child_by_field_name("function")
-                .filter(|callee| callee.kind() == MEMBER_EXPRESSION)
+                .filter(|callee| callee.kind_name() == MEMBER_EXPRESSION)
                 .and_then(|callee| callee.child_by_field_name("property"))
                 .map(|name| parsed.text_of(name))
         },
@@ -250,8 +250,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &[IDENTIFIER, MEMBER_EXPRESSION],
-    is_match_case_literal: |node, _| matches!(node.kind(), STRING | NUMBER),
-    is_boolean_literal: |node, _| matches!(node.kind(), "true" | "false"),
+    is_match_case_literal: |node, _| matches!(node.kind_name(), STRING | NUMBER),
+    is_boolean_literal: |node, _| matches!(node.kind_name(), "true" | "false"),
     // An object-literal field (`{ retries: true }`) wraps the literal in a `pair`, so a labelled
     // boolean's parent is never the argument list itself.
     is_positional_call_argument: |node| CALL_ARGUMENTS.holds(node),
@@ -326,7 +326,7 @@ fn parameters_of(node: Node) -> Vec<Node> {
     ) {
         (Some(list), _) => children(list)
             .into_iter()
-            .filter(|child| PARAMETER_KINDS.contains(&child.kind()))
+            .filter(|child| PARAMETER_KINDS.contains(&child.kind_name()))
             .collect(),
         (None, Some(parameter)) => vec![parameter],
         (None, None) => Vec::new(),
@@ -336,7 +336,7 @@ fn parameters_of(node: Node) -> Vec<Node> {
 /// Function declarations, methods, arrow functions, and function expressions, each measured over
 /// its `body` field.
 fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    let (role, binding_name) = match node.kind() {
+    let (role, binding_name) = match node.kind_name() {
         FUNCTION_DECLARATION | METHOD_DEFINITION => {
             let name = node
                 .child_by_field_name("name")
@@ -390,7 +390,7 @@ fn cognitive_structure<'tree>(
 /// (`x: number = 1`) is a `required_parameter`; `optional_parameter` is `x?: number`.
 fn is_default_parameter_value(node: Node) -> bool {
     node.parent()
-        .filter(|parameter| PARAMETER_KINDS.contains(&parameter.kind()))
+        .filter(|parameter| PARAMETER_KINDS.contains(&parameter.kind_name()))
         .and_then(|parameter| parameter.child_by_field_name("value"))
         .is_some_and(|value| value.id() == node.id())
 }

@@ -3,7 +3,7 @@
 //! What the TypeScript adapter knows about a file's structure: its imports, its classes, and the
 //! role of an arrow function or function expression.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{
     ARROW_FUNCTION, COMMENT, EXPORT_STATEMENT, FUNCTION_DECLARATION, FUNCTION_EXPRESSION,
@@ -33,10 +33,10 @@ fn is_value_of(owner: Node, node: Node) -> bool {
 /// Whether a node is a named function definition: a declaration, a method, or an arrow or
 /// function expression that is the value of a variable declarator.
 pub fn is_function_definition(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         FUNCTION_DECLARATION | METHOD_DEFINITION => true,
         ARROW_FUNCTION | FUNCTION_EXPRESSION => node.parent().is_some_and(|declarator| {
-            declarator.kind() == VARIABLE_DECLARATOR && is_value_of(declarator, node)
+            declarator.kind_name() == VARIABLE_DECLARATOR && is_value_of(declarator, node)
         }),
         _ => false,
     }
@@ -51,7 +51,7 @@ fn name_of(owner: Node, parsed: &ParsedSource) -> Option<String> {
 /// What contains a declaration, looking through an `export` in front of it.
 fn declaration_container(declaration: Node) -> Option<Node> {
     match declaration.parent() {
-        Some(parent) if parent.kind() == EXPORT_STATEMENT => parent.parent(),
+        Some(parent) if parent.kind_name() == EXPORT_STATEMENT => parent.parent(),
         parent => parent,
     }
 }
@@ -63,17 +63,19 @@ fn declaration_container(declaration: Node) -> Option<Node> {
 /// keeps the variable's name.
 pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option<String>) {
     match node.parent() {
-        Some(field) if field.kind() == PUBLIC_FIELD_DEFINITION && is_value_of(field, node) => (
-            CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember),
-            name_of(field, parsed),
-        ),
+        Some(field) if field.kind_name() == PUBLIC_FIELD_DEFINITION && is_value_of(field, node) => {
+            (
+                CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember),
+                name_of(field, parsed),
+            )
+        }
         Some(declarator)
-            if declarator.kind() == VARIABLE_DECLARATOR && is_value_of(declarator, node) =>
+            if declarator.kind_name() == VARIABLE_DECLARATOR && is_value_of(declarator, node) =>
         {
             let at_module_level = declarator
                 .parent()
                 .and_then(declaration_container)
-                .is_some_and(|container| container.kind() == PROGRAM);
+                .is_some_and(|container| container.kind_name() == PROGRAM);
             let role = if at_module_level {
                 CallableRole::BoundAnonymous(AnonymousBindingScope::Module)
             } else {
@@ -116,7 +118,7 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
             source,
             bindings: named_children(list)
                 .into_iter()
-                .filter(|item| item.kind() == IMPORT_SPECIFIER)
+                .filter(|item| item.kind_name() == IMPORT_SPECIFIER)
                 .filter_map(|specifier| import_binding(specifier, parsed))
                 .collect(),
         },
@@ -135,15 +137,15 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
 /// marked `type` still loads the module under `verbatimModuleSyntax`, so it stays a runtime
 /// dependency. Missing a type-only import errs toward counting it.
 pub fn is_type_only_import(node: Node) -> bool {
-    node.kind() == IMPORT_STATEMENT
+    node.kind_name() == IMPORT_STATEMENT
         && children(node)
             .into_iter()
-            .any(|part| !part.is_named() && part.kind() == "type")
+            .any(|part| !part.is_named() && part.kind_name() == "type")
 }
 
 /// The local names one part of an import clause introduces.
 fn names_from_import(item: Node, parsed: &ParsedSource) -> Vec<String> {
-    match item.kind() {
+    match item.kind_name() {
         IDENTIFIER => vec![parsed.text_of(item)],
         "namespace_import" => named_children(item)
             .last()
@@ -152,7 +154,7 @@ fn names_from_import(item: Node, parsed: &ParsedSource) -> Vec<String> {
             .collect(),
         "named_imports" => named_children(item)
             .into_iter()
-            .filter(|part| part.kind() == "import_specifier")
+            .filter(|part| part.kind_name() == "import_specifier")
             .filter_map(|specifier| {
                 specifier
                     .child_by_field_name("alias")
@@ -168,7 +170,7 @@ fn names_from_import(item: Node, parsed: &ParsedSource) -> Vec<String> {
 fn imported_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
     named_children(node)
         .into_iter()
-        .filter(|part| part.kind() == "import_clause")
+        .filter(|part| part.kind_name() == "import_clause")
         .flat_map(named_children)
         .flat_map(|item| names_from_import(item, parsed))
         .collect()
@@ -181,14 +183,14 @@ fn has_source(node: Node) -> bool {
 fn export_clauses(node: Node) -> Vec<Node> {
     named_children(node)
         .into_iter()
-        .filter(|part| part.kind() == EXPORT_CLAUSE)
+        .filter(|part| part.kind_name() == EXPORT_CLAUSE)
         .collect()
 }
 
 /// The local names an `export { … }` statement publishes. An `export … from` statement publishes
 /// nothing local.
 fn locally_exported_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
-    if node.kind() != EXPORT_STATEMENT || has_source(node) {
+    if node.kind_name() != EXPORT_STATEMENT || has_source(node) {
         return Vec::new();
     }
     export_clauses(node)
@@ -201,7 +203,7 @@ fn locally_exported_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
 /// Whether a top-level item only imports or republishes: an import, a comment, or an export
 /// with a source or a clause.
 fn is_barrel_item(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         IMPORT_STATEMENT | COMMENT => true,
         EXPORT_STATEMENT => has_source(node) || !export_clauses(node).is_empty(),
         _ => false,
@@ -213,7 +215,7 @@ fn is_barrel_item(node: Node) -> bool {
 /// decision: every name of the import must be exported and the file must be a pure barrel. A
 /// mixed import stays a dependency, because the part used locally cannot be set aside.
 pub fn is_re_export(_file_name: &str, node: Node, parsed: &ParsedSource) -> bool {
-    let Some(program) = node.parent().filter(|parent| parent.kind() == PROGRAM) else {
+    let Some(program) = node.parent().filter(|parent| parent.kind_name() == PROGRAM) else {
         return false;
     };
     let items = named_children(program);
@@ -230,7 +232,7 @@ pub fn is_re_export(_file_name: &str, node: Node, parsed: &ParsedSource) -> bool
 /// A class, abstract or not; the grammar gives an abstract class its own node kind.
 pub fn is_class_definition(node: Node) -> bool {
     matches!(
-        node.kind(),
+        node.kind_name(),
         "class_declaration" | "abstract_class_declaration"
     )
 }
@@ -257,7 +259,7 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
         .map(children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|part| part.kind() == TYPE_IDENTIFIER)
+        .filter(|part| part.kind_name() == TYPE_IDENTIFIER)
         .map(|name| parsed.text_of(name));
     extended.into_iter().chain(implemented).collect()
 }
@@ -268,7 +270,7 @@ pub fn base_class_names(node: Node, parsed: &ParsedSource) -> Vec<String> {
 /// is not one.
 pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
     let declaration = match node.parent() {
-        Some(parent) if parent.kind() == PUBLIC_FIELD_DEFINITION => parent,
+        Some(parent) if parent.kind_name() == PUBLIC_FIELD_DEFINITION => parent,
         _ => node,
     };
     has_token(declaration, STATIC)

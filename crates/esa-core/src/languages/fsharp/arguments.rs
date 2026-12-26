@@ -3,7 +3,7 @@
 //! What the F# adapter knows about the arguments of a call. The grammar has no call node and no
 //! argument list: `f a b` nests one application per argument, and `f (a, b)` applies a tuple.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::expressions::{CONST, INFIX_EXPRESSION, VARIABLE_REFERENCE};
 use crate::languages::call_syntax::path_text;
@@ -34,7 +34,8 @@ pub fn is_argument_of(application: Node, node: Node) -> bool {
 
 /// Whether a node is a `const` wrapping exactly a `bool`.
 pub fn is_boolean_literal(node: Node, _parsed: &ParsedSource) -> bool {
-    node.kind() == CONST && matches!(children(node).as_slice(), [only] if only.kind() == "bool")
+    node.kind_name() == CONST
+        && matches!(children(node).as_slice(), [only] if only.kind_name() == "bool")
 }
 
 /// Whether a tuple is the argument of an application, with or without parentheses around it:
@@ -42,7 +43,7 @@ pub fn is_boolean_literal(node: Node, _parsed: &ParsedSource) -> bool {
 fn is_tuple_argument(tuple: Node) -> bool {
     let mut current = tuple;
     while let Some(parent) = current.parent() {
-        match parent.kind() {
+        match parent.kind_name() {
             PAREN_EXPRESSION => current = parent,
             APPLICATION => return is_argument_of(parent, current),
             _ => return false,
@@ -60,7 +61,7 @@ pub fn is_positional_call_argument(node: Node) -> bool {
     let Some(parent) = node.parent() else {
         return false;
     };
-    match parent.kind() {
+    match parent.kind_name() {
         APPLICATION => is_argument_of(parent, node),
         TUPLE => is_tuple_argument(parent),
         _ => false,
@@ -77,14 +78,17 @@ fn callee_of(application: Node) -> Option<Node> {
 /// its application applies another application, or is itself applied to a further argument. A
 /// tuple element is never alone.
 pub fn is_sole_call_argument(node: Node) -> bool {
-    let Some(application) = node.parent().filter(|parent| parent.kind() == APPLICATION) else {
+    let Some(application) = node
+        .parent()
+        .filter(|parent| parent.kind_name() == APPLICATION)
+    else {
         return false;
     };
     let applies_inner_call =
-        callee_of(application).is_some_and(|callee| callee.kind() == APPLICATION);
+        callee_of(application).is_some_and(|callee| callee.kind_name() == APPLICATION);
     let is_applied_further = application
         .parent()
-        .filter(|outer| outer.kind() == APPLICATION)
+        .filter(|outer| outer.kind_name() == APPLICATION)
         .and_then(callee_of)
         .is_some_and(|callee| callee == application);
     !applies_inner_call && !is_applied_further
@@ -92,7 +96,7 @@ pub fn is_sole_call_argument(node: Node) -> bool {
 
 /// The value inside any parentheses around it.
 fn without_parentheses(mut node: Node) -> Node {
-    while node.kind() == PAREN_EXPRESSION {
+    while node.kind_name() == PAREN_EXPRESSION {
         match named_children(node).as_slice() {
             [inner] => node = *inner,
             _ => break,
@@ -106,7 +110,7 @@ fn without_parentheses(mut node: Node) -> Node {
 fn tuple_elements(node: Node) -> Vec<Node> {
     let mut elements = Vec::new();
     let mut rest = node;
-    while rest.kind() == TUPLE {
+    while rest.kind_name() == TUPLE {
         match named_children(rest).as_slice() {
             [first, more] => {
                 elements.push(*first);
@@ -121,14 +125,14 @@ fn tuple_elements(node: Node) -> Vec<Node> {
 
 /// Whether a node is `()`, which a call passes when it has nothing to pass.
 fn is_unit(node: Node) -> bool {
-    node.kind() == UNIT
-        || (node.kind() == CONST
-            && matches!(named_children(node).as_slice(), [only] if only.kind() == UNIT))
+    node.kind_name() == UNIT
+        || (node.kind_name() == CONST
+            && matches!(named_children(node).as_slice(), [only] if only.kind_name() == UNIT))
 }
 
 /// The value piped into a function and that function, when a node is `value |> function`.
 fn piped<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<(Node<'tree>, Node<'tree>)> {
-    if node.kind() != INFIX_EXPRESSION {
+    if node.kind_name() != INFIX_EXPRESSION {
         return None;
     }
     match named_children(node)[..] {
@@ -195,7 +199,7 @@ pub fn piped_into(node: Node, parsed: &ParsedSource) -> Option<String> {
     }
     let whole = pipe
         .parent()
-        .filter(|outer| outer.kind() == APPLICATION && outer.named_child(0) == Some(pipe))
+        .filter(|outer| outer.kind_name() == APPLICATION && outer.named_child(0) == Some(pipe))
         .unwrap_or(pipe);
     parsed
         .text_of(whole)
@@ -215,12 +219,12 @@ pub fn piped_into(node: Node, parsed: &ParsedSource) -> Option<String> {
 /// invariant: only the outermost application of a curried call is a site, and a pipe that an
 /// application applies is part of that application's site.
 pub fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite<'tree>> {
-    if ![APPLICATION, INFIX_EXPRESSION].contains(&node.kind()) {
+    if ![APPLICATION, INFIX_EXPRESSION].contains(&node.kind_name()) {
         return None;
     }
     let is_applied_further = node
         .parent()
-        .filter(|outer| outer.kind() == APPLICATION)
+        .filter(|outer| outer.kind_name() == APPLICATION)
         .and_then(callee_of)
         .is_some_and(|callee| callee == node);
     if is_applied_further {
@@ -228,7 +232,7 @@ pub fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Call
     }
     let mut callee = node;
     let mut curried = Vec::new();
-    while callee.kind() == APPLICATION {
+    while callee.kind_name() == APPLICATION {
         let [function, argument] = named_children(callee)[..] else {
             return None;
         };
@@ -252,7 +256,7 @@ pub fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Call
         (None, _) => curried,
     };
     let name = path_text(callee, &NAME_KINDS, parsed);
-    let member_access = (callee.kind() == DOT_EXPRESSION).then(|| {
+    let member_access = (callee.kind_name() == DOT_EXPRESSION).then(|| {
         (
             callee.child_by_field_name("base"),
             callee.child_by_field_name("field"),

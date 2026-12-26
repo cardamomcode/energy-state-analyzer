@@ -5,7 +5,7 @@
 use std::collections::VecDeque;
 use std::ops::Range;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use super::Settings;
 use super::marks::{Marks, marks};
@@ -58,7 +58,7 @@ struct Listing {
 impl Listing {
     /// The list a node starts, when it starts one.
     fn of(node: Node, language: &LanguageAdapter) -> Option<Self> {
-        let kind = node.kind();
+        let kind = node.kind_name();
         let chain = language.arm_syntax.chains.contains(&kind);
         (chain || language.kinds.block == Some(kind)).then(|| Self {
             statements: VecDeque::new(),

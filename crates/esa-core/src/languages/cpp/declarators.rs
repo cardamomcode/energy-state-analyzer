@@ -4,7 +4,7 @@
 //! parameter or function sits inside pointer, reference, array, and function wrappers. So the
 //! type specifier and the declarator are read separately; there is no flat `type name` pair.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::traversal::{children, find_descendant};
 
@@ -38,20 +38,20 @@ const DECLARATOR_KINDS: [&str; 7] = [
 const NAME_KINDS: [&str; 2] = ["identifier", "field_identifier"];
 
 pub fn is_type_node(node: Node) -> bool {
-    TYPE_KINDS.contains(&node.kind())
+    TYPE_KINDS.contains(&node.kind_name())
 }
 
 pub fn is_declarator_node(node: &Node) -> bool {
-    DECLARATOR_KINDS.contains(&node.kind())
+    DECLARATOR_KINDS.contains(&node.kind_name())
 }
 
 /// The first node of the kind `kind` at or below `root`.
 pub fn find_kind<'tree>(root: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
-    find_descendant(root, |node| node.kind() == kind)
+    find_descendant(root, |node| node.kind_name() == kind)
 }
 
 pub fn name_node(declarator: Node) -> Option<Node> {
-    find_descendant(declarator, |node| NAME_KINDS.contains(&node.kind()))
+    find_descendant(declarator, |node| NAME_KINDS.contains(&node.kind_name()))
 }
 
 /// The name a declarator declares: its first identifier, however deeply wrapped.
@@ -76,14 +76,16 @@ const INDIRECTION_KINDS: [&str; 2] = ["pointer_declarator", "reference_declarato
 /// invariant: the declarator is followed through pointers and references only, and nothing
 /// below a function declarator is read. An initializer that holds a lambda declares a variable.
 pub fn declares_function(node: Node) -> bool {
-    if !DECLARATION_KINDS.contains(&node.kind()) {
+    if !DECLARATION_KINDS.contains(&node.kind_name()) {
         return false;
     }
     let mut declarator = node.child_by_field_name(DECLARATOR_FIELD);
-    while let Some(inner) = declarator.filter(|inner| INDIRECTION_KINDS.contains(&inner.kind())) {
+    while let Some(inner) =
+        declarator.filter(|inner| INDIRECTION_KINDS.contains(&inner.kind_name()))
+    {
         declarator = children(inner).into_iter().find(is_declarator_node);
     }
-    declarator.is_some_and(|declarator| declarator.kind() == FUNCTION_DECLARATOR)
+    declarator.is_some_and(|declarator| declarator.kind_name() == FUNCTION_DECLARATOR)
 }
 
 /// The parameter list of a function definition or a lambda: the first one in its declarator.
@@ -106,7 +108,7 @@ pub fn parameters_of(node: Node) -> Vec<Node> {
         .map(children)
         .unwrap_or_default()
         .into_iter()
-        .filter(|child| PARAMETER_KINDS.contains(&child.kind()))
+        .filter(|child| PARAMETER_KINDS.contains(&child.kind_name()))
         .collect()
 }
 

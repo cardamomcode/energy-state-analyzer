@@ -2,7 +2,7 @@
 //!
 //! Reads a `try … with` or `try … finally` as an error boundary.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use crate::languages::{ErrorHandlingRegion, RecoveryBody};
 use crate::traversal::{child_of_kind, children, is_comment, named_children};
@@ -19,7 +19,7 @@ const BUILDER_CHILDREN: usize = 1;
 /// scaffolding, and a builder counts as its body. A function defined in the body is one item
 /// and is not looked into.
 fn expansion(node: Node) -> Option<Vec<Node>> {
-    match node.kind() {
+    match node.kind_name() {
         "declaration_expression" | "sequential_expression" | RULES => Some(named_children(node)),
         "ce_expression" => Some(
             named_children(node)
@@ -52,7 +52,7 @@ fn items_of<'tree>(roots: &[Node<'tree>]) -> Vec<Node<'tree>> {
 fn rule_body(rule: Node) -> Vec<Node> {
     children(rule)
         .into_iter()
-        .skip_while(|child| child.kind() != "->")
+        .skip_while(|child| child.kind_name() != "->")
         .skip(1)
         .collect()
 }
@@ -70,7 +70,7 @@ fn handled<'tree>(
         recovery_bodies: recovery
             .iter()
             .flat_map(|part| named_children(*part))
-            .filter(|rule| rule.kind() == RULE)
+            .filter(|rule| rule.kind_name() == RULE)
             .map(|rule| RecoveryBody {
                 anchor: rule,
                 items: rule_body(rule),
@@ -103,11 +103,11 @@ fn cleaned_up<'tree>(
 
 /// The error boundary a `try` expression forms.
 pub fn error_handling_region(node: Node) -> Option<ErrorHandlingRegion> {
-    if node.kind() != "try_expression" {
+    if node.kind_name() != "try_expression" {
         return None;
     }
     let parts = named_children(node);
-    match parts.iter().position(|part| part.kind() == RULES) {
+    match parts.iter().position(|part| part.kind_name() == RULES) {
         Some(rules) => Some(handled(node, &parts, rules)),
         None => cleaned_up(node, &parts),
     }
@@ -136,7 +136,7 @@ mod tests {
             bodies.iter().map(|body| body.is_cleanup).collect(),
             bodies
                 .iter()
-                .map(|body| body.anchor.kind().to_owned())
+                .map(|body| body.anchor.kind_name().to_owned())
                 .collect(),
         )
     }

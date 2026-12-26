@@ -25,7 +25,7 @@ pub mod test_support;
 mod typescript;
 pub mod validation_syntax;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 pub use branch_syntax::condition_of;
 pub use call_syntax::{Argument, ArgumentList, CallSite, CallSyntax};
@@ -479,7 +479,7 @@ impl FieldSlot {
     /// Whether `child` occupies this field of `parent`. A field may repeat; any of its
     /// occupants qualifies.
     pub fn holds(&self, parent: Node, child: Node) -> bool {
-        parent.kind() == self.parent_kind
+        parent.kind_name() == self.parent_kind
             && parent
                 .children_by_field_name(self.field, &mut parent.walk())
                 .any(|slot| slot.id() == child.id())

@@ -7,6 +7,7 @@ use crate::analyze::Document;
 use crate::languages::BooleanOperator;
 use crate::traversal::{Step, walk};
 use crate::violation::{Rule, Severity, Violation};
+use esa_grammars::NodeKind;
 
 /// How the message spells each operator, whatever the language's own spelling.
 fn spelling(operator: BooleanOperator) -> &'static str {
@@ -30,7 +31,7 @@ pub fn logical_control_flow(document: &Document) -> Vec<Violation> {
         let is_statement = steps
             .ancestors()
             .last()
-            .is_some_and(|parent| Some(parent.kind()) == language.kinds.expression_statement);
+            .is_some_and(|parent| Some(parent.kind_name()) == language.kinds.expression_statement);
         if !is_statement {
             continue;
         }

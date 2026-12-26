@@ -3,7 +3,7 @@
 //! What the Erlang adapter knows about control flow: `case`, `if`, and `receive` dispatch over
 //! clauses, and each is one branching construct.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::clauses::ANONYMOUS_FUN;
 use crate::languages::cognitive_syntax::BooleanSyntax;
@@ -28,7 +28,7 @@ fn is_catch_all_case(clause: &Node) -> bool {
     clause.child_by_field_name("guard").is_none()
         && clause
             .child_by_field_name("pat")
-            .is_some_and(|pattern| pattern.kind() == "var")
+            .is_some_and(|pattern| pattern.kind_name() == "var")
 }
 
 /// Whether a guard always holds: one of its alternatives, written apart by `;`, is `true` alone.
@@ -72,9 +72,9 @@ fn clause_expressions(clause: Node) -> Vec<Node> {
 pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
     let clauses: Vec<Node> = named_children(node)
         .into_iter()
-        .filter(|child| DISPATCH_CLAUSES.contains(&child.kind()))
+        .filter(|child| DISPATCH_CLAUSES.contains(&child.kind_name()))
         .collect();
-    let has_unmatched_path = match node.kind() {
+    let has_unmatched_path = match node.kind_name() {
         CASE_EXPR => !clauses.iter().any(is_catch_all_case),
         IF_EXPR => !clauses
             .iter()
@@ -89,7 +89,8 @@ pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispa
     let arms = clauses
         .into_iter()
         .map(|clause| Arm {
-            guarded: clause.kind() == IF_CLAUSE || clause.child_by_field_name("guard").is_some(),
+            guarded: clause.kind_name() == IF_CLAUSE
+                || clause.child_by_field_name("guard").is_some(),
             body: clause_expressions(clause),
         })
         .chain(timeout)
@@ -107,11 +108,13 @@ pub fn cognitive_structure<'tree>(
     _parsed: &ParsedSource,
 ) -> Option<CognitiveStructure<'tree>> {
     use CognitiveStructure::{BooleanGroup, Closure, Flow};
-    match node.kind() {
+    match node.kind_name() {
         CASE_EXPR | IF_EXPR | RECEIVE_EXPR => {
             let arms = named_children(node)
                 .into_iter()
-                .filter(|child| matches!(child.kind(), CR_CLAUSE | IF_CLAUSE | "receive_after"))
+                .filter(|child| {
+                    matches!(child.kind_name(), CR_CLAUSE | IF_CLAUSE | "receive_after")
+                })
                 .collect();
             Some(Flow(CognitiveIncrement::Structural, arms))
         }

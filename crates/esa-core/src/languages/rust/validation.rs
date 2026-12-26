@@ -3,7 +3,7 @@
 //! Recognizes a check-only validator: a function that returns `Result` or `Option`, rejects
 //! with `Err(…)` or `None`, and otherwise hands its input back unchanged in `Ok` or `Some`.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::{FunctionHead, GuardedValidation, IdentityReturnPolicy, ValidationSuccess};
 use crate::traversal::{is_comment, named_children};
@@ -44,7 +44,10 @@ fn expressions(node: Node) -> Vec<Node> {
 /// Other control flow is not looked through.
 fn unwrap(node: Node) -> Node {
     let mut current = node;
-    while matches!(current.kind(), EXPRESSION_STATEMENT | RETURN_EXPRESSION) {
+    while matches!(
+        current.kind_name(),
+        EXPRESSION_STATEMENT | RETURN_EXPRESSION
+    ) {
         match expressions(current).as_slice() {
             [value] => current = *value,
             _ => break,
@@ -56,11 +59,11 @@ fn unwrap(node: Node) -> Node {
 /// The carrier a function returns: `Result<…>` or `Option<…>`, written unqualified.
 fn carrier(head: &FunctionHead, parsed: &ParsedSource) -> Option<Carrier> {
     let return_type = head.parameters_root.child_by_field_name("return_type")?;
-    if return_type.kind() != "generic_type" {
+    if return_type.kind_name() != "generic_type" {
         return None;
     }
     let name = *expressions(return_type).first()?;
-    if name.kind() != "type_identifier" {
+    if name.kind_name() != "type_identifier" {
         return None;
     }
     match parsed.text_of(name).as_str() {
@@ -83,12 +86,12 @@ fn variant_payload<'tree>(
     parsed: &ParsedSource,
 ) -> Option<Node<'tree>> {
     let value = unwrap(node);
-    if value.kind() != "call_expression" {
+    if value.kind_name() != "call_expression" {
         return None;
     }
     let name = value.child_by_field_name("function")?;
     let arguments = value.child_by_field_name("arguments")?;
-    if name.kind() != IDENTIFIER || parsed.text_of(name) != variant {
+    if name.kind_name() != IDENTIFIER || parsed.text_of(name) != variant {
         return None;
     }
     match expressions(arguments).as_slice() {
@@ -102,7 +105,7 @@ fn variant_payload<'tree>(
 fn rejects(variant: &str, node: Node, parsed: &ParsedSource) -> bool {
     let value = unwrap(node);
     if variant == NONE {
-        value.kind() == IDENTIFIER && parsed.text_of(value) == NONE
+        value.kind_name() == IDENTIFIER && parsed.text_of(value) == NONE
     } else {
         variant_payload(variant, value, parsed).is_some()
     }
@@ -115,7 +118,7 @@ fn success<'tree>(
     parsed: &ParsedSource,
 ) -> Option<ValidationSuccess<'tree>> {
     variant_payload(variant, node, parsed)
-        .filter(|value| value.kind() == IDENTIFIER)
+        .filter(|value| value.kind_name() == IDENTIFIER)
         .map(ValidationSuccess::UnchangedInput)
 }
 
@@ -124,10 +127,10 @@ fn early_rejects(variant: &str, body: Node, parsed: &ParsedSource) -> bool {
     let [statement] = expressions(body)[..] else {
         return false;
     };
-    statement.kind() == EXPRESSION_STATEMENT
+    statement.kind_name() == EXPRESSION_STATEMENT
         && matches!(
             expressions(statement).as_slice(),
-            [returned] if returned.kind() == RETURN_EXPRESSION
+            [returned] if returned.kind_name() == RETURN_EXPRESSION
                 && rejects(variant, *returned, parsed)
         )
 }
@@ -145,7 +148,9 @@ fn guarded_if<'tree>(
         return None;
     };
     let decision = unwrap(*guard);
-    if decision.kind() != "if_expression" || decision.child_by_field_name("alternative").is_some() {
+    if decision.kind_name() != "if_expression"
+        || decision.child_by_field_name("alternative").is_some()
+    {
         return None;
     }
     let condition = decision.child_by_field_name("condition")?;
@@ -167,7 +172,7 @@ fn guarded_if<'tree>(
 fn is_selective(pattern: Node) -> bool {
     matches!(
         expressions(pattern).as_slice(),
-        [value] if SELECTIVE_PATTERNS.contains(&value.kind())
+        [value] if SELECTIVE_PATTERNS.contains(&value.kind_name())
     )
 }
 
@@ -181,7 +186,7 @@ fn matched<'tree>(
         return None;
     };
     let decision = unwrap(*statement);
-    if decision.kind() != "match_expression" {
+    if decision.kind_name() != "match_expression" {
         return None;
     }
     let condition = decision.child_by_field_name("value")?;

@@ -2,7 +2,7 @@
 //!
 //! Reads a `use` declaration as the sources it depends on and the names it brings in.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::structure::{ImportBinding, ImportInfo, ImportKind};
 use crate::traversal::{children, named_children};
@@ -58,7 +58,7 @@ fn leaf_import(prefix: &str, item: Node, parsed: &ParsedSource) -> Option<Import
             prefix.to_owned()
         }
     };
-    match item.kind() {
+    match item.kind_name() {
         // `path as alias`: the original path, bound under the alias.
         "use_as_clause" => {
             let path = field_text(item, "path", parsed)?;
@@ -189,7 +189,7 @@ fn read_item<'tree>(
     item: Node<'tree>,
     parsed: &ParsedSource,
 ) {
-    let (prefix, members) = match item.kind() {
+    let (prefix, members) = match item.kind_name() {
         "scoped_use_list" => {
             let source = field_text(item, "path", parsed)
                 .map_or_else(|| prefix.clone(), |path| GroupPath(&prefix).qualify(&path));
@@ -243,7 +243,7 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
 /// Whether a top-level item only wires a module facade: an import, a comment, an attribute, or a
 /// module declared without a body.
 fn is_facade_item(item: Node) -> bool {
-    match item.kind() {
+    match item.kind_name() {
         "mod_item" => item.child_by_field_name("body").is_none(),
         kind => FACADE_ITEM_KINDS.contains(&kind),
     }
@@ -256,11 +256,11 @@ fn is_facade_item(item: Node) -> bool {
 /// one beside implementation work, are still dependencies of the file.
 pub fn is_re_export(_file_name: &str, node: Node, _parsed: &ParsedSource) -> bool {
     node.parent()
-        .filter(|parent| parent.kind() == "source_file")
+        .filter(|parent| parent.kind_name() == "source_file")
         .is_some_and(|file| {
             children(node)
                 .into_iter()
-                .any(|child| child.kind() == "visibility_modifier")
+                .any(|child| child.kind_name() == "visibility_modifier")
                 && named_children(file).into_iter().all(is_facade_item)
         })
 }
@@ -341,7 +341,7 @@ mod tests {
         let parsed = ParsedSource::parse(Grammar::Rust, source).unwrap();
         let declaration = named_children(parsed.tree().root_node())
             .into_iter()
-            .find(|item| item.kind() == USE_DECLARATION)
+            .find(|item| item.kind_name() == USE_DECLARATION)
             .unwrap();
         is_re_export("mod.rs", declaration, &parsed)
     }

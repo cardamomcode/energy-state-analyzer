@@ -18,7 +18,7 @@
 
 use std::collections::HashSet;
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::block_steps::{is_block, is_callable, size};
 use super::inversion::guard_candidates;
@@ -215,7 +215,7 @@ fn blocks_of<'tree>(
             .into_iter()
             .collect();
     }
-    if language.loop_kinds.contains(&node.kind()) {
+    if language.loop_kinds.contains(&node.kind_name()) {
         return loop_body(language, node)
             .map(|body| Block {
                 construct: Construct::Loop,
@@ -249,7 +249,7 @@ fn blocks_of<'tree>(
 fn is_else_of_loop_or_try(language: &LanguageAdapter, node: Node) -> bool {
     let under_loop = || {
         node.parent()
-            .is_some_and(|parent| language.loop_kinds.contains(&parent.kind()))
+            .is_some_and(|parent| language.loop_kinds.contains(&parent.kind_name()))
     };
     has_kind(node, language.kinds.else_clause)
         && ((language.is_try_else_clause)(node) || under_loop())

@@ -4,7 +4,7 @@
 //! which children are a control structure's bodies, and which jumps break linear flow. Adapters
 //! supply only their decision node kinds.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{BooleanOperator, CognitiveIncrement, CognitiveStructure};
 use crate::traversal::{children, is_comment, named_children};
@@ -55,13 +55,13 @@ impl BooleanSyntax {
     /// invariant: the operator is a direct child of the expression and is found by its kind,
     /// so an operand that merely contains the spelling is not an operator.
     pub fn operator_of(&self, node: Node) -> Option<BooleanOperator> {
-        if node.kind() != self.expression {
+        if node.kind_name() != self.expression {
             return None;
         }
         children(node).into_iter().find_map(|child| {
-            if self.and.contains(&child.kind()) {
+            if self.and.contains(&child.kind_name()) {
                 Some(BooleanOperator::And)
-            } else if self.or.contains(&child.kind()) {
+            } else if self.or.contains(&child.kind_name()) {
                 Some(BooleanOperator::Or)
             } else {
                 None
@@ -71,11 +71,11 @@ impl BooleanSyntax {
 }
 
 fn is_conditional(node: Node) -> bool {
-    CONDITIONAL_KINDS.contains(&node.kind())
+    CONDITIONAL_KINDS.contains(&node.kind_name())
 }
 
 fn is_elif(node: Node) -> bool {
-    ELIF_KINDS.contains(&node.kind())
+    ELIF_KINDS.contains(&node.kind_name())
 }
 
 /// The branch that follows an `else` keyword directly inside `node`, comments aside, in grammars
@@ -84,7 +84,7 @@ fn after_else(node: Node<'_>) -> Option<Node<'_>> {
     children(node)
         .into_iter()
         .filter(|child| !is_comment(*child))
-        .skip_while(|child| child.kind() != ELSE_KEYWORD)
+        .skip_while(|child| child.kind_name() != ELSE_KEYWORD)
         .nth(1)
 }
 
@@ -94,7 +94,8 @@ fn after_else(node: Node<'_>) -> Option<Node<'_>> {
 /// not an else-if, however little else the braces hold.
 fn is_else_if(node: Node) -> bool {
     node.parent().is_some_and(|parent| {
-        parent.kind() == ELSE_CLAUSE || (is_conditional(parent) && after_else(parent) == Some(node))
+        parent.kind_name() == ELSE_CLAUSE
+            || (is_conditional(parent) && after_else(parent) == Some(node))
     })
 }
 
@@ -118,10 +119,10 @@ fn nested_children(node: Node<'_>) -> Vec<Node<'_>> {
             .filter(|child| condition != Some(*child))
             .collect()
     } else {
-        match node.kind() {
+        match node.kind_name() {
             "when_expression" => named
                 .into_iter()
-                .filter(|child| child.kind() == "when_entry")
+                .filter(|child| child.kind_name() == "when_entry")
                 .collect(),
             "do_while_statement" => named.into_iter().take(1).collect(),
             _ => named.into_iter().next_back().into_iter().collect(),
@@ -129,7 +130,7 @@ fn nested_children(node: Node<'_>) -> Vec<Node<'_>> {
     };
 
     let continues = |child: Node| {
-        child.kind() == ELSE_CLAUSE
+        child.kind_name() == ELSE_CLAUSE
             || is_elif(child)
             || (is_conditional(child) && is_else_if(child))
     };
@@ -141,16 +142,16 @@ fn nested_children(node: Node<'_>) -> Vec<Node<'_>> {
 
 /// Whether a `rule` is an F# exception handler and not an ordinary match arm.
 fn is_catch_rule(node: Node) -> bool {
-    node.kind() == "rule"
+    node.kind_name() == "rule"
         && node
             .parent()
             .and_then(|parent| parent.parent())
-            .is_some_and(|owner| owner.kind() == "try_expression")
+            .is_some_and(|owner| owner.kind_name() == "try_expression")
 }
 
 /// Whether a node is a `goto` or a labelled `break`/`continue`. Unlabelled jumps add nothing.
 fn is_label_jump(node: Node, parsed: &ParsedSource) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         "goto_statement" => true,
         "break_statement" | "continue_statement" => node.named_child_count() > 0,
         // decision: the Kotlin grammar parses `break@target` as a label plus an identifier, while
@@ -193,7 +194,7 @@ fn group<'tree>(node: Node<'tree>) -> Option<CognitiveStructure<'tree>> {
 fn else_clause<'tree>(node: Node<'tree>) -> Option<CognitiveStructure<'tree>> {
     let try_else = node
         .parent()
-        .is_some_and(|parent| parent.kind() == "try_statement");
+        .is_some_and(|parent| parent.kind_name() == "try_statement");
     let else_if = after_else(node).is_some_and(is_conditional);
     (!try_else && !else_if)
         .then(|| CognitiveStructure::Flow(CognitiveIncrement::Hybrid, named_children(node)))
@@ -219,7 +220,7 @@ fn flow<'tree>(
     use CognitiveIncrement::{Fundamental, Hybrid, Structural};
     use CognitiveStructure::Flow;
 
-    let kind = node.kind();
+    let kind = node.kind_name();
     if is_elif(node) || (is_conditional(node) && is_else_if(node)) {
         Some(Flow(Hybrid, nested_children(node)))
     } else if decisions.contains(&kind) || is_catch_rule(node) {
@@ -242,7 +243,7 @@ pub fn classify<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
 ) -> Option<CognitiveStructure<'tree>> {
-    match node.kind() {
+    match node.kind_name() {
         "parenthesized_expression" | "paren_expression" => group(node),
         kind if CLOSURE_KINDS.contains(&kind) => Some(CognitiveStructure::Closure),
         ELSE_CLAUSE => else_clause(node),

@@ -4,7 +4,7 @@
 //! `case` — so that the cyclomatic rule can tell an arm that only names its case and hands over
 //! from an arm that does the work itself.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use crate::traversal::{is_comment, named_children};
 
@@ -54,9 +54,10 @@ impl ArmSyntax {
     pub fn unwrapped<'tree>(&self, body: Vec<Node<'tree>>) -> Vec<Node<'tree>> {
         let mut steps = body;
         loop {
-            steps.retain(|step| !is_comment(*step) && !self.terminators.contains(&step.kind()));
+            steps
+                .retain(|step| !is_comment(*step) && !self.terminators.contains(&step.kind_name()));
             match steps[..] {
-                [only] if self.wrappers.contains(&only.kind()) => steps = named_children(only),
+                [only] if self.wrappers.contains(&only.kind_name()) => steps = named_children(only),
                 _ => return steps,
             }
         }

@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::LanguageAdapter;
 use crate::traversal::child_of_kind;
@@ -73,7 +73,7 @@ impl Dictated {
         language: &LanguageAdapter,
     ) -> bool {
         let before_body = matches!(self.inside.last(), Some((_, Inside::Signature)))
-            && WORK_KINDS.contains(&node.kind());
+            && WORK_KINDS.contains(&node.kind_name());
         if self.bodies.remove(&node.id()) || before_body {
             self.inside.push((node.id(), Inside::Body));
         }

@@ -3,7 +3,7 @@
 //! What the C++ adapter knows about a file's structure: its includes, its classes, the role of a
 //! lambda, and what is static or constant.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::FUNCTION_DEFINITION;
 use super::declarators::{declarator_name, is_type_node, parameter_list_of, parameters_of};
@@ -21,12 +21,13 @@ const STATIC: &str = "static";
 const CONSTANT_QUALIFIERS: [&str; 2] = ["const", "constexpr"];
 
 fn has_parent_of_kind(node: Node, kind: &str) -> bool {
-    node.parent().is_some_and(|parent| parent.kind() == kind)
+    node.parent()
+        .is_some_and(|parent| parent.kind_name() == kind)
 }
 
 /// Whether a node is a field declaration directly in a class body.
 fn is_class_field(node: Node) -> bool {
-    node.kind() == FIELD_DECLARATION && has_parent_of_kind(node, FIELD_DECLARATION_LIST)
+    node.kind_name() == FIELD_DECLARATION && has_parent_of_kind(node, FIELD_DECLARATION_LIST)
 }
 
 fn declared_name(owner: Node, parsed: &ParsedSource) -> Option<String> {
@@ -37,7 +38,7 @@ fn declared_name(owner: Node, parsed: &ParsedSource) -> Option<String> {
 
 /// Whether a node is the value that initializes the variable a declarator declares.
 fn is_initializer_of(declarator: Node, node: Node) -> bool {
-    declarator.kind() == INIT_DECLARATOR
+    declarator.kind_name() == INIT_DECLARATOR
         && declarator
             .child_by_field_name("value")
             .is_some_and(|value| value.id() == node.id())
@@ -55,7 +56,7 @@ fn is_initializer_of(declarator: Node, node: Node) -> bool {
 /// counts toward the complexity of the function around it. A lambda that captures and mutates
 /// outer state is a weaker extraction, and this does not weigh that.
 pub fn is_function_definition(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         FUNCTION_DEFINITION => true,
         LAMBDA_EXPRESSION => node
             .parent()
@@ -80,7 +81,7 @@ pub fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Op
         Some(declarator) if is_initializer_of(declarator, node) => {
             let role = match declarator.parent() {
                 Some(declaration)
-                    if declaration.kind() == DECLARATION
+                    if declaration.kind_name() == DECLARATION
                         && has_parent_of_kind(declaration, "translation_unit") =>
                 {
                     CallableRole::BoundAnonymous(AnonymousBindingScope::Module)
@@ -105,7 +106,7 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
         if has_keyword(candidate, "storage_class_specifier", &[STATIC]) {
             return true;
         }
-        if candidate.kind() == FIELD_DECLARATION_LIST {
+        if candidate.kind_name() == FIELD_DECLARATION_LIST {
             return false;
         }
     }
@@ -116,17 +117,17 @@ pub fn is_static_method(node: Node, _: &ParsedSource) -> bool {
 /// tokens `keywords`. A keyword token's kind is its spelling.
 fn has_keyword(node: Node, specifier: &str, keywords: &[&str]) -> bool {
     children(node).into_iter().any(|child| {
-        child.kind() == specifier
+        child.kind_name() == specifier
             && children(child)
                 .into_iter()
-                .any(|token| keywords.contains(&token.kind()))
+                .any(|token| keywords.contains(&token.kind_name()))
     })
 }
 
 /// Whether a node names a constant: an enumerator, or a declaration or field qualified `const`
 /// or `constexpr`.
 pub fn is_explicit_constant(node: Node, _: &ParsedSource) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         "enumerator" => true,
         DECLARATION | FIELD_DECLARATION => {
             has_keyword(node, "type_qualifier", &CONSTANT_QUALIFIERS)
@@ -155,10 +156,10 @@ pub fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
 
 /// A class or struct with a body. A forward declaration is not a definition.
 pub fn is_class_definition(node: Node) -> bool {
-    matches!(node.kind(), "class_specifier" | "struct_specifier")
+    matches!(node.kind_name(), "class_specifier" | "struct_specifier")
         && children(node)
             .into_iter()
-            .any(|child| child.kind() == FIELD_DECLARATION_LIST)
+            .any(|child| child.kind_name() == FIELD_DECLARATION_LIST)
 }
 
 pub fn class_name(node: Node, parsed: &ParsedSource) -> Option<String> {
@@ -188,7 +189,7 @@ pub fn function_heads(node: Node) -> Vec<FunctionHead> {
 
 /// Function definitions and lambdas, each measured over its `body` field.
 pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    let (role, binding_name) = match node.kind() {
+    let (role, binding_name) = match node.kind_name() {
         FUNCTION_DEFINITION => (CallableRole::NamedDefinition, declared_name(node, parsed)),
         LAMBDA_EXPRESSION => anonymous_binding(node, parsed),
         _ => return Vec::new(),

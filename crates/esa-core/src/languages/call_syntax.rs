@@ -3,7 +3,7 @@
 //! Where an argument sits in a call, for the grammars that put the arguments of a call in one
 //! list node directly under it, and a call as one value: what is called and what is passed.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::traversal::{Step, named_children, walk};
 
@@ -20,7 +20,10 @@ impl ArgumentList {
     /// object-literal field) is not a direct element, so what it labels is not asked about.
     pub fn holds(&self, node: Node) -> bool {
         node.parent().is_some_and(|list| {
-            list.kind() == self.list && list.parent().is_some_and(|call| call.kind() == self.call)
+            list.kind_name() == self.list
+                && list
+                    .parent()
+                    .is_some_and(|call| call.kind_name() == self.call)
         })
     }
 
@@ -80,7 +83,7 @@ impl CallSyntax {
     /// invariant: the callee is the `function` field of the call, or its first named child in a
     /// grammar that names no field. A call without an argument list has no arguments.
     pub fn site<'tree>(&self, node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite<'tree>> {
-        if node.kind() != self.arguments.call {
+        if node.kind_name() != self.arguments.call {
             return None;
         }
         let callee = node
@@ -88,18 +91,18 @@ impl CallSyntax {
             .or_else(|| node.named_child(0))?;
         let arguments = named_children(node)
             .into_iter()
-            .find(|child| child.kind() == self.arguments.list)
+            .find(|child| child.kind_name() == self.arguments.list)
             .map(|list| {
                 named_children(list)
                     .into_iter()
-                    .filter(|element| !element.kind().contains("comment"))
+                    .filter(|element| !element.kind_name().contains("comment"))
                     .map(|element| (self.argument)(element, parsed))
                     .collect()
             })
             .unwrap_or_default();
         let member_access = self
             .member_kinds
-            .contains(&callee.kind())
+            .contains(&callee.kind_name())
             .then(|| named_children(callee));
         let method = member_access
             .as_ref()
@@ -122,7 +125,7 @@ impl CallSyntax {
 pub fn path_text(node: Node, kinds: &[&str], parsed: &ParsedSource) -> Option<String> {
     walk(node)
         .all(|step| match step {
-            Step::Enter(inner) => !inner.is_named() || kinds.contains(&inner.kind()),
+            Step::Enter(inner) => !inner.is_named() || kinds.contains(&inner.kind_name()),
             Step::Leave(_) => true,
         })
         .then(|| parsed.text_of(node).split_whitespace().collect())

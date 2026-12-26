@@ -14,6 +14,7 @@ mod expressions;
 mod recovery;
 
 use esa_grammars::Grammar;
+use esa_grammars::NodeKind;
 
 use self::arguments::{
     call_site, is_boolean_literal, is_positional_call_argument, is_sole_call_argument, piped_into,
@@ -159,7 +160,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
     // A module-level `let` and an enum case are the ways to name a constant.
-    is_explicit_constant: |node, _| node.kind() == "enum_type_case",
+    is_explicit_constant: |node, _| node.kind_name() == "enum_type_case",
     is_default_parameter_value: |_| false,
     nesting_control_kinds: &CONTROL_KINDS,
     decision_kinds: &CONTROL_KINDS,
@@ -175,7 +176,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     is_formatted_or_interpolated_string: |node, _| {
         crate::traversal::named_children(node)
             .into_iter()
-            .any(|part| FORMAT_STRINGS.contains(&part.kind()))
+            .any(|part| FORMAT_STRINGS.contains(&part.kind_name()))
     },
     equality_comparisons,
     membership_comparisons: |_, _| Vec::new(),
@@ -218,7 +219,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     return_type,
     // The node's text is already the whole, possibly dotted, name.
     variable_reference_kinds: &[VARIABLE_REFERENCE],
-    is_match_case_literal: |node, _| matches!(node.kind(), STRING | INT | FLOAT),
+    is_match_case_literal: |node, _| matches!(node.kind_name(), STRING | INT | FLOAT),
     is_boolean_literal,
     is_positional_call_argument,
     is_sole_call_argument,

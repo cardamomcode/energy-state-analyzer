@@ -3,7 +3,7 @@
 //! Recognizes tests written inside a production file: a test module, and a function marked as a
 //! test.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::test_file::is_test_file;
 use crate::traversal::{is_comment, named_children};
@@ -15,7 +15,7 @@ const TEST_ATTRIBUTES: [&str; 3] = ["test", "tokio::test", "async_std::test"];
 
 /// The attribute inside an attribute item, when it holds exactly one.
 fn attribute_of(item: Node) -> Option<Node> {
-    if item.kind() != ATTRIBUTE_ITEM {
+    if item.kind_name() != ATTRIBUTE_ITEM {
         return None;
     }
     match named_children(item).as_slice() {
@@ -38,7 +38,7 @@ fn is_cfg_test(item: Node, parsed: &ParsedSource) -> bool {
     parsed.text_of(name) == "cfg"
         && matches!(
             named_children(arguments).as_slice(),
-            [only] if only.kind() == "identifier" && parsed.text_of(*only) == "test"
+            [only] if only.kind_name() == "identifier" && parsed.text_of(*only) == "test"
         )
 }
 
@@ -60,7 +60,7 @@ fn is_test_attribute(item: Node, parsed: &ParsedSource) -> bool {
 fn has_attribute(node: Node, marks: impl Fn(Node) -> bool) -> bool {
     std::iter::successors(node.prev_named_sibling(), |item| item.prev_named_sibling())
         .filter(|item| !is_comment(*item))
-        .take_while(|item| item.kind() == ATTRIBUTE_ITEM)
+        .take_while(|item| item.kind_name() == ATTRIBUTE_ITEM)
         .any(marks)
 }
 
@@ -70,7 +70,7 @@ fn has_attribute(node: Node, marks: impl Fn(Node) -> bool) -> bool {
 /// decision: only that module's subtree is test code. Production code beside it in the same file
 /// is judged as usual.
 fn is_test_module(node: Node, parsed: &ParsedSource) -> bool {
-    node.kind() == "mod_item"
+    node.kind_name() == "mod_item"
         && (node
             .child_by_field_name("name")
             .is_some_and(|name| is_test_file(&(parsed.text_of(name) + RUST_SUFFIX)))
@@ -79,7 +79,7 @@ fn is_test_module(node: Node, parsed: &ParsedSource) -> bool {
 
 /// Whether a node is a function marked as a test or compiled only for tests.
 fn is_test_function(node: Node, parsed: &ParsedSource) -> bool {
-    node.kind() == "function_item"
+    node.kind_name() == "function_item"
         && has_attribute(node, |item| {
             is_cfg_test(item, parsed) || is_test_attribute(item, parsed)
         })
@@ -113,7 +113,8 @@ mod tests {
         walk(parsed.tree().root_node())
             .filter_map(|step| match step {
                 Step::Enter(node)
-                    if node.kind() == "function_item" && is_inline_test_code(node, &parsed) =>
+                    if node.kind_name() == "function_item"
+                        && is_inline_test_code(node, &parsed) =>
                 {
                     node.child_by_field_name("name")
                         .map(|name| parsed.text_of(name))

@@ -7,7 +7,7 @@ mod recovery;
 mod structure;
 mod validation;
 
-use esa_grammars::{Grammar, Node, ParsedSource};
+use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::recovery::error_handling_region;
 use self::structure::{
@@ -178,7 +178,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     case_patterns: CasePatternSyntax {
         wrappers: &PATTERN_WRAPPERS,
         is_pattern_slot: |parent, child, _| {
-            PATTERN_OWNERS.contains(&parent.kind()) && PATTERN_WRAPPERS.contains(&child.kind())
+            PATTERN_OWNERS.contains(&parent.kind_name())
+                && PATTERN_WRAPPERS.contains(&child.kind_name())
         },
     },
     key_lookups: None,
@@ -214,8 +215,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     typed_parameter,
     return_type,
     variable_reference_kinds: &["identifier", "member_access_expression"],
-    is_match_case_literal: |node, _| matches!(node.kind(), INTEGER_LITERAL | "character_literal"),
-    is_boolean_literal: |node, _| node.kind() == BOOLEAN_LITERAL,
+    is_match_case_literal: |node, _| {
+        matches!(node.kind_name(), INTEGER_LITERAL | "character_literal")
+    },
+    is_boolean_literal: |node, _| node.kind_name() == BOOLEAN_LITERAL,
     is_positional_call_argument,
     is_sole_call_argument: |node| {
         node.parent()
@@ -258,7 +261,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
 /// A delegate, and a method or local function without a body: one of an interface, or an
 /// abstract, partial, or extern one.
 fn is_signature(node: Node) -> bool {
-    match node.kind() {
+    match node.kind_name() {
         DELEGATE_DECLARATION => true,
         kind => NAMED_FUNCTION_KINDS.contains(&kind) && node.child_by_field_name("body").is_none(),
     }
@@ -267,12 +270,12 @@ fn is_signature(node: Node) -> bool {
 /// Methods, constructors, local functions, lambdas, and anonymous methods. Each is measured over
 /// its `body` field, or over its last named child when the grammar gives the body no field.
 fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<CallableView<'tree>> {
-    let (role, binding_name) = if NAMED_FUNCTION_KINDS.contains(&node.kind()) {
+    let (role, binding_name) = if NAMED_FUNCTION_KINDS.contains(&node.kind_name()) {
         let name = node
             .child_by_field_name("name")
             .map(|name| parsed.text_of(name));
         (CallableRole::NamedDefinition, name)
-    } else if ANONYMOUS_FUNCTION_KINDS.contains(&node.kind()) {
+    } else if ANONYMOUS_FUNCTION_KINDS.contains(&node.kind_name()) {
         anonymous_binding(node, parsed)
     } else {
         return Vec::new();
@@ -323,10 +326,10 @@ fn cognitive_structure<'tree>(
 /// an `=`.
 fn is_default_parameter_value(node: Node) -> bool {
     node.parent()
-        .filter(|parameter| parameter.kind() == PARAMETER)
+        .filter(|parameter| parameter.kind_name() == PARAMETER)
         .is_some_and(|parameter| {
             let parts = children(parameter);
-            parts.iter().any(|part| part.kind() == "=")
+            parts.iter().any(|part| part.kind_name() == "=")
                 && parts.last().is_some_and(|last| last.id() == node.id())
         })
 }
@@ -336,7 +339,7 @@ fn is_default_parameter_value(node: Node) -> bool {
 fn is_positional_call_argument(node: Node) -> bool {
     node.parent()
         .filter(|argument| {
-            argument.kind() == "argument" && argument.child_by_field_name("name").is_none()
+            argument.kind_name() == "argument" && argument.child_by_field_name("name").is_none()
         })
         .is_some_and(|argument| CALL_ARGUMENTS.holds(argument))
 }

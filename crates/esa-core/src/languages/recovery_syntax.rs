@@ -4,7 +4,7 @@
 //! children: Python, TypeScript, C#, C++, and Kotlin. An adapter states its node kinds; the
 //! reading of a boundary and of a body's statements is the same for all of them.
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use super::{ErrorHandlingRegion, RecoveryBody};
 use crate::traversal::{code_children, named_children};
@@ -41,12 +41,12 @@ impl RecoverySyntax {
         let mut owner = node;
         loop {
             let parts = named_children(owner);
-            if let Some(block) = parts.iter().find(|part| part.kind() == self.block) {
+            if let Some(block) = parts.iter().find(|part| part.kind_name() == self.block) {
                 return statements(*block);
             }
             match parts
                 .iter()
-                .find(|part| self.block_wrappers.contains(&part.kind()))
+                .find(|part| self.block_wrappers.contains(&part.kind_name()))
             {
                 Some(wrapper) => owner = *wrapper,
                 None => return statements(owner),
@@ -60,18 +60,18 @@ impl RecoverySyntax {
         &self,
         node: Node<'tree>,
     ) -> Option<ErrorHandlingRegion<'tree>> {
-        if node.kind() != self.try_kind {
+        if node.kind_name() != self.try_kind {
             return None;
         }
         let parts = named_children(node);
-        let protected = statements(*parts.iter().find(|part| part.kind() == self.block)?);
+        let protected = statements(*parts.iter().find(|part| part.kind_name() == self.block)?);
         let recovery_bodies: Vec<RecoveryBody> = parts
             .into_iter()
-            .filter(|part| self.recovery_clauses.contains(&part.kind()))
+            .filter(|part| self.recovery_clauses.contains(&part.kind_name()))
             .map(|clause| RecoveryBody {
                 anchor: clause,
                 items: self.body_items(clause),
-                is_cleanup: clause.kind().starts_with(CLEANUP_PREFIX),
+                is_cleanup: clause.kind_name().starts_with(CLEANUP_PREFIX),
             })
             .collect();
         Some(ErrorHandlingRegion {

@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use esa_grammars::Node;
+use esa_grammars::{Node, NodeKind};
 
 use crate::analyze::Document;
 use crate::languages::{AnonymousBindingScope, CallableRole, CallableView, ImportInfo};
@@ -53,7 +53,7 @@ struct Scope {
 /// Whether a node is an import statement of the document's language.
 pub(crate) fn is_import_node(document: &Document, node: Node) -> bool {
     let kinds = &document.language.kinds;
-    let kind = node.kind();
+    let kind = node.kind_name();
     kinds.import_statement == Some(kind)
         || kinds.import_from_statement == Some(kind)
         || kinds.additional_import_kinds.contains(&kind)

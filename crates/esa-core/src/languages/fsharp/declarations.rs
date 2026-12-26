@@ -3,7 +3,7 @@
 //! What the F# adapter knows about declarations: the heads of a function definition, function
 //! expressions, their parameters, the types written in a signature, and `open`.
 
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
 use crate::languages::{CallableView, FunctionHead, TypedParameter};
@@ -25,16 +25,16 @@ const COLON: &str = ":";
 const PARAMETER_KINDS: [&str; 2] = ["long_identifier", TYPED_PATTERN];
 
 fn is_function_head(node: &Node) -> bool {
-    node.kind() == FUNCTION_HEAD
+    node.kind_name() == FUNCTION_HEAD
 }
 
 /// The parameters written in the first argument list below a definition or function expression.
 fn parameters_of(node: Node) -> Vec<Node> {
-    find_descendant(node, |below| below.kind() == ARGUMENT_PATTERNS)
+    find_descendant(node, |below| below.kind_name() == ARGUMENT_PATTERNS)
         .map(|list| {
             children(list)
                 .into_iter()
-                .filter(|child| PARAMETER_KINDS.contains(&child.kind()))
+                .filter(|child| PARAMETER_KINDS.contains(&child.kind_name()))
                 .collect()
         })
         .unwrap_or_default()
@@ -42,7 +42,8 @@ fn parameters_of(node: Node) -> Vec<Node> {
 
 /// The first identifier below a declaration head, which is the name it binds.
 fn binding_name_in(node: Node, parsed: &ParsedSource) -> Option<String> {
-    find_descendant(node, |below| below.kind() == "identifier").map(|name| parsed.text_of(name))
+    find_descendant(node, |below| below.kind_name() == "identifier")
+        .map(|name| parsed.text_of(name))
 }
 
 /// Whether a definition is a function and not a plain value.
@@ -52,7 +53,7 @@ fn binding_name_in(node: Node, parsed: &ParsedSource) -> Option<String> {
 /// never taken for a nested function.
 /// invariant: a nested `let` or `let!` adds no callable, no nesting level, and no complexity.
 fn is_named_function(node: Node) -> bool {
-    node.kind() == FUNCTION_DEFINITION && children(node).iter().any(is_function_head)
+    node.kind_name() == FUNCTION_DEFINITION && children(node).iter().any(is_function_head)
 }
 
 /// The head of the value binding that a function expression is the value of, when it is one:
@@ -66,22 +67,22 @@ fn value_head_of<'tree>(owner: Node<'tree>, node: Node<'tree>) -> Option<Node<'t
     let siblings = children(owner);
     let at = siblings.iter().position(|child| *child == node)?;
     let before = siblings.get(at.checked_sub(1)?)?;
-    if before.kind() != EQUALS {
+    if before.kind_name() != EQUALS {
         return None;
     }
     siblings[..at]
         .iter()
         .rev()
-        .find(|child| child.kind() == VALUE_HEAD || is_function_head(child))
-        .filter(|head| head.kind() == VALUE_HEAD)
+        .find(|child| child.kind_name() == VALUE_HEAD || is_function_head(child))
+        .filter(|head| head.kind_name() == VALUE_HEAD)
         .copied()
 }
 
 /// Whether a function expression is the whole value of a binding: of a `let` with a value head,
 /// wherever it stands, or of a member that takes no arguments of its own.
 fn is_bound_function_expression(node: Node) -> bool {
-    node.kind() == FUNCTION_EXPRESSION
-        && node.parent().is_some_and(|owner| match owner.kind() {
+    node.kind_name() == FUNCTION_EXPRESSION
+        && node.parent().is_some_and(|owner| match owner.kind_name() {
             FUNCTION_DEFINITION => value_head_of(owner, node).is_some(),
             METHOD_OR_PROPERTY => {
                 owner.child_by_field_name("args").is_none() && is_last_named_child(owner, node)
@@ -107,7 +108,7 @@ pub fn is_function_definition(node: Node) -> bool {
 /// first `=` that follows the head. A type annotation may sit between the two.
 fn body_after<'tree>(siblings: &[Node<'tree>], index: usize) -> Option<Node<'tree>> {
     let after = &siblings[index + 1..];
-    let equals = after.iter().position(|child| child.kind() == EQUALS)?;
+    let equals = after.iter().position(|child| child.kind_name() == EQUALS)?;
     after.get(equals + 1).copied()
 }
 
@@ -124,7 +125,7 @@ fn expression_body(node: Node) -> Node {
 /// are analyzed and the heads' comparisons are not attributed to one function.
 /// invariant: a definition with one head yields one function that spans the whole definition.
 pub fn function_heads(definition: Node) -> Vec<FunctionHead> {
-    if definition.kind() == FUNCTION_EXPRESSION {
+    if definition.kind_name() == FUNCTION_EXPRESSION {
         // The expression's own argument list: the nearest one below could belong to a function
         // nested in a `fun` that writes none, as in `fun () -> …` or `fun _ -> …`.
         return vec![FunctionHead {
@@ -174,7 +175,7 @@ fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option
     let Some(owner) = node.parent() else {
         return inline;
     };
-    match owner.kind() {
+    match owner.kind_name() {
         METHOD_OR_PROPERTY if is_last_named_child(owner, node) => (
             CallableRole::BoundAnonymous(AnonymousBindingScope::ClassMember),
             binding_name_in(owner, parsed),
@@ -187,7 +188,7 @@ fn anonymous_binding(node: Node, parsed: &ParsedSource) -> (CallableRole, Option
             let at_file_level = owner
                 .parent()
                 .and_then(|declaration| declaration.parent())
-                .is_some_and(|file| file.kind() == "file");
+                .is_some_and(|file| file.kind_name() == "file");
             if is_whole_value && at_file_level {
                 (
                     CallableRole::BoundAnonymous(AnonymousBindingScope::Module),
@@ -218,7 +219,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
             })
             .collect();
     }
-    if node.kind() != FUNCTION_EXPRESSION {
+    if node.kind_name() != FUNCTION_EXPRESSION {
         return Vec::new();
     }
     let (role, binding_name) = anonymous_binding(node, parsed);
@@ -240,14 +241,14 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
 /// are read whole. Such a text is never a primitive name, and so separates two neighbors of the
 /// same primitive type.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
-    if node.kind() != TYPED_PATTERN {
+    if node.kind_name() != TYPED_PATTERN {
         return None;
     }
     let parts = children(node);
     let name = parts
         .iter()
-        .find(|part| part.kind() == "identifier_pattern")?;
-    let colon = parts.iter().position(|part| part.kind() == COLON)?;
+        .find(|part| part.kind_name() == "identifier_pattern")?;
+    let colon = parts.iter().position(|part| part.kind_name() == COLON)?;
     let stated = parts.get(colon + 1)?;
     Some(TypedParameter {
         name: parsed.text_of(*name),
@@ -262,15 +263,15 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
 /// grammar sometimes folds the annotation into the last parameter, and reading it from there
 /// would report a parameter's type as the return type.
 pub fn return_type(node: Node, parsed: &ParsedSource) -> Option<String> {
-    if node.kind() != FUNCTION_DEFINITION {
+    if node.kind_name() != FUNCTION_DEFINITION {
         return None;
     }
     let parts = children(node);
     let head = parts.iter().position(is_function_head)?;
-    let equals = parts.iter().position(|part| part.kind() == EQUALS)?;
+    let equals = parts.iter().position(|part| part.kind_name() == EQUALS)?;
     let colon = parts
         .iter()
-        .position(|part| part.kind() == COLON)
+        .position(|part| part.kind_name() == COLON)
         .filter(|colon| *colon > head && *colon < equals)?;
     parts.get(colon + 1).map(|stated| parsed.text_of(*stated))
 }

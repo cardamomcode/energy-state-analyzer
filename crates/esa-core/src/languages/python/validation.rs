@@ -4,7 +4,7 @@
 //! how parameter and return annotations are spelled.
 
 use super::literals::{IDENTIFIER, STRING};
-use esa_grammars::{Node, ParsedSource};
+use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use crate::languages::validation_syntax::{GuardSyntax, extract};
 use crate::languages::{BooleanLiteralPolarity, FunctionHead, GuardedValidation, TypedParameter};
@@ -23,7 +23,7 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
     failure_calls: &[],
     empty_values: &["None"],
     is_non_executable: is_docstring,
-    boolean_literal_value: |node, _| match node.kind() {
+    boolean_literal_value: |node, _| match node.kind_name() {
         "true" => Some(BooleanLiteralPolarity::True),
         "false" => Some(BooleanLiteralPolarity::False),
         _ => None,
@@ -37,8 +37,8 @@ static GUARD_SYNTAX: GuardSyntax = GuardSyntax {
 /// wherever it stands. Otherwise a validator would be reported or not depending on whether it has
 /// a docstring.
 fn is_docstring(node: Node) -> bool {
-    node.kind() == "expression_statement"
-        && matches!(named_children(node).as_slice(), [only] if only.kind() == STRING)
+    node.kind_name() == "expression_statement"
+        && matches!(named_children(node).as_slice(), [only] if only.kind_name() == STRING)
 }
 
 /// Whether a node subscripts one of the narrowing annotations: `TypeGuard[str]`, or the same
@@ -47,10 +47,10 @@ fn is_docstring(node: Node) -> bool {
 /// invariant: the grammar reads a subscript in an annotation as a `generic_type` (its first
 /// identifier is the name) or, when the name is qualified, as a `subscript` of an `attribute`.
 fn is_narrowing_subscript(node: Node, parsed: &ParsedSource) -> bool {
-    let name = match node.kind() {
+    let name = match node.kind_name() {
         "generic_type" => child_of_kind(node, IDENTIFIER),
         "subscript" => node.child_by_field_name("value").and_then(|value| {
-            if value.kind() == "attribute" {
+            if value.kind_name() == "attribute" {
                 value.child_by_field_name("attribute")
             } else {
                 Some(value)
@@ -71,7 +71,7 @@ fn has_narrowing_return_annotation(
 ) -> bool {
     children(function)
         .into_iter()
-        .filter(|child| child.kind() == TYPE)
+        .filter(|child| child.kind_name() == TYPE)
         .any(|annotation| {
             walk(annotation).any(
                 |step| matches!(step, Step::Enter(node) if is_narrowing_subscript(node, parsed)),
@@ -82,12 +82,15 @@ fn has_narrowing_return_annotation(
 /// The name and annotation of a typed or typed-default parameter that has both an identifier and
 /// a type among its children.
 pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParameter> {
-    if !matches!(node.kind(), "typed_parameter" | "typed_default_parameter") {
+    if !matches!(
+        node.kind_name(),
+        "typed_parameter" | "typed_default_parameter"
+    ) {
         return None;
     }
     let parts = children(node);
-    let name = parts.iter().find(|part| part.kind() == IDENTIFIER)?;
-    let annotation = parts.iter().find(|part| part.kind() == TYPE)?;
+    let name = parts.iter().find(|part| part.kind_name() == IDENTIFIER)?;
+    let annotation = parts.iter().find(|part| part.kind_name() == TYPE)?;
     Some(TypedParameter {
         name: parsed.text_of(*name),
         type_name: parsed.text_of(*annotation),
@@ -99,7 +102,7 @@ pub fn typed_parameter(node: Node, parsed: &ParsedSource) -> Option<TypedParamet
 pub fn return_type(function: Node, parsed: &ParsedSource) -> Option<String> {
     function
         .child_by_field_name("return_type")
-        .filter(|annotation| annotation.kind() == TYPE)
+        .filter(|annotation| annotation.kind_name() == TYPE)
         .map(|annotation| parsed.text_of(annotation))
 }
 
