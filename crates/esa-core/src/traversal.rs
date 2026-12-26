@@ -15,12 +15,15 @@ pub enum Step<'tree> {
 /// A depth-first walk over a node and all its descendants, anonymous tokens included, with
 /// children in source order.
 ///
+/// decision: the walk keeps the nodes above where it stands. The parser finds a node's parent by
+/// descending from the root, so a detector that climbs from every node it visits pays the depth
+/// of the tree for each step up, and an F# block is as deep as it has statements.
 /// invariant: every `Enter` is matched by exactly one later `Leave` of the same node, and the
 /// steps between them belong to that node's descendants.
 pub struct Walk<'tree> {
     cursor: TreeCursor<'tree>,
     state: State<'tree>,
-    depth: usize,
+    ancestors: Vec<Node<'tree>>,
     skip_children: bool,
 }
 
@@ -36,12 +39,18 @@ pub fn walk(root: Node<'_>) -> Walk<'_> {
     Walk {
         cursor: root.walk(),
         state: State::NotStarted(root),
-        depth: 0,
+        ancestors: Vec::new(),
         skip_children: false,
     }
 }
 
-impl Walk<'_> {
+impl<'tree> Walk<'tree> {
+    /// The nodes around the node of the most recent step, from the root of the walk down to its
+    /// parent. Empty before the first step and for the root.
+    pub fn ancestors(&self) -> &[Node<'tree>] {
+        &self.ancestors
+    }
+
     /// Do not descend into the node most recently entered: its `Leave` is the next step.
     ///
     /// invariant: only meaningful directly after an `Enter`; the request is spent by the next step.
@@ -58,12 +67,12 @@ impl<'tree> Iterator for Walk<'tree> {
         let step = match self.state {
             State::Finished => return None,
             State::NotStarted(root) => Step::Enter(root),
-            State::After(Step::Enter(_)) if !skip && self.cursor.goto_first_child() => {
-                self.depth += 1;
+            State::After(Step::Enter(parent)) if !skip && self.cursor.goto_first_child() => {
+                self.ancestors.push(parent);
                 Step::Enter(self.cursor.node())
             }
             State::After(Step::Enter(node)) => Step::Leave(node),
-            State::After(Step::Leave(_)) if self.depth == 0 => {
+            State::After(Step::Leave(_)) if self.ancestors.is_empty() => {
                 self.state = State::Finished;
                 return None;
             }
@@ -72,7 +81,7 @@ impl<'tree> Iterator for Walk<'tree> {
             }
             State::After(Step::Leave(_)) => {
                 self.cursor.goto_parent();
-                self.depth -= 1;
+                self.ancestors.pop();
                 Step::Leave(self.cursor.node())
             }
         };
@@ -202,6 +211,28 @@ mod tests {
                 "-module"
             ]
         );
+    }
+
+    #[test]
+    fn a_walk_knows_the_nodes_around_each_step_from_its_root_down() {
+        let parsed = ParsedSource::parse(Grammar::Python, "x = 1\ny = 2\n").unwrap();
+        let mut steps = walk(parsed.tree().root_node());
+        assert!(steps.ancestors().is_empty());
+
+        let mut around = Vec::new();
+        while let Some(step) = steps.next() {
+            let (Step::Enter(node) | Step::Leave(node)) = step;
+            let kinds: Vec<&str> = steps.ancestors().iter().map(|above| above.kind()).collect();
+            let climbed: Vec<&str> = std::iter::successors(node.parent(), Node::parent)
+                .map(|above| above.kind())
+                .collect();
+            assert_eq!(kinds.iter().rev().copied().collect::<Vec<_>>(), climbed);
+            if matches!(step, Step::Enter(_)) && node.kind() == "integer" {
+                around.push(kinds.join(" > "));
+            }
+        }
+
+        assert_eq!(around, ["module > expression_statement > assignment"; 2]);
     }
 
     #[test]
