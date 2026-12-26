@@ -27,7 +27,7 @@ inputs:
     required: false
     # decision: a version, not `latest`, so a caller that pins the action also pins the analyzer it
     # runs. Release tooling updates it (CHANGELOG.md).
-    default: '2.6.0'
+    default: '2.6.1'
   fail-on-regression:
     description: 'Fail the step when the analyzer reports a blocking result (scan mode: any medium/high violation; diff mode: any worsened file).'
     required: false
