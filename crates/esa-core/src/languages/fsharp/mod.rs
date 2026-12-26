@@ -232,7 +232,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     call_site,
     own_receiver_prefixes: &["this.", "self."],
     names_by_arity: false,
-    dictated_conversions: &[],
+    dictated_methods: &[],
+    dictated_functions: &[],
     is_constructor_name: |name| !name.contains('.') && super::call_syntax::ends_in_type_name(name),
 };
 

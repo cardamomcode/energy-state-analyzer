@@ -432,10 +432,15 @@ pub struct LanguageAdapter {
     /// Whether functions of one name that take different numbers of arguments are different
     /// functions, as in Erlang. A call site then names its callee with the count, `load/2`.
     pub names_by_arity: bool,
-    /// The conversions a call site must write because the language asks for them: a method by
-    /// its name, a Rust `clone`, and a function by the name it is called by, a C++ `std::move`.
-    /// They say nothing about the shape of what is called.
-    pub dictated_conversions: &'static [&'static str],
+    /// The methods without arguments a call site must call on a value because the language asks
+    /// for it, by name: a Rust `clone`. They say nothing about the shape of what is called.
+    pub dictated_methods: &'static [&'static str],
+    /// The functions a call site must pass a value through because the language asks for it,
+    /// by the name they are called by: a C++ `std::move`.
+    ///
+    /// invariant: the two lists are apart, so a method `value.move()` and a function of the
+    /// project called `move` are conversions like any other.
+    pub dictated_functions: &'static [&'static str],
     /// Whether a function called by this name gives a value its type and converts nothing: a
     /// union case, an enum variant, a tuple struct, or a value class. A typed function asks its
     /// callers for such a value, so writing one says nothing about the shape of the function.

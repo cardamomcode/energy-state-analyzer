@@ -170,7 +170,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     call_site,
     own_receiver_prefixes: &[],
     names_by_arity: true,
-    dictated_conversions: &[],
+    dictated_methods: &[],
+    dictated_functions: &[],
     is_constructor_name: |_| false,
 };
 

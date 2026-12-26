@@ -64,8 +64,9 @@ struct Agreement<'calls, 'tree> {
 /// agreements of the same callee are named in the same message. The finding is about the
 /// function, not about each call.
 /// decision: the finding is reported at the function's definition when the document defines
-/// exactly one function of that plain name, and otherwise at the first agreeing call. A method
-/// called on the object it works on, `self.load`, is looked up by its plain name.
+/// exactly one function the callee can be, and otherwise at the first agreeing call. A method
+/// called on the object it works on, `self.load`, is looked up by its plain name among the
+/// functions of the type the call is written in.
 /// decision: a callee is known by the name it is called by. Calls on a receiver count as one
 /// callee only when the receiver is written the same way, so `item.invoke()` and
 /// `job.invoke()` are two callees.
@@ -76,7 +77,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
         return Vec::new();
     }
     let definitions = definitions_by_name(document);
-    let mut calls_by_callee: BTreeMap<String, Vec<Call>> = BTreeMap::new();
+    let mut calls_by_callee: BTreeMap<Callee, Vec<Call>> = BTreeMap::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
@@ -84,15 +85,8 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
             steps.skip_children();
             continue;
         }
-        let Some(site) = (document.language.call_site)(node, document.parsed) else {
-            continue;
-        };
-        if let Some(name) = site.name.clone() {
-            let is_defined_here = definitions.contains_key(defined_name(&name, document));
-            calls_by_callee.entry(name).or_default().push(Call {
-                node,
-                adaptations: adaptations(&site, is_defined_here, document),
-            });
+        if let Some((callee, call)) = named_call(node, &definitions, document) {
+            calls_by_callee.entry(callee).or_default().push(call);
         }
     }
     let mut findings: Vec<Violation> = calls_by_callee
@@ -100,16 +94,15 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
         .filter_map(|(callee, calls)| {
             let agreed = agreements(calls);
             let first = agreed.first()?;
-            let anchor = definitions
-                .get(defined_name(callee, document))
-                .copied()
-                .flatten()
-                .unwrap_or(first.calls[0].node);
+            let anchor = match callee.definitions(&definitions, document)[..] {
+                [only] => only.anchor,
+                _ => first.calls[0].node,
+            };
             Some(Violation::new(
                 Rule::ImpedanceMismatch,
                 Severity::Low,
                 document.parsed.start_of(anchor),
-                message(callee, calls.len(), &agreed, document),
+                message(&callee.name, calls.len(), &agreed, document),
             ))
         })
         .collect();
@@ -117,24 +110,100 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     findings
 }
 
-/// The name a callee is defined by when the document defines it: the name it is called by,
-/// without the object a method works on.
-fn defined_name<'name>(callee: &'name str, document: &Document) -> &'name str {
-    document
-        .language
-        .own_receiver_prefixes
-        .iter()
-        .find_map(|prefix| callee.strip_prefix(prefix))
-        .unwrap_or(callee)
+/// The call a node is, with the adaptations it makes, when it calls a callee that has a name.
+fn named_call<'tree>(
+    node: Node<'tree>,
+    definitions: &BTreeMap<String, Vec<Definition<'tree>>>,
+    document: &Document,
+) -> Option<(Callee, Call<'tree>)> {
+    let site = (document.language.call_site)(node, document.parsed)?;
+    let callee = Callee::of(site.name.clone()?, node, document);
+    let is_defined_here = !callee.definitions(definitions, document).is_empty();
+    let adaptations = adaptations(&site, is_defined_here, document);
+    Some((callee, Call { node, adaptations }))
 }
 
-/// The functions the document defines or binds to a name, by that name; `None` for a name it
-/// defines more than once, since a call cannot then be matched to one of them.
+/// The type a node is written in: the innermost class, or what the language has for one.
+/// `None` outside every type.
+fn enclosing_type(node: Node, document: &Document) -> Option<usize> {
+    let mut current = node.parent();
+    while let Some(ancestor) = current {
+        if (document.language.is_class_definition)(ancestor) {
+            return Some(ancestor.id());
+        }
+        current = ancestor.parent();
+    }
+    None
+}
+
+/// What the calls of a document are grouped by: the name a function is called by and, for a
+/// method called on its own object, the type the call is written in.
+///
+/// invariant: `self.put` in two classes is two callees, since each class has its own `put`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct Callee {
+    name: String,
+    /// The type a call on the method's own object is written in; `None` for any other call.
+    own_type: Option<Option<usize>>,
+}
+
+impl Callee {
+    fn of(name: String, call: Node, document: &Document) -> Self {
+        let on_own_object = document
+            .language
+            .own_receiver_prefixes
+            .iter()
+            .any(|prefix| name.starts_with(prefix));
+        Self {
+            own_type: on_own_object.then(|| enclosing_type(call, document)),
+            name,
+        }
+    }
+
+    /// The definitions in the document this callee can be: for a method called on its own
+    /// object, those of that name in the type the call is written in, and for any other call,
+    /// every function of that name.
+    ///
+    /// decision: a call on the method's own object is never matched to a function outside its
+    /// type. `self.send(…)` does not call a module-level `send`.
+    fn definitions<'defined, 'tree>(
+        &self,
+        definitions: &'defined BTreeMap<String, Vec<Definition<'tree>>>,
+        document: &Document,
+    ) -> Vec<&'defined Definition<'tree>> {
+        let plain_name = document
+            .language
+            .own_receiver_prefixes
+            .iter()
+            .find_map(|prefix| self.name.strip_prefix(prefix))
+            .unwrap_or(&self.name);
+        definitions
+            .get(plain_name)
+            .into_iter()
+            .flatten()
+            .filter(|definition| {
+                self.own_type
+                    .is_none_or(|own_type| definition.own_type == own_type)
+            })
+            .collect()
+    }
+}
+
+/// One function the document defines or binds to a name.
+struct Definition<'tree> {
+    anchor: Node<'tree>,
+    /// The type the function is defined in; `None` outside every type.
+    own_type: Option<usize>,
+}
+
+/// The functions the document defines or binds to a name, by that name, in source order.
 ///
 /// invariant: where functions of one name and different numbers of parameters are different
 /// functions, the name ends in the number, as a call site writes it: `load/2`.
-fn definitions_by_name<'tree>(document: &Document<'tree>) -> BTreeMap<String, Option<Node<'tree>>> {
-    let mut definitions = BTreeMap::new();
+fn definitions_by_name<'tree>(
+    document: &Document<'tree>,
+) -> BTreeMap<String, Vec<Definition<'tree>>> {
+    let mut definitions: BTreeMap<String, Vec<Definition>> = BTreeMap::new();
     for callable in callables(document) {
         if callable.role == CallableRole::InlineAnonymous {
             continue;
@@ -144,10 +213,10 @@ fn definitions_by_name<'tree>(document: &Document<'tree>) -> BTreeMap<String, Op
                 true => format!("{name}/{}", callable.parameters.len()),
                 false => name,
             };
-            definitions
-                .entry(name)
-                .and_modify(|anchor| *anchor = None)
-                .or_insert(Some(callable.anchor));
+            definitions.entry(name).or_default().push(Definition {
+                anchor: callable.anchor,
+                own_type: enclosing_type(callable.anchor, document),
+            });
         }
     }
     definitions
@@ -190,7 +259,7 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
         (_, Some(method), [])
             if !document
                 .language
-                .dictated_conversions
+                .dictated_methods
                 .contains(&method.as_str()) =>
         {
             Some(format!("….{method}()"))
@@ -200,7 +269,7 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
                 && !(document.language.is_constructor_name)(name)
                 && !document
                     .language
-                    .dictated_conversions
+                    .dictated_functions
                     .contains(&name.as_str()) =>
         {
             let function = match document.language.names_by_arity {
@@ -499,6 +568,47 @@ mod tests {
                 "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 1 as 'encode(…)' (lines 5, 6, 7)"
                     .to_owned()
             )]
+        );
+    }
+
+    #[test]
+    fn a_method_called_on_its_own_object_is_not_a_function_outside_its_type() {
+        let calls = "class Client:\n    def run(self, a, b, c):\n        self.send(encode(a))\n        self.send(encode(b))\n        self.send(encode(c))\n";
+        let beside_a_function = format!("def send(message):\n    pass\n{calls}");
+        assert!(stated(&beside_a_function).is_empty());
+
+        let beside_another_class =
+            format!("class Server:\n    def send(self, message):\n        pass\n{calls}");
+        assert!(stated(&beside_another_class).is_empty());
+    }
+
+    #[test]
+    fn the_same_method_name_in_two_types_is_two_callees_each_reported_at_its_definition() {
+        let class = |name: &str| {
+            format!(
+                "class {name}:\n    def put(self, value):\n        pass\n    def fill(self, a, b, c):\n        self.put(encode(a))\n        self.put(encode(b))\n        self.put(encode(c))\n"
+            )
+        };
+        let source = format!("{}{}", class("Store"), class("Cache"));
+        let lines: Vec<usize> = stated(&source).into_iter().map(|(line, _)| line).collect();
+        assert_eq!(lines, [1, 8]);
+    }
+
+    #[test]
+    fn a_function_or_a_method_named_like_a_dictated_function_is_still_a_conversion() {
+        let own_move = "void f() {\n    add(index, move(a));\n    add(index, move(b));\n    add(index, move(c));\n}\n";
+        assert_eq!(
+            cpp_findings(impedance_mismatch, own_move, &Options::default()).len(),
+            1
+        );
+
+        let method = own_move
+            .replace("move(a)", "a.move()")
+            .replace("move(b)", "b.move()")
+            .replace("move(c)", "c.move()");
+        assert_eq!(
+            cpp_findings(impedance_mismatch, &method, &Options::default()).len(),
+            1
         );
     }
 

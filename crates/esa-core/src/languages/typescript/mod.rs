@@ -267,7 +267,8 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     call_site: |node, parsed| CALLS.site(node, parsed),
     own_receiver_prefixes: &["this."],
     names_by_arity: false,
-    dictated_conversions: &[],
+    dictated_methods: &[],
+    dictated_functions: &[],
     is_constructor_name: |_| false,
 };
 

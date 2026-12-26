@@ -240,7 +240,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     call_site: |node, parsed| CALLS.site(node, parsed),
     own_receiver_prefixes: &["this->"],
     names_by_arity: false,
-    dictated_conversions: &["std::move", "move", "std::forward", "forward"],
+    dictated_methods: &[],
+    dictated_functions: &["std::move", "std::forward"],
     is_constructor_name: |_| false,
 };
 

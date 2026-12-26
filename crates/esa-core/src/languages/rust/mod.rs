@@ -202,7 +202,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     call_site: |node, parsed| CALLS.site(node, parsed),
     own_receiver_prefixes: &["self.", "Self::"],
     names_by_arity: false,
-    dictated_conversions: &[
+    dictated_methods: &[
         "clone",
         "to_owned",
         "as_ref",
@@ -212,9 +212,8 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "as_str",
         "as_deref",
         "as_deref_mut",
-        "Arc::clone",
-        "Rc::clone",
     ],
+    dictated_functions: &["Arc::clone", "Rc::clone"],
     is_constructor_name: super::call_syntax::ends_in_type_name,
 };
 
