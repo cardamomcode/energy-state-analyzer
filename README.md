@@ -77,7 +77,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0 # the diff reads the base revision of each changed file
-      - uses: cardamomcode/energy-state-analyzer@v2.2.0
+      - uses: cardamomcode/energy-state-analyzer@v2.6.1
         with:
           base-ref: origin/${{ github.base_ref }}
 ```
