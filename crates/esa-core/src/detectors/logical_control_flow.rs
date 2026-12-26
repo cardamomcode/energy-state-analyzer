@@ -23,19 +23,19 @@ fn spelling(operator: BooleanOperator) -> &'static str {
 /// that is itself the whole statement.
 pub fn logical_control_flow(document: &Document) -> Vec<Violation> {
     let language = document.language;
-    let is_statement = |node: esa_grammars::Node| {
-        node.parent()
-            .is_some_and(|parent| Some(parent.kind()) == language.kinds.expression_statement)
-    };
-    walk(document.parsed.tree().root_node())
-        .filter_map(|step| match step {
-            Step::Enter(node) if is_statement(node) => {
-                (language.boolean_operator)(node, document.parsed).map(|operator| (node, operator))
-            }
-            _ => None,
-        })
-        .map(|(node, operator)| {
-            Violation::new(
+    let mut findings = Vec::new();
+    let mut steps = walk(document.parsed.tree().root_node());
+    while let Some(step) = steps.next() {
+        let Step::Enter(node) = step else { continue };
+        let is_statement = steps
+            .ancestors()
+            .last()
+            .is_some_and(|parent| Some(parent.kind()) == language.kinds.expression_statement);
+        if !is_statement {
+            continue;
+        }
+        if let Some(operator) = (language.boolean_operator)(node, document.parsed) {
+            findings.push(Violation::new(
                 Rule::LogicalControlFlow,
                 Severity::Low,
                 document.parsed.start_of(node),
@@ -43,9 +43,10 @@ pub fn logical_control_flow(document: &Document) -> Vec<Violation> {
                     "If-statement disguised as '{}'. Consider an explicit if-statement instead.",
                     spelling(operator)
                 ),
-            )
-        })
-        .collect()
+            ));
+        }
+    }
+    findings
 }
 
 #[cfg(all_languages)]
