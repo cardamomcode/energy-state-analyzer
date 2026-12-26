@@ -21,6 +21,7 @@ mod host;
 mod hotspots;
 mod ignore;
 mod lsp;
+mod parallel;
 mod paths;
 mod project;
 mod scan;
@@ -30,8 +31,9 @@ mod test_support;
 mod threshold_flags;
 
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 use std::{env, fs};
 
 use args::{DiffFormat, Invocation, Mode, Report, Request};
@@ -41,7 +43,7 @@ use esa_core::report::markdown::render_markdown;
 use esa_core::report::sarif::sarif_report;
 use esa_core::report::total::CodebaseTotal;
 use esa_core::report::{FileResult, SeverityCounts, render_json, scan_report};
-use project::Projects;
+use project::{Project, Projects};
 use scan::ScanRoot;
 use source::FileNames;
 
@@ -308,6 +310,66 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
     Ok(Some(outcome))
 }
 
+/// A file a scan analyzes, with what its project says about it.
+struct Planned<'a> {
+    file: &'a Path,
+    /// The file's path from the scan's directory, as the platform writes it.
+    given: String,
+    /// The same path written with `/`, which the report names the file by.
+    slashed: String,
+    project: Arc<Project>,
+}
+
+impl Planned<'_> {
+    fn analyze(&self) -> Result<FileResult, Failure> {
+        let names = FileNames {
+            given: &self.given,
+            reported: &self.project.name_of(self.file),
+        };
+        source::read_and_analyze(names, self.file, &self.project.options)
+            .map(|violations| FileResult {
+                file_path: self.slashed.clone(),
+                violations,
+            })
+            .map_err(Failure::Analysis)
+    }
+}
+
+/// The files of `files` to analyze, in their order, and the failure that ended the planning
+/// early, if one did.
+///
+/// decision: a project that cannot be read does not fail the run here. A file in front of it
+/// that cannot be analyzed is the failure a run reports, as when the files were taken one at a
+/// time, so the caller analyzes what was planned before it reports this one.
+fn plan<'a>(
+    files: &'a [PathBuf],
+    root: &ScanRoot,
+    projects: &mut Projects,
+    wanted: &dyn Fn(&str) -> bool,
+) -> (Vec<Planned<'a>>, Option<Failure>) {
+    let mut planned = Vec::new();
+    for file in files {
+        let project = match projects.of(file) {
+            Ok(project) => project,
+            Err(unusable) => return (planned, Some(Failure::Usage(unusable))),
+        };
+        if project.ignores(file) {
+            continue;
+        }
+        let given = paths::relative(root.directory, file);
+        let slashed = paths::slash_separated(&given);
+        if wanted(&slashed) {
+            planned.push(Planned {
+                file,
+                given,
+                slashed,
+                project,
+            });
+        }
+    }
+    (planned, None)
+}
+
 /// Every supported file the inputs name that `wanted` accepts, analyzed, in report order and under
 /// its path relative to the scan's directory. `wanted` is asked about that path, written with `/`,
 /// before the file is read.
@@ -317,6 +379,9 @@ fn run(request: &Request) -> Result<Option<Outcome>, Failure> {
 /// names it by its path from the scan's directory.
 /// invariant: every file's project is read, wanted or not, so an unusable nested configuration
 /// fails the run whatever `wanted` answers.
+/// invariant: the files are read and analyzed on several threads (`parallel`), and neither the
+/// results nor the failure reported depend on that: the results are in the order of the files,
+/// and the failure is that of the first file, in that order, which has one.
 fn scan_files(
     inputs: &[String],
     root: &ScanRoot,
@@ -324,29 +389,14 @@ fn scan_files(
     wanted: &dyn Fn(&str) -> bool,
 ) -> Result<Vec<FileResult>, Failure> {
     let files = scan::supported_files(inputs, root).map_err(Failure::Analysis)?;
-    let mut results = Vec::new();
-    for file in &files {
-        let project = projects.of(file).map_err(Failure::Usage)?;
-        if project.ignores(file) {
-            continue;
-        }
-        let file_path = paths::relative(root.directory, file);
-        let slashed = paths::slash_separated(&file_path);
-        if !wanted(&slashed) {
-            continue;
-        }
-        let names = FileNames {
-            given: &file_path,
-            reported: &project.name_of(file),
-        };
-        let violations =
-            source::read_and_analyze(names, file, &project.options).map_err(Failure::Analysis)?;
-        results.push(FileResult {
-            file_path: slashed,
-            violations,
-        });
+    let (planned, unplanned) = plan(&files, root, projects, wanted);
+    let results = parallel::map_in_order(&planned, Planned::analyze)
+        .into_iter()
+        .collect::<Result<Vec<FileResult>, Failure>>()?;
+    match unplanned {
+        Some(failure) => Err(failure),
+        None => Ok(results),
     }
-    Ok(results)
 }
 
 /// Reject a named path that cannot contribute a file: one that does not exist, or a file whose
@@ -385,6 +435,65 @@ mod tests {
     use super::*;
     use crate::args::{Invocation, parse};
     use crate::test_support::scratch_directory;
+
+    #[test]
+    fn the_files_in_front_of_a_broken_nested_configuration_are_still_planned() {
+        let directory = scratch_directory("planned-before-failure");
+        fs::create_dir_all(directory.join("app")).unwrap();
+        fs::write(directory.join("app/.esaconfig.json"), "{").unwrap();
+        let files = [directory.join("a.py"), directory.join("app/b.py")];
+        let Ok(Invocation::Run(request)) = parse(&[".".to_owned()]) else {
+            panic!("not a run");
+        };
+        let mut projects = project::for_run(&request, &directory).unwrap();
+        let root = ScanRoot {
+            directory: &directory,
+            ignore_patterns: &[],
+        };
+
+        let (planned, unplanned) = plan(&files, &root, &mut projects, &|_| true);
+
+        let names: Vec<&str> = planned.iter().map(|file| file.slashed.as_str()).collect();
+        assert_eq!(names, ["a.py"]);
+        assert!(matches!(unplanned, Some(Failure::Usage(_))));
+    }
+
+    #[test]
+    fn many_files_are_reported_in_the_order_they_are_found_in() {
+        let directory = scratch_directory("many-files");
+        for number in 0..200 {
+            let source = format!("def f(x):\n    return x * {}\n", number + 100);
+            fs::write(directory.join(format!("m{number:03}.py")), source).unwrap();
+        }
+        let Ok(Invocation::Run(request)) = parse(&[".".to_owned()]) else {
+            panic!("not a run");
+        };
+        let mut projects = project::for_run(&request, &directory).unwrap();
+        let root = ScanRoot {
+            directory: &directory,
+            ignore_patterns: &[],
+        };
+        let inputs = [".".to_owned()];
+
+        let results = scan_files(&inputs, &root, &mut projects, &|_| true).unwrap();
+
+        let found = scan::supported_files(&inputs, &root).unwrap();
+        let expected: Vec<String> = found
+            .iter()
+            .map(|file| paths::slash_separated(&paths::relative(&directory, file)))
+            .collect();
+        let reported: Vec<&str> = results.iter().map(|r| r.file_path.as_str()).collect();
+        assert_eq!(reported, expected);
+        // Each file holds its own number, so a result under another file's name would show.
+        for result in &results {
+            let number: usize = result.file_path[1..4].parse().unwrap();
+            assert!(
+                result.violations[0]
+                    .message
+                    .contains(&(number + 100).to_string())
+            );
+        }
+    }
 
     #[test]
     fn a_broken_nested_configuration_fails_a_scan_that_wants_none_of_its_files() {
