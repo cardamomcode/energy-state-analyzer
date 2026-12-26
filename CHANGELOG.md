@@ -14,7 +14,7 @@ updaters:
       pattern: (?<=default:\s')\d+\.\d+\.\d+[^']*(?=')
   - regex:
       file: README.md
-      pattern: (?<=uses: cardamomcode/energy-state-analyzer@v)\d+\.\d+\.\d+\S*
+      pattern: (?<=uses:\scardamomcode/energy-state-analyzer@v)\d+\.\d+\.\d+\S*
   - command: cargo update --workspace
 ---
 
