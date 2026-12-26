@@ -14,7 +14,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**69 files scanned** — 24 with no findings, 45 flagged
+**70 files scanned** — 24 with no findings, 46 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -129,6 +129,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/coherence/wildcard_import.py — Medium (score 5.0)
 
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## python/impedance_mismatch.py — Medium (score 5.0)
+
+- **Impedance mismatches**: 4 findings (4 low) — a function whose callers in one file all adapt to it in the same way.
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## python/inversion.py — Medium (score 5.0)
@@ -247,8 +252,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 24 |
 | Low | 12 |
-| Medium | 27 |
+| Medium | 28 |
 | High | 5 |
 | Critical | 1 |
 
-**626 total findings** (13 high, 90 medium, 523 low) — breadth of issues across the scan, independent of peak severity.
+**631 total findings** (13 high, 91 medium, 527 low) — breadth of issues across the scan, independent of peak severity.

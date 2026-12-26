@@ -1,0 +1,55 @@
+{
+  "filePath": "fsharp/ImpedanceMismatch.fs",
+  "score": 8,
+  "counts": {
+    "low": 4,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1,
+    "impedance-mismatch": 4
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 5, 8, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 31,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'Store.Open' in this file pass argument 2 as '\"readonly\"' (lines 15, 17, 19). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….Trim()' (lines 26, 28, 30). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 50,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'publish' in this file pass argument 2 as 'canonicalize(…)' (lines 51, 52, 53). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 19 functions in one file. They form 16 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 15 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "hotspots": []
+    }
+  ]
+}

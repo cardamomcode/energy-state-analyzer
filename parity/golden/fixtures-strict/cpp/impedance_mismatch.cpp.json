@@ -1,0 +1,183 @@
+{
+  "filePath": "cpp/impedance_mismatch.cpp",
+  "score": 85,
+  "counts": {
+    "low": 3,
+    "medium": 16,
+    "high": 2
+  },
+  "byType": {
+    "impedance-mismatch": 3,
+    "parameters": 18
+  },
+  "violations": [
+    {
+      "line": 2,
+      "column": 11,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 11,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….text()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 5,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 15,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 19,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 36,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 40,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 49,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 53,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 57,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 62,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 71,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into a struct passed by const reference, or split the function.",
+      "hotspots": []
+    }
+  ]
+}

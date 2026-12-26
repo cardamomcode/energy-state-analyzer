@@ -34,6 +34,14 @@
               "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/cyclomatic-complexity.md"
             },
             {
+              "id": "ESA020",
+              "name": "ImpedanceMismatch",
+              "shortDescription": {
+                "text": "Energy State Analyzer impedance-mismatch finding"
+              },
+              "helpUri": "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/impedance-mismatch.md"
+            },
+            {
               "id": "ESA008",
               "name": "Inversion",
               "shortDescription": {
@@ -12159,6 +12167,126 @@
                 "weight": 11
               }
             ]
+          }
+        },
+        {
+          "ruleId": "ESA020",
+          "level": "note",
+          "message": {
+            "text": "Impedance mismatch: 3 of 3 calls to 'load_distribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA020",
+          "level": "note",
+          "message": {
+            "text": "Impedance mismatch: 3 of 4 calls to 'open_store' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25), and 3 pass 'create' as 'False'. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 17,
+                  "startColumn": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA020",
+          "level": "note",
+          "message": {
+            "text": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….strip()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 33,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA020",
+          "level": "note",
+          "message": {
+            "text": "Impedance mismatch: 3 of 3 calls to 'self.record' in this file pass argument 1 as 'summarize(…)' (lines 82, 85, 88). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 78,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "File coherence warning: 17 functions in one file. They form 14 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 13 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
           }
         },
         {

@@ -4,7 +4,7 @@
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
-| fsharp/Lists.fs | 4 | 0 | 1 | 0 |
+| fsharp/Lists.fs | 5 | 0 | 1 | 1 |
 | fsharp/Maps.fs | 4 | 0 | 1 | 0 |
 | fsharp/Strings.fs | 4 | 0 | 1 | 0 |
 | python/invoices.py | 0 | 0 | 0 | 0 |
@@ -18,7 +18,7 @@
 | typescript/teams.ts | 1 | 0 | 0 | 1 |
 | typescript/users.ts | 1 | 0 | 0 | 1 |
 
-**Total score: 20** (0 high, 4 medium, 4 low)
+**Total score: 21** (0 high, 4 medium, 5 low)
 
 # Duplicates: Code Written More Than Once
 

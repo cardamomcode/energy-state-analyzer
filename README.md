@@ -176,6 +176,7 @@ Each detector has its own page with examples, rationale, and known limitations. 
 | [Primitive obsession](docs/detectors/primitive-obsession.md) | Strings or numbers standing in for a real type, and boolean blindness |
 | [Parse, don't validate](docs/detectors/parse-dont-validate.md) | Checks whose successful result does not preserve the domain constraint |
 | [Opaque boolean literal](docs/detectors/opaque-boolean-literal.md) | An unlabeled `true` or `false` at a call site |
+| [Impedance mismatch](docs/detectors/impedance-mismatch.md) | A function whose callers in one file all adapt to it in the same way |
 
 ## The idea behind it
 
@@ -224,7 +225,7 @@ Every detector has an `enabled` toggle that defaults to `true`. Enabling or disa
 | `energyStateAnalyzer.scope.maxFilesPerPackage` | `500` |
 | `energyStateAnalyzer.hotspots.refreshOnSave` | `true` (update Hotspots, High Energy Files and Duplicates a few seconds after files change) |
 
-The `<detector>` segment is one of: `nesting`, `cyclomaticComplexity`, `cognitiveComplexity`, `coherence`, `matchOpportunity`, `parameterCount`, `primitiveObsession`, `parseDontValidate`, `opaqueBoolean`, `logicalControlFlow`, `inversion`, `oversizedBlock`, `magicNumber`, `magicString`.
+The `<detector>` segment is one of: `nesting`, `cyclomaticComplexity`, `cognitiveComplexity`, `coherence`, `matchOpportunity`, `parameterCount`, `primitiveObsession`, `parseDontValidate`, `opaqueBoolean`, `logicalControlFlow`, `inversion`, `oversizedBlock`, `impedanceMismatch`, `magicNumber`, `magicString`.
 
 ### Excluding files
 

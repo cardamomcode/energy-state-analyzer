@@ -28,7 +28,7 @@ pub mod validation_syntax;
 use esa_grammars::{Grammar, Node, ParsedSource};
 
 pub use branch_syntax::condition_of;
-pub use call_syntax::ArgumentList;
+pub use call_syntax::{Argument, ArgumentList, CallSite, CallSyntax};
 pub use callable_view::CallableView;
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
 pub use structure::{
@@ -420,6 +420,27 @@ pub struct LanguageAdapter {
     /// The construct that dispatches on one value, as the match-opportunity message advises: a
     /// phrase with its article.
     pub dispatch_advice: &'static str,
+    /// The call a node is, when it is one: what is called and what is passed.
+    ///
+    /// invariant: one call yields one site, at one node. In a grammar that nests a node per
+    /// argument, that is the outermost one.
+    pub call_site: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CallSite<'tree>>,
+    /// How a call names the object a method works on, each with the separator after it:
+    /// `self.`, `this->`, `Self::`. A call written with one of these is a call of a function
+    /// the enclosing type defines, by the name after it.
+    pub own_receiver_prefixes: &'static [&'static str],
+    /// Whether functions of one name that take different numbers of arguments are different
+    /// functions, as in Erlang. A call site then names its callee with the count, `load/2`.
+    pub names_by_arity: bool,
+    /// The conversions a call site must write because the language asks for them: a method by
+    /// its name, a Rust `clone`, and a function by the name it is called by, a C++ `std::move`.
+    /// They say nothing about the shape of what is called.
+    pub dictated_conversions: &'static [&'static str],
+    /// Whether a function called by this name gives a value its type and converts nothing: a
+    /// union case, an enum variant, a tuple struct, or a value class. A typed function asks its
+    /// callers for such a value, so writing one says nothing about the shape of the function.
+    /// Never true where the language constructs with a keyword or spells conversions the same way.
+    pub is_constructor_name: fn(&str) -> bool,
 }
 
 /// A grammar field of one kind of node, such as the pattern of a match arm.

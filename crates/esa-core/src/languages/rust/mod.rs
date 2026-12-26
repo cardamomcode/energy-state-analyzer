@@ -199,6 +199,42 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a match expression",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    own_receiver_prefixes: &["self.", "Self::"],
+    names_by_arity: false,
+    dictated_conversions: &[
+        "clone",
+        "to_owned",
+        "as_ref",
+        "as_mut",
+        "borrow",
+        "borrow_mut",
+        "as_str",
+        "as_deref",
+        "as_deref_mut",
+        "Arc::clone",
+        "Rc::clone",
+    ],
+    is_constructor_name: super::call_syntax::ends_in_type_name,
+};
+
+/// How a call is written. Every argument is passed by position.
+///
+/// invariant: a call that states type arguments, `parse::<u8>(text)`, has no name, since its
+/// callee holds types.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &[
+        "identifier",
+        "scoped_identifier",
+        FIELD_EXPRESSION,
+        "field_identifier",
+        "self",
+        "crate",
+        "super",
+    ],
+    member_kinds: &[FIELD_EXPRESSION],
+    argument: super::call_syntax::plain_argument,
 };
 
 #[cfg(all(test, feature = "rust"))]

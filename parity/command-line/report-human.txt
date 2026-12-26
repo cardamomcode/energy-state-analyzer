@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**288 files scanned** — 66 with no findings, 222 flagged
+**296 files scanned** — 66 with no findings, 230 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -97,6 +97,12 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 19 findings (19 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 
+## kotlin/ImpedanceMismatch.kt — High (score 7.5)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Impedance mismatches**: 3 findings (3 low) — a function whose callers in one file all adapt to it in the same way.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
 ## kotlin/ParameterCount.kt — High (score 7.5)
 
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -126,9 +132,20 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
+## rust/impedance_mismatch.rs — High (score 7.5)
+
+- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Impedance mismatches**: 3 findings (3 low) — a function whose callers in one file all adapt to it in the same way.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
 ## rust/oversized_block.rs — High (score 7.5)
 
 - **Oversized blocks**: 7 findings (1 high, 1 medium, 5 low) — a nested block that holds too many steps of its own.
+
+## typescript/impedanceMismatch.ts — High (score 7.5)
+
+- **Impedance mismatches**: 3 findings (3 low) — a function whose callers in one file all adapt to it in the same way.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## typescript/parameterCount.ts — High (score 7.5)
 
@@ -341,20 +358,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 1 finding (1 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
-## cpp/coherence/entropy_dump.cpp — Medium (score 5.0)
-
-- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
-
-## cpp/coherence/god_class.cpp — Medium (score 5.0)
-
-- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
-
-## cpp/coherence/many_imports.cpp — Medium (score 5.0)
-
-- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
-
-_Showing the 50 highest-scoring of 222 flagged files; the evaluation below counts all of them. Use `--top N` for another number of files or `--full` for every file._
+_Showing the 50 highest-scoring of 230 flagged files; the evaluation below counts all of them. Use `--top N` for another number of files or `--full` for every file._
 
 ## Total evaluation
 
@@ -365,9 +369,9 @@ This is the _maximum_ file score, not an average across files — see the note a
 | Risk | Files |
 | --- | --- |
 | None | 66 |
-| Low | 64 |
-| Medium | 120 |
-| High | 37 |
+| Low | 66 |
+| Medium | 123 |
+| High | 40 |
 | Critical | 1 |
 
-**3365 total findings** (138 high, 863 medium, 2364 low) — breadth of issues across the scan, independent of peak severity.
+**3405 total findings** (141 high, 872 medium, 2392 low) — breadth of issues across the scan, independent of peak severity.

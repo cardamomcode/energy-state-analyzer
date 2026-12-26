@@ -1,14 +1,15 @@
 {
   "filePath": "fsharp/ParseDontValidate.fs",
-  "score": 375,
+  "score": 376,
   "counts": {
-    "low": 15,
+    "low": 16,
     "medium": 90,
     "high": 0
   },
   "byType": {
     "cognitive": 25,
     "complexity": 25,
+    "impedance-mismatch": 1,
     "magic": 1,
     "nesting": 2,
     "parameters": 28,
@@ -206,6 +207,14 @@
       "type": "parse-dont-validate",
       "severity": "low",
       "message": "Parse, don't validate: 'value' is checked but success returns only a boolean. Consider returning a single-case union with a private constructor and a tryCreate function that returns a Result, so the type preserves the checked property instead of requiring callers to remember it.",
+      "hotspots": []
+    },
+    {
+      "line": 7,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 13 of 16 calls to 'invalidArg' in this file pass argument 1 as '\"amount\"' (lines 8, 15, 38 and 10 more). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {

@@ -2,7 +2,7 @@
 
 Each detector is documented in its own file: what it flags, an example, its configuration, and known limitations. The `ESA###` rule IDs below are stable public identifiers used by SARIF reports and VS Code Problems.
 
-All thirteen detector categories run for C++. Coverage includes functions and methods, typed
+All fourteen detector categories run for C++. Coverage includes functions and methods, typed
 declarators, classes and structs, inheritance, includes, literals and constants, boolean operators,
 subscripts, `if`/loops/`try`/`catch`, ternaries, and branch-aware `switch` statements. Analysis is
 syntax-only: preprocessing, include resolution, template instantiation, overload resolution, and
@@ -30,6 +30,10 @@ oversized-block rule measures no block for it.
   - [Magic numbers](magic-numbers.md), unnamed numeric literals.
   - [Magic strings](magic-strings.md), unnamed string literals at decision points.
 - [ESA009: Primitive obsession](primitive-obsession.md), strings/numbers standing in for a real type, and boolean blindness.
+
+## Function shape
+
+- [ESA020: Impedance mismatch](impedance-mismatch.md), a function whose callers in one file all adapt to it in the same way.
 
 ## Control-flow shape
 

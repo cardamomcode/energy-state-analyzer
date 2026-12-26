@@ -134,6 +134,7 @@ let tests =
                             ParseDontValidate
                             SyntaxError
                             OversizedBlock
+                            ImpedanceMismatch
                         ]
                         |> List.map violationRuleId
 
@@ -157,6 +158,7 @@ let tests =
                                 "ESA015"
                                 "ESA018"
                                 "ESA019"
+                                "ESA020"
                             ])
 
                     assertThat (ids |> Set.ofList |> Set.count) (isEqualTo ids.Length)
@@ -182,6 +184,7 @@ let tests =
                             Suppression, "suppression.md"
                             ParseDontValidate, "parse-dont-validate.md"
                             SyntaxError, "syntax-errors.md"
+                            ImpedanceMismatch, "impedance-mismatch.md"
                         ]
 
                     documentation

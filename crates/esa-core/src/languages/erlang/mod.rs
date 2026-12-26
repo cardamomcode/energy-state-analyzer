@@ -23,8 +23,8 @@ use super::comparison_syntax::ComparisonOperators;
 use super::standard_library::is_erlang;
 use super::structure::{GenericBrackets, ImportBinding, ImportInfo, ImportKind};
 use super::{
-    ArgumentList, CasePatternSyntax, EqualityComparison, FieldSlot, FunctionHead, LanguageAdapter,
-    NodeKinds,
+    Argument, ArgumentList, CallSite, CasePatternSyntax, EqualityComparison, FieldSlot,
+    FunctionHead, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{children, named_children, nearest_child_of_kind};
 
@@ -32,6 +32,7 @@ const ATOM: &str = "atom";
 const INTEGER: &str = "integer";
 const STRING: &str = "string";
 const EXPR_ARGS: &str = "expr_args";
+const REMOTE: &str = "remote";
 const IMPORT_ATTRIBUTE: &str = "import_attribute";
 const INCLUDE: &str = "pp_include";
 const INCLUDE_LIB: &str = "pp_include_lib";
@@ -166,6 +167,11 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "atoms named in a type specification",
     branch_chain_name: "if",
     dispatch_advice: "a case expression",
+    call_site,
+    own_receiver_prefixes: &[],
+    names_by_arity: true,
+    dictated_conversions: &[],
+    is_constructor_name: |_| false,
 };
 
 /// The comparison a binary expression makes, between its `lhs` and `rhs` fields.
@@ -233,6 +239,51 @@ fn import_info(node: Node, parsed: &ParsedSource) -> Vec<ImportInfo> {
             .collect(),
         _ => Vec::new(),
     }
+}
+
+/// The call a node is: a function named by an atom and its number of arguments, in this
+/// module, `load/2`, or in another one, `distributions:load/2`.
+///
+/// decision: the number of arguments is part of the name, since `load/1` and `load/2` are two
+/// functions.
+/// invariant: a call in another module is one site, at the node that holds the module and the
+/// call. A call through a variable or a computed module has no name.
+fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite<'tree>> {
+    let is_remote_call = |call: Node| {
+        call.parent().is_some_and(|remote| {
+            remote.kind() == REMOTE && remote.child_by_field_name("fun") == Some(call)
+        })
+    };
+    let (call, module) = match node.kind() {
+        REMOTE => (
+            node.child_by_field_name("fun")
+                .filter(|call| call.kind() == CALL_ARGUMENTS.call)?,
+            Some(node.child_by_field_name("module")?.named_child(0)?),
+        ),
+        kind if kind == CALL_ARGUMENTS.call && !is_remote_call(node) => (node, None),
+        _ => return None,
+    };
+    let arguments: Vec<Argument> = call
+        .child_by_field_name("args")
+        .map(named_children)
+        .unwrap_or_default()
+        .into_iter()
+        .map(Argument::positional)
+        .collect();
+    let atom = |name: Node| (name.kind() == ATOM).then(|| parsed.text_of(name));
+    let function = atom(call.child_by_field_name("expr")?);
+    let name = match module {
+        None => function,
+        Some(module) => atom(module)
+            .zip(function)
+            .map(|(module, function)| format!("{module}:{function}")),
+    }
+    .map(|name| format!("{name}/{}", arguments.len()));
+    Some(CallSite {
+        name,
+        method: None,
+        arguments,
+    })
 }
 
 #[cfg(all(test, feature = "erlang"))]
