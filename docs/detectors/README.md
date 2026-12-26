@@ -33,7 +33,7 @@ oversized-block rule measures no block for it.
 
 ## Function shape
 
-- [ESA020: Impedance mismatch](impedance-mismatch.md), a function whose callers in one file all adapt to it in the same way, before the call or after it.
+- [ESA020: Impedance mismatch](impedance-mismatch.md), a function whose callers in one file all adapt to it in the same way, before the call or after it. Opt-in.
 
 ## Control-flow shape
 

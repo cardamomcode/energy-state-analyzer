@@ -90,6 +90,8 @@ check top-with-full $fixtures . --report human --top 3 --full
 check mixed-paths $fixtures python rust/adapter.rs ./fsharp/CognitiveRules.fs --report human
 check wildcard-one-rule $fixtures 'python/**/*.py' --only magic --report md
 check repeated-disable $fixtures python/primitive_obsession_nested.py --disable primitive-obsession --disable magic,match-opportunity
+check enable-opt-in $fixtures python/impedance_mismatch.py --enable impedance-mismatch --disable magic --report md
+check enable-with-only $fixtures python/impedance_mismatch.py --only magic --enable impedance-mismatch
 check wildcard-mid-path $fixtures '*/magic_number_spellings.*' --only magic --report md
 check missing-file $fixtures missing.py
 check unsupported-file $fixtures python/notes.txt python/nesting.py
@@ -129,6 +131,7 @@ projects=parity/projects
 check_as_given nested-project-extends $projects . --fail-on low
 check_as_given nested-project-from-inside $projects/packages/app . --fail-on low
 check_as_given extends-missing-file $projects tool.py --config missing-base.json
+check_as_given impedance-mismatch-thresholds $fixtures python/impedance_mismatch.py --only impedance-mismatch --config ../../../parity/impedance-mismatch.esaconfig.json
 check_as_given ignored-named-file $projects/packages/app generated/api.py main.py --fail-on low
 
 # An .esaignore with lines that can never exclude a file.

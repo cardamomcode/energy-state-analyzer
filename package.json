@@ -254,8 +254,8 @@
         },
         "energyStateAnalyzer.impedanceMismatch.enabled": {
           "type": "boolean",
-          "default": true,
-          "description": "Whether to flag a function whose callers in one file agree on how they adapt to it: most of them convert the same argument in the same way, pass the same constant, or handle the result in the same way."
+          "default": false,
+          "description": "Whether to flag a function whose callers in one file agree on how they adapt to it: most of them convert the same argument in the same way, pass the same constant, or handle the result in the same way. Off by default while the rule is new. Thresholds are set in .esaconfig.json."
         },
         "energyStateAnalyzer.hotspots.since": {
           "type": "string",

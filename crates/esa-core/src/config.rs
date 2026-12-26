@@ -5,7 +5,10 @@
 
 use serde_json::Value;
 
-use crate::options::{BlockThresholds, CoherenceOptions, MagicStringOptions, Options, Thresholds};
+use crate::options::{
+    BlockThresholds, CoherenceOptions, ImpedanceMismatchOptions, MagicStringOptions, Options,
+    Thresholds,
+};
 
 const SCHEMA_KEY: &str = "$schema";
 /// The key under which a configuration names the file it builds on. A host reads that file and
@@ -81,6 +84,13 @@ const ROOT: Entry = Entry::Section(&[
     ),
     (OVERSIZED_BLOCK_KEY, THRESHOLD_TRIPLE),
     (
+        IMPEDANCE_MISMATCH_KEY,
+        Entry::Section(&[
+            ("minCalls", Entry::Value(Kind::Integer)),
+            ("minShare", Entry::Value(Kind::Number)),
+        ]),
+    ),
+    (
         MAGIC_NUMBER_KEY,
         Entry::Section(&[("allowlist", Entry::Value(Kind::NumberList))]),
     ),
@@ -101,6 +111,7 @@ const MAGIC_NUMBER_KEY: &str = "magicNumber";
 const MAGIC_STRING_KEY: &str = "magicString";
 const MATCH_OPPORTUNITY_KEY: &str = "matchOpportunity";
 const OVERSIZED_BLOCK_KEY: &str = "oversizedBlock";
+const IMPEDANCE_MISMATCH_KEY: &str = "impedanceMismatch";
 const COHERENCE_KEY: &str = "coherence";
 
 impl Kind {
@@ -260,6 +271,10 @@ pub fn options_from(document: &Value) -> Result<Options, Vec<String>> {
             sections.get(OVERSIZED_BLOCK_KEY),
             defaults.oversized_block,
         ),
+        impedance_mismatch: impedance_mismatch(
+            sections.get(IMPEDANCE_MISMATCH_KEY),
+            defaults.impedance_mismatch,
+        ),
         magic_string: MagicStringOptions {
             min_duplicates: magic_string("minDuplicates")
                 .and_then(integer)
@@ -282,6 +297,22 @@ fn oversized_block(section: Option<&Value>, defaults: BlockThresholds) -> BlockT
         low: boundary("lowThreshold", defaults.low),
         medium: boundary("mediumThreshold", defaults.medium),
         high: boundary("highThreshold", defaults.high),
+    }
+}
+
+/// The thresholds of the `impedanceMismatch` section laid over the defaults.
+fn impedance_mismatch(
+    section: Option<&Value>,
+    defaults: ImpedanceMismatchOptions,
+) -> ImpedanceMismatchOptions {
+    let setting = |key: &str| section.and_then(|section| section.get(key));
+    ImpedanceMismatchOptions {
+        min_calls: setting("minCalls")
+            .and_then(integer)
+            .unwrap_or(defaults.min_calls),
+        min_share: setting("minShare")
+            .and_then(Value::as_f64)
+            .unwrap_or(defaults.min_share),
     }
 }
 
@@ -532,7 +563,7 @@ mod tests {
                 "\"nesting.mediumThreshold\" must be an integer",
                 "\"nesting.highThreshold\" must be an integer",
                 "unknown key \"nesting.depth\" (expected one of: mediumThreshold, highThreshold)",
-                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, oversizedBlock, magicNumber, magicString)",
+                "unknown key \"nestng\" (expected one of: $schema, extends, nesting, cyclomaticComplexity, cognitiveComplexity, parameterCount, coherence, matchOpportunity, oversizedBlock, impedanceMismatch, magicNumber, magicString)",
                 "\"magicNumber.allowlist\" must be an array of numbers",
                 "\"oversizedBlock\" must be an object",
             ]

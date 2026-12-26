@@ -47,28 +47,42 @@ let switchNames =
         "magicString"
     ]
 
+/// The checks that run only when their setting switches them on. The analysis modules hold the same
+/// list (`OPT_IN_RULES` in crates/esa-core/src/options.rs).
+///
+/// decision: a new check whose findings have not been judged on enough code starts here, so that it adds
+/// no findings to a project that has not asked for it.
+let optInSwitchNames = [ "impedanceMismatch" ]
+
 /// What the editor's settings ask of an analysis, beyond the project configuration file.
 type AnalysisSwitches =
     {
         /// The checks switched off, by settings section.
         Disabled: string list
+        /// The opt-in checks switched on, by settings section.
+        Enabled: string list
         /// Whether magic literals and opaque booleans are also reported in test files.
         IncludeTestFiles: bool
     }
 
-/// A check runs unless its setting switches it off.
-let private checkEnabledByDefault = true
+/// Whether a check runs when no setting says so: every check does, except an opt-in one.
+let private enabledByDefault name =
+    not (List.contains name optInSwitchNames)
 
 /// Test files are left out unless the setting includes them.
 let private testFilesIncludedByDefault = false
 
-/// Read which checks are switched off and whether test files are included. Every check is on and test
-/// files are left out unless a setting says otherwise.
+/// Read which checks are switched off or on and whether test files are included. Every check but an
+/// opt-in one is on, and test files are left out, unless a setting says otherwise.
 let readSwitches (reader: SettingReader) : AnalysisSwitches =
+    let isOn name =
+        reader.Bool name "enabled" (enabledByDefault name)
+
     {
         Disabled =
             switchNames
-            |> List.filter (fun name -> not (reader.Bool name "enabled" checkEnabledByDefault))
+            |> List.filter (fun name -> enabledByDefault name && not (isOn name))
+        Enabled = optInSwitchNames |> List.filter isOn
         IncludeTestFiles = reader.GlobalBool "includeTestFiles" testFilesIncludedByDefault
     }
 

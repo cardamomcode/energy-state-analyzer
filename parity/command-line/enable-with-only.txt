@@ -1,0 +1,5 @@
+$ esa python/impedance_mismatch.py --only magic --enable impedance-mismatch
+exit code 2
+--- standard error ---
+energy-state-analyzer: --only and --enable cannot be combined
+--- standard output ---

@@ -98,6 +98,7 @@ let private rootSchema =
                     "mediumThreshold", Value Integer
                     "highThreshold", Value Integer
                 ]
+            "impedanceMismatch", Section [ "minCalls", Value Integer; "minShare", Value Number ]
             "magicNumber", Section [ "allowlist", Value NumberList ]
             "magicString", Section [ "minDuplicates", Value Integer; "allowlist", Value TextList ]
         ]

@@ -18,13 +18,13 @@ use self::callee::{Callee, Definition, definitions_by_name, imported_names};
 use super::test_code::TestCode;
 use crate::analyze::Document;
 use crate::languages::{Argument, CallSite};
+use crate::options::ImpedanceMismatchOptions;
 use crate::traversal::{Step, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
-/// The fewest calls of one callee, in one file, that can agree.
-const MIN_CALLS: usize = 3;
-/// The share of a callee's calls that must adapt in the same way, as a fraction.
-const MIN_SHARE: (usize, usize) = (3, 4);
+/// The fewest calls that can agree, whatever the configuration asks for: one call agrees with
+/// nothing.
+const FEWEST_CALLS: usize = 2;
 /// How many agreeing calls a message names by line.
 const LINES_NAMED: usize = 3;
 /// The longest constant a message quotes in full, in characters.
@@ -102,7 +102,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
         .filter_map(|(callee, calls)| {
             let reads_result = callee.is_a_function(&imported, document)
                 && !(document.language.result_says_nothing)(&callee.name);
-            let agreed = agreements(calls, reads_result);
+            let agreed = agreements(calls, reads_result, document.options.impedance_mismatch);
             let first = agreed.first()?;
             let anchor = match callee.definitions(&definitions, document)[..] {
                 [only] => only.anchor,
@@ -294,12 +294,17 @@ fn shortened(text: &str) -> String {
 /// The adaptations enough calls of one callee make, the one with the most calls first and
 /// otherwise in the order of their arguments.
 ///
-/// invariant: an agreement holds at least `MIN_CALLS` calls and at least `MIN_SHARE` of all calls
-/// of the callee. Without `reads_result`, what the calls do with the result is no agreement.
+/// invariant: an agreement holds at least `min_calls` calls, and never fewer than two, and at
+/// least `min_share` of all calls of the callee. Without `reads_result`, what the calls do with
+/// the result is no agreement.
 fn agreements<'calls, 'tree>(
     calls: &'calls [Call<'tree>],
     reads_result: bool,
+    thresholds: ImpedanceMismatchOptions,
 ) -> Vec<Agreement<'calls, 'tree>> {
+    let min_calls = usize::try_from(thresholds.min_calls)
+        .unwrap_or(FEWEST_CALLS)
+        .max(FEWEST_CALLS);
     let mut by_adaptation: BTreeMap<&Adaptation, Vec<&Call>> = BTreeMap::new();
     for call in calls {
         for adaptation in &call.adaptations {
@@ -308,11 +313,11 @@ fn agreements<'calls, 'tree>(
             }
         }
     }
-    let (numerator, denominator) = MIN_SHARE;
     let mut agreed: Vec<Agreement> = by_adaptation
         .into_iter()
         .filter(|(_, agreeing)| {
-            agreeing.len() >= MIN_CALLS && agreeing.len() * denominator >= calls.len() * numerator
+            agreeing.len() >= min_calls
+                && agreeing.len() as f64 >= thresholds.min_share * calls.len() as f64
         })
         .map(|(adaptation, calls)| Agreement { adaptation, calls })
         .collect();
@@ -776,6 +781,28 @@ mod tests {
             )
             .is_empty()
         );
+    }
+
+    #[test]
+    fn the_fewest_calls_and_the_least_share_come_from_the_options() {
+        let with = |min_calls: i64, min_share: f64, source: &str| {
+            let options = Options {
+                impedance_mismatch: ImpedanceMismatchOptions {
+                    min_calls,
+                    min_share,
+                },
+                ..Options::default()
+            };
+            python_findings(impedance_mismatch, source, &options).len()
+        };
+        let three_of_five = format!("{}load(wheel, a)\nload(wheel, b)\n", converting(3));
+        assert_eq!(with(3, 0.75, &three_of_five), 0);
+        assert_eq!(with(3, 0.6, &three_of_five), 1);
+        assert_eq!(with(4, 0.6, &three_of_five), 0);
+
+        // One call agrees with nothing, whatever is asked for.
+        assert_eq!(with(2, 1.0, &converting(2)), 1);
+        assert_eq!(with(0, 0.0, &converting(1)), 0);
     }
 
     #[test]

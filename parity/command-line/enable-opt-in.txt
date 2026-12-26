@@ -1,0 +1,13 @@
+$ esa python/impedance_mismatch.py --enable impedance-mismatch --disable magic --report md
+exit code 1
+--- standard error ---
+--- standard output ---
+# Energy State Report
+
+**1 file scanned** — 0 with no findings, 1 with findings
+
+| File | Score | High | Medium | Low |
+| --- | --- | --- | --- | --- |
+| python/impedance_mismatch.py | 10 | 0 | 1 | 6 |
+
+**Total score: 10** (0 high, 1 medium, 6 low)

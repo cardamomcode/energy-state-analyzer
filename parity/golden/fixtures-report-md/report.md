@@ -1,6 +1,6 @@
 # Energy State Report
 
-**296 files scanned** — 66 with no findings, 230 with findings
+**296 files scanned** — 68 with no findings, 228 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | cpp/cyclomatic_complexity.cpp | 193 | 16 | 6 | 25 |
 | cpp/flag_argument.cpp | 3 | 0 | 0 | 3 |
 | cpp/flat_arms.cpp | 4 | 0 | 1 | 0 |
-| cpp/impedance_mismatch.cpp | 4 | 0 | 0 | 4 |
+| cpp/impedance_mismatch.cpp | 0 | 0 | 0 | 0 |
 | cpp/inversion.cpp | 19 | 0 | 4 | 3 |
 | cpp/inversion_feedback.cpp | 91 | 0 | 22 | 3 |
 | cpp/logical_control_flow.cpp | 3 | 0 | 0 | 3 |
@@ -51,7 +51,7 @@
 | csharp/CyclomaticComplexity.cs | 193 | 16 | 6 | 25 |
 | csharp/FlagArgument.cs | 12 | 1 | 0 | 3 |
 | csharp/FlatArms.cs | 4 | 0 | 1 | 0 |
-| csharp/ImpedanceMismatch.cs | 4 | 0 | 0 | 4 |
+| csharp/ImpedanceMismatch.cs | 0 | 0 | 0 | 0 |
 | csharp/Inversion.cs | 31 | 1 | 4 | 6 |
 | csharp/InversionFeedback.cs | 91 | 0 | 22 | 3 |
 | csharp/LogicalControlFlow.cs | 1 | 0 | 0 | 1 |
@@ -75,7 +75,7 @@
 | erlang/ControlFlow.erl | 17 | 0 | 4 | 1 |
 | erlang/FlatArms.erl | 4 | 0 | 1 | 0 |
 | erlang/FlowForms.erl | 1 | 0 | 0 | 1 |
-| erlang/ImpedanceMismatch.erl | 8 | 0 | 1 | 4 |
+| erlang/ImpedanceMismatch.erl | 4 | 0 | 1 | 0 |
 | erlang/MagicString.erl | 2 | 0 | 0 | 2 |
 | erlang/OversizedBlock.erl | 12 | 0 | 2 | 4 |
 | erlang/ParseDontValidate.erl | 14 | 0 | 1 | 10 |
@@ -89,7 +89,7 @@
 | fsharp/CyclomaticComplexity.fs | 44 | 1 | 2 | 27 |
 | fsharp/FlagArgument.fs | 3 | 0 | 0 | 3 |
 | fsharp/FlatArms.fs | 4 | 0 | 1 | 0 |
-| fsharp/ImpedanceMismatch.fs | 10 | 0 | 1 | 6 |
+| fsharp/ImpedanceMismatch.fs | 4 | 0 | 1 | 0 |
 | fsharp/Inversion.fs | 4 | 0 | 1 | 0 |
 | fsharp/LogicalControlFlow.fs | 1 | 0 | 0 | 1 |
 | fsharp/MagicNumber.fs | 10 | 0 | 0 | 10 |
@@ -100,7 +100,7 @@
 | fsharp/OpaqueBoolean.fs | 6 | 0 | 0 | 6 |
 | fsharp/OversizedBlock.fs | 19 | 0 | 3 | 7 |
 | fsharp/ParameterCount.fs | 93 | 1 | 21 | 0 |
-| fsharp/ParseDontValidate.fs | 56 | 0 | 10 | 16 |
+| fsharp/ParseDontValidate.fs | 55 | 0 | 10 | 15 |
 | fsharp/PrimitiveObsession.fs | 30 | 0 | 4 | 14 |
 | fsharp/coherence/BoundCallables.fs | 0 | 0 | 0 | 0 |
 | fsharp/coherence/Clean.fs | 0 | 0 | 0 | 0 |
@@ -122,7 +122,7 @@
 | kotlin/CyclomaticComplexity.kt | 195 | 16 | 6 | 27 |
 | kotlin/FlagArgument.kt | 3 | 0 | 0 | 3 |
 | kotlin/FlatArms.kt | 8 | 0 | 2 | 0 |
-| kotlin/ImpedanceMismatch.kt | 21 | 1 | 2 | 4 |
+| kotlin/ImpedanceMismatch.kt | 17 | 1 | 2 | 0 |
 | kotlin/Inversion.kt | 27 | 0 | 6 | 3 |
 | kotlin/InversionFeedback.kt | 91 | 0 | 22 | 3 |
 | kotlin/LogicalControlFlow.kt | 1 | 0 | 0 | 1 |
@@ -199,7 +199,7 @@
 | python/cyclomatic_complexity.py | 44 | 1 | 2 | 27 |
 | python/flag_argument.py | 4 | 0 | 0 | 4 |
 | python/flat_arms.py | 4 | 0 | 1 | 0 |
-| python/impedance_mismatch.py | 10 | 0 | 1 | 6 |
+| python/impedance_mismatch.py | 4 | 0 | 1 | 0 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
@@ -238,7 +238,7 @@
 | rust/explicit_imports.rs | 4 | 0 | 1 | 0 |
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/flat_arms.rs | 4 | 0 | 1 | 0 |
-| rust/impedance_mismatch.rs | 45 | 0 | 10 | 5 |
+| rust/impedance_mismatch.rs | 40 | 0 | 10 | 0 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_test_functions.rs | 2 | 0 | 0 | 2 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
@@ -285,7 +285,7 @@
 | typescript/cyclomaticComplexity.ts | 195 | 16 | 6 | 27 |
 | typescript/flagArgument.ts | 3 | 0 | 0 | 3 |
 | typescript/flatArms.ts | 4 | 0 | 1 | 0 |
-| typescript/impedanceMismatch.ts | 22 | 1 | 2 | 5 |
+| typescript/impedanceMismatch.ts | 17 | 1 | 2 | 0 |
 | typescript/import_comment_in_list.ts | 0 | 0 | 0 | 0 |
 | typescript/inversion.ts | 19 | 0 | 4 | 3 |
 | typescript/inversionFeedback.ts | 91 | 0 | 22 | 3 |
@@ -301,4 +301,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7183** (140 high, 880 medium, 2403 low)
+**Total score: 7144** (140 high, 880 medium, 2364 low)

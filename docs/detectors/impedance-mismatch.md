@@ -1,10 +1,12 @@
 # Impedance Mismatch (ESA020)
 
+> **Opt-in.** The rule is new and is off by default. Switch it on with `--enable impedance-mismatch` on the command line, or with `energyStateAnalyzer.impedanceMismatch.enabled` in VS Code.
+
 Flags a function whose callers in one file agree on how they adapt to it: most of them convert the same argument in the same way, pass the same constant, or handle the result in the same way. One call that adapts is ordinary code. Agreement among the calls is evidence that the function's shape does not fit its callers.
 
 ## What it flags
 
-Checked per file and per callee, with at most one finding for each callee. A callee is reported when the file calls it at least three times and at least three quarters of those calls make the same adaptation:
+Checked per file and per callee, with at most one finding for each callee. A callee is reported when at least three calls in the file, and at least three quarters of its calls there, make the same adaptation (both numbers can be [configured](#configuration)):
 
 1. **The same conversion.** The argument is the result of calling a named function on one value, `load(wheel, canonicalize(name))` or `save(store, json.dumps(record))`, or of calling a method without arguments on a value, `show(out, title.strip())`.
 2. **The same constant.** The argument is the same number, string, boolean, or null at every call: `pad(day, 2)`, `run(command, show_stdout=False)`.
@@ -94,4 +96,15 @@ In Rust and C++, a call that states type arguments, `parse::<u8>(text)`, is not 
 
 ## Configuration
 
-The rule has no thresholds. Switch it off with `--disable impedance-mismatch`, or with `energyStateAnalyzer.impedanceMismatch.enabled` in VS Code. Suppress one finding with `esa-ignore: impedance-mismatch` on its line.
+The rule is off by default. Switch it on with `--enable impedance-mismatch` (or run it alone with `--only impedance-mismatch`), or with `energyStateAnalyzer.impedanceMismatch.enabled` in VS Code. The language server (`--lsp`) takes no flags and does not run it.
+
+Two thresholds are set in `.esaconfig.json`:
+
+```json
+{ "impedanceMismatch": { "minCalls": 3, "minShare": 0.75 } }
+```
+
+- `minCalls` (default `3`) is the fewest calls that must make the same adaptation. It is never read as fewer than two.
+- `minShare` (default `0.75`) is the least share of the function's calls in the file that must make it, from 0 to 1.
+
+Raise `minCalls` for fewer and stronger findings. Suppress one finding with `esa-ignore: impedance-mismatch` on its line.

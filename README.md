@@ -176,7 +176,7 @@ Each detector has its own page with examples, rationale, and known limitations. 
 | [Primitive obsession](docs/detectors/primitive-obsession.md) | Strings or numbers standing in for a real type, and boolean blindness |
 | [Parse, don't validate](docs/detectors/parse-dont-validate.md) | Checks whose successful result does not preserve the domain constraint |
 | [Opaque boolean literal](docs/detectors/opaque-boolean-literal.md) | An unlabeled `true` or `false` at a call site |
-| [Impedance mismatch](docs/detectors/impedance-mismatch.md) | A function whose callers in one file all adapt to it in the same way, before the call or after it |
+| [Impedance mismatch](docs/detectors/impedance-mismatch.md) | A function whose callers in one file all adapt to it in the same way, before the call or after it. Opt-in: `--enable impedance-mismatch` |
 
 ## The idea behind it
 
@@ -202,6 +202,7 @@ Thresholds, ratios, and allowlists go in `.esaconfig.json`, so local analysis an
 | `matchOpportunity.minBranches` | `3` |
 | `parameterCount.mediumThreshold` / `highThreshold` | `5` / `8` |
 | `oversizedBlock.lowThreshold` / `mediumThreshold` / `highThreshold` | `10` / `15` / `25` |
+| `impedanceMismatch.minCalls` / `minShare` | `3` / `0.75` |
 | `magicNumber.allowlist` | `[0, 1, -1, 2]` |
 | `magicString.minDuplicates` / `allowlist` | `2` / `["", "utf-8", "__main__"]` |
 
@@ -209,11 +210,11 @@ Changes take effect immediately in the active editor.
 
 ### Editor settings (VS Code)
 
-Every detector has an `enabled` toggle that defaults to `true`. Enabling or disabling a detector is an editor-only convenience, so it stays out of the shared project file.
+Every detector has an `enabled` toggle that defaults to `true`, except `impedanceMismatch`, which is opt-in while the rule is new and defaults to `false`. Enabling or disabling a detector is an editor-only convenience, so it stays out of the shared project file.
 
 | Setting | Default |
 | --- | --- |
-| `energyStateAnalyzer.<detector>.enabled` | `true` |
+| `energyStateAnalyzer.<detector>.enabled` | `true` (`false` for `impedanceMismatch`) |
 | `energyStateAnalyzer.colors.highEnergy` / `mediumEnergy` / `lowEnergy` | `#fb8500` / `#ffb703` / `#99dd99` |
 | `energyStateAnalyzer.colors.backgroundOpacity` | `0.1` |
 | `energyStateAnalyzer.hotspots.since` | `6.months` (anything `git log --since` reads) |

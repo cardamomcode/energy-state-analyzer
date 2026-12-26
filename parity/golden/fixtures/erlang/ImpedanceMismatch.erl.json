@@ -1,48 +1,15 @@
 {
   "filePath": "erlang/ImpedanceMismatch.erl",
-  "score": 8,
+  "score": 4,
   "counts": {
-    "low": 4,
+    "low": 0,
     "medium": 1,
     "high": 0
   },
   "byType": {
-    "coherence": 1,
-    "impedance-mismatch": 4
+    "coherence": 1
   },
   "violations": [
-    {
-      "line": 5,
-      "column": 4,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'distributions:load/2' in this file pass argument 2 as 'canonicalize(…)' (lines 6, 9, 13). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 16,
-      "column": 4,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 4 calls to 'open_store/2' in this file pass argument 2 as '\"readonly\"' (lines 17, 20, 23). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 28,
-      "column": 0,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'describe/1' in this file pass argument 1 as 'trim(…)' (lines 33, 36, 39). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 63,
-      "column": 5,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'records:put/2' in this file pass argument 2 as 'string:trim(…)' (lines 64, 65, 66). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
     {
       "line": 4,
       "column": 0,

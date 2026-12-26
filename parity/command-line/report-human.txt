@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**296 files scanned** — 66 with no findings, 230 flagged
+**296 files scanned** — 68 with no findings, 228 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -100,7 +100,6 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## kotlin/ImpedanceMismatch.kt — High (score 7.5)
 
 - **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Impedance mismatches**: 4 findings (4 low) — a function whose callers in one file all adapt to it in the same way.
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## kotlin/ParameterCount.kt — High (score 7.5)
@@ -139,7 +138,6 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## typescript/impedanceMismatch.ts — High (score 7.5)
 
 - **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
-- **Impedance mismatches**: 5 findings (5 low) — a function whose callers in one file all adapt to it in the same way.
 - **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## typescript/parameterCount.ts — High (score 7.5)
@@ -357,7 +355,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
-_Showing the 50 highest-scoring of 230 flagged files; the evaluation below counts all of them. Use `--top N` for another number of files or `--full` for every file._
+_Showing the 50 highest-scoring of 228 flagged files; the evaluation below counts all of them. Use `--top N` for another number of files or `--full` for every file._
 
 ## Total evaluation
 
@@ -367,10 +365,10 @@ This is the _maximum_ file score, not an average across files — see the note a
 
 | Risk | Files |
 | --- | --- |
-| None | 66 |
-| Low | 66 |
+| None | 68 |
+| Low | 64 |
 | Medium | 124 |
 | High | 39 |
 | Critical | 1 |
 
-**3423 total findings** (140 high, 880 medium, 2403 low) — breadth of issues across the scan, independent of peak severity.
+**3384 total findings** (140 high, 880 medium, 2364 low) — breadth of issues across the scan, independent of peak severity.

@@ -36,7 +36,7 @@ impl Request {
         Request {
             paths: Vec::new(),
             config_file: None,
-            rules: RuleSelection::All,
+            rules: RuleSelection::default(),
             nesting: ThresholdFlags::default(),
             cyclomatic: ThresholdFlags::default(),
             cognitive: ThresholdFlags::default(),
@@ -126,13 +126,14 @@ pub enum Invocation {
 }
 
 /// Flags that take the following token as their value, besides the threshold flags.
-const OTHER_VALUE_FLAGS: [&str; 12] = [
+const OTHER_VALUE_FLAGS: [&str; 13] = [
     "base-ref",
     "report",
     "config",
     "fail-on",
     "only",
     "disable",
+    "enable",
     "top",
     "since",
     "min-commits",
@@ -164,7 +165,7 @@ const BOOLEAN_FLAGS: [&str; 5] = [
 ];
 const INCLUDE_TEST_FILES: &str = "include-test-files";
 /// Flags whose value is a list of rule names.
-const LIST_FLAGS: [&str; 2] = ["only", "disable"];
+const LIST_FLAGS: [&str; 3] = ["only", "disable", "enable"];
 /// What separates the names of a list.
 const LIST_SEPARATOR: &str = ",";
 const FLAG_PREFIX: &str = "--";
@@ -308,7 +309,7 @@ impl Report {
 /// Separate positional paths from flags.
 ///
 /// invariant: a repeated flag keeps its last value, except a list of rules (`--only`,
-/// `--disable`), whose repeats add up. `--disable nesting --disable magic` switches both off;
+/// `--disable`, `--enable`), whose repeats add up. `--disable nesting --disable magic` switches both off;
 /// keeping the last would switch `nesting` back on without a word.
 fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
     let (mut paths, mut flags) = (Vec::new(), Flags::new());
@@ -541,16 +542,29 @@ fn refuse_file_limit_outside_human(flags: &Flags, report: Option<Report>) -> Res
     }
 }
 
+/// The rules a command line selects.
+///
+/// decision: `--only` stands alone. It names the whole selection, an opt-in rule included, so
+/// `--disable` or `--enable` beside it would say the same thing twice or contradict it.
+/// `--enable` and `--disable` combine: one adds opt-in rules, the other takes rules away.
 fn rules(flags: &Flags) -> Result<RuleSelection, String> {
-    match (flags.get("only"), flags.get("disable")) {
-        (Some(_), Some(_)) => Err("--only and --disable cannot be combined".to_owned()),
-        (Some(names), None) => parse_rule_names(names)
-            .map(RuleSelection::Only)
-            .map_err(|problem| format!("--only: {problem}")),
-        (None, Some(names)) => parse_rule_names(names)
-            .map(RuleSelection::AllExcept)
-            .map_err(|problem| format!("--disable: {problem}")),
-        (None, None) => Ok(RuleSelection::All),
+    let named = |flag: &str| {
+        flags
+            .get(flag)
+            .map_or(Ok(std::collections::BTreeSet::new()), |names| {
+                parse_rule_names(names).map_err(|problem| format!("--{flag}: {problem}"))
+            })
+    };
+    let other = ["disable", "enable"]
+        .into_iter()
+        .find(|flag| flags.contains_key(*flag));
+    match (flags.contains_key("only"), other) {
+        (true, Some(other)) => Err(format!("--only and --{other} cannot be combined")),
+        (true, None) => named("only").map(RuleSelection::Only),
+        (false, _) => Ok(RuleSelection::Standard {
+            enabled: named("enable")?,
+            disabled: named("disable")?,
+        }),
     }
 }
 
@@ -622,7 +636,7 @@ mod tests {
             }
         );
         assert_eq!(parsed.config_file.as_deref(), Some("c.json"));
-        assert_eq!(parsed.rules, RuleSelection::All);
+        assert_eq!(parsed.rules, RuleSelection::default());
         assert_eq!(
             parsed.mode,
             Mode::Scan {
@@ -630,6 +644,21 @@ mod tests {
                 report: Report::Json,
                 duplicates: None,
             }
+        );
+    }
+
+    #[test]
+    fn enable_switches_an_opt_in_rule_on_beside_what_disable_switches_off() {
+        assert_eq!(
+            request("src --enable impedance-mismatch --disable magic").rules,
+            RuleSelection::Standard {
+                enabled: BTreeSet::from([Rule::ImpedanceMismatch]),
+                disabled: BTreeSet::from([Rule::Magic]),
+            }
+        );
+        assert_eq!(
+            parse_words("src --enable wat").map(|_| ()),
+            Err("--enable: unknown rule wat (expected one of: nesting, complexity, cognitive, coherence, magic, parameters, inversion, primitive-obsession, match-opportunity, logical-control-flow, opaque-boolean, parse-dont-validate, oversized-block, impedance-mismatch)".to_owned())
         );
     }
 
@@ -650,7 +679,7 @@ mod tests {
         );
         assert_eq!(
             request("src --disable magic").rules,
-            RuleSelection::AllExcept(BTreeSet::from([Rule::Magic]))
+            RuleSelection::all_except(BTreeSet::from([Rule::Magic]))
         );
     }
 
@@ -658,7 +687,7 @@ mod tests {
     fn a_repeated_rule_list_adds_up() {
         assert_eq!(
             request("src --disable nesting --disable magic,coherence").rules,
-            RuleSelection::AllExcept(BTreeSet::from([
+            RuleSelection::all_except(BTreeSet::from([
                 Rule::Nesting,
                 Rule::Magic,
                 Rule::Coherence
@@ -787,6 +816,11 @@ mod tests {
                 "src --only nesting --disable magic",
                 "--only and --disable cannot be combined",
             ),
+            (
+                "src --only nesting --enable impedance-mismatch",
+                "--only and --enable cannot be combined",
+            ),
+            ("src --enable", "Missing value for --enable"),
         ];
         for (line, message) in expected {
             assert_eq!(parse_words(line), Err(message.to_owned()), "{line}");
