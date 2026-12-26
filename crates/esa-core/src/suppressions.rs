@@ -128,7 +128,7 @@ impl Directive {
     /// Whether the directive could have been written for a rule that is switched off in this run.
     fn may_target_disabled_rule(&self, rules: &RuleSelection) -> bool {
         match &self.named {
-            Named::Every => Rule::ALL.iter().any(|rule| !rules.is_enabled(*rule)),
+            Named::Every => Rule::ALL.iter().any(|rule| rules.switches_off(*rule)),
             Named::Listed(named) => named.iter().any(|rule| !rules.is_enabled(*rule)),
         }
     }
@@ -216,7 +216,7 @@ mod tests {
     }
 
     fn apply(findings: Vec<Violation>, source: &str) -> Vec<(usize, usize, Rule, String)> {
-        apply_suppressions(findings, source, &RuleSelection::All)
+        apply_suppressions(findings, source, &RuleSelection::default())
             .into_iter()
             .map(|violation| {
                 (

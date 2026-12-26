@@ -4,7 +4,7 @@ exit code 0
 --- standard output ---
 # Energy State Report
 
-**69 files scanned** — 47 with no findings, 22 with findings
+**70 files scanned** — 48 with no findings, 22 with findings
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ exit code 0
 | python/cyclomatic_complexity.py | 23 | 0 | 0 | 23 |
 | python/flag_argument.py | 0 | 0 | 0 | 0 |
 | python/flat_arms.py | 0 | 0 | 0 | 0 |
+| python/impedance_mismatch.py | 0 | 0 | 0 | 0 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 3 | 0 | 0 | 3 |
 | python/inversion_feedback.py | 3 | 0 | 0 | 3 |

@@ -12162,6 +12162,30 @@
           }
         },
         {
+          "ruleId": "ESA005",
+          "level": "warning",
+          "message": {
+            "text": "File coherence warning: 22 functions in one file. They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/impedance_mismatch.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "medium",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA008",
           "level": "warning",
           "message": {

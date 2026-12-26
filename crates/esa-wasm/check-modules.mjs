@@ -18,10 +18,18 @@ const CONFIG_FILE = join(MODULES, "check.esaconfig.json");
 const DIFFERENCES_SHOWN = 10;
 
 const strict = (mediumThreshold, highThreshold) => ({ mediumThreshold, highThreshold });
-// `disabled` names editor settings for the modules; `disable` names the same rules for the CLI.
+// `disabled` and `enabled` name editor settings for the modules; `disable` and `enable` name the
+// same rules for the CLI.
 const RUNS = [
   { name: "defaults", config: {}, includeTestFiles: false },
   { name: "test files included", config: {}, includeTestFiles: true },
+  {
+    name: "an opt-in check switched on",
+    config: {},
+    includeTestFiles: false,
+    enabled: ["impedanceMismatch"],
+    enable: "impedance-mismatch",
+  },
   {
     name: "checks switched off",
     config: {},
@@ -91,6 +99,7 @@ function nativeReport(run) {
     "high",
     ...(run.includeTestFiles ? ["--include-test-files"] : []),
     ...(run.disable ? ["--disable", run.disable] : []),
+    ...(run.enable ? ["--enable", run.enable] : []),
   ];
   let output;
   try {
@@ -124,6 +133,7 @@ function moduleReport(run, modules, files) {
       config: run.config,
       includeTestFiles: run.includeTestFiles,
       disabled: run.disabled ?? [],
+      enabled: run.enabled ?? [],
     });
     if (response.error) throw new Error(`${path}: ${response.error}`);
     const [file] = response.report.files;

@@ -147,7 +147,7 @@ mod tests {
     #[test]
     fn a_switched_off_detector_reports_nothing() {
         let options = Options {
-            rules: RuleSelection::AllExcept(BTreeSet::from([Rule::Nesting])),
+            rules: RuleSelection::all_except(BTreeSet::from([Rule::Nesting])),
             ..Options::default()
         };
         assert_eq!(

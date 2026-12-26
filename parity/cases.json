@@ -19,6 +19,17 @@
         "--include-test-files"
       ]
     },
+    {
+      "name": "impedance-mismatch-enabled",
+      "corpus": "src/test/fixtures",
+      "paths": [
+        "python/impedance_mismatch.py", "typescript/impedanceMismatch.ts", "rust/impedance_mismatch.rs",
+        "kotlin/ImpedanceMismatch.kt", "csharp/ImpedanceMismatch.cs", "cpp/impedance_mismatch.cpp",
+        "erlang/ImpedanceMismatch.erl", "fsharp/ImpedanceMismatch.fs"
+      ],
+      "report": "json",
+      "args": ["--enable", "impedance-mismatch"]
+    },
     { "name": "fixtures-report-md", "corpus": "src/test/fixtures", "report": "md" },
     { "name": "python-report-human", "corpus": "src/test/fixtures", "paths": ["python"], "report": "human" },
     { "name": "python-report-sarif", "corpus": "src/test/fixtures", "paths": ["python"], "report": "sarif" },

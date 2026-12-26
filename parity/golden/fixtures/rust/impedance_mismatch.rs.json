@@ -1,0 +1,94 @@
+{
+  "filePath": "rust/impedance_mismatch.rs",
+  "score": 40,
+  "counts": {
+    "low": 0,
+    "medium": 10,
+    "high": 0
+  },
+  "byType": {
+    "primitive-obsession": 10
+  },
+  "violations": [
+    {
+      "line": 82,
+      "column": 42,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: &String' and 'second: &String' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 82,
+      "column": 58,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: &String' and 'third: &String' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 89,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: f64' and 'second: f64' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 89,
+      "column": 46,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: f64' and 'third: f64' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: &str' and 'second: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: &str' and 'third: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 104,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: usize' and 'second: usize' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 104,
+      "column": 35,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: usize' and 'third: usize' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: &str' and 'second: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 36,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: &str' and 'third: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    }
+  ]
+}

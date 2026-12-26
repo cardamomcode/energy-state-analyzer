@@ -1,0 +1,85 @@
+$ esa python/impedance_mismatch.py --only impedance-mismatch --config ../../../parity/impedance-mismatch.esaconfig.json
+exit code 0
+--- standard error ---
+--- standard output ---
+{
+  "files": [
+    {
+      "filePath": "python/impedance_mismatch.py",
+      "score": 7,
+      "counts": {
+        "low": 7,
+        "medium": 0,
+        "high": 0
+      },
+      "byType": {
+        "impedance-mismatch": 7
+      },
+      "violations": [
+        {
+          "line": 2,
+          "column": 11,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 3 calls to 'load_distribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        },
+        {
+          "line": 16,
+          "column": 11,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 4 calls to 'open_store' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25), and 3 pass 'create' as 'False'. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        },
+        {
+          "line": 32,
+          "column": 0,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….strip()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        },
+        {
+          "line": 63,
+          "column": 4,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 2 of 2 calls to 'enqueue' in this file pass argument 2 as 'serialize(…)' (lines 64, 68). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        },
+        {
+          "line": 77,
+          "column": 4,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 3 calls to 'self.record' in this file pass argument 1 as 'summarize(…)' (lines 82, 85, 88). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        },
+        {
+          "line": 92,
+          "column": 12,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 3 calls to 'guess_type' in this file handle the result with '[0]' (line 93). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        },
+        {
+          "line": 97,
+          "column": 12,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 3 calls to 'read_line' in this file handle the result with '.strip()' (line 98). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
+        }
+      ]
+    }
+  ],
+  "filesScanned": 1,
+  "totalScore": 7,
+  "totalCounts": {
+    "low": 7,
+    "medium": 0,
+    "high": 0
+  }
+}

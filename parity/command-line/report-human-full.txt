@@ -18,7 +18,7 @@ _Scores use the familiar [CVSS 0–10 severity bands](https://www.first.org/cvss
 
 _Cyclomatic complexity describes independent control-flow paths; cognitive complexity estimates reading effort. The report applies the same numeric curve to both as a prioritization heuristic, not evidence that they measure equivalent effort. A file with no complexity violations instead gets a fixed score from its worst other finding (Low 2.0 / Medium 5.0 / High 7.5)._
 
-**288 files scanned** — 66 with no findings, 222 flagged
+**296 files scanned** — 66 with no findings, 230 flagged
 
 ## python/anonymous_callable_analysis.py — Critical (score 10.0)
 
@@ -97,6 +97,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 19 findings (19 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Parameter count**: 3 findings (1 high, 2 medium) — a function with enough parameters that call sites are easy to get wrong.
 
+## kotlin/ImpedanceMismatch.kt — High (score 7.5)
+
+- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
 ## kotlin/ParameterCount.kt — High (score 7.5)
 
 - **Primitive obsession**: 14 findings (14 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -129,6 +134,12 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## rust/oversized_block.rs — High (score 7.5)
 
 - **Oversized blocks**: 7 findings (1 high, 1 medium, 5 low) — a nested block that holds too many steps of its own.
+
+## typescript/impedanceMismatch.ts — High (score 7.5)
+
+- **Primitive obsession**: 4 findings (4 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Magic values**: 3 findings (3 low) — unnamed literals standing in for a value that deserves a name.
+- **File coherence**: 1 finding (1 high) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## typescript/parameterCount.ts — High (score 7.5)
 
@@ -363,6 +374,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
+## cpp/impedance_mismatch.cpp — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
 ## cpp/inversion.cpp — Medium (score 5.0)
 
 - **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -408,6 +423,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 - **Primitive obsession**: 23 findings (23 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 
+## csharp/ImpedanceMismatch.cs — Medium (score 5.0)
+
+- **Primitive obsession**: 2 findings (2 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
 ## csharp/InversionFeedback.cs — Medium (score 5.0)
 
 - **Primitive obsession**: 15 findings (15 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
@@ -443,6 +462,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
 
+## erlang/ImpedanceMismatch.erl — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
 ## erlang/OversizedBlock.erl — Medium (score 5.0)
 
 - **Oversized blocks**: 6 findings (2 medium, 4 low) — a nested block that holds too many steps of its own.
@@ -455,6 +478,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## fsharp/CognitiveRules.fs — Medium (score 5.0)
 
 - **Primitive obsession**: 19 findings (19 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+
+## fsharp/ImpedanceMismatch.fs — Medium (score 5.0)
+
+- **Opaque boolean literals**: 3 findings (3 low) — a bare true/false at a call site that only makes sense by reading the callee.
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## fsharp/Inversion.fs — Medium (score 5.0)
 
@@ -657,6 +685,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
+## python/impedance_mismatch.py — Medium (score 5.0)
+
+- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
 ## python/inversion.py — Medium (score 5.0)
 
 - **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
@@ -719,6 +751,10 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 ## rust/explicit_imports.rs — Medium (score 5.0)
 
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+
+## rust/impedance_mismatch.rs — Medium (score 5.0)
+
+- **Primitive obsession**: 10 findings (10 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 
 ## rust/imports.rs — Medium (score 5.0)
 
@@ -1177,8 +1213,8 @@ This is the _maximum_ file score, not an average across files — see the note a
 | --- | --- |
 | None | 66 |
 | Low | 64 |
-| Medium | 120 |
-| High | 37 |
+| Medium | 126 |
+| High | 39 |
 | Critical | 1 |
 
-**3365 total findings** (138 high, 863 medium, 2364 low) — breadth of issues across the scan, independent of peak severity.
+**3398 total findings** (140 high, 888 medium, 2370 low) — breadth of issues across the scan, independent of peak severity.

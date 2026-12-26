@@ -61,6 +61,7 @@ Options: --config <path> (read this .esaconfig.json instead of searching upward 
          --duplicates [--min-tokens N] [--min-copies N] (list code that occurs in several places, differing only in names and literals; --top N | --full apply, default 20)
          --with-duplicates [--min-tokens N] [--min-copies N] (scan mode: add that list to the scan's report, the 20 groups that repeat the most; it fails nothing)
          --only <rules> | --disable <rules> (comma-separated report types, e.g. magic,coherence)
+         --enable <rules> (rules that are off by default: impedance-mismatch)
          --include-test-files (also flag magic numbers, magic strings, and opaque booleans in test files)
          --help, --version
 Exit codes: 0 no finding at or above --fail-on, 1 such a finding or a worsened file, 2 usage or configuration error";

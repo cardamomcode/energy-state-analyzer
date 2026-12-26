@@ -39,19 +39,34 @@ pub const DEFAULT_OVERSIZED_BLOCK: BlockThresholds = BlockThresholds {
 };
 
 /// Which rules a run reports.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuleSelection {
-    #[default]
-    All,
+    /// The rules that are on by default, with those a host has switched on or off.
+    Standard {
+        /// The opt-in rules a host has switched on.
+        enabled: BTreeSet<Rule>,
+        /// The rules a host has switched off.
+        disabled: BTreeSet<Rule>,
+    },
+    /// The named rules and no other, opt-in or not.
     Only(BTreeSet<Rule>),
-    AllExcept(BTreeSet<Rule>),
+}
+
+impl Default for RuleSelection {
+    /// Every rule that is on by default.
+    fn default() -> Self {
+        Self::Standard {
+            enabled: BTreeSet::new(),
+            disabled: BTreeSet::new(),
+        }
+    }
 }
 
 /// The rules a host can switch on or off.
 ///
 /// decision: `suppression` and `syntax-error` are absent — both describe how far the report itself
 /// can be trusted, so no selection may hide them. `naming` is absent because no detector emits it.
-pub const SELECTABLE_RULES: [Rule; 13] = [
+pub const SELECTABLE_RULES: [Rule; 14] = [
     Rule::Nesting,
     Rule::Complexity,
     Rule::Cognitive,
@@ -65,18 +80,44 @@ pub const SELECTABLE_RULES: [Rule; 13] = [
     Rule::OpaqueBoolean,
     Rule::ParseDontValidate,
     Rule::OversizedBlock,
+    Rule::ImpedanceMismatch,
 ];
 
+/// The rules that run only when a host asks for them.
+///
+/// decision: a new rule whose findings have not been judged on enough code starts here. It
+/// adds findings to code that was clean, so a project takes it up when it chooses to, and the
+/// rule moves out of this list in a release that says so.
+pub const OPT_IN_RULES: [Rule; 1] = [Rule::ImpedanceMismatch];
+
 impl RuleSelection {
+    /// The rules that are on by default, without the given ones.
+    pub fn all_except(disabled: BTreeSet<Rule>) -> Self {
+        Self::Standard {
+            enabled: BTreeSet::new(),
+            disabled,
+        }
+    }
+
     /// Whether a rule can produce findings under this selection. Rules that cannot be selected are
     /// always on.
+    ///
+    /// invariant: switching a rule off wins over switching it on.
     pub fn is_enabled(&self, rule: Rule) -> bool {
         match self {
-            Self::All => true,
             _ if !SELECTABLE_RULES.contains(&rule) => true,
             Self::Only(rules) => rules.contains(&rule),
-            Self::AllExcept(rules) => !rules.contains(&rule),
+            Self::Standard { enabled, disabled } => {
+                !disabled.contains(&rule)
+                    && (!OPT_IN_RULES.contains(&rule) || enabled.contains(&rule))
+            }
         }
+    }
+
+    /// Whether a host has switched a rule off that would otherwise run. An opt-in rule that
+    /// nobody switched on is not switched off.
+    pub fn switches_off(&self, rule: Rule) -> bool {
+        !self.is_enabled(rule) && !OPT_IN_RULES.contains(&rule)
     }
 }
 
@@ -286,6 +327,21 @@ impl Default for CoherenceOptions {
     }
 }
 
+/// When the calls of one function agree, for the impedance mismatch rule.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ImpedanceMismatchOptions {
+    /// The fewest calls that must make the same adaptation.
+    pub min_calls: i64,
+    /// The least share of a function's calls in the file that must make it, from 0 to 1.
+    pub min_share: f64,
+}
+
+/// The values the reference documents in `docs/configuration.md`.
+const DEFAULT_IMPEDANCE_MISMATCH: ImpedanceMismatchOptions = ImpedanceMismatchOptions {
+    min_calls: 3,
+    min_share: 0.75,
+};
+
 /// Everything a run's detectors read besides the source.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Options {
@@ -300,6 +356,7 @@ pub struct Options {
     /// The fewest branches of an if/else-if chain that the match-opportunity rule reports.
     pub match_min_branches: i64,
     pub oversized_block: BlockThresholds,
+    pub impedance_mismatch: ImpedanceMismatchOptions,
     pub coherence: CoherenceOptions,
 }
 
@@ -316,7 +373,7 @@ impl Default for Options {
     /// The built-in defaults, the same values the reference documents in `docs/configuration.md`.
     fn default() -> Self {
         Self {
-            rules: RuleSelection::All,
+            rules: RuleSelection::default(),
             nesting: DEFAULT_NESTING,
             cyclomatic: DEFAULT_CYCLOMATIC,
             cognitive: DEFAULT_COGNITIVE,
@@ -326,6 +383,7 @@ impl Default for Options {
             opaque_boolean: OpaqueBooleanOptions::default(),
             match_min_branches: DEFAULT_MATCH_MIN_BRANCHES,
             oversized_block: DEFAULT_OVERSIZED_BLOCK,
+            impedance_mismatch: DEFAULT_IMPEDANCE_MISMATCH,
             coherence: CoherenceOptions::default(),
         }
     }
@@ -342,10 +400,31 @@ mod tests {
         assert!(!only.is_enabled(Rule::Magic));
         assert!(only.is_enabled(Rule::SyntaxError) && only.is_enabled(Rule::Suppression));
 
-        let except = RuleSelection::AllExcept(BTreeSet::from([Rule::Nesting]));
+        let except = RuleSelection::all_except(BTreeSet::from([Rule::Nesting]));
         assert!(!except.is_enabled(Rule::Nesting));
         assert!(except.is_enabled(Rule::Magic));
-        assert!(RuleSelection::All.is_enabled(Rule::Nesting));
+        assert!(RuleSelection::default().is_enabled(Rule::Nesting));
+    }
+
+    #[test]
+    fn an_opt_in_rule_runs_only_when_it_is_switched_on_or_named() {
+        let rule = OPT_IN_RULES[0];
+        assert!(!RuleSelection::default().is_enabled(rule));
+        assert!(!RuleSelection::default().switches_off(rule));
+        assert!(RuleSelection::Only(BTreeSet::from([rule])).is_enabled(rule));
+
+        let on = RuleSelection::Standard {
+            enabled: BTreeSet::from([rule]),
+            disabled: BTreeSet::new(),
+        };
+        assert!(on.is_enabled(rule) && on.is_enabled(Rule::Nesting));
+
+        let on_and_off = RuleSelection::Standard {
+            enabled: BTreeSet::from([rule]),
+            disabled: BTreeSet::from([rule, Rule::Nesting]),
+        };
+        assert!(!on_and_off.is_enabled(rule));
+        assert!(on_and_off.switches_off(Rule::Nesting));
     }
 
     #[test]

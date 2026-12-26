@@ -50,7 +50,8 @@ struct Scope {
     inside_callable: bool,
 }
 
-fn is_import_node(document: &Document, node: Node) -> bool {
+/// Whether a node is an import statement of the document's language.
+pub(crate) fn is_import_node(document: &Document, node: Node) -> bool {
     let kinds = &document.language.kinds;
     let kind = node.kind();
     kinds.import_statement == Some(kind)

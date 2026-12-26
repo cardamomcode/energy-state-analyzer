@@ -37,6 +37,7 @@ let private settingsWithout disabled : AnalysisSettings =
         Switches =
             {
                 Disabled = disabled
+                Enabled = []
                 IncludeTestFiles = false
             }
     }
@@ -167,6 +168,30 @@ let tests =
                                     |> List.map (fun found -> found.FilePath, found.Commits, found.Weight))
 
                             assertThat ranked (isEqualTo (Ok [ "a.py", 2, 18 ]))
+                        }
+                    )
+            )
+            testAsync (
+                "an opt-in check reports only when the editor switches it on",
+                fun _ ->
+                    toAsync (
+                        task {
+                            let! python = loadOrFail "python" (context ())
+
+                            let source = "a = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n"
+
+                            let switchedOn =
+                                { settingsWithout [] with
+                                    Switches =
+                                        {
+                                            Disabled = []
+                                            Enabled = optInSwitchNames
+                                            IncludeTestFiles = false
+                                        }
+                                }
+
+                            assertThat (typesOf (settingsWithout []) python "src/a.py" source) (isEqualTo [])
+                            assertThat (typesOf switchedOn python "src/a.py" source) (isEqualTo [ ImpedanceMismatch ])
                         }
                     )
             )

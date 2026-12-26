@@ -80,6 +80,7 @@ Every section is optional; an absent key keeps its default. Numeric keys are cam
   },
   "matchOpportunity": { "minBranches": 3 },
   "oversizedBlock": { "lowThreshold": 10, "mediumThreshold": 15, "highThreshold": 25 },
+  "impedanceMismatch": { "minCalls": 3, "minShare": 0.75 },
   "parameterCount": { "mediumThreshold": 5, "highThreshold": 8 },
   "magicNumber": { "allowlist": [1024, 4096] },
   "magicString": { "minDuplicates": 3, "allowlist": ["pending", "wip"] }
@@ -130,6 +131,8 @@ The CLI exits `2`. The editor shows the message as a notification and displays n
 | `oversizedBlock` | `lowThreshold` | `10` | Steps a nested block (a match arm, an `if` branch, a loop body, a `try` body, a handler, or an anonymous function) must exceed before it is flagged as an [oversized block](detectors/oversized-block.md), at low energy. |
 | `oversizedBlock` | `mediumThreshold` | `15` | Steps above which an oversized block is medium energy. |
 | `oversizedBlock` | `highThreshold` | `25` | Steps above which an oversized block is high energy. |
+| `impedanceMismatch` | `minCalls` | `3` | Calls of one function in a file that must make the same adaptation before the function is flagged for [impedance mismatch](detectors/impedance-mismatch.md). Never fewer than two. The rule is opt-in and these keys do not switch it on. |
+| `impedanceMismatch` | `minShare` | `0.75` | Share of a function's calls in the file, from 0 to 1, that must make that adaptation. |
 | `parameterCount` | `mediumThreshold` | `5` | Parameter count above which a function is flagged for parameter explosion as medium energy. |
 | `parameterCount` | `highThreshold` | `8` | Parameter count above which a parameter-explosion violation is flagged as high energy instead of medium. |
 | `magicNumber` | `allowlist` | `[0, 1, -1, 2]` | Additional numeric literals to exempt alongside the structural values (see below). The `enabled` toggle stays in VS Code settings. |

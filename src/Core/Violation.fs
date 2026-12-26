@@ -42,6 +42,8 @@ type ViolationType =
     | ParseDontValidate
     // The parser could not read part of the file, so the other rules saw an incomplete tree.
     | SyntaxError
+    // A function whose callers in one file agree on how they adapt to it.
+    | ImpedanceMismatch
 
 /// A single source line's severity weight, used to paint a progressive heatmap across a function body.
 ///
@@ -83,6 +85,7 @@ let violationTypeName =
     | ParseDontValidate -> "parse-dont-validate"
     | Suppression -> "suppression"
     | SyntaxError -> "syntax-error"
+    | ImpedanceMismatch -> "impedance-mismatch"
 
 /// Read a finding type from its public report name; None for any other text.
 let tryParseViolationType (name: string) : ViolationType option =
@@ -103,6 +106,7 @@ let tryParseViolationType (name: string) : ViolationType option =
         ParseDontValidate
         Suppression
         SyntaxError
+        ImpedanceMismatch
     ]
     |> List.tryFind (fun kind -> violationTypeName kind = name)
 
@@ -126,6 +130,7 @@ let violationRuleName =
     | ParseDontValidate -> "ParseDontValidate"
     | Suppression -> "Suppression"
     | SyntaxError -> "SyntaxError"
+    | ImpedanceMismatch -> "ImpedanceMismatch"
 
 /// Display the oversized block rule's title while preserving its public wire identity.
 let violationDisplayName kind =
@@ -155,6 +160,7 @@ let violationRuleId =
     | ParseDontValidate -> "ESA015"
     | SyntaxError -> "ESA018"
     | OversizedBlock -> "ESA019"
+    | ImpedanceMismatch -> "ESA020"
 
 /// Canonical documentation for each user-facing analyzer rule.
 ///
@@ -188,6 +194,8 @@ let violationHelpUri =
         "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/parse-dont-validate.md"
     | Suppression -> "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/suppression.md"
     | SyntaxError -> "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/syntax-errors.md"
+    | ImpedanceMismatch ->
+        "https://github.com/cardamomcode/energy-state-analyzer/tree/main/docs/detectors/impedance-mismatch.md"
 
 /// Render a severity as the stable lowercase name used in JSON reports.
 let severityName =

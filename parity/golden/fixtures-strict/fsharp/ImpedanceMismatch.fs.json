@@ -1,0 +1,240 @@
+{
+  "filePath": "fsharp/ImpedanceMismatch.fs",
+  "score": 138,
+  "counts": {
+    "low": 3,
+    "medium": 18,
+    "high": 7
+  },
+  "byType": {
+    "coherence": 1,
+    "opaque-boolean": 3,
+    "parameters": 24
+  },
+  "violations": [
+    {
+      "line": 97,
+      "column": 23,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 48,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 72,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 6,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 9,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 16,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 18,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 20,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 25,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 27,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 29,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 32,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 34,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 36,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 39,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 41,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 44,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 48,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 56,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 64,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 80,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 88,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 24 functions in one file. They form 21 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 20 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "hotspots": []
+    }
+  ]
+}

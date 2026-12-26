@@ -15,7 +15,10 @@ mod recovery;
 
 use esa_grammars::Grammar;
 
-use self::arguments::{is_boolean_literal, is_positional_call_argument, is_sole_call_argument};
+use self::arguments::{
+    call_site, is_boolean_literal, is_positional_call_argument, is_sole_call_argument, piped_into,
+    result_says_nothing,
+};
 use self::control_flow::{
     ARM_SYNTAX, CONTROL_KINDS, IF_EXPRESSION, boolean_operator, cognitive_structure, dispatch,
     else_if_branches,
@@ -227,6 +230,44 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "a discriminated union",
     branch_chain_name: "if/elif",
     dispatch_advice: "a match expression",
+    call_site,
+    result_passthrough_kinds: &["paren_expression"],
+    piped_into,
+    result_says_nothing,
+    member_access_reaches_modules: true,
+    builtin_functions: &[
+        "defaultArg",
+        "failwith",
+        "failwithf",
+        "invalidArg",
+        "invalidOp",
+        "nullArg",
+        "raise",
+        "sprintf",
+        "printf",
+        "printfn",
+        "eprintf",
+        "eprintfn",
+        "string",
+        "int",
+        "float",
+        "box",
+        "unbox",
+        "ignore",
+        "fst",
+        "snd",
+        "not",
+        "max",
+        "min",
+        "abs",
+        "round",
+        "id",
+    ],
+    own_receiver_prefixes: &["this.", "self."],
+    names_by_arity: false,
+    dictated_methods: &[],
+    dictated_functions: &[],
+    is_constructor_name: |name| !name.contains('.') && super::call_syntax::ends_in_type_name(name),
 };
 
 #[cfg(all(test, feature = "fsharp"))]

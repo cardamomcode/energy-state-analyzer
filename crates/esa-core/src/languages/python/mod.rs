@@ -205,6 +205,51 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "an Enum or Literal type",
     branch_chain_name: "if/elif",
     dispatch_advice: "a match statement",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    result_passthrough_kinds: &["await", "parenthesized_expression"],
+    piped_into: |_, _| None,
+    builtin_functions: &[
+        "getattr",
+        "setattr",
+        "hasattr",
+        "isinstance",
+        "issubclass",
+        "open",
+        "print",
+        "range",
+        "round",
+        "int",
+        "float",
+        "str",
+        "bytes",
+        "len",
+        "sorted",
+        "enumerate",
+        "zip",
+        "min",
+        "max",
+        "sum",
+        "divmod",
+        "pow",
+        "iter",
+        "next",
+        "map",
+        "filter",
+        "any",
+        "all",
+        "format",
+        "repr",
+        "type",
+        "vars",
+        "input",
+    ],
+    result_says_nothing: |name| name == "super" || super::call_syntax::ends_in_type_name(name),
+    member_access_reaches_modules: true,
+    own_receiver_prefixes: &["self.", "cls."],
+    names_by_arity: false,
+    dictated_methods: &[],
+    dictated_functions: &[],
+    is_constructor_name: |_| false,
 };
 
 /// The explicit parameters in the first direct child of `node` with the kind `container`.
@@ -323,3 +368,19 @@ fn branch_condition(node: Node) -> Option<Node> {
         _ => None,
     }
 }
+
+/// How a call is written. A keyword argument states its name.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &["identifier", ATTRIBUTE],
+    member_kinds: &[ATTRIBUTE],
+    argument: |element, parsed| {
+        let label = element
+            .child_by_field_name("name")
+            .filter(|_| element.kind() == "keyword_argument");
+        match label {
+            Some(_) => super::call_syntax::wrapped_argument(element, label, parsed),
+            None => super::call_syntax::plain_argument(element, parsed),
+        }
+    },
+};

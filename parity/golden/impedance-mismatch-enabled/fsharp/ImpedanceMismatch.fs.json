@@ -1,0 +1,96 @@
+{
+  "filePath": "fsharp/ImpedanceMismatch.fs",
+  "score": 13,
+  "counts": {
+    "low": 9,
+    "medium": 1,
+    "high": 0
+  },
+  "byType": {
+    "coherence": 1,
+    "impedance-mismatch": 6,
+    "opaque-boolean": 3
+  },
+  "violations": [
+    {
+      "line": 4,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 5, 8, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 14,
+      "column": 31,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'Store.Open' in this file pass argument 2 as '\"readonly\"' (lines 15, 17, 19). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 23,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….Trim()' (lines 26, 28, 30). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 50,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'publish' in this file pass argument 2 as 'canonicalize(…)' (lines 51, 52, 53). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'removePrefix' in this file handle the result with '|> Naming.lowerFirst' (lines 67, 68, 69). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'tryLimit' in this file handle the result with '|> Option.defaultValue 0' (lines 75, 76, 77). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 23,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 48,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 72,
+      "type": "opaque-boolean",
+      "severity": "low",
+      "message": "Opaque boolean literal: a bare 'false' passed positionally among other arguments tells the reader nothing without checking the callee's signature. Name it at the call site with named-argument syntax (name = true) — or better, split into two clearly named functions (e.g. enableX()/disableX()) or use an enum.",
+      "hotspots": []
+    },
+    {
+      "line": 3,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 24 functions in one file. They form 21 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 20 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "hotspots": []
+    }
+  ]
+}

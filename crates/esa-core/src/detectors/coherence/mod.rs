@@ -10,7 +10,7 @@
 //! `type_cohesion`, `naming`, `reference_cohesion` (the cohesion signals they share).
 
 mod class_relatedness;
-mod collection;
+pub(crate) mod collection;
 mod function_sprawl;
 mod god_class;
 mod import_coherence;

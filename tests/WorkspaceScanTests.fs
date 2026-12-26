@@ -42,6 +42,7 @@ let private defaultSettings: AnalysisSettings =
         Switches =
             {
                 Disabled = []
+                Enabled = []
                 IncludeTestFiles = false
             }
     }

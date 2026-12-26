@@ -264,6 +264,46 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     closed_set_advice: "a union of string literals or an enum",
     branch_chain_name: "if/else if",
     dispatch_advice: "a switch statement",
+    call_site: |node, parsed| CALLS.site(node, parsed),
+    result_passthrough_kinds: &[
+        "await_expression",
+        "parenthesized_expression",
+        "non_null_expression",
+    ],
+    piped_into: |_, _| None,
+    result_says_nothing: super::call_syntax::ends_in_type_name,
+    member_access_reaches_modules: true,
+    builtin_functions: &[
+        "parseInt",
+        "parseFloat",
+        "Number",
+        "String",
+        "Boolean",
+        "BigInt",
+        "isNaN",
+        "setTimeout",
+        "setInterval",
+        "require",
+        "JSON.stringify",
+        "JSON.parse",
+        "Math.max",
+        "Math.min",
+        "Math.round",
+        "Math.pow",
+        "Object.assign",
+        "Object.keys",
+        "Array.from",
+        "Number.parseInt",
+        "Number.parseFloat",
+        "console.log",
+        "console.error",
+        "console.warn",
+    ],
+    own_receiver_prefixes: &["this."],
+    names_by_arity: false,
+    dictated_methods: &[],
+    dictated_functions: &[],
+    is_constructor_name: |_| false,
 };
 
 pub static ADAPTER: LanguageAdapter = TYPESCRIPT;
@@ -354,6 +394,14 @@ fn is_default_parameter_value(node: Node) -> bool {
         .and_then(|parameter| parameter.child_by_field_name("value"))
         .is_some_and(|value| value.id() == node.id())
 }
+
+/// How a call is written. Every argument is passed by position.
+const CALLS: super::CallSyntax = super::CallSyntax {
+    arguments: CALL_ARGUMENTS,
+    name_kinds: &[IDENTIFIER, MEMBER_EXPRESSION, "property_identifier", "this"],
+    member_kinds: &[MEMBER_EXPRESSION],
+    argument: super::call_syntax::plain_argument,
+};
 
 #[cfg(all(test, feature = "typescript"))]
 mod tests {

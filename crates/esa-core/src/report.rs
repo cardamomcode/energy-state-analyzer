@@ -59,6 +59,11 @@ impl SeverityCounts {
         }
     }
 
+    /// The additive score of a list of findings; see `score`.
+    pub fn score_of(violations: &[Violation]) -> usize {
+        Self::of(violations).score()
+    }
+
     /// The counts of several files together.
     pub fn total(results: &[FileResult]) -> Self {
         results

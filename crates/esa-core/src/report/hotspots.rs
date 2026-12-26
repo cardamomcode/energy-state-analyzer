@@ -82,7 +82,7 @@ fn top_finding(result: &FileResult) -> Option<TopFinding> {
 pub fn scored(result: &FileResult) -> ScoredFile {
     ScoredFile {
         file_path: result.file_path.clone(),
-        score: SeverityCounts::of(&result.violations).score(),
+        score: SeverityCounts::score_of(&result.violations),
         top_finding: top_finding(result),
     }
 }

@@ -6,12 +6,13 @@
 //!
 //! ```json
 //! { "fileName": "src/a.py", "source": "…", "config": { }, "includeTestFiles": false,
-//!   "disabled": ["nesting", "magicString"] }
+//!   "disabled": ["nesting", "magicString"], "enabled": ["impedanceMismatch"] }
 //! ```
 //!
-//! `config` is a `.esaconfig.json` document, `includeTestFiles` the CLI flag of that name, and
-//! `disabled` the checks an editor has switched off, by the names of their settings
-//! (`SWITCHES`); all three are optional. The response is `{ "report": … }` with the CLI's JSON scan report for
+//! `config` is a `.esaconfig.json` document, `includeTestFiles` the CLI flag of that name,
+//! `disabled` the checks an editor has switched off, and `enabled` the checks that are off by
+//! default and that it has switched on, both by the names of their settings (`SWITCHES`); all
+//! four are optional. The response is `{ "report": … }` with the CLI's JSON scan report for
 //! that one file, or `{ "error": "…" }`.
 
 use esa_core::Grammar;
@@ -27,14 +28,16 @@ const SOURCE_KEY: &str = "source";
 const CONFIG_KEY: &str = "config";
 const INCLUDE_TEST_FILES_KEY: &str = "includeTestFiles";
 const DISABLED_KEY: &str = "disabled";
+const ENABLED_KEY: &str = "enabled";
 
 /// Every key a request may hold.
-const REQUEST_KEYS: [&str; 5] = [
+const REQUEST_KEYS: [&str; 6] = [
     FILE_NAME_KEY,
     SOURCE_KEY,
     CONFIG_KEY,
     INCLUDE_TEST_FILES_KEY,
     DISABLED_KEY,
+    ENABLED_KEY,
 ];
 
 /// What switching a check off does to the options.
@@ -50,7 +53,7 @@ enum Switch {
 ///
 /// decision: the names are the settings' names and not the rules' names, because the two do not
 /// map one to one: the `magic` rule has a switch for numbers and one for strings.
-const SWITCHES: [(&str, Switch); 14] = [
+const SWITCHES: [(&str, Switch); 15] = [
     ("nesting", Switch::Rule(Rule::Nesting)),
     ("cyclomaticComplexity", Switch::Rule(Rule::Complexity)),
     ("cognitiveComplexity", Switch::Rule(Rule::Cognitive)),
@@ -63,19 +66,21 @@ const SWITCHES: [(&str, Switch); 14] = [
     ("opaqueBoolean", Switch::Rule(Rule::OpaqueBoolean)),
     ("parseDontValidate", Switch::Rule(Rule::ParseDontValidate)),
     ("oversizedBlock", Switch::Rule(Rule::OversizedBlock)),
+    ("impedanceMismatch", Switch::Rule(Rule::ImpedanceMismatch)),
     ("magicNumber", Switch::MagicNumbers),
     ("magicString", Switch::MagicStrings),
 ];
 
-/// The switches a request turns off.
+/// The switches a request names under a key: those it turns off (`disabled`), or the opt-in
+/// checks it turns on (`enabled`).
 ///
 /// invariant: an unknown name is an error, so a misspelled switch cannot leave a check running
 /// unnoticed.
-fn disabled_of(request: &Value) -> Result<Vec<Switch>, String> {
-    let names = match request.get(DISABLED_KEY) {
+fn switches_of(request: &Value, key: &str) -> Result<Vec<Switch>, String> {
+    let names = match request.get(key) {
         None | Some(Value::Null) => return Ok(Vec::new()),
         Some(Value::Array(names)) => names,
-        Some(_) => return Err(format!("{DISABLED_KEY} must be a list of names")),
+        Some(_) => return Err(format!("{key} must be a list of names")),
     };
     names
         .iter()
@@ -84,7 +89,7 @@ fn disabled_of(request: &Value) -> Result<Vec<Switch>, String> {
                 .iter()
                 .find(|(known, _)| name.as_str() == Some(known))
                 .map(|(_, switch)| *switch)
-                .ok_or_else(|| format!("{DISABLED_KEY} names an unknown check: {name}"))
+                .ok_or_else(|| format!("{key} names an unknown check: {name}"))
         })
         .collect()
 }
@@ -100,7 +105,7 @@ pub fn handles(file_name: &str) -> bool {
 }
 
 /// The options a request asks for: the built-in defaults, then its configuration document, then
-/// its test-file switch and the checks it turns off.
+/// its test-file switch, the checks it turns off, and the opt-in checks it turns on.
 fn options_of(request: &Value) -> Result<Options, String> {
     let mut options = match request.get(CONFIG_KEY) {
         None | Some(Value::Null) => Options::default(),
@@ -115,14 +120,25 @@ fn options_of(request: &Value) -> Result<Options, String> {
     options.include_test_files(include_test_files);
 
     let mut rules_off = std::collections::BTreeSet::new();
-    for switch in disabled_of(request)? {
+    for switch in switches_of(request, DISABLED_KEY)? {
         match switch {
             Switch::Rule(rule) => drop(rules_off.insert(rule)),
             Switch::MagicNumbers => options.magic_number.enabled = false,
             Switch::MagicStrings => options.magic_string.enabled = false,
         }
     }
-    options.rules = RuleSelection::AllExcept(rules_off);
+    // Only a rule can be opt-in, so a switch for a part of a rule adds nothing here.
+    let rules_on = switches_of(request, ENABLED_KEY)?
+        .into_iter()
+        .filter_map(|switch| match switch {
+            Switch::Rule(rule) => Some(rule),
+            Switch::MagicNumbers | Switch::MagicStrings => None,
+        })
+        .collect();
+    options.rules = RuleSelection::Standard {
+        enabled: rules_on,
+        disabled: rules_off,
+    };
     Ok(options)
 }
 
@@ -294,6 +310,36 @@ mod tests {
     }
 
     #[test]
+    fn a_check_that_is_off_by_default_runs_only_when_a_request_enables_it() {
+        let source = "a = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n";
+        let rules = |switches: Value| -> Vec<String> {
+            let mut request = json!({ "fileName": "a.py", "source": source });
+            for (key, names) in switches.as_object().into_iter().flatten() {
+                request[key] = names.clone();
+            }
+            response(request)["report"]["files"][0]["violations"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|violation| violation["type"].as_str().map(str::to_owned))
+                .collect()
+        };
+        assert_eq!(rules(json!({})), [] as [&str; 0]);
+        assert_eq!(
+            rules(json!({ "enabled": ["impedanceMismatch"] })),
+            ["impedance-mismatch"]
+        );
+        assert_eq!(
+            rules(json!({ "enabled": ["impedanceMismatch"], "disabled": ["impedanceMismatch"] })),
+            [] as [&str; 0]
+        );
+        assert_eq!(
+            response(json!({ "fileName": "a.py", "source": "", "enabled": ["impedance"] }))["error"],
+            "enabled names an unknown check: \"impedance\""
+        );
+    }
+
+    #[test]
     fn checks_are_switched_off_by_the_names_of_their_settings() {
         let source = "def f(c, a, b, d, e, g, h, i):\n    if c == \"abc\":\n        return 42\n    if a == \"abc\":\n        return 1\n    return 0\n";
         // The first two words of each finding's message.
@@ -353,7 +399,7 @@ mod tests {
         let error = |request: Value| response(request)["error"].as_str().unwrap().to_owned();
         assert_eq!(
             error(json!({ "fileName": "a.py", "source": SOURCE, "disable": ["nesting"] })),
-            "Unknown request key \"disable\" (expected one of: fileName, source, config, includeTestFiles, disabled)"
+            "Unknown request key \"disable\" (expected one of: fileName, source, config, includeTestFiles, disabled, enabled)"
         );
         assert!(
             error(json!({ "fileName": "a.py", "source": SOURCE, "configuration": {} }))

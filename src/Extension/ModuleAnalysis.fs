@@ -25,6 +25,7 @@ let private requestText (settings: AnalysisSettings) (Path fileName) (source: st
             "config" ==> settings.Config
             "includeTestFiles" ==> settings.Switches.IncludeTestFiles
             "disabled" ==> List.toArray settings.Switches.Disabled
+            "enabled" ==> List.toArray settings.Switches.Enabled
         ]
     |> JSON.stringify
 

@@ -48,7 +48,26 @@ let tests =
                 fun _ ->
                     let switches = readSwitches defaults
                     assertThat switches.Disabled (isEqualTo [])
+                    assertThat switches.Enabled (isEqualTo [])
                     assertThat switches.IncludeTestFiles isFalse
+            )
+            test (
+                "an opt-in check is switched on by its setting and is never listed as switched off",
+                fun _ ->
+                    let withSetting value =
+                        readSwitches
+                            { defaults with
+                                Bool =
+                                    fun section key fallback ->
+                                        if section = "impedanceMismatch" && key = "enabled" then
+                                            value
+                                        else
+                                            fallback
+                            }
+
+                    assertThat (withSetting true).Enabled (isEqualTo [ "impedanceMismatch" ])
+                    assertThat (withSetting false).Enabled (isEqualTo [])
+                    assertThat (withSetting false).Disabled (isEqualTo [])
             )
             test (
                 "reads the switched-off checks, test-file inclusion, and colors from settings",

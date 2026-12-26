@@ -41,7 +41,7 @@ md-lint:
 # Examples: `just analyze`, `just analyze tests`, `just analyze --base-ref main --report human`.
 analyze *args:
     @cargo build --quiet --release -p esa-cli
-    @paths="{{args}}"; [ -z "$paths" ] && paths=src; target/release/esa $paths
+    @paths="{{args}}"; [ -z "$paths" ] && paths=src; target/release/esa $paths --enable impedance-mismatch
 
 # Run the F# analyzers (fsharp-analyzers + G-Research rules) over one or more .fsproj. Emits a
 # SARIF report per project under fsharp-analyzer-reports/. With no args, it checks src/.

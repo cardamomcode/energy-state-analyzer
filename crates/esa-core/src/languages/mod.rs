@@ -28,7 +28,7 @@ pub mod validation_syntax;
 use esa_grammars::{Grammar, Node, ParsedSource};
 
 pub use branch_syntax::condition_of;
-pub use call_syntax::ArgumentList;
+pub use call_syntax::{Argument, ArgumentList, CallSite, CallSyntax};
 pub use callable_view::CallableView;
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
 pub use structure::{
@@ -420,6 +420,53 @@ pub struct LanguageAdapter {
     /// The construct that dispatches on one value, as the match-opportunity message advises: a
     /// phrase with its article.
     pub dispatch_advice: &'static str,
+    /// The call a node is, when it is one: what is called and what is passed.
+    ///
+    /// invariant: one call yields one site, at one node. In a grammar that nests a node per
+    /// argument, that is the outermost one.
+    pub call_site: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CallSite<'tree>>,
+    /// The kinds that hand a call's result on unchanged, or as the value it stands for:
+    /// parentheses, an `await`, a Rust `?`. What is done with such a node is done with the result.
+    pub result_passthrough_kinds: &'static [&'static str],
+    /// The function a node's value is passed on to by an operator, by the name it is called
+    /// by: `g` for the `f x` of an F# `f x |> g`. `None` where the language has no such operator.
+    pub piped_into: fn(Node, &ParsedSource) -> Option<String>,
+    /// The functions of the language and its standard library that take a constant by design,
+    /// by the name they are called by: Python's `getattr`, F#'s `defaultArg`. The constants
+    /// callers pass them, and what callers do with their result, say nothing about the shape
+    /// of anything the project can change.
+    ///
+    /// decision: the list is short and holds only what is called by a fixed name. A function
+    /// of that name which the document defines is the project's own and is read.
+    pub builtin_functions: &'static [&'static str],
+    /// Whether what callers do with the result of a function of this name says nothing about
+    /// the function's shape: a constructor, whose result is an object made to be used, or a
+    /// function of the language's own collections, which are made to be chained.
+    pub result_says_nothing: fn(&str) -> bool,
+    /// Whether a member access can reach into a module, as `json.dumps` does in Python. Where
+    /// it cannot, as in Rust, the first name of `counts.entry` is always a value.
+    pub member_access_reaches_modules: bool,
+    /// How a call names the object a method works on, each with the separator after it:
+    /// `self.`, `this->`, `Self::`. A call written with one of these is a call of a function
+    /// the enclosing type defines, by the name after it.
+    pub own_receiver_prefixes: &'static [&'static str],
+    /// Whether functions of one name that take different numbers of arguments are different
+    /// functions, as in Erlang. A call site then names its callee with the count, `load/2`.
+    pub names_by_arity: bool,
+    /// The methods without arguments a call site must call on a value because the language asks
+    /// for it, by name: a Rust `clone`. They say nothing about the shape of what is called.
+    pub dictated_methods: &'static [&'static str],
+    /// The functions a call site must pass a value through because the language asks for it,
+    /// by the name they are called by: a C++ `std::move`.
+    ///
+    /// invariant: the two lists are apart, so a method `value.move()` and a function of the
+    /// project called `move` are conversions like any other.
+    pub dictated_functions: &'static [&'static str],
+    /// Whether a function called by this name gives a value its type and converts nothing: a
+    /// union case, an enum variant, a tuple struct, or a value class. A typed function asks its
+    /// callers for such a value, so writing one says nothing about the shape of the function.
+    /// Never true where the language constructs with a keyword or spells conversions the same way.
+    pub is_constructor_name: fn(&str) -> bool,
 }
 
 /// A grammar field of one kind of node, such as the pattern of a match arm.
