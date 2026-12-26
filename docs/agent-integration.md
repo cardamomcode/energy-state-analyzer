@@ -226,8 +226,15 @@ To check one part of a monorepo, set `working-directory: services/api`: a diff t
 
 A Markdown report ends with a one-line link to the analyzer; set `footer: false` to leave it out.
 
-Replace `<tag>` with a published release tag. The action runs the analyzer version it was released
-with; set `version` to run another. The job needs `contents: read` and
+`path` takes paths and wildcards separated by spaces, such as `src/**/*.py tests`. The analyzer
+expands a wildcard itself ([patterns](cli.md)), so leave it unquoted. The action refuses shell
+syntax in `path`: quotes, backticks, braces, backslashes, `$`, `;`, `|`, `&`, `<`, `>`,
+parentheses, and a leading `~`. A refused `path` gives exit code `2`, as a usage error does.
+
+Replace `<tag>` with a published release tag. From the first release after 2.6.0, the action runs
+the analyzer version it was released with, and that tag works once npm has the version, a few
+minutes after the release. An earlier tag runs the newest analyzer on npm. Set `version` to run
+another. The job needs `contents: read` and
 `pull-requests: write` permissions to check out the code and post the PR comment.
 
 See [`action.yml`](../action.yml).

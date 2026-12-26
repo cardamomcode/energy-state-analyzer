@@ -417,6 +417,7 @@ mod tests {
     fn the_action_runs_this_version_unless_told_otherwise() {
         let action = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../action.yml");
         let text = fs::read_to_string(action).unwrap();
-        assert!(text.contains(&format!("default: '{VERSION}'")));
+        // Once, so a release that also rewrote another input's default fails here.
+        assert_eq!(text.matches(&format!("default: '{VERSION}'")).count(), 1);
     }
 }

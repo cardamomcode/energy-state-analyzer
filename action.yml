@@ -11,7 +11,7 @@ branding:
 
 inputs:
   path:
-    description: 'Path(s) to scan, space-separated. Ignored in diff mode (base-ref set), which only scans changed files.'
+    description: 'Path(s) and wildcards to scan, space-separated, e.g. src/**/*.py. The analyzer expands a wildcard itself, and shell syntax (quotes, backticks, braces, backslashes, $ ; | & < > parentheses, a leading ~) is refused. Ignored in diff mode (base-ref set), which only scans changed files.'
     required: false
     default: '.'
   base-ref:
@@ -79,24 +79,36 @@ runs:
         FOOTER: ${{ inputs.footer }}
       run: |
         set +e
+        # decision: the shell only splits `path` and never expands it. The analyzer expands a
+        # wildcard itself, so `src/**/*.py` reaches every directory beneath `src`, which the
+        # shell's own expansion would not.
+        set -f
         # decision: the report is written to the checkout root whatever the working directory is,
         # so `report-path` is the same for every caller and later steps, which run there, find it.
         report="$GITHUB_WORKSPACE/energy-state-report.md"
         if [ -n "$BASE_REF" ]; then
           npx --yes "energy-state-analyzer@$ESA_VERSION" --base-ref "$BASE_REF" --report "$REPORT_FORMAT" > "$report"
+          code=$?
         else
-          # decision: shell syntax in `path` is refused. As plain text, a wildcard with quotes,
-          # braces, or `~` matches no file, and a scan of no files passes.
+          # decision: shell syntax in `path` is refused, because nothing interprets it. As plain
+          # text it would become part of a wildcard that matches no file, and a scan of no files
+          # passes.
+          # decision: a refusal is reported as the analyzer reports a usage error: exit code 2 and
+          # an empty report. The outputs are still written, and `fail-on-regression` decides
+          # whether the job fails, as for every other result.
           case "$SCAN_PATHS" in
-            *[\'\"\`\$\{]* | \~* | *' ~'*)
-              echo "::error::path takes plain paths and wildcards separated by spaces, without quotes, backticks, braces, \$, or a leading ~"
-              exit 2
+            *[\'\"\`\$\{\}\\\;\|\&\<\>\(\)]* | \~* | *[[:space:]]\~*)
+              echo "::error::path takes paths and wildcards separated by spaces. Shell syntax is not interpreted: remove quotes, backticks, braces, backslashes, \$, ;, |, &, <, >, parentheses, and a leading ~"
+              : > "$report"
+              code=2
+              ;;
+            *)
+              # Unquoted, so the shell splits the paths.
+              npx --yes "energy-state-analyzer@$ESA_VERSION" $SCAN_PATHS --report "$REPORT_FORMAT" > "$report"
+              code=$?
               ;;
           esac
-          # Unquoted, so the shell splits the paths and expands wildcards.
-          npx --yes "energy-state-analyzer@$ESA_VERSION" $SCAN_PATHS --report "$REPORT_FORMAT" > "$report"
         fi
-        code=$?
         # decision: the link is appended to the report file, not to the comment step, so a
         # workflow that posts the uploaded report itself (a fork-safe two-workflow setup) shows
         # it too. Only a non-empty Markdown report gets one: JSON would be corrupted, and a
@@ -122,4 +134,6 @@ runs:
     - name: Fail on regression
       if: ${{ inputs.fail-on-regression == 'true' && steps.run.outputs.exit-code != '0' }}
       shell: bash
-      run: exit ${{ steps.run.outputs.exit-code }}
+      env:
+        EXIT_CODE: ${{ steps.run.outputs.exit-code }}
+      run: exit "$EXIT_CODE"

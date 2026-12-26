@@ -11,7 +11,7 @@ updaters:
       pattern: (?<=version = ").*(?=")
   - regex:
       file: action.yml
-      pattern: (?<=default:\s')\d[^']*(?=')
+      pattern: (?<=default:\s')\d+\.\d+\.\d+[^']*(?=')
   - command: cargo update --workspace
 ---
 
