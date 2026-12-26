@@ -16,83 +16,130 @@ use crate::violation::{Rule, Severity, Violation};
 
 const MINUS: &str = "-";
 
-/// Whether an assignment binds a name at module level: directly in the module, or directly in an
-/// export statement of the module.
+/// What a node and the nodes around it say about a literal in it.
+#[derive(Debug, Clone, Copy, Default)]
+struct Context {
+    /// Whether a literal here defines a named constant.
+    names_literals: bool,
+    /// Whether a callable encloses this place.
+    inside_callable: bool,
+}
+
+/// The contexts of the nodes above where a walk stands, the root first.
 ///
-/// invariant: `None` means the assignment is neither, and the search for a constant context goes
-/// on above it.
-fn binds_at_module_level(document: &Document, assignment: Node) -> Option<bool> {
+/// decision: a context is worked out when a literal asks for it and kept while its node stays
+/// above the walk, so a file without literals asks the adapter nothing.
+/// invariant: the contexts are those of the first of the walk's ancestors, in the same order.
+/// The caller forgets the ones past the ancestors after every step that leaves a node.
+#[derive(Default)]
+struct Contexts(Vec<Context>);
+
+impl Contexts {
+    /// Keep the contexts of at most the first `depth` ancestors.
+    fn forget_below(&mut self, depth: usize) {
+        self.0.truncate(depth);
+    }
+
+    /// The context of a node whose ancestors are `above`, the root first.
+    fn of(&mut self, document: &Document, node: Node, above: &[Node]) -> Context {
+        while self.0.len() < above.len() {
+            let around = self.0.last().copied().unwrap_or_default();
+            let (ancestor, beyond) = above[..=self.0.len()]
+                .split_last()
+                .expect("the range holds a node");
+            self.0.push(context_of(document, *ancestor, beyond, around));
+        }
+        let around = self.0.last().copied().unwrap_or_default();
+        context_of(document, node, above, around)
+    }
+}
+
+/// Whether an assignment binds a name at module level: directly in the module, or directly in an
+/// export statement of the module. `above` holds the nodes around the assignment, the root first.
+///
+/// invariant: `None` means the assignment is neither, and the context around it stands.
+fn binds_at_module_level(
+    document: &Document,
+    above: &[Node],
+    inside_callable: bool,
+) -> Option<bool> {
     let kinds = &document.language.kinds;
-    let owner = match assignment.parent() {
-        Some(statement) if has_kind(statement, kinds.expression_statement) => statement.parent(),
+    let (owner, beyond) = match above.split_last()? {
+        (statement, beyond) if has_kind(*statement, kinds.expression_statement) => {
+            beyond.split_last()?
+        }
         other => other,
-    }?;
-    if has_kind(owner, kinds.module) {
-        let inside_callable = std::iter::successors(assignment.parent(), Node::parent)
-            .any(|above| has_callable_view(document, above));
+    };
+    if has_kind(*owner, kinds.module) {
         Some(!inside_callable)
-    } else if has_kind(owner, kinds.export_statement) {
+    } else if has_kind(*owner, kinds.export_statement) {
         Some(
-            owner
-                .parent()
-                .is_some_and(|above| has_kind(above, kinds.module)),
+            beyond
+                .last()
+                .is_some_and(|outer| has_kind(*outer, kinds.module)),
         )
     } else {
         None
     }
 }
 
-/// Whether a literal defines a named constant: it sits in what the adapter marks as an explicit
+/// The context of a node, from the context around it and the nodes above it, the root first. A
+/// literal defines a named constant when it sits in what the adapter marks as an explicit
 /// constant, or in a module-level assignment.
 ///
-/// decision: the search stops at the nearest enclosing callable. A module-bound lambda names the
+/// decision: the nearest enclosing callable ends a constant. A module-bound lambda names the
 /// callable, not the literals computed when its body runs.
-fn is_in_constant_context(document: &Document, literal: Node) -> bool {
+fn context_of(document: &Document, node: Node, above: &[Node], around: Context) -> Context {
     let language = document.language;
-    for above in std::iter::successors(Some(literal), Node::parent) {
-        if has_callable_view(document, above) {
-            return false;
-        }
-        if (language.is_explicit_constant)(above, document.parsed) {
-            return true;
-        }
-        if has_kind(above, language.kinds.assignment)
-            && let Some(at_module_level) = binds_at_module_level(document, above)
-        {
-            return at_module_level;
-        }
+    if has_callable_view(document, node) {
+        return Context {
+            names_literals: false,
+            inside_callable: true,
+        };
     }
-    false
+    let named = if (language.is_explicit_constant)(node, document.parsed) {
+        Some(true)
+    } else if has_kind(node, language.kinds.assignment) {
+        binds_at_module_level(document, above, around.inside_callable)
+    } else {
+        None
+    };
+    Context {
+        names_literals: named.unwrap_or(around.names_literals),
+        ..around
+    }
 }
 
 /// The literal's value with a unary minus applied, when its parent is exactly the sign and the
 /// literal.
-fn signed_value(document: &Document, literal: Node, value: f64) -> f64 {
-    let negated = literal
-        .parent()
-        .is_some_and(|parent| match children(parent).as_slice() {
-            [sign, _] => document.parsed.text_of(*sign) == MINUS,
-            _ => false,
-        });
+fn signed_value(document: &Document, parent: Option<Node>, value: f64) -> f64 {
+    let negated = parent.is_some_and(|parent| match children(parent).as_slice() {
+        [sign, _] => document.parsed.text_of(*sign) == MINUS,
+        _ => false,
+    });
     if negated { -value } else { value }
 }
 
-/// The finding for one numeric literal, or `None` when it is exempt or its text is not a number
-/// `literal_value` reads.
+/// The finding for the numeric literal a walk stands at, or `None` when it is exempt or its text
+/// is not a number `literal_value` reads.
 ///
 /// decision: every literal is read as a float, because some grammars use one node kind for
 /// integers and floats; reading 1.08 as an integer would make it the allowlisted 1.
-fn finding(document: &Document, literal: Node) -> Option<Violation> {
+fn finding(
+    document: &Document,
+    literal: Node,
+    above: &[Node],
+    contexts: &mut Contexts,
+) -> Option<Violation> {
     let language = document.language;
     let text = (language.numeric_literal_text)(literal, document.parsed);
-    let value = signed_value(document, literal, literal_value(&text)?);
+    let parent = above.last().copied();
+    let value = signed_value(document, parent, literal_value(&text)?);
 
     let exempt = document.options.magic_number.allowlist.contains(&value)
         || (language.is_structural_number)(literal, document.parsed)
-        || is_in_constant_context(document, literal)
-        || literal
-            .parent()
-            .is_some_and(|parent| language.subscript_kinds.contains(&parent.kind()))
+        || contexts.of(document, literal, above).names_literals
+        || parent.is_some_and(|parent| language.subscript_kinds.contains(&parent.kind()))
         || (language.is_default_parameter_value)(literal);
     (!exempt).then(|| {
         Violation::new(
@@ -122,14 +169,18 @@ pub fn magic_number(document: &Document) -> Vec<Violation> {
     }
     let kinds = &document.language.kinds;
     let mut findings = Vec::new();
+    let mut contexts = Contexts::default();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
-        let Step::Enter(node) = step else { continue };
+        let Step::Enter(node) = step else {
+            contexts.forget_below(steps.ancestors().len());
+            continue;
+        };
         if test_code.exempts_scope(document, node) {
             steps.skip_children();
         } else if kinds.number_literals.contains(&node.kind()) {
             steps.skip_children();
-            findings.extend(finding(document, node));
+            findings.extend(finding(document, node, steps.ancestors(), &mut contexts));
         }
     }
     findings
@@ -188,6 +239,12 @@ mod tests {
             reported("LIMIT = 30\nSIZES = [10, (20, 40)]\n"),
             Vec::<String>::new()
         );
+    }
+
+    #[test]
+    fn a_constant_names_only_its_own_literals_and_not_those_of_what_follows_it() {
+        let source = "SIZES = [10, 20]\ndef f():\n    return 30 + g(40)\nLIMIT = 50\ndef g(x):\n    return x * 60\n";
+        assert_eq!(reported(source), ["30", "40", "60"]);
     }
 
     #[test]

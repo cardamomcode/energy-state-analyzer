@@ -39,39 +39,43 @@ const LONGEST_EXEMPT_CONTENT: usize = 1;
 static KEY_LIKE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z_][A-Za-z0-9_.-]*$").expect("the pattern is valid"));
 
-fn is_equality_operand(document: &Document, literal: Node) -> bool {
-    std::iter::successors(literal.parent(), Node::parent)
+fn is_equality_operand(document: &Document, literal: Node, above: &[Node]) -> bool {
+    above
+        .iter()
+        .rev()
         .take(COMPARISON_ANCESTORS)
         .any(|candidate| {
-            (document.language.equality_comparisons)(candidate, document.parsed)
+            (document.language.equality_comparisons)(*candidate, document.parsed)
                 .iter()
                 .any(|comparison| comparison.left == literal || comparison.right == literal)
         })
 }
 
 /// Whether the literal's grandparent tests membership in a collection holding this content.
-fn is_membership_value(document: &Document, literal: Node, content: &str) -> bool {
-    literal
-        .parent()
-        .and_then(|collection| collection.parent())
-        .is_some_and(|container| {
-            (document.language.membership_comparisons)(container, document.parsed)
-                .iter()
-                .any(|comparison| comparison.values.iter().any(|value| value == content))
-        })
+fn is_membership_value(document: &Document, above: &[Node], content: &str) -> bool {
+    above.iter().rev().nth(1).is_some_and(|container| {
+        (document.language.membership_comparisons)(*container, document.parsed)
+            .iter()
+            .any(|comparison| comparison.values.iter().any(|value| value == content))
+    })
 }
 
-fn is_subscript_key(document: &Document, literal: Node) -> bool {
-    literal
-        .parent()
+fn is_subscript_key(document: &Document, above: &[Node]) -> bool {
+    above
+        .last()
         .is_some_and(|parent| document.language.subscript_kinds.contains(&parent.kind()))
 }
 
 /// Whether the literal sits in the pattern of a match or switch arm, reached by climbing only
 /// through the grammar's pattern wrappers.
-fn is_case_pattern(syntax: &CasePatternSyntax, literal: Node, parsed: &ParsedSource) -> bool {
+fn is_case_pattern(
+    syntax: &CasePatternSyntax,
+    literal: Node,
+    above: &[Node],
+    parsed: &ParsedSource,
+) -> bool {
     let mut child = literal;
-    while let Some(parent) = child.parent() {
+    for parent in above.iter().rev().copied() {
         if !syntax.wrappers.contains(&parent.kind()) {
             return (syntax.is_pattern_slot)(parent, child, parsed);
         }
@@ -87,19 +91,21 @@ fn is_key_lookup_argument(
     document: &Document,
     syntax: &KeyLookupSyntax,
     literal: Node,
+    above: &[Node],
     content: &str,
 ) -> bool {
+    let mut outward = above.iter().rev().copied();
     let item = match syntax.argument_item {
-        Some(wrapper_kind) => literal
-            .parent()
+        Some(wrapper_kind) => outward
+            .next()
             .filter(|wrapper| wrapper.kind() == wrapper_kind),
         None => Some(literal),
     };
     let arguments = item
-        .and_then(|item| item.parent())
+        .and_then(|_| outward.next())
         .filter(|list| list.kind() == syntax.argument_list);
     let call = arguments
-        .and_then(|list| list.parent())
+        .and_then(|_| outward.next())
         .filter(|call| call.kind() == syntax.call);
     let (Some(item), Some(arguments), Some(call)) = (item, arguments, call) else {
         return false;
@@ -115,23 +121,25 @@ fn is_key_lookup_argument(
         && (syntax.method_name)(call, document.parsed).as_deref() == Some(KEY_LOOKUP_METHOD)
 }
 
-fn is_decision_point(document: &Document, literal: Node, content: &str) -> bool {
+fn is_decision_point(document: &Document, literal: Node, above: &[Node], content: &str) -> bool {
     let language = document.language;
-    is_equality_operand(document, literal)
-        || is_membership_value(document, literal, content)
-        || is_subscript_key(document, literal)
-        || is_case_pattern(&language.case_patterns, literal, document.parsed)
+    is_equality_operand(document, literal, above)
+        || is_membership_value(document, above, content)
+        || is_subscript_key(document, above)
+        || is_case_pattern(&language.case_patterns, literal, above, document.parsed)
         || language
             .key_lookups
             .as_ref()
-            .is_some_and(|syntax| is_key_lookup_argument(document, syntax, literal, content))
+            .is_some_and(|syntax| is_key_lookup_argument(document, syntax, literal, above, content))
 }
 
 /// The content of a string literal that decides something and is not exempt.
 ///
 /// A literal is exempt when it stands alone as a statement (a docstring), when it is a template,
 /// when its content is on the allowlist, or when its content is at most one character.
-fn decision_string(document: &Document, node: Node) -> Option<String> {
+///
+/// invariant: `above` holds the nodes around the literal, the root first.
+fn decision_string(document: &Document, node: Node, above: &[Node]) -> Option<String> {
     let language = document.language;
     if !language.kinds.string_literals.contains(&node.kind()) {
         return None;
@@ -139,14 +147,14 @@ fn decision_string(document: &Document, node: Node) -> Option<String> {
     let text = document.parsed.text_of(node);
     let content = without_delimiters(&text).unwrap_or(text);
 
-    let standalone = node
-        .parent()
+    let standalone = above
+        .last()
         .is_some_and(|parent| Some(parent.kind()) == language.kinds.expression_statement);
     let exempt = standalone
         || (language.is_formatted_or_interpolated_string)(node, document.parsed)
         || document.options.magic_string.allowlist.contains(&content)
         || utf16_length(&content) <= LONGEST_EXEMPT_CONTENT;
-    (!exempt && is_decision_point(document, node, &content)).then_some(content)
+    (!exempt && is_decision_point(document, node, above, &content)).then_some(content)
 }
 
 /// Report each string content that decides something at least `min_duplicates` times in the file,
@@ -171,7 +179,7 @@ pub fn magic_string(document: &Document) -> Vec<Violation> {
             steps.skip_children();
             continue;
         }
-        let Some(content) = decision_string(document, node) else {
+        let Some(content) = decision_string(document, node, steps.ancestors()) else {
             continue;
         };
         compared.push((content, node));
