@@ -62,7 +62,7 @@ pub fn equality_comparisons<'tree>(
     node: Node<'tree>,
     parsed: &ParsedSource,
 ) -> Vec<EqualityComparison<'tree>> {
-    if node.kind() != INFIX_EXPRESSION || is_named_argument_position(node) {
+    if node.kind() != INFIX_EXPRESSION {
         return Vec::new();
     }
     let Some(operator) = operator_of(node) else {
@@ -71,6 +71,10 @@ pub fn equality_comparisons<'tree>(
     let Some(polarity) = EQUALITY_OPERATORS.polarity(&parsed.text_of(operator)) else {
         return Vec::new();
     };
+    // Asked last: it climbs from the node, which costs the parser a descent from the root.
+    if is_named_argument_position(node) {
+        return Vec::new();
+    }
     let operands: Vec<Node> = children(node)
         .into_iter()
         .filter(|child| *child != operator)
