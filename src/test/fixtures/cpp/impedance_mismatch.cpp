@@ -79,3 +79,18 @@ void cleanDictated(Index& index, Key first, Key second, Key third) {
     registerKey(index, std::move(second));
     registerKey(index, std::move(third));
 }
+
+// flagged at the first call — every caller handles the result with the same method
+std::vector<std::string> flaggedTrimmed(const Source& first, const Source& second, const Source& third) {
+    return {readLine(first).trimmed(), readLine(second).trimmed(), readLine(third).trimmed()};
+}
+
+// clean — each caller does its own work on the result
+std::vector<std::string> cleanHandledApart(Id first, Id second, Id third) {
+    return {findUser(first).get("name"), findUser(second).get("mail"), findUser(third).name};
+}
+
+// clean — a method on a value: chaining is how the value is used
+std::vector<int> cleanChained(Counts& counts, Key first, Key second, Key third) {
+    return {counts.get(first).total(), counts.get(second).total(), counts.get(third).total()};
+}

@@ -1,20 +1,23 @@
 //! # Impedance mismatch
 //!
 //! Reports a function whose callers in one file agree on how they adapt to it: most of them
-//! convert the same argument in the same way, or pass the same constant. The agreement is
+//! convert the same argument in the same way, pass the same constant, or handle the result in
+//! the same way. The agreement is
 //! evidence that the function's shape does not fit its callers. Test code is left out.
 //!
-//! Reading path: `adaptations` (how one call adapts) → `agreements` (what the calls of one callee
+//! Reading path: `adaptations` and `result_handling` (how one call adapts) → `agreements` (what the calls of one callee
 //! agree on) → `impedance_mismatch` (one finding per callee).
 
-use std::collections::BTreeMap;
+mod callee;
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use esa_grammars::Node;
 
-use super::callables::callables;
+use self::callee::{Callee, Definition, definitions_by_name, imported_names};
 use super::test_code::TestCode;
 use crate::analyze::Document;
-use crate::languages::{Argument, CallSite, CallableRole};
+use crate::languages::{Argument, CallSite};
 use crate::traversal::{Step, named_children, walk};
 use crate::violation::{Rule, Severity, Violation};
 
@@ -34,14 +37,17 @@ enum Slot {
     Position(usize),
     /// The argument passed by this name.
     Label(String),
+    /// The value the call returns.
+    Result,
 }
 
-/// One adaptation a call site makes: the argument, and how it is written.
+/// One adaptation a call site makes: the argument or the result, and how it is written.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct Adaptation {
     slot: Slot,
-    /// The adaptation in full: `canonicalize_name(…)`, `….to_string()`, `"0"`. Calls agree on
-    /// an adaptation when this text is the same; a message quotes it shortened.
+    /// The adaptation in full: `canonicalize_name(…)`, `….to_string()`, `"0"`, and for a
+    /// result `.unwrap()`, `[0]`, `|> Option.defaultValue 0`. Calls agree on an adaptation when
+    /// this text is the same; a message quotes it shortened.
     written: String,
 }
 
@@ -77,6 +83,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
         return Vec::new();
     }
     let definitions = definitions_by_name(document);
+    let mut imported: BTreeSet<String> = BTreeSet::new();
     let mut calls_by_callee: BTreeMap<Callee, Vec<Call>> = BTreeMap::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
@@ -85,6 +92,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
             steps.skip_children();
             continue;
         }
+        imported.extend(imported_names(node, document));
         if let Some((callee, call)) = named_call(node, &definitions, document) {
             calls_by_callee.entry(callee).or_default().push(call);
         }
@@ -92,7 +100,9 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     let mut findings: Vec<Violation> = calls_by_callee
         .iter()
         .filter_map(|(callee, calls)| {
-            let agreed = agreements(calls);
+            let reads_result = callee.is_a_function(&imported, document)
+                && !(document.language.result_says_nothing)(&callee.name);
+            let agreed = agreements(calls, reads_result);
             let first = agreed.first()?;
             let anchor = match callee.definitions(&definitions, document)[..] {
                 [only] => only.anchor,
@@ -117,109 +127,14 @@ fn named_call<'tree>(
     document: &Document,
 ) -> Option<(Callee, Call<'tree>)> {
     let site = (document.language.call_site)(node, document.parsed)?;
-    let callee = Callee::of(site.name.clone()?, node, document);
+    let callee = Callee::of(&site, node, document)?;
     let is_defined_here = !callee.definitions(definitions, document).is_empty();
-    let adaptations = adaptations(&site, is_defined_here, document);
+    let mut adaptations = adaptations(&site, is_defined_here, document);
+    adaptations.extend(result_handling(node, document).map(|written| Adaptation {
+        slot: Slot::Result,
+        written,
+    }));
     Some((callee, Call { node, adaptations }))
-}
-
-/// The type a node is written in: the innermost class, or what the language has for one.
-/// `None` outside every type.
-fn enclosing_type(node: Node, document: &Document) -> Option<usize> {
-    let mut current = node.parent();
-    while let Some(ancestor) = current {
-        if (document.language.is_class_definition)(ancestor) {
-            return Some(ancestor.id());
-        }
-        current = ancestor.parent();
-    }
-    None
-}
-
-/// What the calls of a document are grouped by: the name a function is called by and, for a
-/// method called on its own object, the type the call is written in.
-///
-/// invariant: `self.put` in two classes is two callees, since each class has its own `put`.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-struct Callee {
-    name: String,
-    /// The type a call on the method's own object is written in; `None` for any other call.
-    own_type: Option<Option<usize>>,
-}
-
-impl Callee {
-    fn of(name: String, call: Node, document: &Document) -> Self {
-        let on_own_object = document
-            .language
-            .own_receiver_prefixes
-            .iter()
-            .any(|prefix| name.starts_with(prefix));
-        Self {
-            own_type: on_own_object.then(|| enclosing_type(call, document)),
-            name,
-        }
-    }
-
-    /// The definitions in the document this callee can be: for a method called on its own
-    /// object, those of that name in the type the call is written in, and for any other call,
-    /// every function of that name.
-    ///
-    /// decision: a call on the method's own object is never matched to a function outside its
-    /// type. `self.send(…)` does not call a module-level `send`.
-    fn definitions<'defined, 'tree>(
-        &self,
-        definitions: &'defined BTreeMap<String, Vec<Definition<'tree>>>,
-        document: &Document,
-    ) -> Vec<&'defined Definition<'tree>> {
-        let plain_name = document
-            .language
-            .own_receiver_prefixes
-            .iter()
-            .find_map(|prefix| self.name.strip_prefix(prefix))
-            .unwrap_or(&self.name);
-        definitions
-            .get(plain_name)
-            .into_iter()
-            .flatten()
-            .filter(|definition| {
-                self.own_type
-                    .is_none_or(|own_type| definition.own_type == own_type)
-            })
-            .collect()
-    }
-}
-
-/// One function the document defines or binds to a name.
-struct Definition<'tree> {
-    anchor: Node<'tree>,
-    /// The type the function is defined in; `None` outside every type.
-    own_type: Option<usize>,
-}
-
-/// The functions the document defines or binds to a name, by that name, in source order.
-///
-/// invariant: where functions of one name and different numbers of parameters are different
-/// functions, the name ends in the number, as a call site writes it: `load/2`.
-fn definitions_by_name<'tree>(
-    document: &Document<'tree>,
-) -> BTreeMap<String, Vec<Definition<'tree>>> {
-    let mut definitions: BTreeMap<String, Vec<Definition>> = BTreeMap::new();
-    for callable in callables(document) {
-        if callable.role == CallableRole::InlineAnonymous {
-            continue;
-        }
-        if let Some(name) = callable.binding_name {
-            let name = match document.language.names_by_arity {
-                true => format!("{name}/{}", callable.parameters.len()),
-                false => name,
-            };
-            definitions.entry(name).or_default().push(Definition {
-                anchor: callable.anchor,
-                own_type: enclosing_type(callable.anchor, document),
-            });
-        }
-    }
-    definitions
 }
 
 /// The adaptations a call makes, at most one per argument.
@@ -284,6 +199,63 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
     }
 }
 
+/// What is done with the value a call returns, right where it is called, as written: a method
+/// invoked on it, `.unwrap()` or `.map_err(Failure::Parse)`, a constant index into it, `[0]`,
+/// or a function it is piped into, `|> Option.defaultValue 0`.
+///
+/// decision: a handling is written out with its arguments, so calls agree only when they pass
+/// the method the same ones. `.map(…)` with a different closure at each call is each caller's
+/// own work on the result and says nothing about the function, while `.map_err(Failure::Parse)`
+/// at every call does.
+/// decision: what is done with the result of a constructor or of a function of the language's
+/// own collections is not read either; the caller decides that, see `impedance_mismatch`.
+/// decision: negating the result and wrapping it in a constructor are not read. Callers agree
+/// on `!is_comment(node)` and `Err(Failure::new(…))` without the function having the wrong
+/// shape.
+/// invariant: what stands between the call and its use without changing the value, such as
+/// parentheses, an `await`, or a Rust `?`, is looked through. A method the language dictates,
+/// such as a Rust `clone`, is no handling.
+fn result_handling(call: Node, document: &Document) -> Option<String> {
+    let language = document.language;
+    let mut result = call;
+    while let Some(parent) = result
+        .parent()
+        .filter(|parent| language.result_passthrough_kinds.contains(&parent.kind()))
+    {
+        result = parent;
+    }
+    if let Some(pipe) = (language.piped_into)(result, document.parsed) {
+        return Some(on_one_line(&pipe));
+    }
+    let parent = result.parent()?;
+    if language.subscript_kinds.contains(&parent.kind()) {
+        return match named_children(parent)[..] {
+            [value, index] if value == result => {
+                constant(index, document).map(|index| format!("[{index}]"))
+            }
+            _ => None,
+        };
+    }
+    // The member access is the parent, and the call that invokes the member is the member
+    // access itself or the node around it.
+    [Some(parent), parent.parent()]
+        .into_iter()
+        .flatten()
+        .find_map(|invocation| {
+            let site = (language.call_site)(invocation, document.parsed)?;
+            let method = site.method.filter(|_| site.receiver == Some(result))?;
+            let written = document.parsed.text_of(invocation);
+            let handling = written.get(document.parsed.text_of(result).len()..)?;
+            (!language.dictated_methods.contains(&method.as_str())).then(|| on_one_line(handling))
+        })
+}
+
+/// A piece of source on one line: without the space around it, and with one space where it
+/// has a line break or a run of spaces. A chain broken over lines is the same handling.
+fn on_one_line(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// The text of a constant as written: a number, a string, a boolean, or the language's null. A
 /// node that only wraps one literal is that literal.
 ///
@@ -323,12 +295,17 @@ fn shortened(text: &str) -> String {
 /// otherwise in the order of their arguments.
 ///
 /// invariant: an agreement holds at least `MIN_CALLS` calls and at least `MIN_SHARE` of all calls
-/// of the callee.
-fn agreements<'calls, 'tree>(calls: &'calls [Call<'tree>]) -> Vec<Agreement<'calls, 'tree>> {
+/// of the callee. Without `reads_result`, what the calls do with the result is no agreement.
+fn agreements<'calls, 'tree>(
+    calls: &'calls [Call<'tree>],
+    reads_result: bool,
+) -> Vec<Agreement<'calls, 'tree>> {
     let mut by_adaptation: BTreeMap<&Adaptation, Vec<&Call>> = BTreeMap::new();
     for call in calls {
         for adaptation in &call.adaptations {
-            by_adaptation.entry(adaptation).or_default().push(call);
+            if reads_result || adaptation.slot != Slot::Result {
+                by_adaptation.entry(adaptation).or_default().push(call);
+            }
         }
     }
     let (numerator, denominator) = MIN_SHARE;
@@ -343,27 +320,31 @@ fn agreements<'calls, 'tree>(calls: &'calls [Call<'tree>]) -> Vec<Agreement<'cal
     agreed
 }
 
-/// An adaptation as a clause of the message: which argument, and how it is written.
+/// An adaptation as a clause of the message, from its verb on: which argument is passed how,
+/// or how the result is handled.
 fn described(adaptation: &Adaptation) -> String {
     let written = shortened(&adaptation.written);
     match &adaptation.slot {
         Slot::Position(position) => {
-            format!("argument {} as '{written}'", position + 1)
+            format!("pass argument {} as '{written}'", position + 1)
         }
-        Slot::Label(label) => format!("'{label}' as '{written}'"),
+        Slot::Label(label) => format!("pass '{label}' as '{written}'"),
+        Slot::Result => format!("handle the result with '{written}'"),
     }
 }
 
 /// The one-based lines of the first agreeing calls, and how many more there are.
 fn lines_named(calls: &[&Call], document: &Document) -> String {
-    let lines: Vec<String> = calls
+    let mut all: Vec<usize> = calls
         .iter()
-        .take(LINES_NAMED)
-        .map(|call| (document.parsed.start_of(call.node).line + 1).to_string())
+        .map(|call| document.parsed.start_of(call.node).line + 1)
         .collect();
-    match calls.len().saturating_sub(LINES_NAMED) {
-        0 => format!("lines {}", lines.join(", ")),
-        more => format!("lines {} and {more} more", lines.join(", ")),
+    all.dedup();
+    let lines: Vec<String> = all.iter().take(LINES_NAMED).map(usize::to_string).collect();
+    match (all.len(), all.len().saturating_sub(LINES_NAMED)) {
+        (1, _) => format!("line {}", lines[0]),
+        (_, 0) => format!("lines {}", lines.join(", ")),
+        (_, more) => format!("lines {} and {more} more", lines.join(", ")),
     }
 }
 
@@ -373,14 +354,14 @@ fn message(callee: &str, total: usize, agreed: &[Agreement], document: &Document
         .iter()
         .map(|agreement| {
             format!(
-                ", and {} pass {}",
+                ", and {} {}",
                 agreement.calls.len(),
                 described(agreement.adaptation)
             )
         })
         .collect();
     format!(
-        "Impedance mismatch: {} of {total} calls to '{callee}' in this file pass {} ({}){further}. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+        "Impedance mismatch: {} of {total} calls to '{callee}' in this file {} ({}){further}. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
         first.calls.len(),
         described(first.adaptation),
         lines_named(&first.calls, document),
@@ -654,6 +635,147 @@ mod tests {
             .replace("Arc::clone(&b)", "b.as_str()")
             .replace("Arc::clone(&c)", "c.as_str()");
         assert!(rust_findings(impedance_mismatch, &viewed, &Options::default()).is_empty());
+    }
+
+    #[test]
+    fn a_method_invoked_on_the_result_is_an_adaptation_with_or_without_arguments() {
+        assert_eq!(
+            stated("a = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n")[0].1,
+            "Impedance mismatch: 3 of 3 calls to 'find' in this file handle the result with '.strip()' (lines 1, 2, 3)"
+        );
+        assert_eq!(
+            stated("a = find(x).get(k)\nb = find(y).get(k)\nc = (find(z)\n    .get(k))\n")[0].1,
+            "Impedance mismatch: 3 of 3 calls to 'find' in this file handle the result with '.get(k)' (lines 1, 2, 3)"
+        );
+        assert!(stated("a = find(x).get(k)\nb = find(y).get(j)\nc = find(z).get(i)\n").is_empty());
+    }
+
+    #[test]
+    fn a_constant_index_into_the_result_is_an_adaptation_and_a_varying_one_is_not() {
+        assert_eq!(
+            stated("a = guess(x)[0]\nb = guess(y)[0]\nc = guess(z)[0]\n")[0].1,
+            "Impedance mismatch: 3 of 3 calls to 'guess' in this file handle the result with '[0]' (lines 1, 2, 3)"
+        );
+        assert!(stated("a = guess(x)[i]\nb = guess(y)[i]\nc = guess(z)[i]\n").is_empty());
+    }
+
+    #[test]
+    fn a_result_that_is_used_in_different_ways_or_only_named_is_no_adaptation() {
+        assert!(stated("a = find(x).strip()\nb = find(y).lower()\nc = find(z)\n").is_empty());
+        assert!(stated("a = find(x).name\nb = find(y).name\nc = find(z).name\n").is_empty());
+        assert!(stated("a = not find(x)\nb = not find(y)\nc = not find(z)\n").is_empty());
+    }
+
+    #[test]
+    fn the_result_of_a_method_on_a_value_is_not_read_and_that_of_a_module_member_is() {
+        let on_a_value = "a = counts.entry(x).first()\nb = counts.entry(y).first()\nc = counts.entry(z).first()\n";
+        assert!(stated(on_a_value).is_empty());
+
+        let imported = format!("import counts\n{on_a_value}");
+        assert_eq!(stated(&imported).len(), 1);
+
+        let on_a_type = on_a_value.replace("counts.", "Counts.");
+        assert_eq!(stated(&on_a_type).len(), 1);
+
+        let on_its_own_object = on_a_value.replace("counts.", "self.");
+        assert_eq!(stated(&on_its_own_object).len(), 1);
+
+        let on_a_field_of_its_own_object = on_a_value.replace("counts.", "self.counts.");
+        assert!(stated(&on_a_field_of_its_own_object).is_empty());
+    }
+
+    #[test]
+    fn an_argument_and_the_result_of_one_callee_are_named_in_one_message() {
+        assert_eq!(
+            stated("a = load(w, 0).unwrap()\nb = load(v, 0).unwrap()\nc = load(u, 0).unwrap()\n")
+                [0]
+            .1,
+            "Impedance mismatch: 3 of 3 calls to 'load' in this file pass argument 2 as '0' (lines 1, 2, 3), and 3 handle the result with '.unwrap()'"
+        );
+    }
+
+    #[test]
+    fn a_question_mark_an_await_and_parentheses_are_looked_through() {
+        let source = "fn f() {\n    let a = parse(x)?.len();\n    let b = (parse(y)).len();\n    let c = parse(z).await?.len();\n}\n";
+        let found = rust_findings(impedance_mismatch, source, &Options::default());
+        assert_eq!(found.len(), 1);
+        assert!(
+            found[0]
+                .message
+                .contains("3 of 3 calls to 'parse' in this file handle the result with '.len()'")
+        );
+    }
+
+    #[test]
+    fn a_dictated_method_on_the_result_is_no_handling_and_a_conversion_of_the_error_is() {
+        let cloned = "fn f() {\n    let a = load(x).clone();\n    let b = load(y).clone();\n    let c = load(z).clone();\n}\n";
+        assert!(rust_findings(impedance_mismatch, cloned, &Options::default()).is_empty());
+
+        let converted = "fn f() {\n    let a = scan::files(x).map_err(Failure::Analysis)?;\n    let b = scan::files(y).map_err(Failure::Analysis)?;\n    let c = scan::files(z).map_err(Failure::Analysis)?;\n}\n";
+        let found = rust_findings(impedance_mismatch, converted, &Options::default());
+        assert!(
+            found[0].message.contains(
+                "calls to 'scan::files' in this file handle the result with '.map_err(Failure::Analysis)'"
+            )
+        );
+    }
+
+    #[test]
+    fn a_result_piped_into_a_function_or_given_a_method_is_handled_in_fsharp() {
+        let piped = "module M\n\nlet f a b c =\n    [ find a |> Option.defaultValue 0\n      find b |> Option.defaultValue 0\n      find c |> Option.defaultValue 0\n      find c |> Fable.IdentExpr ]\n";
+        let found = fsharp_findings(impedance_mismatch, piped, &Options::default());
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].message.contains(
+            "3 of 4 calls to 'find' in this file handle the result with '|> Option.defaultValue 0'"
+        ));
+
+        let method = "module M\n\nlet f a b c =\n    [ (find a).Trim()\n      (find b).Trim()\n      (find c).Trim() ]\n";
+        let found = fsharp_findings(impedance_mismatch, method, &Options::default());
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0]
+                .message
+                .contains("handle the result with '.Trim()'")
+        );
+    }
+
+    #[test]
+    fn the_result_of_a_constructor_or_of_a_chained_collection_function_is_not_read() {
+        let built = "fn f() {\n    let a = Builder::new(x).configure(c);\n    let b = Builder::new(y).configure(c);\n    let c = Builder::new(z).configure(c);\n}\n";
+        assert!(rust_findings(impedance_mismatch, built, &Options::default()).is_empty());
+
+        let parent = "class A:\n    def a(self):\n        super().a()\n    def b(self):\n        super().a()\n    def c(self):\n        super().a()\n";
+        assert!(stated(parent).is_empty());
+
+        let chained = "module M\n\nlet f a b c =\n    [ List.map g a |> String.concat\n      List.map g b |> String.concat\n      List.map g c |> String.concat ]\n";
+        assert!(fsharp_findings(impedance_mismatch, chained, &Options::default()).is_empty());
+    }
+
+    #[test]
+    fn a_rust_member_access_is_on_a_value_even_when_the_name_is_imported() {
+        let source = "use core::slice;\nfn f() {\n    let a = slice.first(x).unwrap();\n    let b = slice.first(y).unwrap();\n    let c = slice.first(z).unwrap();\n}\n";
+        assert!(rust_findings(impedance_mismatch, source, &Options::default()).is_empty());
+    }
+
+    #[test]
+    fn calls_on_one_line_name_the_line_once() {
+        assert_eq!(
+            stated("a = [guess(x)[0], guess(y)[0], guess(z)[0]]\n")[0].1,
+            "Impedance mismatch: 3 of 3 calls to 'guess' in this file handle the result with '[0]' (line 1)"
+        );
+    }
+
+    #[test]
+    fn a_method_on_a_value_is_not_read_in_a_language_whose_imports_are_statements() {
+        let source = "function f(counts: Counts, a: Key, b: Key, c: Key) {\n    const x = counts.get(a).total();\n    const y = counts.get(b).total();\n    const z = counts.get(c).total();\n}\n";
+        assert!(
+            crate::detectors::test_support::typescript_findings(
+                impedance_mismatch,
+                source,
+                &Options::default()
+            )
+            .is_empty()
+        );
     }
 
     #[test]

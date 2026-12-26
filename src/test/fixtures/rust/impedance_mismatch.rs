@@ -92,3 +92,34 @@ fn clean_typed(route: &mut Route, first: f64, second: f64, third: f64) {
     extend(route, Meters(second));
     extend(route, Meters(third));
 }
+
+// flagged at the first call — every caller converts the error in the same way
+fn flagged_converted(first: &str, second: &str, third: &str) -> Result<Vec<Parsed>, Failure> {
+    let first = parse_source(first).map_err(Failure::Parse)?;
+    let second = parse_source(second).map_err(Failure::Parse)?;
+    let third = parse_source(third).map_err(Failure::Parse)?;
+    Ok(vec![first, second, third])
+}
+
+// flagged at the first call — every caller unwraps the result
+fn flagged_unwrapped(first: usize, second: usize, third: usize) -> [u32; 3] {
+    [narrow(first).unwrap(), narrow(second).unwrap(), narrow(third).unwrap()]
+}
+
+// clean — each caller does its own work on the result
+fn clean_handled_apart(first: &str, second: &str, third: &str) -> Vec<usize> {
+    let first = measure(first).map(|size| size + 1).unwrap_or(0);
+    let second = measure(second).map(|size| size * 2).unwrap_or(1);
+    let third = measure(third).unwrap_or_default();
+    vec![first, second, third]
+}
+
+// clean — a constructor returns an object made to be used, and a method on a value is chained
+fn clean_built(counts: &mut Counts, first: Key, second: Key, third: Key) {
+    Builder::new(first).configure(counts);
+    Builder::new(second).configure(counts);
+    Builder::new(third).configure(counts);
+    counts.entry(first).or_default();
+    counts.entry(second).or_default();
+    counts.entry(third).or_default();
+}

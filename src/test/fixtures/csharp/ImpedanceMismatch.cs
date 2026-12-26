@@ -91,4 +91,22 @@ public static class ImpedanceMismatch
     {
         return new[] { Wrap(Encode(first)), Wrap(Encode(second)), Wrap(Encode(third)) };
     }
+
+    // flagged at the first call — every caller handles the result with the same method
+    public static string[] FlaggedTrimmed(Source first, Source second, Source third)
+    {
+        return new[] { ReadLine(first).Trim(), ReadLine(second).Trim(), ReadLine(third).Trim() };
+    }
+
+    // clean — each caller does its own work on the result
+    public static object[] CleanHandledApart(Id first, Id second, Id third)
+    {
+        return new object[] { FindUser(first).Get("name"), FindUser(second).Get("mail"), FindUser(third) };
+    }
+
+    // clean — a method on a value: chaining is how the value is used
+    public static int[] CleanChained(Counts counts, Key first, Key second, Key third)
+    {
+        return new[] { counts.Get(first).Total(), counts.Get(second).Total(), counts.Get(third).Total() };
+    }
 }

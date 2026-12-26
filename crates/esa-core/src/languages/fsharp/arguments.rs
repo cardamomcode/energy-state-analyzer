@@ -22,8 +22,9 @@ const NAME_KINDS: [&str; 4] = [
     VARIABLE_REFERENCE,
     "long_identifier",
     "identifier",
-    "dot_expression",
+    DOT_EXPRESSION,
 ];
+const DOT_EXPRESSION: &str = "dot_expression";
 
 /// Whether a node is an argument of an application and not its callee, which is the first
 /// child.
@@ -136,14 +137,81 @@ fn piped<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<(Node<'tree>
     }
 }
 
+/// The modules of the core library whose functions are made to be chained: one takes what
+/// another returns.
+const CHAINED_MODULES: [&str; 12] = [
+    "Option",
+    "ValueOption",
+    "Result",
+    "List",
+    "Seq",
+    "Array",
+    "Map",
+    "Set",
+    "String",
+    "Async",
+    "Task",
+    "Observable",
+];
+
+/// Whether what callers do with the result of a function of this name says nothing about its
+/// shape: a union case or a constructor, written without a path and with an uppercase letter,
+/// or a function of a core module, such as `List.map`.
+pub fn result_says_nothing(name: &str) -> bool {
+    match name.split_once('.') {
+        Some((module, _)) => CHAINED_MODULES.contains(&module),
+        None => name.starts_with(char::is_uppercase),
+    }
+}
+
+/// Whether a function is called through a module or a type, `Option.defaultValue`, and not by
+/// a plain name.
+fn is_member(name: &str) -> bool {
+    name.contains('.')
+}
+
+/// How a value is piped into a member of a module or a type, as written from the pipe on,
+/// when a node is the value of `value |> Module.function`: `|> Option.defaultValue 0`.
+///
+/// decision: a pipe is read from one side only, so that one fact is one finding. Piping into
+/// a member, `find key |> Option.defaultValue 0`, is how F# handles a result where another
+/// language invokes a method on it, so it says something about `find`. Piping into a plain
+/// function, `name |> canonicalize |> load wheel`, passes that function an argument, so it
+/// says something about `load`; see `call_site`.
+/// decision: piping into a union case or a constructor, `|> Fable.IdentExpr`, wraps the value
+/// and is not read, like `Some(find key)`.
+/// invariant: the grammar reads `v |> f a` as `(v |> f) a`, so what is written includes the
+/// arguments of the application around the pipe.
+pub fn piped_into(node: Node, parsed: &ParsedSource) -> Option<String> {
+    let pipe = node.parent()?;
+    let (value, function) = piped(pipe, parsed)?;
+    let name = path_text(function, &NAME_KINDS, parsed).filter(|_| value == node)?;
+    let wraps = name
+        .rsplit('.')
+        .next()
+        .is_some_and(|last| last.starts_with(char::is_uppercase));
+    if !is_member(&name) || wraps {
+        return None;
+    }
+    let whole = pipe
+        .parent()
+        .filter(|outer| outer.kind() == APPLICATION && outer.named_child(0) == Some(pipe))
+        .unwrap_or(pipe);
+    parsed
+        .text_of(whole)
+        .get(parsed.text_of(value).len()..)
+        .map(str::to_owned)
+}
+
 /// The call a node is: `f a b`, `f (a, b)`, `value.Method()`, or `b |> f a`.
 ///
 /// decision: a sole tuple argument is read as the arguments of the call, since that is how a
 /// method takes them, and `()` as none. A named argument inside a tuple keeps no label: its
 /// value sits inside an infix expression, which no rule reads as an adaptation.
-/// decision: a value piped into a function is the function's last argument, so `b |> f a` and
-/// `f a b` are the same call. The grammar reads `b |> f a` as `(b |> f) a`: an application
-/// whose callee is the pipe.
+/// decision: a value piped into a plain function is the function's last argument, so
+/// `b |> f a` and `f a b` are the same call. The grammar reads `b |> f a` as `(b |> f) a`: an
+/// application whose callee is the pipe. A value piped into a member of a module or a type
+/// is not among the arguments; see `piped_into`.
 /// invariant: only the outermost application of a curried call is a site, and a pipe that an
 /// application applies is part of that application's site.
 pub fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite<'tree>> {
@@ -171,7 +239,11 @@ pub fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Call
     let values = match (piped(callee, parsed), curried.as_slice()) {
         (Some((value, function)), _) => {
             callee = function;
-            curried.push(without_parentheses(value));
+            let into_member =
+                path_text(function, &NAME_KINDS, parsed).is_some_and(|name| is_member(&name));
+            if !into_member {
+                curried.push(without_parentheses(value));
+            }
             curried
         }
         (None, []) => return None,
@@ -180,13 +252,21 @@ pub fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Call
         (None, _) => curried,
     };
     let name = path_text(callee, &NAME_KINDS, parsed);
-    let method = name
-        .as_deref()
-        .and_then(|name| name.rsplit_once('.'))
-        .map(|(_, member)| member.to_owned());
+    let member_access = (callee.kind() == DOT_EXPRESSION).then(|| {
+        (
+            callee.child_by_field_name("base"),
+            callee.child_by_field_name("field"),
+        )
+    });
+    let method = match (&name, member_access) {
+        (Some(name), _) => name.rsplit_once('.').map(|(_, member)| member.to_owned()),
+        (None, Some((_, Some(field)))) => Some(parsed.text_of(field)),
+        (None, _) => None,
+    };
     Some(CallSite {
         name,
         method,
+        receiver: member_access.and_then(|(base, _)| base),
         arguments: values
             .into_iter()
             .map(without_parentheses)

@@ -1,14 +1,14 @@
 {
   "filePath": "csharp/ImpedanceMismatch.cs",
-  "score": 76,
+  "score": 104,
   "counts": {
-    "low": 3,
+    "low": 4,
     "medium": 16,
-    "high": 1
+    "high": 4
   },
   "byType": {
-    "impedance-mismatch": 3,
-    "parameters": 17
+    "impedance-mismatch": 4,
+    "parameters": 20
   },
   "violations": [
     {
@@ -33,6 +33,14 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'Describe' in this file pass argument 1 as '….Trim()' (lines 49, 54, 59). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 23,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'ReadLine' in this file handle the result with '.Trim()' (line 98). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -169,6 +177,30 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 95,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 101,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 107,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into a record, or split the function.",
       "hotspots": []
     }
   ]

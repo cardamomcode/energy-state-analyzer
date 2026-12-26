@@ -419,6 +419,10 @@ let private readNumber (section: obj option) (key: string) : float option =
     |> Option.bind (fun section -> field section key)
     |> Option.map unbox<float>
 
+/// Read a numeric config field that is declared an int.
+let private readInteger (section: obj option) (key: string) : int option =
+    readNumber section key |> Option.map int
+
 /// Read a boolean config field; ConfigSchema has already rejected any non-boolean value.
 let private readBool (section: obj option) (key: string) : bool option =
     section
@@ -618,46 +622,46 @@ let parseFileConfig (raw: obj) : FileConfig =
     {
         Nesting =
             {
-                MediumThreshold = readNumber nesting "mediumThreshold" |> Option.map int
-                HighThreshold = readNumber nesting "highThreshold" |> Option.map int
+                MediumThreshold = readInteger nesting "mediumThreshold"
+                HighThreshold = readInteger nesting "highThreshold"
             }
         Cyclomatic =
             {
-                MediumThreshold = readNumber cyclomatic "mediumThreshold" |> Option.map int
-                HighThreshold = readNumber cyclomatic "highThreshold" |> Option.map int
+                MediumThreshold = readInteger cyclomatic "mediumThreshold"
+                HighThreshold = readInteger cyclomatic "highThreshold"
             }
         Cognitive =
             {
-                MediumThreshold = readNumber cognitive "mediumThreshold" |> Option.map int
-                HighThreshold = readNumber cognitive "highThreshold" |> Option.map int
+                MediumThreshold = readInteger cognitive "mediumThreshold"
+                HighThreshold = readInteger cognitive "highThreshold"
             }
         Coherence =
             {
-                LargeFunctionLines = readNumber coherence "largeFunctionLines" |> Option.map int
-                MaxLargeFunctions = readNumber coherence "maxLargeFunctions" |> Option.map int
+                LargeFunctionLines = readInteger coherence "largeFunctionLines"
+                MaxLargeFunctions = readInteger coherence "maxLargeFunctions"
                 SingleDomainNameShare = readNumber coherence "singleDomainNameShare"
                 MaxTypeDiversityRatio = readNumber coherence "maxTypeDiversityRatio"
                 MinTypedCoverage = readNumber coherence "minTypedCoverage"
-                SiblingOpenThreshold = readNumber coherence "siblingOpenThreshold" |> Option.map int
-                ImportBreadthThreshold = readNumber coherence "importBreadthThreshold" |> Option.map int
-                HighImportBreadthThreshold = readNumber coherence "highImportBreadthThreshold" |> Option.map int
+                SiblingOpenThreshold = readInteger coherence "siblingOpenThreshold"
+                ImportBreadthThreshold = readInteger coherence "importBreadthThreshold"
+                HighImportBreadthThreshold = readInteger coherence "highImportBreadthThreshold"
                 CountTypeOnlyImports = readBool coherence "countTypeOnlyImports"
-                MemberImportFanOutThreshold = readNumber coherence "memberImportFanOutThreshold" |> Option.map int
-                UtilsFileFunctionCount = readNumber coherence "utilsFileFunctionCount" |> Option.map int
-                GenericFunctionCount = readNumber coherence "genericFunctionCount" |> Option.map int
-                HighFunctionCount = readNumber coherence "highFunctionCount" |> Option.map int
-                MethodCountMedium = readNumber coherence "godClassMethodCountMedium" |> Option.map int
-                MethodCountHigh = readNumber coherence "godClassMethodCountHigh" |> Option.map int
+                MemberImportFanOutThreshold = readInteger coherence "memberImportFanOutThreshold"
+                UtilsFileFunctionCount = readInteger coherence "utilsFileFunctionCount"
+                GenericFunctionCount = readInteger coherence "genericFunctionCount"
+                HighFunctionCount = readInteger coherence "highFunctionCount"
+                MethodCountMedium = readInteger coherence "godClassMethodCountMedium"
+                MethodCountHigh = readInteger coherence "godClassMethodCountHigh"
                 LargeFunctionSeverityMultiplier = readNumber coherence "largeFunctionSeverityMultiplier"
             }
         MatchOpportunity =
             {
-                MinBranches = readNumber matchOpportunity "minBranches" |> Option.map int
+                MinBranches = readInteger matchOpportunity "minBranches"
             }
         ParameterCount =
             {
-                MediumThreshold = readNumber parameterCount "mediumThreshold" |> Option.map int
-                HighThreshold = readNumber parameterCount "highThreshold" |> Option.map int
+                MediumThreshold = readInteger parameterCount "mediumThreshold"
+                HighThreshold = readInteger parameterCount "highThreshold"
             }
         MagicNumber =
             {
@@ -665,7 +669,7 @@ let parseFileConfig (raw: obj) : FileConfig =
             }
         MagicString =
             {
-                MinDuplicates = readNumber magicString "minDuplicates" |> Option.map int
+                MinDuplicates = readInteger magicString "minDuplicates"
                 Allowlist = readList magicString "allowlist" |> Option.map (List.map unbox<string>)
             }
     }

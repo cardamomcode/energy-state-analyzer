@@ -86,3 +86,23 @@ class Journal:
 
     def flaggedFailed(self, event):
         self.record(summarize(event))
+
+
+# flagged at the first call — every caller takes the same part of the result
+def flaggedGuessed(first, second, third):
+    return [guess_type(first)[0], guess_type(second)[0], guess_type(third)[0]]
+
+
+# flagged at the first call — every caller handles the result with the same method
+def flaggedStripped(first, second, third):
+    return [read_line(first).strip(), read_line(second).strip(), read_line(third).strip()]
+
+
+# clean — each caller does its own work on the result
+def cleanHandledApart(first, second, third):
+    return [find_user(first).get("name"), find_user(second).get("mail"), find_user(third)]
+
+
+# clean — a method on a value: chaining is how the value is used
+def cleanChained(counts, first, second, third):
+    return [counts.get(first).total(), counts.get(second).total(), counts.get(third).total()]

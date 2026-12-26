@@ -1,14 +1,14 @@
 {
   "filePath": "python/impedance_mismatch.py",
-  "score": 8,
+  "score": 10,
   "counts": {
-    "low": 4,
+    "low": 6,
     "medium": 1,
     "high": 0
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 4
+    "impedance-mismatch": 6
   },
   "violations": [
     {
@@ -44,11 +44,27 @@
       "hotspots": []
     },
     {
+      "line": 92,
+      "column": 12,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'guess_type' in this file handle the result with '[0]' (line 93). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 12,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'read_line' in this file handle the result with '.strip()' (line 98). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 17 functions in one file. They form 14 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 13 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 21 functions in one file. They form 18 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 17 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

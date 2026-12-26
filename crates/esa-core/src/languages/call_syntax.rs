@@ -41,6 +41,9 @@ pub struct CallSite<'tree> {
     /// The member the call invokes on a receiver, whatever the receiver is: `trim` in
     /// `name().trim()`.
     pub method: Option<String>,
+    /// The value the method is invoked on, as the node the call holds for it: the call
+    /// `name()` in `name().trim()`. `None` where the call invokes no member.
+    pub receiver: Option<Node<'tree>>,
     /// What is passed, in source order.
     pub arguments: Vec<Argument<'tree>>,
 }
@@ -94,15 +97,22 @@ impl CallSyntax {
                     .collect()
             })
             .unwrap_or_default();
-        let method = self
+        let member_access = self
             .member_kinds
             .contains(&callee.kind())
-            .then(|| named_children(callee).last().copied())
-            .flatten()
-            .map(|member| parsed.text_of(member));
+            .then(|| named_children(callee));
+        let method = member_access
+            .as_ref()
+            .and_then(|parts| parts.last())
+            .map(|member| parsed.text_of(*member));
+        let receiver = member_access
+            .as_ref()
+            .filter(|parts| parts.len() > 1)
+            .and_then(|parts| parts.first().copied());
         Some(CallSite {
             name: path_text(callee, self.name_kinds, parsed),
             method,
+            receiver,
             arguments,
         })
     }
@@ -143,4 +153,11 @@ pub fn ends_in_type_name(name: &str) -> bool {
         .next()
         .and_then(|last| last.chars().next())
         .is_some_and(char::is_uppercase)
+}
+
+/// Whether the last name of a path is one of the given names: `new` in `Builder::new`.
+pub fn ends_in_one_of(name: &str, last_names: &[&str]) -> bool {
+    name.rsplit(['.', ':'])
+        .next()
+        .is_some_and(|last| last_names.contains(&last))
 }

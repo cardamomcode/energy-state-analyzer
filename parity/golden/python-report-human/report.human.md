@@ -133,7 +133,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/impedance_mismatch.py — Medium (score 5.0)
 
-- **Impedance mismatches**: 4 findings (4 low) — a function whose callers in one file all adapt to it in the same way.
+- **Impedance mismatches**: 6 findings (6 low) — a function whose callers in one file all adapt to it in the same way.
 - **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## python/inversion.py — Medium (score 5.0)
@@ -256,4 +256,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 5 |
 | Critical | 1 |
 
-**631 total findings** (13 high, 91 medium, 527 low) — breadth of issues across the scan, independent of peak severity.
+**633 total findings** (13 high, 91 medium, 529 low) — breadth of issues across the scan, independent of peak severity.

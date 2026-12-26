@@ -200,6 +200,17 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/else if",
     dispatch_advice: "a match expression",
     call_site: |node, parsed| CALLS.site(node, parsed),
+    result_passthrough_kinds: &[
+        "try_expression",
+        "await_expression",
+        "parenthesized_expression",
+    ],
+    piped_into: |_, _| None,
+    result_says_nothing: |name| {
+        super::call_syntax::ends_in_type_name(name)
+            || super::call_syntax::ends_in_one_of(name, &["new", "default", "builder"])
+    },
+    member_access_reaches_modules: false,
     own_receiver_prefixes: &["self.", "Self::"],
     names_by_arity: false,
     dictated_methods: &[
@@ -212,6 +223,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         "as_str",
         "as_deref",
         "as_deref_mut",
+        "iter",
+        "iter_mut",
+        "into_iter",
     ],
     dictated_functions: &["Arc::clone", "Rc::clone"],
     is_constructor_name: super::call_syntax::ends_in_type_name,

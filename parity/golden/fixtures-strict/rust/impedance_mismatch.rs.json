@@ -1,16 +1,15 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 128,
+  "score": 189,
   "counts": {
-    "low": 3,
-    "medium": 20,
-    "high": 5
+    "low": 5,
+    "medium": 28,
+    "high": 8
   },
   "byType": {
-    "coherence": 1,
-    "impedance-mismatch": 3,
-    "parameters": 20,
-    "primitive-obsession": 4
+    "impedance-mismatch": 5,
+    "parameters": 26,
+    "primitive-obsession": 10
   },
   "violations": [
     {
@@ -46,6 +45,54 @@
       "hotspots": []
     },
     {
+      "line": 96,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: &str' and 'second: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 96,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: &str' and 'third: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 104,
+      "column": 21,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: usize' and 'second: usize' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 104,
+      "column": 35,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: usize' and 'third: usize' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 23,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'first: &str' and 'second: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 36,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'second: &str' and 'third: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
       "line": 2,
       "column": 4,
       "type": "impedance-mismatch",
@@ -67,6 +114,22 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….to_string()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 97,
+      "column": 16,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'parse_source' in this file handle the result with '.map_err(Failure::Parse)' (lines 98, 99, 100). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 105,
+      "column": 5,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'narrow' in this file handle the result with '.unwrap()' (line 106). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -230,11 +293,51 @@
       "hotspots": []
     },
     {
-      "line": 1,
+      "line": 96,
       "column": 0,
-      "type": "coherence",
+      "type": "parameters",
       "severity": "high",
-      "message": "File coherence warning: 20 functions in one file spanning 6 unrelated types (most used: Store ×4, String ×4, Distribution ×3). They form 17 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption}, and 16 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 104,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 110,
+      "column": 35,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 111,
+      "column": 37,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 117,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
       "hotspots": []
     }
   ]

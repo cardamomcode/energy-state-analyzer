@@ -72,3 +72,23 @@ function cleanSecondOfTwo(queue: Queue, job: Job) {
 function cleanComposed(first: Item, second: Item, third: Item) {
     return [wrap(encode(first)), wrap(encode(second)), wrap(encode(third))];
 }
+
+// flagged at the first call — every caller takes the same part of the result
+function flaggedGuessed(first: string, second: string, third: string) {
+    return [guessType(first)[0], guessType(second)[0], guessType(third)[0]];
+}
+
+// flagged at the first call — every caller handles the result with the same method
+function flaggedTrimmed(first: Source, second: Source, third: Source) {
+    return [readLine(first).trim(), readLine(second).trim(), readLine(third).trim()];
+}
+
+// clean — each caller does its own work on the result
+function cleanHandledApart(first: Id, second: Id, third: Id) {
+    return [findUser(first).get("name"), findUser(second).get("mail"), findUser(third)];
+}
+
+// clean — a method on a value: chaining is how the value is used
+function cleanChained(counts: Counts, first: Key, second: Key, third: Key) {
+    return [counts.get(first).total(), counts.get(second).total(), counts.get(third).total()];
+}

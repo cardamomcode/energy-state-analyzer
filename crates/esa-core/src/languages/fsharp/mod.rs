@@ -16,7 +16,8 @@ mod recovery;
 use esa_grammars::Grammar;
 
 use self::arguments::{
-    call_site, is_boolean_literal, is_positional_call_argument, is_sole_call_argument,
+    call_site, is_boolean_literal, is_positional_call_argument, is_sole_call_argument, piped_into,
+    result_says_nothing,
 };
 use self::control_flow::{
     ARM_SYNTAX, CONTROL_KINDS, IF_EXPRESSION, boolean_operator, cognitive_structure, dispatch,
@@ -230,6 +231,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if/elif",
     dispatch_advice: "a match expression",
     call_site,
+    result_passthrough_kinds: &["paren_expression"],
+    piped_into,
+    result_says_nothing,
+    member_access_reaches_modules: true,
     own_receiver_prefixes: &["this.", "self."],
     names_by_arity: false,
     dictated_methods: &[],

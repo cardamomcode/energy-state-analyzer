@@ -79,3 +79,18 @@ fun cleanTyped(route: Route, first: Double, second: Double, third: Double) {
     extend(route, Meters(second))
     extend(route, Meters(third))
 }
+
+// flagged at the first call — every caller handles the result with the same method
+fun flaggedTrimmed(first: Source, second: Source, third: Source): List<String> {
+    return listOf(readLine(first).trim(), readLine(second).trim(), readLine(third).trim())
+}
+
+// clean — each caller does its own work on the result
+fun cleanHandledApart(first: Id, second: Id, third: Id): List<Any?> {
+    return listOf(findUser(first).get("name"), findUser(second).get("mail"), findUser(third))
+}
+
+// clean — a method on a value: chaining is how the value is used
+fun cleanChained(counts: Counts, first: Key, second: Key, third: Key): List<Int> {
+    return listOf(counts.get(first).total(), counts.get(second).total(), counts.get(third).total())
+}

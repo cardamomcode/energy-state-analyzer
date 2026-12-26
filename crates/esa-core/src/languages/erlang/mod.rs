@@ -168,6 +168,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     branch_chain_name: "if",
     dispatch_advice: "a case expression",
     call_site,
+    result_passthrough_kinds: &[],
+    piped_into: |_, _| None,
+    result_says_nothing: |_| false,
+    member_access_reaches_modules: false,
     own_receiver_prefixes: &[],
     names_by_arity: true,
     dictated_methods: &[],
@@ -283,6 +287,7 @@ fn call_site<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<CallSite
     Some(CallSite {
         name,
         method: None,
+        receiver: None,
         arguments,
     })
 }

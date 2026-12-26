@@ -255,7 +255,7 @@
         "energyStateAnalyzer.impedanceMismatch.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Whether to flag a function whose callers in one file agree on how they adapt to it: most of them convert the same argument in the same way, or pass the same constant."
+          "description": "Whether to flag a function whose callers in one file agree on how they adapt to it: most of them convert the same argument in the same way, pass the same constant, or handle the result in the same way."
         },
         "energyStateAnalyzer.hotspots.since": {
           "type": "string",

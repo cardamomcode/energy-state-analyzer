@@ -1,15 +1,15 @@
 {
   "filePath": "fsharp/ImpedanceMismatch.fs",
-  "score": 94,
+  "score": 132,
   "counts": {
-    "low": 4,
+    "low": 6,
     "medium": 18,
-    "high": 2
+    "high": 6
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 4,
-    "parameters": 19
+    "impedance-mismatch": 6,
+    "parameters": 23
   },
   "violations": [
     {
@@ -42,6 +42,22 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'publish' in this file pass argument 2 as 'canonicalize(…)' (lines 51, 52, 53). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 66,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'removePrefix' in this file handle the result with '|> Naming.lowerFirst' (lines 67, 68, 69). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 74,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'tryLimit' in this file handle the result with '|> Option.defaultValue 0' (lines 75, 76, 77). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     },
     {
@@ -197,11 +213,43 @@
       "hotspots": []
     },
     {
+      "line": 64,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 72,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 80,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 88,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 3,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 19 functions in one file. They form 16 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 15 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 23 functions in one file. They form 20 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 19 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

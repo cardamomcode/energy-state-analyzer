@@ -132,7 +132,7 @@ fn read_at(base_ref: &str, file: &Candidate, directory: &Path) -> Result<Option<
 fn score_of(file_path: &str, violations: &[Violation]) -> FileScore {
     FileScore {
         file_path: file_path.to_owned(),
-        score: SeverityCounts::of(violations).score(),
+        score: SeverityCounts::score_of(violations),
     }
 }
 
@@ -225,7 +225,7 @@ fn deleted_base_score(
         reported: &project.name_of(&file.path),
     };
     let violations = analyze_named(names, &source, &project.options).map_err(Failure::Analysis)?;
-    Ok(SeverityCounts::of(&violations).score())
+    Ok(SeverityCounts::score_of(&violations))
 }
 
 /// The additive score of every file a scan of the working directory covers, at the base and at
@@ -256,7 +256,7 @@ pub fn codebase_total(
         .collect();
     let head: usize = results
         .iter()
-        .map(|result| SeverityCounts::of(&result.violations).score())
+        .map(|result| SeverityCounts::score_of(&result.violations))
         .sum();
     let mut base = head as i64;
     for entry in entries {

@@ -425,6 +425,19 @@ pub struct LanguageAdapter {
     /// invariant: one call yields one site, at one node. In a grammar that nests a node per
     /// argument, that is the outermost one.
     pub call_site: for<'tree> fn(Node<'tree>, &ParsedSource) -> Option<CallSite<'tree>>,
+    /// The kinds that hand a call's result on unchanged, or as the value it stands for:
+    /// parentheses, an `await`, a Rust `?`. What is done with such a node is done with the result.
+    pub result_passthrough_kinds: &'static [&'static str],
+    /// The function a node's value is passed on to by an operator, by the name it is called
+    /// by: `g` for the `f x` of an F# `f x |> g`. `None` where the language has no such operator.
+    pub piped_into: fn(Node, &ParsedSource) -> Option<String>,
+    /// Whether what callers do with the result of a function of this name says nothing about
+    /// the function's shape: a constructor, whose result is an object made to be used, or a
+    /// function of the language's own collections, which are made to be chained.
+    pub result_says_nothing: fn(&str) -> bool,
+    /// Whether a member access can reach into a module, as `json.dumps` does in Python. Where
+    /// it cannot, as in Rust, the first name of `counts.entry` is always a value.
+    pub member_access_reaches_modules: bool,
     /// How a call names the object a method works on, each with the separator after it:
     /// `self.`, `this->`, `Self::`. A call written with one of these is a call of a function
     /// the enclosing type defines, by the name after it.

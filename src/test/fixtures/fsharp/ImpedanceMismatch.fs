@@ -60,3 +60,35 @@ let cleanTyped root =
         joinPath root (Path "history.json")
         joinPath root (Path "index.json")
     ]
+
+// flagged at the first call — every caller pipes the result into the same function
+let flaggedLowered first second third =
+    [
+        removePrefix first |> Naming.lowerFirst
+        removePrefix second |> Naming.lowerFirst
+        removePrefix third |> Naming.lowerFirst
+    ]
+
+// flagged at the first call — every caller supplies the same default
+let flaggedDefaulted first second third =
+    [
+        tryLimit first |> Option.defaultValue 0
+        tryLimit second |> Option.defaultValue 0
+        tryLimit third |> Option.defaultValue 0
+    ]
+
+// clean — each caller does its own work on the result
+let cleanHandledApart first second third =
+    [
+        tryFindUser first |> Option.map nameOf
+        tryFindUser second |> Option.map mailOf
+        tryFindUser third |> Option.defaultValue anonymous
+    ]
+
+// clean — the functions of a core module are made to be chained
+let cleanChained first second third =
+    [
+        List.map render first |> String.concat ", "
+        List.map render second |> String.concat ", "
+        List.map render third |> String.concat ", "
+    ]
