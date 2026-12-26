@@ -87,8 +87,8 @@ let violationTypeName =
     | SyntaxError -> "syntax-error"
     | ImpedanceMismatch -> "impedance-mismatch"
 
-/// Read a finding type from its public report name; None for any other text.
-let tryParseViolationType (name: string) : ViolationType option =
+/// Every finding type, in the order the rules were added.
+let allViolationTypes =
     [
         Nesting
         Complexity
@@ -108,7 +108,10 @@ let tryParseViolationType (name: string) : ViolationType option =
         SyntaxError
         ImpedanceMismatch
     ]
-    |> List.tryFind (fun kind -> violationTypeName kind = name)
+
+/// Read a finding type from its public report name; None for any other text.
+let tryParseViolationType (name: string) : ViolationType option =
+    allViolationTypes |> List.tryFind (fun kind -> violationTypeName kind = name)
 
 /// Pascal-case rule name for SARIF's tool.driver.rules[].name, kept distinct from
 /// violationTypeName's kebab-case identifier since that one is a public JSON/esa-ignore contract.

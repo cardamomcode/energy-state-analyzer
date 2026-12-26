@@ -27,6 +27,8 @@ open Energy.Extension.Configuration
 open Energy.Extension.Decorations
 open Energy.Extension.Diagnostics
 open Energy.Extension.Grammar
+open Energy.Extension.RuleFocus.Command
+open Energy.Extension.RuleFocus.Model
 open Energy.Extension.Vscode.Diagnostics
 open Energy.Extension.Vscode.Document
 open Energy.Extension.Vscode.Host
@@ -46,6 +48,8 @@ type private ExtensionState =
         mutable NotifiedFailure: string option
         // The analysis waiting for typing to pause in the active document.
         EditDebounce: Debounce.Debouncer
+        // The rules whose findings are shown.
+        RuleFocus: FocusState
     }
 
 /// Current activation's grammar caches, diagnostics collection, and replaceable decoration handles; None
@@ -92,6 +96,8 @@ let private isCurrentDocument document =
 ///
 /// invariant: nothing is written when the document is no longer the active one, or when the
 /// extension state was replaced in the meantime.
+/// decision: the decorations and the Problems panel show the findings of the rule focus alone. The SARIF
+/// export is a report and keeps every rule.
 let private present (current: ExtensionState) editor loaded =
     let document = editorDocument editor
 
@@ -112,8 +118,9 @@ let private present (current: ExtensionState) editor loaded =
         console.log ("📄 Analyzing " + loaded.ModuleName + " file: " + documentFileName document)
         let violations = analyzeDocument loaded document |> violationsOrNotify current
         console.log ("🔍 Found " + string<int> violations.Length + " energy violations")
-        applyDecorations editor current.Decorations violations
-        updateProblemsPanel current.Diagnostics document violations
+        let shown = focused current.RuleFocus.Focus violations
+        applyDecorations editor current.Decorations shown
+        updateProblemsPanel current.Diagnostics document shown
 
 /// Analyze the active editor, re-reading it after grammar loads to avoid writing onto a tab switched during the await.
 ///
@@ -217,6 +224,7 @@ let private start (context: obj) : Task<unit> =
 
         let decorations = createDecorations (getEnergyColors ())
         let diagnostics = createDiagnosticCollection Vscode.Host.languages "energyState"
+        let ruleFocus = Energy.Extension.RuleFocus.Command.register context
 
         state <-
             Some
@@ -226,7 +234,10 @@ let private start (context: obj) : Task<unit> =
                     Decorations = decorations
                     NotifiedFailure = None
                     EditDebounce = Debounce.createDebouncer ()
+                    RuleFocus = ruleFocus
                 }
+
+        onFocusChanged ruleFocus requestAnalysis
 
         addSubscription context diagnostics
         console.log ("🎨 Decoration types created")
@@ -246,7 +257,10 @@ let private start (context: obj) : Task<unit> =
         let scans = Energy.Extension.WorkspaceScan.createCache ()
         let grammar () = state |> Option.map _.Grammar
         Energy.Extension.Hotspots.View.register context scans grammar
-        Energy.Extension.HighEnergyFiles.View.register context scans grammar
+
+        Energy.Extension.HighEnergyFiles.View.register context scans grammar (fun () -> ruleFocus.Focus)
+        |> onFocusChanged ruleFocus
+
         Energy.Extension.Duplicates.View.register context grammar
 
         subscribeEvents context
