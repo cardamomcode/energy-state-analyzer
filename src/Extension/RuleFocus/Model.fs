@@ -38,8 +38,12 @@ let shows (focus: Focus) (rule: ViolationType) : bool =
     | Rules rules -> List.contains rule rules
 
 /// The findings a focus shows, in the order they came in.
+///
+/// decision: a syntax error is shown under every focus. It says the parser could not read the file, so the
+/// rules in focus saw an incomplete tree; without it such a file is indistinguishable from one they do not flag.
 let focused (focus: Focus) (violations: EnergyViolation list) : EnergyViolation list =
-    violations |> List.filter (fun violation -> shows focus violation.Type)
+    violations
+    |> List.filter (fun violation -> violation.Type = SyntaxError || shows focus violation.Type)
 
 /// How many rules a description names before it counts the rest.
 let private namedRules = 3

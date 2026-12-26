@@ -160,8 +160,9 @@ In a workspace of any size, Hotspots, High Energy Files and Duplicates leave out
 
 To look at one kind of finding at a time, run **Energy State Analyzer: Focus on Rules…** from the Command Palette or the filter button of the High Energy Files view, and choose one or more rules by name or rule ID, such as `magic` or `ESA002`. Until you clear the focus:
 
-- The editor's highlights and the Problems panel show only the findings of those rules.
+- The editor's highlights and the Problems panel show only the findings of those rules. Findings of other open files leave the Problems panel when the focus changes and come back, under the new focus, when you return to the file.
 - High Energy Files ranks the files by those rules alone and leaves out files they do not flag. Nothing is scanned again.
+- A syntax error is always shown, since it means the file could not be read in full and the rules in focus may have missed findings.
 
 A narrowed focus is named in the status bar and in the header of High Energy Files, so that fewer findings are not mistaken for cleaner code. Choose no rule, or run **Energy State Analyzer: Clear Rule Focus**, to show every rule again. The focus is kept for the workspace between sessions and is not a setting: it changes nothing for the CLI, the SARIF export, Hotspots, or Duplicates. To stop a rule from running at all, use its `enabled` setting instead.
 

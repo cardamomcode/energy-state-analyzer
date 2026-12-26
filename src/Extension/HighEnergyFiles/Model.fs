@@ -39,7 +39,8 @@ type FolderFiles = { Folder: Folder; State: FolderState }
 /// The files with findings a focus shows, highest additive score first, and by path among equals.
 ///
 /// decision: a file is scored by the findings in focus alone, so a focus on one rule ranks the files by that
-/// rule and leaves out those it does not flag.
+/// rule and leaves out those it does not flag. A file with a syntax error stays under every focus
+/// (RuleFocus/Model.fs), as the rules in focus could not read it in full.
 /// decision: the additive score of the reports (Core/Report.fs) ranks the files, the same number the hotspots
 /// view multiplies by commits, so that one side bar shows one kind of score.
 let private ranked (focus: Focus) (files: FileResult list) : (FileSummary * FileResult) list =

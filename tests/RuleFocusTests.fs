@@ -39,6 +39,15 @@ let tests =
                     assertThat (shown |> List.map _.Type) (isEqualTo [ Magic; Complexity; Magic ])
             )
             test (
+                "a syntax error is shown under a focus on other rules",
+                fun _ ->
+                    let shown =
+                        [ finding Nesting; finding SyntaxError; finding Magic ]
+                        |> focused (focusOn [ Magic ])
+
+                    assertThat (shown |> List.map _.Type) (isEqualTo [ SyntaxError; Magic ])
+            )
+            test (
                 "the focus on all rules shows every finding and is not narrowed",
                 fun _ ->
                     let findings = [ finding Nesting; finding SyntaxError ]
