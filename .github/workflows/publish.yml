@@ -93,22 +93,21 @@ jobs:
         id: version
         run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Tag and create GitHub release
+      # decision: the GitHub release is a draft, and its tag does not exist, until npm has this
+      # version (the `tag` job below). The action in action.yml runs the npm package of its own
+      # version, so a tag that exists before that package would name an action that fails.
+      - name: Draft the GitHub release
         run: |
-          TAG="${{ steps.version.outputs.tag }}"
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "Tag $TAG already exists; skipping."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Release $TAG"
-          git push origin "$TAG"
-          gh release create "$TAG" --title "$TAG" --notes "See [CHANGELOG.md](https://github.com/cardamomcode/energy-state-analyzer/blob/main/CHANGELOG.md) for details."
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" --notes "See [CHANGELOG.md](https://github.com/cardamomcode/energy-state-analyzer/blob/main/CHANGELOG.md) for details."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
 
-  # The native analyzer for each platform, attached to the release just created.
+  # The native analyzer for each platform, attached to the draft release just created.
   #
   # decision: this follows the release and is not part of it, so a platform that fails to build
   # does not hold back the extension or the npm package. Re-running it replaces what is attached.
@@ -169,3 +168,52 @@ jobs:
       # for each package on this repository and workflow file.
       - name: Publish to npm
         run: ./npm/publish-packages.sh "$RUNNER_TEMP/packages"
+
+  # The tag, and with it the published GitHub release. Pushing the tag is what lets other
+  # repositories run the action at this version.
+  #
+  # decision: this is the last job and asks npm for the main package itself. It does not depend on
+  # how the npm job ended, because that job fails when a platform package is missing although it
+  # published the main package, which is all the action needs.
+  tag:
+    name: Tag the release
+    needs: [release, npm]
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The registry can take a moment to show a version that was just published.
+      - name: Wait for npm to have the version
+        run: |
+          package="$(node -p "require('./package.json').name")"
+          version="${TAG#v}"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if [ "$(npm view "$package@$version" version 2>/dev/null)" = "$version" ]; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::npm does not have $package@$version, so $TAG is not pushed. Re-run the npm job, then this one."
+          exit 1
+
+      # A re-run finds the tag or the published release already there and leaves it.
+      - name: Push the tag and publish the GitHub release
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG already exists."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "$TAG"
+          fi
+          gh release edit "$TAG" --draft=false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -167,7 +167,7 @@ the npm command runs it natively or as WebAssembly.
   `structure.rs`), without a language prefix. What several languages share stays directly in `languages/`.
 - **Release binaries.** `.github/workflows/native-binaries.yml` builds `esa` with the `dist` profile
   for Linux, macOS, and Windows on x86-64 and ARM64, and `crates/esa-cli/pack-binary.sh` tries and
-  packs each. It runs after a release, and on pull requests that change either file. The Linux
+  packs each. It runs in a release, before the tag is pushed, and on pull requests that change either file. The Linux
   binaries are built in the manylinux_2_28 image and need glibc 2.28.
 - **npm packages.** The npm command is `npm/cli.js`: it runs the native analyzer from the
   platform package (`energy-state-analyzer-<os>-<cpu>`) when one is installed, and otherwise the
