@@ -99,6 +99,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         additional_import_kinds: &[INCLUDE_LIB],
     },
     subscript_kinds: &[],
+    type_annotation_kinds: &[],
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     // The number of a `name/arity` reference is part of the name.
     is_structural_number: |node, _| {

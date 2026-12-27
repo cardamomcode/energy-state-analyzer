@@ -1,9 +1,9 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 85,
+  "score": 89,
   "counts": {
     "low": 9,
-    "medium": 19,
+    "medium": 20,
     "high": 0
   },
   "byType": {
@@ -11,7 +11,7 @@
     "complexity": 4,
     "magic": 6,
     "opaque-boolean": 2,
-    "parameters": 10,
+    "parameters": 11,
     "primitive-obsession": 1
   },
   "violations": [
@@ -117,6 +117,14 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 81,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
       "hotspots": []
     },
     {

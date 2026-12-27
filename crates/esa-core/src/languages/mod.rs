@@ -301,6 +301,10 @@ pub struct LanguageAdapter {
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.
     pub subscript_kinds: &'static [&'static str],
+    /// Node kinds that hold a type annotation and nothing else. Whatever is written inside one
+    /// spells a type, so a string there is a type's name written ahead of its definition and a
+    /// subscript there applies a generic type.
+    pub type_annotation_kinds: &'static [&'static str],
     /// The text of a numeric literal as plain decimal digits where the grammar's spelling allows
     /// it, for example without a type suffix.
     pub numeric_literal_text: fn(Node, &ParsedSource) -> String,
