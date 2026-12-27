@@ -63,6 +63,27 @@ function platformManifest(platform) {
   };
 }
 
+/**
+ * The README of a platform package: what the package is, then the main package's README.
+ *
+ * decision: the main README is repeated here, because a reader who lands on a platform package
+ * on npm should find what the analyzer is without following a link, and because package scores
+ * such as Socket's quality score count a README of a few lines against the package.
+ * The main README's links into the repository are relative; npm resolves them against the
+ * `repository` of the platform manifest, which is the main package's.
+ */
+function platformReadme(platform) {
+  const name = packageName(platform);
+  const mainReadme = readFileSync(join(root, 'README.md'), 'utf8').replace(/^# .*\n+/, '');
+  return (
+    `# ${name}\n\n` +
+    `The native analyzer of [${manifest.name}](https://www.npmjs.com/package/${manifest.name}) for ${platform.os} ${platform.cpu}. ` +
+    `Install \`${manifest.name}\`; npm adds this package when it fits the machine. ` +
+    `The rest of this page is the README of \`${manifest.name}\`.\n\n` +
+    mainReadme
+  );
+}
+
 function buildPackage(platform, archives, output) {
   const archive = join(archives, `esa-${platform.target}.${isWindows(platform) ? 'zip' : 'tar.gz'}`);
   if (!existsSync(archive)) {
@@ -80,10 +101,7 @@ function buildPackage(platform, archives, output) {
   copyFileSync(join(unpacked, 'LICENSE'), join(folder, 'LICENSE'));
   cpSync(join(unpacked, 'licenses'), join(folder, 'licenses'), { recursive: true });
   writeFileSync(join(folder, 'package.json'), JSON.stringify(platformManifest(platform), null, 2) + '\n');
-  writeFileSync(
-    join(folder, 'README.md'),
-    `# ${packageName(platform)}\n\nThe native analyzer of [${manifest.name}](https://www.npmjs.com/package/${manifest.name}) for ${platform.os} ${platform.cpu}. Install \`${manifest.name}\`; npm adds this package when it fits the machine.\n`
-  );
+  writeFileSync(join(folder, 'README.md'), platformReadme(platform));
   console.log(folder);
 }
 
