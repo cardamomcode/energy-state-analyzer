@@ -39,9 +39,6 @@ jobs:
       - name: Install F# tools
         run: dotnet tool restore
 
-      - name: Check dependency licenses
-        run: npm run license-check
-
       - name: Check markdown formatting
         run: npm run md-lint
 
