@@ -25,7 +25,7 @@ In Rust, a literal wrapped in a single-argument variant constructor is still a c
 `kind == Some("analysis")` counts like `kind == "analysis"`. Lowercase calls such as `label("x")` stay
 opaque because their argument isn't the compared value.
 
-A message being logged, thrown, or returned isn't a decision point, so it's left alone entirely, as is a docstring. Any f-string, template literal, `.format()`, or `%`-formatted string is exempt too, since a placeholder is itself evidence the string isn't standing in for an enum value. A single-character string is also exempt (too short to plausibly carry hidden meaning).
+A message being logged, thrown, or returned isn't a decision point, so it's left alone entirely, as is a docstring. Any f-string, template literal, `.format()`, or `%`-formatted string is exempt too, since a placeholder is itself evidence the string isn't standing in for an enum value. A single-character string is also exempt (too short to plausibly carry hidden meaning). A string that names a type inside a Python type annotation is exempt as well: `Union[Node, "Tree[T]"]` names a type ahead of its definition and keys nothing. A value in an annotation still counts, such as the string of a `Literal["raw"]` nested in another type or the key in `Annotated[Db, Depends(settings["primary"])]`.
 
 To cut single-use false positives further, a qualifying literal is only flagged once it recurs at a decision point at least `minDuplicates` times (default `2`) across the file, mirroring SonarSource's S1192 rule. Occurrences are counted by content, not spelling: in Python `"raw"`, `r"raw"`, `'raw'`, and `"""raw"""` are the same string, and so are `b"by"` and `b'by'`.
 

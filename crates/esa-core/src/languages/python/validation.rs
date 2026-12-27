@@ -113,3 +113,18 @@ pub fn guarded_validation<'tree>(
 ) -> Option<GuardedValidation<'tree>> {
     extract(&GUARD_SYNTAX, head, parsed)
 }
+
+/// The generic type whose arguments are values, not types.
+const LITERAL_TYPE: &str = "Literal";
+
+/// Whether the subscript applies `Literal`, by that name or as an attribute such as
+/// `typing.Literal`.
+pub(super) fn is_literal_type(subscript: Node, parsed: &ParsedSource) -> bool {
+    subscript.child_by_field_name("value").is_some_and(|value| {
+        let name = match value.kind_name() {
+            super::literals::ATTRIBUTE => value.child_by_field_name("attribute"),
+            _ => Some(value),
+        };
+        name.is_some_and(|name| parsed.text_of(name) == LITERAL_TYPE)
+    })
+}

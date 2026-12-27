@@ -19,7 +19,7 @@ use self::structure::{
     IMPORT_FROM_STATEMENT, IMPORT_STATEMENT, anonymous_binding, base_class_names, class_name,
     import_info, is_class_definition, is_re_export, is_static_method,
 };
-use self::validation::{guarded_validation, return_type, typed_parameter};
+use self::validation::{guarded_validation, is_literal_type, return_type, typed_parameter};
 use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::standard_library::is_python;
 use super::structure::{CallableRole, GenericBrackets};
@@ -37,6 +37,7 @@ const IF_STATEMENT: &str = "if_statement";
 const ELIF_CLAUSE: &str = "elif_clause";
 const PARAMETERS: &str = "parameters";
 const ARGUMENT_LIST: &str = "argument_list";
+const SUBSCRIPT: &str = "subscript";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
 const WILDCARD: &str = "_";
 const CASE_PATTERN: &str = "case_pattern";
@@ -100,7 +101,13 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_from_statement: Some(IMPORT_FROM_STATEMENT),
         additional_import_kinds: &[],
     },
-    subscript_kinds: &["subscript"],
+    subscript_kinds: &[SUBSCRIPT],
+    type_annotations: super::TypeAnnotationSyntax {
+        annotations: &["type"],
+        // A type applied to arguments, a `Callable` parameter list, and a `|` union.
+        wrappers: &[SUBSCRIPT, "list", "binary_operator"],
+        holds_values: is_literal_type,
+    },
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
     is_explicit_constant,

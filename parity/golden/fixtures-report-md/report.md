@@ -206,7 +206,7 @@
 | python/logical_control_flow.py | 2 | 0 | 0 | 2 |
 | python/magic_number.py | 8 | 0 | 0 | 8 |
 | python/magic_number_spellings.py | 5 | 0 | 0 | 5 |
-| python/magic_string.py | 9 | 0 | 0 | 9 |
+| python/magic_string.py | 11 | 0 | 0 | 11 |
 | python/magic_string_spellings.py | 6 | 0 | 0 | 6 |
 | python/match_fallback.py | 1 | 0 | 0 | 1 |
 | python/match_opportunity.py | 9 | 0 | 0 | 9 |
@@ -301,4 +301,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7182** (140 high, 888 medium, 2370 low)
+**Total score: 7184** (140 high, 888 medium, 2372 low)

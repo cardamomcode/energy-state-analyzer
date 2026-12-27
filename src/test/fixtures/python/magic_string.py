@@ -76,3 +76,20 @@ def cleanGetNonKey(client, cache):
     client.get("users", timeout=cache)
     cache.get("shard", *client)
     cache.get("shard", *client)
+
+
+# clean — not flagged by magic string: a string in a type annotation names a type, not a key
+def cleanForwardReference(
+    left: Callable[[Union[int, "Tree[int]"]], int],
+) -> Callable[[Union[int, "Tree[int]"]], int]:
+    return left
+
+
+# flagged — magic string: a Literal value and a key read in a call are values, not a type's name
+def flaggedValueInAnnotation(
+    read: Callable[[Literal["raw"]], bytes],
+    write: Callable[[Literal["raw"], bytes], None],
+    primary: Annotated[Db, Depends(settings["primary"])],
+    replica: Annotated[Db, Depends(settings["primary"])],
+) -> None:
+    return None

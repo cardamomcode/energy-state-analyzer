@@ -60,13 +60,36 @@ fn is_membership_value(document: &Document, above: &[Node], content: &str) -> bo
     })
 }
 
+/// Whether the string in this subscript names a type: every node from the subscript up to a type
+/// annotation builds a type, and the subscript's arguments are not values.
+///
+/// invariant: `above` ends with the subscript that holds the string.
+fn names_a_type(document: &Document, above: &[Node]) -> bool {
+    let syntax = &document.language.type_annotations;
+    let holds_values = above
+        .last()
+        .is_some_and(|subscript| (syntax.holds_values)(*subscript, document.parsed));
+    let reached = above
+        .iter()
+        .rev()
+        .map(|ancestor| ancestor.kind_name())
+        .find(|kind| !syntax.wrappers.contains(kind));
+    !holds_values && reached.is_some_and(|kind| syntax.annotations.contains(&kind))
+}
+
+/// Whether the literal is the key of a subscript that reads a value.
+///
+/// decision: a subscript that applies a type inside a type annotation does not count. There a
+/// string names a type ahead of its definition, as in Python's `Union[Node, "Tree[T]"]`, and
+/// repeating an annotation repeats a type, not a key.
+/// decision: a value still counts inside an annotation. `Literal["raw"]` lists a value of a fixed
+/// set, and `Annotated[Db, Depends(settings["primary"])]` reads a key in a call.
 fn is_subscript_key(document: &Document, above: &[Node]) -> bool {
-    above.last().is_some_and(|parent| {
-        document
-            .language
-            .subscript_kinds
-            .contains(&parent.kind_name())
-    })
+    let language = document.language;
+    let keys_a_subscript = above
+        .last()
+        .is_some_and(|parent| language.subscript_kinds.contains(&parent.kind_name()));
+    keys_a_subscript && !names_a_type(document, above)
 }
 
 /// Whether the literal sits in the pattern of a match or switch arm, reached by climbing only
@@ -332,6 +355,24 @@ mod tests {
             reported(source),
             [("kind".to_owned(), 4, 1), ("other".to_owned(), 2, 1)]
         );
+    }
+
+    #[test]
+    fn a_string_that_names_a_type_in_an_annotation_is_not_a_subscript_key() {
+        let source = "def f(a: Box[\"Tree[T]\"]) -> Callable[[Box[\"Tree[T]\"]], Box[\"Tree[T]\"]]:\n    b: Callable[[Box[\"Tree[T]\"]], None] = a\n    return b\n";
+        assert!(contents(source).is_empty());
+    }
+
+    #[test]
+    fn a_literal_type_value_in_an_annotation_is_still_a_subscript_key() {
+        let source = "def f(a: Callable[[Literal[\"raw\"]], None], b: int | typing.Literal[\"raw\", \"hex\"]) -> None:\n    pass\n";
+        assert_eq!(reported(source), [("raw".to_owned(), 2, 0)]);
+    }
+
+    #[test]
+    fn a_key_read_in_a_call_inside_an_annotation_is_still_a_subscript_key() {
+        let source = "def f(a: Annotated[Db, Depends(settings[\"primary\"])], b: Annotated[Db, Depends(settings[\"primary\"])]):\n    pass\n";
+        assert_eq!(contents(source), ["primary"]);
     }
 
     #[test]

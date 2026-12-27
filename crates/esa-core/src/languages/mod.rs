@@ -123,6 +123,30 @@ pub struct CasePatternSyntax {
     pub is_pattern_slot: fn(Node, Node, &ParsedSource) -> bool,
 }
 
+/// Where a grammar lets a string name a type ahead of its definition, as in Python's
+/// `Union[Node, "Tree[T]"]`.
+///
+/// A string names a type when its ancestors, climbing only through `wrappers`, reach one of
+/// `annotations`, and the subscript that holds it does not hold values.
+///
+/// invariant: `wrappers` has no call or argument list, so a lookup passed to a call inside an
+/// annotation, as in `Annotated[Db, Depends(settings["primary"])]`, stays a key.
+pub struct TypeAnnotationSyntax {
+    /// Node kinds that hold a type annotation and nothing else.
+    pub annotations: &'static [&'static str],
+    /// Node kinds that build a type from other types inside an annotation.
+    pub wrappers: &'static [&'static str],
+    /// Whether a subscript's arguments are values, not types, as in Python's `Literal["raw"]`.
+    pub holds_values: fn(Node, &ParsedSource) -> bool,
+}
+
+/// The syntax of a grammar in which no string names a type.
+pub const NO_TYPE_ANNOTATIONS: TypeAnnotationSyntax = TypeAnnotationSyntax {
+    annotations: &[],
+    wrappers: &[],
+    holds_values: |_, _| false,
+};
+
 /// How a grammar spells a method call with arguments, for recognizing `map.get("key")`.
 pub struct KeyLookupSyntax {
     pub call: &'static str,
@@ -301,6 +325,8 @@ pub struct LanguageAdapter {
     /// Node kinds that index or key into a value; a literal directly inside one is a position, not
     /// a quantity.
     pub subscript_kinds: &'static [&'static str],
+    /// Where a string names a type instead of a value.
+    pub type_annotations: TypeAnnotationSyntax,
     /// The text of a numeric literal as plain decimal digits where the grammar's spelling allows
     /// it, for example without a type suffix.
     pub numeric_literal_text: fn(Node, &ParsedSource) -> String,
