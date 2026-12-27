@@ -95,7 +95,7 @@ let private choose (context: obj) (state: FocusState) : Task<unit> =
         |> Option.iter (fun chosen ->
             chosen
             |> Array.toList
-            |> List.map (fun item -> string item?label)
+            |> List.map (fun item -> string<obj> item?label)
             |> ofStoredNames
             |> focusNow context state)
     }
