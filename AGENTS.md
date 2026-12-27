@@ -59,7 +59,7 @@ order.
 - **`src/Extension/`**: VS Code Fable facade, configuration boundary, analysis-module cache,
   analysis orchestration, editor/Problems presentation, and `Extension.fs` composition root. The
   narrow VS Code bindings (`Host`, `Document`, `Workspace`, `Presentation`, `Diagnostics`,
-  `DiagnosticValues`, `Identity`) live in the `src/Extension/Vscode/` subfolder with their
+  `DiagnosticValues`, `Identity`, `Prompt`, `Session`) live in the `src/Extension/Vscode/` subfolder with their
   `Vscode*` prefix dropped from both path and module name. `DecorationModel.fs`,
   `DiagnosticModel.fs`, and `ConfigurationValues.fs` remain pure and have direct Scriptorium
   coverage.

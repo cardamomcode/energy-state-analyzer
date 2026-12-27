@@ -1,7 +1,8 @@
 // # View
 //
 // The high energy files view: the files with findings, highest score first. A small workspace folder is
-// ranked whole, and a large one by the packages of the files that are open (Scoping/Scope.fs). It reads only while it
+// ranked whole, and a large one by the packages of the files that are open (Scoping/Scope.fs). Under a rule focus
+// (RuleFocus/Model.fs) it ranks by the rules in focus, without scanning again. It reads only while it
 // is in sight: what changes while it is hidden is read when it is shown again. It shares the cache of scans
 // with the hotspots view, and needs no git repository.
 //
@@ -100,8 +101,9 @@ let private read cache (getGrammar: unit -> GrammarContext option) (view: View) 
             |> scopeOf
     }
 
-/// Register the view, its command, and what makes it scan again.
-let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : unit =
+/// Register the view, its command, and what makes it scan again. `currentFocus` gives the rule focus the
+/// view shows, and the result is what to call when that focus has become another.
+let register (context: obj) cache (getGrammar: unit -> GrammarContext option) currentFocus : unit -> unit =
     let view =
         {
             Folders = None
@@ -118,7 +120,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
             withViewProgress window viewId (fun () ->
                 task {
                     do! read cache getGrammar view
-                    setDescription tree view.Scope
+                    setDescription tree (headerOf (currentFocus ()) view.Scope)
                 }))
 
     let startReading () =
@@ -137,7 +139,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         if view.Folders.IsNone then
             startReading ()
 
-        let sections = sectionsOf (defaultArg view.Folders [])
+        let sections = sectionsOf (currentFocus ()) (defaultArg view.Folders [])
 
         match root with
         | None -> topOf "Open a folder to see its high energy files." sections
@@ -146,6 +148,7 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
     tree <- createTreeView window viewId (Items.providerOf view.Rows rowsAt)
     addSubscription context tree
     addSubscription context view.Rows
+    setDescription tree (headerOf (currentFocus ()) view.Scope)
 
     let changed () =
         if view.Folders.IsSome then
@@ -168,3 +171,8 @@ let register (context: obj) cache (getGrammar: unit -> GrammarContext option) : 
         if affectsConfiguration event settingsSection then
             changed ())
     |> addSubscription context
+
+    // decision: another focus shows the scan the view already holds; the findings of every rule are in it.
+    fun () ->
+        fire view.Rows null
+        setDescription tree (headerOf (currentFocus ()) view.Scope)

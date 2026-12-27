@@ -31,6 +31,8 @@
     <Compile Include="Extension/Vscode/Diagnostics.fs" />
     <Compile Include="Extension/Vscode/DiagnosticValues.fs" />
     <Compile Include="Extension/Vscode/Identity.fs" />
+    <Compile Include="Extension/Vscode/Prompt.fs" />
+    <Compile Include="Extension/Vscode/Session.fs" />
     <Compile Include="Extension/ConfigurationValues.fs" />
     <Compile Include="Extension/Configuration.fs" />
     <Compile Include="Extension/LoadedLanguage.fs" />
@@ -41,6 +43,8 @@
     <Compile Include="Extension/WorkspaceAnalysis.fs" />
     <Compile Include="Extension/SarifExport.fs" />
     <Compile Include="Extension/Debounce.fs" />
+    <Compile Include="Extension/RuleFocus/Model.fs" />
+    <Compile Include="Extension/RuleFocus/Command.fs" />
     <Compile Include="Extension/Tree/Rows.fs" />
     <Compile Include="Extension/Tree/Changes.fs" />
     <Compile Include="Extension/Scoping/Scope.fs" />

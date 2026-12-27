@@ -93,6 +93,17 @@
         "command": "energy-state-analyzer.refreshDuplicates",
         "title": "Energy State Analyzer: Refresh Duplicates",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "energy-state-analyzer.focusRules",
+        "title": "Energy State Analyzer: Focus on Rules…",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "energy-state-analyzer.clearRuleFocus",
+        "title": "Energy State Analyzer: Clear Rule Focus",
+        "icon": "$(clear-all)",
+        "enablement": "energyStateAnalyzer.ruleFocus"
       }
     ],
     "viewsContainers": {
@@ -143,6 +154,16 @@
         {
           "command": "energy-state-analyzer.refreshDuplicates",
           "when": "view == energyStateAnalyzer.duplicates",
+          "group": "navigation"
+        },
+        {
+          "command": "energy-state-analyzer.focusRules",
+          "when": "view == energyStateAnalyzer.highEnergyFiles",
+          "group": "navigation"
+        },
+        {
+          "command": "energy-state-analyzer.clearRuleFocus",
+          "when": "view == energyStateAnalyzer.highEnergyFiles && energyStateAnalyzer.ruleFocus",
           "group": "navigation"
         }
       ]

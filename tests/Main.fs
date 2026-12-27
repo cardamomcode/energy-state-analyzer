@@ -33,7 +33,9 @@ let private extensionSuites =
         GrammarTests.tests
         ModuleReportTests.tests
         HotspotsModelTests.tests
+        RuleFocusTests.tests
         HighEnergyFilesModelTests.tests
+        TreeChangesTests.tests
         DuplicatesModelTests.tests
         DuplicatesPaceTests.tests
         ScopeTests.tests

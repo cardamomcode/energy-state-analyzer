@@ -52,6 +52,7 @@ syntax. Rust files carry them in `//!` and `///` comments, F# files in `//` and 
 | [NodeInterop](../src/Core/NodeInterop.fs) | Selected throwing Node operations converted to typed results; no rollback guarantee. |
 | [Hotspots view](../src/Extension/Hotspots/View.fs) | The Hotspots view and Explorer badges: [Reading](../src/Extension/Hotspots/Reading.fs) scans the files with enough churn ([WorkspaceScan](../src/Extension/WorkspaceScan.fs), tolerant and cached), runs `git` ([History](../src/Extension/Hotspots/History.fs)) and has the grammar-less module in [esa-wasm](../crates/esa-wasm/src/hotspots.rs) rank; [Requests](../src/Extension/Hotspots/Requests.fs), [Exchange](../src/Extension/Hotspots/Exchange.fs) and [Model](../src/Extension/Hotspots/Model.fs) are pure. |
 | [High Energy Files view](../src/Extension/HighEnergyFiles/View.fs) | Files by additive score, a large folder scoped by the open files ([Model](../src/Extension/HighEnergyFiles/Model.fs)); scans only while in sight. Both side-bar views share their [rows](../src/Extension/Tree/Rows.fs), [tree items](../src/Extension/Tree/Items.fs), [refresh triggers](../src/Extension/Tree/Triggers.fs), and cache of scans. |
+| [Rule focus](../src/Extension/RuleFocus/Command.fs) | The rules whose findings the editor and the High Energy Files view show for now ([Model](../src/Extension/RuleFocus/Model.fs), pure): its commands, the workspace state it is kept in, and its status bar entry. It narrows what is shown, never what is analyzed or exported. |
 | [Duplicates view](../src/Extension/Duplicates/View.fs) | Code written in several places, the most repeated first. [Compare](../src/Extension/Duplicates/Compare.fs) reads the files in scope and has the module of each language compare its own ([duplicates.rs](../crates/esa-wasm/src/duplicates.rs), the comparison `--duplicates` runs); [Requests](../src/Extension/Duplicates/Requests.fs), [Exchange](../src/Extension/Duplicates/Exchange.fs), [Model](../src/Extension/Duplicates/Model.fs) and [Pace](../src/Extension/Duplicates/Pace.fs) are pure. Nothing is kept between readings, so a slow comparison is repeated only on request. |
 | [SARIF export](../src/Extension/SarifExport.fs) | Disk-based workspace scan followed by report writing; writes are not atomic. |
 | [Parity harness](../parity/README.md) | Recorded output for every fixture and for a set of command lines; the acceptance test for any change to the analyzer. |
@@ -145,6 +146,11 @@ outcome, with helper contracts beside their definitions.
 - [Reading.fs](../src/Extension/HighEnergyFiles/Reading.fs)
 - [View.fs](../src/Extension/HighEnergyFiles/View.fs)
 
+### src/Extension/RuleFocus
+
+- [Model.fs](../src/Extension/RuleFocus/Model.fs)
+- [Command.fs](../src/Extension/RuleFocus/Command.fs)
+
 ### src/Extension/Duplicates
 
 - [Requests.fs](../src/Extension/Duplicates/Requests.fs)
@@ -163,6 +169,8 @@ outcome, with helper contracts beside their definitions.
 - [Host.fs](../src/Extension/Vscode/Host.fs)
 - [Identity.fs](../src/Extension/Vscode/Identity.fs)
 - [Presentation.fs](../src/Extension/Vscode/Presentation.fs)
+- [Prompt.fs](../src/Extension/Vscode/Prompt.fs)
+- [Session.fs](../src/Extension/Vscode/Session.fs)
 - [Views.fs](../src/Extension/Vscode/Views.fs)
 - [Workspace.fs](../src/Extension/Vscode/Workspace.fs)
 
@@ -189,3 +197,5 @@ outcome, with helper contracts beside their definitions.
 - [DuplicatesModelTests.fs](../tests/DuplicatesModelTests.fs)
 - [DuplicatesPaceTests.fs](../tests/DuplicatesPaceTests.fs)
 - [DuplicatesCompareTests.fs](../tests/DuplicatesCompareTests.fs)
+- [RuleFocusTests.fs](../tests/RuleFocusTests.fs)
+- [TreeChangesTests.fs](../tests/TreeChangesTests.fs)

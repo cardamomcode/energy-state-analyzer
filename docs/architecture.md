@@ -40,6 +40,7 @@ code-quality thresholds; this guide sets none.
 | `src/Extension/DiagnosticModel.fs` / `Diagnostics.fs` | Pure Problems mapping and VS Code diagnostic rendering | No |
 | `src/Extension/Hotspots/` | The Hotspots view and Explorer badges: reading git history and the workspace, the module's JSON requests, and the pure rows and badges | Yes (the view's state) |
 | `src/Extension/HighEnergyFiles/`, `src/Extension/Scoping/`, `src/Extension/Tree/` | The High Energy Files view, and what the side-bar views share: the files in scope, rows, tree items, and refresh triggers | Yes (the view's state) |
+| `src/Extension/RuleFocus/` | The rule focus: the rules whose findings the editor and High Energy Files show, its commands, and its status bar entry | Yes (the focus, kept in workspace state) |
 | `src/Extension/Duplicates/` | The Duplicates view: reading the files in scope, the JSON request each language's module compares them by, and the pure rows | Yes (the view's state) |
 | `src/Extension/Extension.fs` | Activation, deactivation, lifecycle state, commands, events | Yes |
 | `tests/` | F# Scriptorium suites for the extension and the shared files | Test-only |
