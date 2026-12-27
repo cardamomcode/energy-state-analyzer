@@ -194,3 +194,18 @@ pub fn membership_comparisons<'tree>(
         })
         .collect()
 }
+
+/// The generic type whose arguments are values, not types.
+const LITERAL_TYPE: &str = "Literal";
+
+/// Whether the subscript applies `Literal`, by that name or as an attribute such as
+/// `typing.Literal`.
+pub(super) fn is_literal_type(subscript: Node, parsed: &ParsedSource) -> bool {
+    subscript.child_by_field_name("value").is_some_and(|value| {
+        let name = match value.kind_name() {
+            ATTRIBUTE => value.child_by_field_name("attribute"),
+            _ => Some(value),
+        };
+        name.is_some_and(|name| parsed.text_of(name) == LITERAL_TYPE)
+    })
+}

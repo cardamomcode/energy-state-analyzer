@@ -12,7 +12,8 @@ use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::literals::{
     ATTRIBUTE, CALL, IDENTIFIER, STRING, equality_comparisons, is_default_parameter_value,
-    is_explicit_constant, is_formatted_or_interpolated_string, membership_comparisons,
+    is_explicit_constant, is_formatted_or_interpolated_string, is_literal_type,
+    membership_comparisons,
 };
 use self::recovery::error_handling_region;
 use self::structure::{
@@ -25,7 +26,7 @@ use super::standard_library::is_python;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
     ArgumentList, BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure,
-    FunctionHead, KeyLookupSyntax, LanguageAdapter, NodeKinds,
+    FunctionHead, KeyLookupSyntax, LanguageAdapter, NodeKinds, TypeAnnotationSyntax,
 };
 use crate::traversal::{child_of_kind, children, has_token, named_children, nearest_child_of_kind};
 
@@ -37,6 +38,7 @@ const IF_STATEMENT: &str = "if_statement";
 const ELIF_CLAUSE: &str = "elif_clause";
 const PARAMETERS: &str = "parameters";
 const ARGUMENT_LIST: &str = "argument_list";
+const SUBSCRIPT: &str = "subscript";
 /// How a `case` arm that matches anything is spelled; with one, a `match` has no unmatched path.
 const WILDCARD: &str = "_";
 const CASE_PATTERN: &str = "case_pattern";
@@ -100,8 +102,13 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         import_from_statement: Some(IMPORT_FROM_STATEMENT),
         additional_import_kinds: &[],
     },
-    subscript_kinds: &["subscript"],
-    type_annotation_kinds: &["type"],
+    subscript_kinds: &[SUBSCRIPT],
+    type_annotations: TypeAnnotationSyntax {
+        annotations: &["type"],
+        // A type applied to arguments, a `Callable` parameter list, and a `|` union.
+        wrappers: &[SUBSCRIPT, "list", "binary_operator"],
+        holds_values: is_literal_type,
+    },
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
     is_explicit_constant,

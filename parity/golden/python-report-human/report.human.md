@@ -210,7 +210,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 - **Primitive obsession**: 1 finding (1 low) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Opaque boolean literals**: 2 findings (2 low) — a bare true/false at a call site that only makes sense by reading the callee.
-- **Magic values**: 6 findings (6 low) — unnamed literals standing in for a value that deserves a name.
+- **Magic values**: 8 findings (8 low) — unnamed literals standing in for a value that deserves a name.
 
 ## python/magic_string_spellings.py — Low (score 2.0)
 
@@ -255,4 +255,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 5 |
 | Critical | 1 |
 
-**627 total findings** (13 high, 91 medium, 523 low) — breadth of issues across the scan, independent of peak severity.
+**629 total findings** (13 high, 91 medium, 525 low) — breadth of issues across the scan, independent of peak severity.

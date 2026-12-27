@@ -83,3 +83,13 @@ def cleanForwardReference(
     left: Callable[[Union[int, "Tree[int]"]], int],
 ) -> Callable[[Union[int, "Tree[int]"]], int]:
     return left
+
+
+# flagged — magic string: a Literal value and a key read in a call are values, not a type's name
+def flaggedValueInAnnotation(
+    read: Callable[[Literal["raw"]], bytes],
+    write: Callable[[Literal["raw"], bytes], None],
+    primary: Annotated[Db, Depends(settings["primary"])],
+    replica: Annotated[Db, Depends(settings["primary"])],
+) -> None:
+    return None

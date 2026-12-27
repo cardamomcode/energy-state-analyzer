@@ -13146,6 +13146,54 @@
           }
         },
         {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string.py"
+                },
+                "region": {
+                  "startLine": 90,
+                  "startColumn": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
+          "ruleId": "ESA006",
+          "level": "note",
+          "message": {
+            "text": "Magic string: \"primary\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/magic_string.py"
+                },
+                "region": {
+                  "startLine": 92,
+                  "startColumn": 45
+                }
+              }
+            }
+          ],
+          "properties": {
+            "energyStateSeverity": "low",
+            "hotspots": []
+          }
+        },
+        {
           "ruleId": "ESA009",
           "level": "note",
           "message": {

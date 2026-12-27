@@ -1,17 +1,17 @@
 {
   "filePath": "python/magic_string.py",
-  "score": 89,
+  "score": 100,
   "counts": {
-    "low": 9,
+    "low": 11,
     "medium": 20,
-    "high": 0
+    "high": 1
   },
   "byType": {
     "cognitive": 5,
     "complexity": 4,
-    "magic": 6,
+    "magic": 8,
     "opaque-boolean": 2,
-    "parameters": 11,
+    "parameters": 12,
     "primitive-obsession": 1
   },
   "violations": [
@@ -128,6 +128,14 @@
       "hotspots": []
     },
     {
+      "line": 88,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 4 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 14,
       "column": 17,
       "type": "magic",
@@ -173,6 +181,22 @@
       "type": "magic",
       "severity": "low",
       "message": "Magic string: \"region\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
+      "hotspots": []
+    },
+    {
+      "line": 89,
+      "column": 28,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"raw\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
+      "hotspots": []
+    },
+    {
+      "line": 91,
+      "column": 44,
+      "type": "magic",
+      "severity": "low",
+      "message": "Magic string: \"primary\" is compared/keyed against directly 2 time(s). Consider extracting to a module-level UPPER_CASE constant, or using an Enum or Literal type where the strings form a fixed set.",
       "hotspots": []
     },
     {
