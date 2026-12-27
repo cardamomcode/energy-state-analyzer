@@ -140,14 +140,12 @@ pub struct TypeAnnotationSyntax {
     pub holds_values: fn(Node, &ParsedSource) -> bool,
 }
 
-impl TypeAnnotationSyntax {
-    /// For a grammar in which no string names a type.
-    pub const NONE: Self = Self {
-        annotations: &[],
-        wrappers: &[],
-        holds_values: |_, _| false,
-    };
-}
+/// The syntax of a grammar in which no string names a type.
+pub const NO_TYPE_ANNOTATIONS: TypeAnnotationSyntax = TypeAnnotationSyntax {
+    annotations: &[],
+    wrappers: &[],
+    holds_values: |_, _| false,
+};
 
 /// How a grammar spells a method call with arguments, for recognizing `map.get("key")`.
 pub struct KeyLookupSyntax {

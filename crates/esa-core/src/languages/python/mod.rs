@@ -12,21 +12,20 @@ use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
 use self::literals::{
     ATTRIBUTE, CALL, IDENTIFIER, STRING, equality_comparisons, is_default_parameter_value,
-    is_explicit_constant, is_formatted_or_interpolated_string, is_literal_type,
-    membership_comparisons,
+    is_explicit_constant, is_formatted_or_interpolated_string, membership_comparisons,
 };
 use self::recovery::error_handling_region;
 use self::structure::{
     IMPORT_FROM_STATEMENT, IMPORT_STATEMENT, anonymous_binding, base_class_names, class_name,
     import_info, is_class_definition, is_re_export, is_static_method,
 };
-use self::validation::{guarded_validation, return_type, typed_parameter};
+use self::validation::{guarded_validation, is_literal_type, return_type, typed_parameter};
 use super::cognitive_syntax::{BooleanSyntax, classify};
 use super::standard_library::is_python;
 use super::structure::{CallableRole, GenericBrackets};
 use super::{
     ArgumentList, BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure,
-    FunctionHead, KeyLookupSyntax, LanguageAdapter, NodeKinds, TypeAnnotationSyntax,
+    FunctionHead, KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
 use crate::traversal::{child_of_kind, children, has_token, named_children, nearest_child_of_kind};
 
@@ -103,7 +102,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         additional_import_kinds: &[],
     },
     subscript_kinds: &[SUBSCRIPT],
-    type_annotations: TypeAnnotationSyntax {
+    type_annotations: super::TypeAnnotationSyntax {
         annotations: &["type"],
         // A type applied to arguments, a `Callable` parameter list, and a `|` union.
         wrappers: &[SUBSCRIPT, "list", "binary_operator"],

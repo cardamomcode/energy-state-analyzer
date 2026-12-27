@@ -112,7 +112,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         additional_import_kinds: &[],
     },
     subscript_kinds: &["index_expression"],
-    type_annotations: super::TypeAnnotationSyntax::NONE,
+    type_annotations: super::NO_TYPE_ANNOTATIONS,
     numeric_literal_text,
     // The length of an array type is part of the type.
     is_structural_number: |node, _| {

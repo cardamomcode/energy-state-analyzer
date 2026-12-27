@@ -146,7 +146,7 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
         additional_import_kinds: &[],
     },
     subscript_kinds: &["subscript_expression"],
-    type_annotations: super::TypeAnnotationSyntax::NONE,
+    type_annotations: super::NO_TYPE_ANNOTATIONS,
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
     // An enum member names its value. `const` only scopes a binding to its block; it does not

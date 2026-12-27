@@ -127,7 +127,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         additional_import_kinds: &[],
     },
     subscript_kinds: &["index_expression"],
-    type_annotations: super::TypeAnnotationSyntax::NONE,
+    type_annotations: super::NO_TYPE_ANNOTATIONS,
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
     is_explicit_constant,

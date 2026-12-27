@@ -157,7 +157,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     },
     // Indexing is written `.[i]` and has no node of its own.
     subscript_kinds: &[],
-    type_annotations: super::TypeAnnotationSyntax::NONE,
+    type_annotations: super::NO_TYPE_ANNOTATIONS,
     numeric_literal_text: |node, parsed| parsed.text_of(node),
     is_structural_number: |_, _| false,
     // A module-level `let` and an enum case are the ways to name a constant.
