@@ -1,13 +1,13 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 40,
+  "score": 44,
   "counts": {
     "low": 0,
-    "medium": 10,
+    "medium": 11,
     "high": 0
   },
   "byType": {
-    "primitive-obsession": 10
+    "primitive-obsession": 11
   },
   "violations": [
     {
@@ -88,6 +88,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: &str' and 'third: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 160,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'value: &str' and 'mode: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
       "hotspots": []
     }
   ]

@@ -1,14 +1,14 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 45,
+  "score": 53,
   "counts": {
-    "low": 5,
-    "medium": 10,
+    "low": 9,
+    "medium": 11,
     "high": 0
   },
   "byType": {
-    "impedance-mismatch": 5,
-    "primitive-obsession": 10
+    "impedance-mismatch": 9,
+    "primitive-obsession": 11
   },
   "violations": [
     {
@@ -92,6 +92,14 @@
       "hotspots": []
     },
     {
+      "line": 160,
+      "column": 22,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'value: &str' and 'mode: &str' share the same primitive type — a caller can swap them and nothing will complain. Consider a newtype struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
       "line": 2,
       "column": 4,
       "type": "impedance-mismatch",
@@ -129,6 +137,38 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'narrow' in this file handle the result with '.unwrap()' (line 106). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 134,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'parse' in this file pass argument 1 as 'canonicalize(…)' (lines 138, 139, 140). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 144,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'parse' in this file pass argument 1 as 'canonicalize(…)' (lines 148, 149, 150). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 158,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 1 as 'canonicalize(…)' (lines 164, 165, 166). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 160,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 2 as 'canonicalize(…)' (lines 167, 168, 169). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     }
   ]

@@ -113,3 +113,23 @@ def cleanLibraryConstants(metadata, first, second, third):
     summary = [metadata.get("Summary", ""), metadata.get("Author", ""), metadata.get("License", "")]
     owners = [getattr(first, "owner", None), getattr(second, "owner", None), getattr(third, "owner", None)]
     return summary, owners
+
+
+# flagged separately — overloads with different arities resolve to different definitions
+def flaggedOverload(value):
+    return value
+
+
+def flaggedOverload(value, mode):
+    return value
+
+
+def flaggedOverloadCalls():
+    return [
+        flaggedOverload(encode("a")),
+        flaggedOverload(encode("b")),
+        flaggedOverload(encode("c")),
+        flaggedOverload("a", encode("b")),
+        flaggedOverload("c", encode("d")),
+        flaggedOverload("e", encode("f")),
+    ]

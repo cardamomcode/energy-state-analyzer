@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use esa_grammars::{Node, NodeKind};
 
-use self::callee::{Callee, Definition, definitions_by_name, imported_names};
+use self::callee::{Callee, CalleeId, Definition, definitions_by_name, imported_names};
 use super::test_code::TestCode;
 use crate::analyze::Document;
 use crate::languages::{Argument, CallSite};
@@ -77,6 +77,9 @@ impl Read {
 struct Call<'tree> {
     node: Node<'tree>,
     adaptations: Vec<Adaptation>,
+    /// The written identity, retained for the message and the language's function checks even
+    /// when the calls are grouped by a resolved definition.
+    callee: Callee,
 }
 
 /// An adaptation most calls of a callee make, with the calls that make it, in source order.
@@ -95,9 +98,10 @@ struct Agreement<'calls, 'tree> {
 /// exactly one function the callee can be, and otherwise at the first agreeing call. A method
 /// called on the object it works on, `self.load`, is looked up by its plain name among the
 /// functions of the type the call is written in.
-/// decision: a callee is known by the name it is called by. Calls on a receiver count as one
-/// callee only when the receiver is written the same way, so `item.invoke()` and
-/// `job.invoke()` are two callees.
+/// decision: a unique definition supplies a resolved callee identity. Otherwise calls retain
+/// the written-name and receiver key; ambiguous signatures are not guessed. Calls on a receiver
+/// in the fallback count as one callee only when the receiver is written the same way, so
+/// `item.invoke()` and `job.invoke()` are two callees.
 /// invariant: a test file yields nothing, and a test scope in a production file adds no calls.
 pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     let test_code = TestCode::new(false);
@@ -106,7 +110,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     }
     let definitions = definitions_by_name(document);
     let mut imported: BTreeSet<String> = BTreeSet::new();
-    let mut calls_by_callee: BTreeMap<Callee, Vec<Call>> = BTreeMap::new();
+    let mut calls_by_callee: BTreeMap<CalleeId, Vec<Call>> = BTreeMap::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
         let Step::Enter(node) = step else { continue };
@@ -121,13 +125,14 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     }
     let mut findings: Vec<Violation> = calls_by_callee
         .iter()
-        .filter_map(|(callee, calls)| {
-            let defined = callee.definitions(&definitions, document);
-            let can_be_shaped = callee.is_a_function(&imported, document)
-                && (!defined.is_empty() || !callee.is_builtin(document));
+        .filter_map(|(id, calls)| {
+            let written = &calls.first()?.callee;
+            let defined = id.definitions(&definitions, document);
+            let can_be_shaped = written.is_a_function(&imported, document)
+                && (!defined.is_empty() || !written.is_builtin(document));
             let read = Read {
                 constants: can_be_shaped,
-                result: can_be_shaped && !(document.language.result_says_nothing)(&callee.name),
+                result: can_be_shaped && !(document.language.result_says_nothing)(&written.name),
             };
             let agreed = agreements(calls, read, document.options.impedance_mismatch);
             let first = agreed.first()?;
@@ -139,7 +144,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
                 Rule::ImpedanceMismatch,
                 Severity::Low,
                 document.parsed.start_of(anchor),
-                message(&callee.name, calls.len(), &agreed, document),
+                message(&written.name, calls.len(), &agreed, document),
             ))
         })
         .collect();
@@ -152,17 +157,25 @@ fn named_call<'tree>(
     node: Node<'tree>,
     definitions: &BTreeMap<String, Vec<Definition<'tree>>>,
     document: &Document,
-) -> Option<(Callee, Call<'tree>)> {
+) -> Option<(CalleeId, Call<'tree>)> {
     let site = (document.language.call_site)(node, document.parsed)?;
     let callee = Callee::of(&site, node, document)?;
-    let is_defined_here = !callee.definitions(definitions, document).is_empty();
+    let id = CalleeId::of(&callee, &site, node, definitions, document);
+    let is_defined_here = !id.definitions(definitions, document).is_empty();
     let mut adaptations = adaptations(&site, is_defined_here, document);
     adaptations.extend(result_handling(node, document).map(|written| Adaptation {
         slot: Slot::Result,
         written,
         is_constant: false,
     }));
-    Some((callee, Call { node, adaptations }))
+    Some((
+        id,
+        Call {
+            node,
+            adaptations,
+            callee,
+        },
+    ))
 }
 
 /// The adaptations a call makes, at most one per argument.
@@ -629,6 +642,71 @@ mod tests {
         assert_eq!(
             cpp_findings(impedance_mismatch, &method, &Options::default()).len(),
             1
+        );
+    }
+
+    #[test]
+    fn overloads_with_different_arity_are_resolved_separately() {
+        let source = "def parse(value):\n    return value\ndef parse(value, mode):\n    return value\nparse(canonical(a))\nparse(canonical(b))\nparse(canonical(c))\nparse(a, canonical(b))\nparse(c, canonical(d))\nparse(e, canonical(f))\n";
+        let found = stated(source);
+
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_eq!(found[0].0, 0);
+        assert_eq!(found[1].0, 2);
+        assert!(found[0].1.contains("argument 1 as 'canonical(…)'"));
+        assert!(found[1].1.contains("argument 2 as 'canonical(…)'"));
+    }
+
+    #[test]
+    fn same_signature_overloads_remain_a_syntactic_fallback() {
+        let source = "def parse(value):\n    return value\ndef parse(value):\n    return value\nparse(canonical(a))\nparse(canonical(b))\nparse(canonical(c))\n";
+        let found = stated(source);
+
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].0, 4);
+        assert!(found[0].1.contains("3 of 3 calls to 'parse'"));
+    }
+
+    #[test]
+    fn methods_with_different_arity_are_resolved_within_their_type() {
+        let source = "class Store:\n    def put(self, value):\n        pass\n    def put(self, value, mode):\n        pass\n    def fill(self, a, b, c):\n        self.put(encode(a))\n        self.put(encode(b))\n        self.put(encode(c))\n        self.put(a, encode(b))\n        self.put(c, encode(d))\n        self.put(e, encode(f))\n";
+        let found = stated(source);
+
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_eq!(found[0].0, 1);
+        assert_eq!(found[1].0, 3, "{found:?}");
+        assert!(found[0].1.contains("argument 1 as 'encode(…)'"));
+        assert!(found[1].1.contains("argument 2 as 'encode(…)'"));
+    }
+
+    #[test]
+    fn rust_methods_with_different_arity_do_not_count_the_receiver() {
+        let source = "struct Store;\nimpl Store {\n    fn put(&mut self, value: &str) {}\n    fn put(&mut self, value: &str, mode: &str) {}\n    fn fill(&mut self) {\n        self.put(canonical(a));\n        self.put(canonical(b));\n        self.put(canonical(c));\n        self.put(a, canonical(b));\n        self.put(c, canonical(d));\n        self.put(e, canonical(f));\n    }\n}\n";
+        let found = rust_findings(impedance_mismatch, source, &Options::default());
+
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_eq!(
+            found.iter().map(|finding| finding.line).collect::<Vec<_>>(),
+            [2, 3]
+        );
+        assert!(found[0].message.contains("argument 1 as 'canonical(…)'"));
+        assert!(found[1].message.contains("argument 2 as 'canonical(…)'"));
+    }
+
+    #[test]
+    fn same_named_functions_in_different_modules_are_resolved_separately() {
+        let source = "mod first {\n    fn parse(value: &str) -> &str { value }\n    fn call() {\n        parse(canonical(a));\n        parse(canonical(b));\n        parse(canonical(c));\n    }\n}\nmod second {\n    fn parse(value: &str) -> &str { value }\n    fn call() {\n        parse(canonical(a));\n        parse(canonical(b));\n        parse(canonical(c));\n    }\n}\n";
+        let found = rust_findings(impedance_mismatch, source, &Options::default());
+
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_eq!(
+            found.iter().map(|finding| finding.line).collect::<Vec<_>>(),
+            [1, 9]
+        );
+        assert!(
+            found
+                .iter()
+                .all(|finding| finding.message.contains("3 of 3 calls"))
         );
     }
 
