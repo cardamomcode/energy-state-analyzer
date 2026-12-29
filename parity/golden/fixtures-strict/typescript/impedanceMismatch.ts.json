@@ -1,16 +1,16 @@
 {
   "filePath": "typescript/impedanceMismatch.ts",
-  "score": 146,
+  "score": 178,
   "counts": {
     "low": 3,
-    "medium": 20,
+    "medium": 28,
     "high": 7
   },
   "byType": {
     "coherence": 1,
     "magic": 3,
-    "parameters": 22,
-    "primitive-obsession": 4
+    "parameters": 29,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -43,6 +43,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: string' and 'third: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 107,
+      "column": 19,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: string' and 'mode: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -222,6 +230,62 @@
       "hotspots": []
     },
     {
+      "line": 103,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 107,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 111,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 115,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 119,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 123,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 127,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into an interface passed as one object parameter, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 98,
       "column": 35,
       "type": "magic",
@@ -250,7 +314,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 22 functions in one file spanning 15 unrelated types (most used: Store ×3, StoredRecord ×3, Job ×2). They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 29 functions in one file spanning 16 unrelated types (most used: Store ×4, Queue ×3, StoredRecord ×3). They form 11 groups that never reference one another; the largest are {flaggedReadSettings, flaggedReadHistory, flaggedReadIndex, cleanWriteJournal, …} and {flaggedWheelLookup, flaggedLazyLookup, flaggedCachedLookup, loadDistribution}, and 3 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

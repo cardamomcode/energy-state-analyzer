@@ -200,7 +200,7 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
         return_type_root: node,
         role,
         binding_name,
-        parameters: parameters_of(node),
+        parameters: parameters_of(node, parsed),
         continues: false,
         more_bodies: Vec::new(),
     }]

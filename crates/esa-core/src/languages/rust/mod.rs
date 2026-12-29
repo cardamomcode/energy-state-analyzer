@@ -215,10 +215,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
         super::call_syntax::ends_in_type_name(name)
             || super::call_syntax::ends_in_one_of(name, &["new", "default", "builder"])
     },
-    member_access_reaches_modules: false,
-    builtin_functions: &[],
     own_receiver_prefixes: &["self.", "Self::"],
     calls_own_methods_by_plain_name: false,
+    types_written_by: None,
+    separate_method_name: None,
+    open_import_replaces_definitions: false,
+    leaves_parameters_unwritten: |_| false,
     varying_parameter_kinds: &[],
     uncounted_argument_kinds: &[],
     names_by_arity: false,

@@ -1,15 +1,15 @@
 {
   "filePath": "kotlin/ImpedanceMismatch.kt",
-  "score": 143,
+  "score": 180,
   "counts": {
     "low": 0,
-    "medium": 20,
-    "high": 7
+    "medium": 27,
+    "high": 8
   },
   "byType": {
     "coherence": 1,
-    "parameters": 22,
-    "primitive-obsession": 4
+    "parameters": 29,
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -42,6 +42,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: Int' and 'third: Int' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 14,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: String' and 'mode: String' share the same primitive type — a caller can swap them and nothing will complain. Consider a value class (@JvmInline value class) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -221,11 +229,67 @@
       "hotspots": []
     },
     {
+      "line": 105,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 113,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 117,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 121,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 125,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 129,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a data class, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 22 functions in one file spanning 18 unrelated types (most used: Store ×7, List ×5, Distribution ×3). They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 29 functions in one file spanning 21 unrelated types (most used: Store ×9, List ×5, Distribution ×4). They form 11 groups that never reference one another; the largest are {flaggedReadSettings, flaggedReadHistory, flaggedReadIndex, cleanWriteJournal, …} and {flaggedWheelLookup, flaggedLazyLookup, flaggedCachedLookup, loadDistribution}, and 3 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

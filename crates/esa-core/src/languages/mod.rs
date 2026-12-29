@@ -33,7 +33,7 @@ pub use callable_view::CallableView;
 pub use dispatch_syntax::{Arm, ArmSyntax, Dispatch};
 pub use structure::{
     AnonymousBindingScope, CallableRole, GenericBrackets, ImportInfo, ImportKind,
-    SeparateDeclaration,
+    SeparateDeclaration, WrittenType,
 };
 
 /// A boolean operator: `and` or `or`, however the grammar spells and nests it.
@@ -457,21 +457,10 @@ pub struct LanguageAdapter {
     /// The function a node's value is passed on to by an operator, by the name it is called
     /// by: `g` for the `f x` of an F# `f x |> g`. `None` where the language has no such operator.
     pub piped_into: fn(Node, &ParsedSource) -> Option<String>,
-    /// The functions of the language and its standard library that take a constant by design,
-    /// by the name they are called by: Python's `getattr`, F#'s `defaultArg`. The constants
-    /// callers pass them, and what callers do with their result, say nothing about the shape
-    /// of anything the project can change.
-    ///
-    /// decision: the list is short and holds only what is called by a fixed name. A function
-    /// of that name which the document defines is the project's own and is read.
-    pub builtin_functions: &'static [&'static str],
     /// Whether what callers do with the result of a function of this name says nothing about
     /// the function's shape: a constructor, whose result is an object made to be used, or a
     /// function of the language's own collections, which are made to be chained.
     pub result_says_nothing: fn(&str) -> bool,
-    /// Whether a member access can reach into a module, as `json.dumps` does in Python. Where
-    /// it cannot, as in Rust, the first name of `counts.entry` is always a value.
-    pub member_access_reaches_modules: bool,
     /// How a call names the object a method works on, each with the separator after it:
     /// `self.`, `this->`, `Self::`. A call written with one of these is a call of a function
     /// the enclosing type defines, by the name after it.
@@ -479,6 +468,20 @@ pub struct LanguageAdapter {
     /// Whether a method calls another of its type by the plain name, `put(x)`, as in C#, and not
     /// only on the object, `self.put(x)`, as in Python.
     pub calls_own_methods_by_plain_name: bool,
+    /// The types a node puts what is written in it inside, the innermost first, where that is not
+    /// one class node for one type: a C++ `void Store::put() {}` stands outside the class it
+    /// belongs to. `None` where a type is the class node itself; see `is_class_definition`.
+    pub types_written_by: Option<fn(Node, &ParsedSource) -> Vec<WrittenType>>,
+    /// The name of the method a node defines, where methods are not callables of the other
+    /// rules, as in F#. The callables are then functions, never methods of a type. `None` where
+    /// a method is a callable like any other.
+    pub separate_method_name: Option<fn(Node, &ParsedSource) -> Option<String>>,
+    /// Whether an import of every name of a module replaces a function defined before it, as in
+    /// Python and F#. In Rust a definition wins over `use other::*`, wherever either is written.
+    pub open_import_replaces_definitions: bool,
+    /// Whether a callable can take an argument although it writes no parameters: a Kotlin
+    /// lambda that may use `it`.
+    pub leaves_parameters_unwritten: fn(Node) -> bool,
     /// The kinds, tokens included, that stand before a function's body only when calls of it may
     /// pass different numbers of arguments: a default value, a variable number of parameters.
     /// Where the number of parameters is not the number of arguments, as with an F# tuple, the

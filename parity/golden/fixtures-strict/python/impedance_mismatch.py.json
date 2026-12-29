@@ -1,14 +1,14 @@
 {
   "filePath": "python/impedance_mismatch.py",
-  "score": 188,
+  "score": 221,
   "counts": {
     "low": 0,
-    "medium": 29,
-    "high": 8
+    "medium": 35,
+    "high": 9
   },
   "byType": {
     "coherence": 2,
-    "parameters": 35
+    "parameters": 42
   },
   "violations": [
     {
@@ -292,11 +292,67 @@
       "hotspots": []
     },
     {
+      "line": 187,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 191,
+      "column": 0,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 195,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 199,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 203,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 207,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 211,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a frozen dataclass, or split the function.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 29 functions in one file. They form 24 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption} and {flaggedOverload, flaggedOverloadCalls}, and 21 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 36 functions in one file. They form 16 groups that never reference one another; the largest are {flaggedReadSettings, flaggedReadHistory, flaggedReadIndex, cleanWriteJournal, …} and {flaggedWheelLookup, flaggedLazyLookup, flaggedCachedLookup, load_distribution}, and 6 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     },
     {

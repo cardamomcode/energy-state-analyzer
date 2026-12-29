@@ -8,6 +8,6 @@ exit code 1
 
 | File | Score | High | Medium | Low |
 | --- | --- | --- | --- | --- |
-| python/impedance_mismatch.py | 17 | 0 | 2 | 9 |
+| python/impedance_mismatch.py | 16 | 0 | 2 | 8 |
 
-**Total score: 17** (0 high, 2 medium, 9 low)
+**Total score: 16** (0 high, 2 medium, 8 low)

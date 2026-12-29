@@ -1,67 +1,75 @@
 {
   "filePath": "fsharp/ImpedanceMismatch.fs",
-  "score": 13,
+  "score": 14,
   "counts": {
-    "low": 9,
+    "low": 10,
     "medium": 1,
     "high": 0
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 6,
+    "impedance-mismatch": 7,
     "opaque-boolean": 3
   },
   "violations": [
     {
-      "line": 4,
-      "column": 4,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 5, 8, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 14,
-      "column": 31,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 4 calls to 'Store.Open' in this file pass argument 2 as '\"readonly\"' (lines 15, 17, 19). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 23,
+      "line": 3,
       "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….Trim()' (lines 26, 28, 30). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 24, 27, 31). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 50,
-      "column": 8,
+      "line": 5,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'publish' in this file pass argument 2 as 'canonicalize(…)' (lines 51, 52, 53). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 34, 36, 38). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 66,
-      "column": 8,
+      "line": 11,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'removePrefix' in this file handle the result with '|> Naming.lowerFirst' (lines 67, 68, 69). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'publish' in this file pass argument 2 as 'canonicalize(…)' (lines 70, 71, 72). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 74,
-      "column": 8,
+      "line": 15,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'tryLimit' in this file handle the result with '|> Option.defaultValue 0' (lines 75, 76, 77). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'removePrefix' in this file handle the result with '|> Naming.lowerFirst' (lines 86, 87, 88). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 97,
+      "line": 17,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'tryLimit' in this file handle the result with '|> Option.defaultValue 0' (lines 94, 95, 96). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 42,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….Trim()' (lines 45, 47, 49). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 120,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'this.Record' in this file pass argument 2 as 'canonicalize(…)' (lines 124, 125, 126). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 116,
       "column": 23,
       "type": "opaque-boolean",
       "severity": "low",
@@ -69,7 +77,7 @@
       "hotspots": []
     },
     {
-      "line": 97,
+      "line": 116,
       "column": 48,
       "type": "opaque-boolean",
       "severity": "low",
@@ -77,7 +85,7 @@
       "hotspots": []
     },
     {
-      "line": 97,
+      "line": 116,
       "column": 72,
       "type": "opaque-boolean",
       "severity": "low",
@@ -89,7 +97,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 24 functions in one file. They form 21 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 20 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 33 functions in one file. They form 13 groups that never reference one another; the largest are {openStore, flaggedReadSettings, flaggedReadHistory, flaggedReadIndex, …} and {loadDistribution, flaggedWheelLookup, flaggedLazyLookup, flaggedCachedLookup}, and 3 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     }
   ]

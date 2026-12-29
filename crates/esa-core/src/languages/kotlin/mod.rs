@@ -29,7 +29,7 @@ use super::{
     BooleanOperator, CallableView, CasePatternSyntax, CognitiveStructure, FieldSlot, FunctionHead,
     KeyLookupSyntax, LanguageAdapter, NodeKinds,
 };
-use crate::traversal::{child_of_kind, children, named_children};
+use crate::traversal::{child_of_kind, children, has_token, named_children};
 
 /// Where the arguments of a call sit: each argument is wrapped in a `value_argument`, which this
 /// list holds. Named through `super`, as an extra import name would pass the member fan-out bar.
@@ -253,26 +253,14 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     result_passthrough_kinds: &["parenthesized_expression"],
     piped_into: |_, _| None,
     result_says_nothing: super::call_syntax::ends_in_type_name,
-    member_access_reaches_modules: true,
-    builtin_functions: &[
-        "listOf",
-        "mutableListOf",
-        "setOf",
-        "mutableSetOf",
-        "mapOf",
-        "mutableMapOf",
-        "arrayOf",
-        "println",
-        "print",
-        "require",
-        "check",
-        "error",
-        "repeat",
-        "maxOf",
-        "minOf",
-    ],
     own_receiver_prefixes: &["this."],
     calls_own_methods_by_plain_name: true,
+    types_written_by: None,
+    separate_method_name: None,
+    open_import_replaces_definitions: false,
+    leaves_parameters_unwritten: |node| {
+        node.kind_name() == LAMBDA_LITERAL && !has_token(node, "->")
+    },
     varying_parameter_kinds: &["=", "vararg"],
     uncounted_argument_kinds: &["spread_expression", "annotated_lambda"],
     names_by_arity: false,

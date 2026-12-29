@@ -1,16 +1,16 @@
 {
   "filePath": "typescript/impedanceMismatch.ts",
-  "score": 33,
+  "score": 37,
   "counts": {
     "low": 8,
-    "medium": 4,
+    "medium": 5,
     "high": 1
   },
   "byType": {
     "coherence": 1,
     "impedance-mismatch": 5,
     "magic": 3,
-    "primitive-obsession": 4
+    "primitive-obsession": 5
   },
   "violations": [
     {
@@ -46,19 +46,11 @@
       "hotspots": []
     },
     {
-      "line": 2,
-      "column": 11,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 16,
-      "column": 11,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "line": 107,
+      "column": 19,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: string' and 'mode: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a branded type (a nominal/opaque type with zero runtime overhead) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -66,23 +58,39 @@
       "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….trim()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….trim()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 77,
-      "column": 12,
+      "line": 103,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'guessType' in this file handle the result with '[0]' (line 78). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 82,
-      "column": 12,
+      "line": 107,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'readLine' in this file handle the result with '.trim()' (line 83). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 119,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'guessType' in this file handle the result with '[0]' (line 78). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 123,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'readLine' in this file handle the result with '.trim()' (line 83). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -114,7 +122,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 22 functions in one file spanning 15 unrelated types (most used: Store ×3, StoredRecord ×3, Job ×2). They form 19 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption}, and 18 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 29 functions in one file spanning 16 unrelated types (most used: Store ×4, Queue ×3, StoredRecord ×3). They form 11 groups that never reference one another; the largest are {flaggedReadSettings, flaggedReadHistory, flaggedReadIndex, cleanWriteJournal, …} and {flaggedWheelLookup, flaggedLazyLookup, flaggedCachedLookup, loadDistribution}, and 3 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

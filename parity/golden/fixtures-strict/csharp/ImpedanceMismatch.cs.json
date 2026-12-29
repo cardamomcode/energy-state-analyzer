@@ -1,14 +1,14 @@
 {
   "filePath": "csharp/ImpedanceMismatch.cs",
-  "score": 117,
+  "score": 150,
   "counts": {
     "low": 0,
-    "medium": 18,
-    "high": 5
+    "medium": 24,
+    "high": 6
   },
   "byType": {
-    "parameters": 21,
-    "primitive-obsession": 2
+    "parameters": 27,
+    "primitive-obsession": 3
   },
   "violations": [
     {
@@ -25,6 +25,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: int' and 'third: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 126,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: string' and 'mode: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -193,6 +201,54 @@
       "type": "parameters",
       "severity": "high",
       "message": "Parameter explosion: 4 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 121,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 126,
+      "column": 4,
+      "type": "parameters",
+      "severity": "high",
+      "message": "Parameter explosion: 3 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 131,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 136,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 2 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 141,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 146,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a record, or split the function.",
       "hotspots": []
     }
   ]

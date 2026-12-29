@@ -5,7 +5,9 @@
 
 use esa_grammars::{Node, NodeKind, ParsedSource};
 
-use crate::languages::structure::{AnonymousBindingScope, CallableRole, ImportInfo, ImportKind};
+use crate::languages::structure::{
+    AnonymousBindingScope, CallableRole, ImportInfo, ImportKind, WrittenType,
+};
 use crate::languages::{CallableView, FunctionHead, TypedParameter};
 use crate::traversal::{
     child_of_kind, children, find_descendant, named_children, nearest_child_of_kind,
@@ -14,6 +16,10 @@ use crate::traversal::{
 pub const FUNCTION_DEFINITION: &str = "function_or_value_defn";
 pub const FUNCTION_EXPRESSION: &str = "fun_expression";
 const METHOD_OR_PROPERTY: &str = "method_or_prop_defn";
+const MEMBER: &str = "member_defn";
+const TYPE_DEFINITION: &str = "type_definition";
+const OBJECT_EXPRESSION: &str = "object_expression";
+const INTERFACE_IMPLEMENTATION: &str = "interface_implementation";
 const VALUE_HEAD: &str = "value_declaration_left";
 pub const ARGUMENT_PATTERNS: &str = "argument_patterns";
 /// The head of a function definition: its name and its parameters.
@@ -233,6 +239,41 @@ pub fn callable_views<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Ca
         continues: false,
         more_bodies: Vec::new(),
     }]
+}
+
+/// The type a node is the definition of, when it is one: a type of a `type … and …` group, an
+/// extension of a type, or an object expression, whose members work on the object it makes.
+///
+/// tradeoff: an extension, `type Store with …`, is a type of its own, apart from `Store`.
+pub fn types_written_by(node: Node, _: &ParsedSource) -> Vec<WrittenType> {
+    let is_type = node.kind_name() == OBJECT_EXPRESSION
+        || node
+            .parent()
+            .is_some_and(|parent| parent.kind_name() == TYPE_DEFINITION);
+    is_type
+        .then(|| WrittenType::Node(node.id()))
+        .into_iter()
+        .collect()
+}
+
+/// The name of the method a member defines, when it is a method called on the object:
+/// `Record` for `member this.Record(key, value) = …`.
+///
+/// decision: a property and a static member have no name here, since neither is called as
+/// `this.Name(…)`. Nor has a member that implements an interface: F# calls it on the interface.
+pub fn method_name(node: Node, parsed: &ParsedSource) -> Option<String> {
+    let implements_an_interface = node
+        .parent()
+        .is_some_and(|parent| parent.kind_name() == INTERFACE_IMPLEMENTATION);
+    if node.kind_name() != MEMBER || implements_an_interface {
+        return None;
+    }
+    let definition = child_of_kind(node, METHOD_OR_PROPERTY)?;
+    definition.child_by_field_name("args")?;
+    definition
+        .child_by_field_name("name")?
+        .child_by_field_name("method")
+        .map(|name| parsed.text_of(name))
 }
 
 /// The name and type of a parameter written `name: type`.

@@ -186,7 +186,7 @@ Each detector has its own page with examples, rationale, and known limitations. 
 | [Primitive obsession](docs/detectors/primitive-obsession.md) | Strings or numbers standing in for a real type, and boolean blindness |
 | [Parse, don't validate](docs/detectors/parse-dont-validate.md) | Checks whose successful result does not preserve the domain constraint |
 | [Opaque boolean literal](docs/detectors/opaque-boolean-literal.md) | An unlabeled `true` or `false` at a call site |
-| [Impedance mismatch](docs/detectors/impedance-mismatch.md) | A function whose callers in one file all adapt to it in the same way, before the call or after it. Opt-in: `--enable impedance-mismatch` |
+| [Impedance mismatch](docs/detectors/impedance-mismatch.md) | A function that a file defines and whose callers in that file adapt to it in the same way, before the call or after it. Opt-in: `--enable impedance-mismatch` |
 
 ## The idea behind it
 

@@ -29,7 +29,7 @@ fun cleanWriteJournal(path: String): Store {
     return openStore(path, "append", create = true)
 }
 
-// flagged at the definition — the file defines the function, so its only argument counts
+// flagged — the only argument of a function counts too
 fun describe(label: String): String {
     return "[" + label + "]"
 }
@@ -68,7 +68,7 @@ fun cleanSecondOfTwo(queue: Queue, job: Job) {
     enqueue(queue, serialize(job))
 }
 
-// clean — the only argument of a function defined elsewhere: composing, not adapting
+// clean — a function this file does not define: the file cannot say whose it is
 fun cleanComposed(first: Item, second: Item, third: Item): List<Wrapped> {
     return listOf(wrap(encode(first)), wrap(encode(second)), wrap(encode(third)))
 }
@@ -80,7 +80,7 @@ fun cleanTyped(route: Route, first: Double, second: Double, third: Double) {
     extend(route, Meters(third))
 }
 
-// flagged at the first call — every caller handles the result with the same method
+// flagged — every caller handles the result with the same method
 fun flaggedTrimmed(first: Source, second: Source, third: Source): List<String> {
     return listOf(readLine(first).trim(), readLine(second).trim(), readLine(third).trim())
 }
@@ -95,9 +95,38 @@ fun cleanChained(counts: Counts, first: Key, second: Key, third: Key): List<Int>
     return listOf(counts.get(first).total(), counts.get(second).total(), counts.get(third).total())
 }
 
-// clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+// clean — a method on a value and a built-in: this file defines neither
 fun cleanLibraryConstants(headers: Headers, first: Int, second: Int, third: Int): List<Any> {
     val kinds = listOf(headers.get("accept", ""), headers.get("content-type", ""), headers.get("etag", ""))
     val sizes = listOf(maxOf(first, 0), maxOf(second, 0), maxOf(third, 0))
     return kinds + sizes
+}
+
+// the functions the cases above call: a finding is reported at the definition
+fun loadDistribution(wheel: Wheel, name: String): Distribution {
+    return wheel.find(name)
+}
+
+fun openStore(path: String, mode: String, create: Boolean = true): Store {
+    return Store(path, mode, create)
+}
+
+fun saveRecord(store: Store, record: Stored) {
+    store.add(record)
+}
+
+fun enqueue(queue: Queue, job: String) {
+    queue.add(job)
+}
+
+fun extend(route: Route, length: Meters) {
+    route.add(length)
+}
+
+fun readLine(source: Source): String {
+    return source.next()
+}
+
+fun findUser(id: Id): User {
+    return users.getValue(id)
 }

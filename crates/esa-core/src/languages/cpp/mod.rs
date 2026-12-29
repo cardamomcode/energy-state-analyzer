@@ -7,6 +7,7 @@ mod declarators;
 mod recovery;
 mod structure;
 mod validation;
+mod written_types;
 
 use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
@@ -242,22 +243,12 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     result_passthrough_kinds: &["parenthesized_expression"],
     piped_into: |_, _| None,
     result_says_nothing: |_| false,
-    member_access_reaches_modules: false,
-    builtin_functions: &[
-        "std::max",
-        "std::min",
-        "std::get",
-        "std::to_string",
-        "printf",
-        "fprintf",
-        "snprintf",
-        "memcpy",
-        "memset",
-        "strcmp",
-        "strlen",
-    ],
     own_receiver_prefixes: &["this->"],
     calls_own_methods_by_plain_name: true,
+    types_written_by: Some(written_types::types_written_by),
+    separate_method_name: None,
+    open_import_replaces_definitions: false,
+    leaves_parameters_unwritten: |_| false,
     varying_parameter_kinds: &["=", "..."],
     uncounted_argument_kinds: &["parameter_pack_expansion"],
     names_by_arity: false,

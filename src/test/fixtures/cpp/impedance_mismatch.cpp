@@ -29,7 +29,7 @@ Store cleanWriteJournal(const std::string& path) {
     return openStore(path, "append");
 }
 
-// flagged at the definition — the file defines the function, so its only argument counts
+// flagged — the only argument of a function counts too
 std::string describe(const std::string& label) {
     return "[" + label + "]";
 }
@@ -68,7 +68,7 @@ void cleanSecondOfTwo(Queue& queue, const Job& job) {
     enqueue(queue, serialize(job));
 }
 
-// clean — the only argument of a function defined elsewhere: composing, not adapting
+// clean — a function this file does not define: the file cannot say whose it is
 std::vector<Wrapped> cleanComposed(const Item& first, const Item& second, const Item& third) {
     return {wrap(encode(first)), wrap(encode(second)), wrap(encode(third))};
 }
@@ -80,7 +80,7 @@ void cleanDictated(Index& index, Key first, Key second, Key third) {
     registerKey(index, std::move(third));
 }
 
-// flagged at the first call — every caller handles the result with the same method
+// flagged — every caller handles the result with the same method
 std::vector<std::string> flaggedTrimmed(const Source& first, const Source& second, const Source& third) {
     return {readLine(first).trimmed(), readLine(second).trimmed(), readLine(third).trimmed()};
 }
@@ -95,7 +95,7 @@ std::vector<int> cleanChained(Counts& counts, Key first, Key second, Key third) 
     return {counts.get(first).total(), counts.get(second).total(), counts.get(third).total()};
 }
 
-// clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+// clean — a method on a value and a built-in: this file defines neither
 std::vector<int> cleanLibraryConstants(const Headers& headers, int first, int second, int third) {
     headers.get("accept", "");
     headers.get("content-type", "");
@@ -119,13 +119,64 @@ class FlaggedOverloadedStore {
     }
 };
 
-// flagged together — one overload has a default value, so the calls cannot be told apart
-void flaggedDefaulted(int value) {}
+// clean — one overload has a default value, so the file does not prove which one a call calls
+void cleanDefaulted(int value) {}
 
-void flaggedDefaulted(const char* value, const char* mode = "x") {}
+void cleanDefaulted(const char* value, const char* mode = "x") {}
 
-void flaggedDefaultedCalls() {
-    flaggedDefaulted(encode(a));
-    flaggedDefaulted(encode(b));
-    flaggedDefaulted(encode(c));
+void cleanDefaultedCalls() {
+    cleanDefaulted(encode(a));
+    cleanDefaulted(encode(b));
+    cleanDefaulted(encode(c));
+}
+
+// the functions the cases above call: a finding is reported at the definition
+Distribution loadDistribution(const Wheel& wheel, const std::string& name) {
+    return wheel.find(name);
+}
+
+Store openStore(const std::string& path, const std::string& mode) {
+    return Store(path, mode);
+}
+
+void saveRecord(Store& store, const Stored& record) {
+    store.push(record);
+}
+
+void enqueue(Queue& queue, const Bytes& job) {
+    queue.push(job);
+}
+
+void registerKey(Index& index, Key key) {
+    index.insert(key);
+}
+
+Line readLine(const Source& source) {
+    return source.next();
+}
+
+User findUser(Id id) {
+    return users.at(id);
+}
+
+// flagged — a method written outside its class belongs to the class it names
+void FlaggedLedger::record(const Key& key, const Text& value) {
+    entries.push(key, value);
+}
+
+void FlaggedLedger::fill(const Key& first, const Key& second, const Key& third) {
+    this->record(first, canonicalize(first));
+    this->record(second, canonicalize(second));
+    this->record(third, canonicalize(third));
+}
+
+// clean — the method is another class's
+void CleanArchive::append(const Key& key, const Text& value) {
+    entries.push(key, value);
+}
+
+void CleanJournal::fill(const Key& first, const Key& second, const Key& third) {
+    this->append(first, canonicalize(first));
+    this->append(second, canonicalize(second));
+    this->append(third, canonicalize(third));
 }
