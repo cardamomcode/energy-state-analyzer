@@ -103,13 +103,18 @@ pub fn parameter_list_of(node: Node) -> Option<Node> {
 /// The parameters of a function definition or a lambda, one node each.
 ///
 /// invariant: a lambda's captures are not in a parameter list and do not count.
-pub fn parameters_of(node: Node) -> Vec<Node> {
-    parameter_list_of(node)
+/// invariant: a list of only `void` states that there are no parameters, and yields none.
+pub fn parameters_of<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Vec<Node<'tree>> {
+    let parameters: Vec<Node> = parameter_list_of(node)
         .map(children)
         .unwrap_or_default()
         .into_iter()
         .filter(|child| PARAMETER_KINDS.contains(&child.kind_name()))
-        .collect()
+        .collect();
+    match parameters.as_slice() {
+        [only] if parsed.text_of(*only) == "void" => Vec::new(),
+        _ => parameters,
+    }
 }
 
 #[cfg(all(test, feature = "cpp"))]
@@ -139,13 +144,13 @@ mod tests {
     /// How many parameters the first function definition of a source has.
     fn function_parameters(source: &str) -> usize {
         let parsed = parse(source);
-        parameters_of(first(&parsed, "function_definition")).len()
+        parameters_of(first(&parsed, "function_definition"), &parsed).len()
     }
 
     /// How many parameters the first lambda of a source has.
     fn lambda_parameters(source: &str) -> usize {
         let parsed = parse(source);
-        parameters_of(first(&parsed, "lambda_expression")).len()
+        parameters_of(first(&parsed, "lambda_expression"), &parsed).len()
     }
 
     #[test]

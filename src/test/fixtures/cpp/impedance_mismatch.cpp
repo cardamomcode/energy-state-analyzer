@@ -158,3 +158,25 @@ Line readLine(const Source& source) {
 User findUser(Id id) {
     return users.at(id);
 }
+
+// flagged — a method written outside its class belongs to the class it names
+void FlaggedLedger::record(const Key& key, const Text& value) {
+    entries.push(key, value);
+}
+
+void FlaggedLedger::fill(const Key& first, const Key& second, const Key& third) {
+    this->record(first, canonicalize(first));
+    this->record(second, canonicalize(second));
+    this->record(third, canonicalize(third));
+}
+
+// clean — the method is another class's
+void CleanArchive::append(const Key& key, const Text& value) {
+    entries.push(key, value);
+}
+
+void CleanJournal::fill(const Key& first, const Key& second, const Key& third) {
+    this->append(first, canonicalize(first));
+    this->append(second, canonicalize(second));
+    this->append(third, canonicalize(third));
+}

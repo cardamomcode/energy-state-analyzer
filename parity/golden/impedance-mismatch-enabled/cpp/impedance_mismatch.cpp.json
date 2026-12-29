@@ -1,13 +1,13 @@
 {
   "filePath": "cpp/impedance_mismatch.cpp",
-  "score": 18,
+  "score": 19,
   "counts": {
-    "low": 6,
+    "low": 7,
     "medium": 3,
     "high": 0
   },
   "byType": {
-    "impedance-mismatch": 6,
+    "impedance-mismatch": 7,
     "primitive-obsession": 3
   },
   "violations": [
@@ -81,6 +81,14 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'readLine' in this file handle the result with '.trimmed()' (line 85). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 162,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'this->record' in this file pass argument 2 as 'canonicalize(…)' (lines 168, 169, 170). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     }
   ]

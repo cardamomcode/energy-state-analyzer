@@ -11,7 +11,7 @@ use esa_grammars::Node;
 use super::definition::{Definition, enclosing_module, enclosing_types};
 use crate::analyze::Document;
 use crate::detectors::coherence::collection::is_import_node;
-use crate::languages::{CallSite, ImportKind};
+use crate::languages::{CallSite, ImportKind, WrittenType};
 
 /// What the imports of a document bring into it.
 #[derive(Default)]
@@ -42,10 +42,9 @@ impl<'tree> Imports<'tree> {
     /// Whether a plain call of `callee` that is taken for a call of `definition` may call an
     /// imported function.
     ///
-    /// decision: an import of every name counts only when it follows the definition in the same
-    /// module. It may then replace the definition, as in Python and F#. A definition that
-    /// follows the import is the one a call finds, and so is one in a Rust module whose child
-    /// begins with `use super::*`.
+    /// decision: an import of every name counts only in a language where it can replace a
+    /// definition, and only when it follows the definition in the same module. A definition
+    /// that follows the import is the one a call finds.
     pub(super) fn may_replace(
         &self,
         callee: &Callee,
@@ -53,7 +52,8 @@ impl<'tree> Imports<'tree> {
         document: &Document,
     ) -> bool {
         self.names.contains(&callee.name)
-            || callee.own_type.is_none()
+            || document.language.open_import_replaces_definitions
+                && callee.own_type.is_none()
                 && self.of_every_name.iter().any(|import| {
                     import.start_byte() > definition.start_byte()
                         && enclosing_module(*import, document)
@@ -70,7 +70,7 @@ impl<'tree> Imports<'tree> {
 pub(super) struct Callee {
     pub(super) name: String,
     /// The type a call on the method's own object is written in; `None` for any other call.
-    pub(super) own_type: Option<Option<usize>>,
+    pub(super) own_type: Option<Option<WrittenType>>,
 }
 
 impl Callee {
@@ -83,7 +83,7 @@ impl Callee {
             .iter()
             .any(|prefix| name.starts_with(prefix));
         Some(Self {
-            own_type: on_own_object.then(|| enclosing_types(call, document).next()),
+            own_type: on_own_object.then(|| enclosing_types(call, document).into_iter().next()),
             name,
         })
     }
@@ -111,7 +111,8 @@ impl Callee {
             .flatten()
             .filter(|definition| {
                 self.own_type
-                    .is_none_or(|own_type| definition.own_type == own_type)
+                    .as_ref()
+                    .is_none_or(|own_type| definition.own_type == *own_type)
             })
             .collect()
     }

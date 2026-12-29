@@ -115,3 +115,24 @@ let cleanChained first second third =
 // clean — a built-in: this file does not define it
 let cleanBuiltin first second third =
     [ defaultArg first false; defaultArg second false; defaultArg third false ]
+
+// flagged — a method called on its own object is a function of its type
+type FlaggedLedger() =
+    member this.Record(key, value) = entries.Add(key, value)
+
+    member this.Fill(first, second, third) =
+        this.Record(first, canonicalize first)
+        this.Record(second, canonicalize second)
+        this.Record(third, canonicalize third)
+
+// clean — the method is another type's
+type CleanJournal() =
+    inherit Journal()
+
+    member this.Fill(first, second, third) =
+        this.Append(first, canonicalize first)
+        this.Append(second, canonicalize second)
+        this.Append(third, canonicalize third)
+
+type CleanArchive() =
+    member this.Append(key, value) = entries.Add(key, value)

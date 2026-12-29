@@ -26,7 +26,7 @@ use self::control_flow::{
 };
 use self::declarations::{
     FUNCTION_DEFINITION, callable_views, function_heads, import_info, is_function_definition,
-    return_type, typed_parameter,
+    method_name, return_type, typed_parameter, types_written_by,
 };
 use self::expressions::{
     CONST, STRING, VARIABLE_REFERENCE, equality_comparisons, match_string_cases,
@@ -238,6 +238,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     result_says_nothing,
     own_receiver_prefixes: &["this.", "self."],
     calls_own_methods_by_plain_name: false,
+    types_written_by: Some(types_written_by),
+    separate_method_name: Some(method_name),
+    open_import_replaces_definitions: true,
+    leaves_parameters_unwritten: |_| false,
     varying_parameter_kinds: &["argument_patterns"],
     uncounted_argument_kinds: &[],
     names_by_arity: false,

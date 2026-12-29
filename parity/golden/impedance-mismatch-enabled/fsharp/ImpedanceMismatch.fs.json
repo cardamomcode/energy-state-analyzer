@@ -1,14 +1,14 @@
 {
   "filePath": "fsharp/ImpedanceMismatch.fs",
-  "score": 13,
+  "score": 14,
   "counts": {
-    "low": 9,
+    "low": 10,
     "medium": 1,
     "high": 0
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 6,
+    "impedance-mismatch": 7,
     "opaque-boolean": 3
   },
   "violations": [
@@ -58,6 +58,14 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….Trim()' (lines 45, 47, 49). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 120,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'this.Record' in this file pass argument 2 as 'canonicalize(…)' (lines 124, 125, 126). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {

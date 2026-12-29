@@ -274,7 +274,7 @@ mod tests {
     use super::*;
     use crate::detectors::test_support::{
         Reported, cpp_findings, csharp_findings, erlang_findings, fsharp_findings, kotlin_findings,
-        python_findings, python_findings_in, rust_findings,
+        python_findings, python_findings_in, rust_findings, typescript_findings,
     };
     use crate::options::Options;
 
@@ -888,6 +888,153 @@ mod tests {
         assert!(
             erlang_findings(impedance_mismatch, &in_another_module, &Options::default()).is_empty()
         );
+    }
+
+    #[test]
+    fn a_rust_import_of_every_name_replaces_no_definition() {
+        let load = "fn load(w: &W, n: N) {}\nfn f() {\n    load(w, canon(a));\n    load(w, canon(b));\n    load(w, canon(c));\n}\n";
+        for after in [
+            "fn g(k: Kind) -> u8 { use Kind::*; match k { A => 1, B => 2 } }\n",
+            "use other::*;\n",
+        ] {
+            let source = format!("{load}{after}");
+            let found = rust_findings(impedance_mismatch, &source, &Options::default());
+            assert_eq!(found.len(), 1, "{after}");
+        }
+        let by_name = format!("{load}use other::load;\n");
+        assert!(rust_findings(impedance_mismatch, &by_name, &Options::default()).is_empty());
+    }
+
+    #[test]
+    fn a_fsharp_method_called_on_its_own_object_is_a_function_of_its_type() {
+        let options = Options::default();
+        let store = |name: &str| {
+            format!(
+                "type {name}() =\n    member this.Record(key, value) = value\n    member this.Fill(a, b, c) =\n        this.Record(a, canonical a)\n        this.Record(b, canonical b)\n        this.Record(c, canonical c)\n"
+            )
+        };
+        let source = format!("module M\n{}{}", store("Store"), store("Cache"));
+        let claim = "3 of 3 calls to 'this.Record' pass argument 2 as 'canonical(…)'".to_owned();
+        assert_eq!(
+            claims(fsharp_findings(impedance_mismatch, &source, &options)),
+            [(2, claim.clone()), (8, claim)]
+        );
+
+        // A method of another type, a function, or an interface's method is not what it calls.
+        let method = "    member this.Record(key, value) = value\n";
+        let calls_only = store("Store").replace(method, "");
+        for other in [
+            format!("type Other() =\n{method}"),
+            "let Record (key, value) = value\n".to_owned(),
+        ] {
+            let source = format!("module M\n{other}{calls_only}");
+            let found = fsharp_findings(impedance_mismatch, &source, &options);
+            assert!(found.is_empty(), "{other}");
+        }
+        let of_an_interface = format!(
+            "module M\n{calls_only}    interface IRecord with\n        member this.Record(key, value) = value\n"
+        );
+        assert!(fsharp_findings(impedance_mismatch, &of_an_interface, &options).is_empty());
+    }
+
+    #[test]
+    fn a_fsharp_function_in_a_type_is_what_its_members_call_by_the_plain_name() {
+        let source = "module M\ntype Store() =\n    let load w n = n\n    member this.Load w n = n\n    member this.Fill(a, b, c) =\n        let x = load a (canonical a)\n        let y = load a (canonical b)\n        load a (canonical c)\n";
+        let found = fsharp_findings(impedance_mismatch, source, &Options::default());
+        let lines: Vec<usize> = found.iter().map(|finding| finding.line).collect();
+        assert_eq!(lines, [2]);
+    }
+
+    #[test]
+    fn a_fsharp_function_defined_with_and_is_not_nested_in_itself() {
+        let source = "module M\n\nlet rec load w n = n\n\nand other a b = a\n\nlet f w a b c =\n    load w (canon a)\n    load w (canon b)\n    load w (canon c)\n";
+        let found = claims(fsharp_findings(
+            impedance_mismatch,
+            source,
+            &Options::default(),
+        ));
+        assert_eq!(
+            found,
+            [(
+                2,
+                "3 of 3 calls to 'load' pass argument 2 as 'canon(…)'".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn a_cpp_method_written_outside_its_class_belongs_to_the_class_it_names() {
+        let lines = |source: &str| -> Vec<usize> {
+            cpp_findings(impedance_mismatch, source, &Options::default())
+                .iter()
+                .map(|finding| finding.line)
+                .collect()
+        };
+        let calls = "put(w, enc(a)); this->put(w, enc(a)); put(w, enc(b)); this->put(w, enc(b)); put(w, enc(c)); this->put(w, enc(c));";
+        let outside =
+            format!("void Store::put(int w, int n) {{}}\nvoid Store::fill() {{ {calls} }}\n");
+        // One finding for each way the calls are written.
+        assert_eq!(lines(&outside), [0, 0]);
+        assert_eq!(lines(&format!("namespace ns {{\n{outside}}}\n")), [1, 1]);
+        assert_eq!(
+            lines(&outside.replace("Store::fill", "Store::Inner::fill")),
+            [0]
+        );
+
+        let in_the_class = format!(
+            "namespace ns {{\nclass Store {{\nvoid put(int w, int n) {{}}\n}};\n}}\nvoid ns::Store::fill() {{ {calls} }}\n"
+        );
+        assert_eq!(lines(&in_the_class), [2, 2]);
+
+        let of_a_template = format!(
+            "template <class T> void Box<T>::put(int w, std::string n) {{}}\ntemplate <class T> void Box<T>::fill() {{ {calls} }}\n"
+        );
+        assert_eq!(lines(&of_a_template), [0, 0]);
+
+        let of_another_class = outside.replace("Store::put", "Cache::put");
+        assert!(lines(&of_another_class).is_empty());
+    }
+
+    #[test]
+    fn classes_of_one_name_in_two_cpp_functions_are_two_types() {
+        let function = |name: &str| {
+            format!(
+                "void {name}() {{\nstruct Local {{\nvoid put(int v) {{}}\nvoid fill() {{ this->put(enc(a)); this->put(enc(b)); this->put(enc(c)); }}\n}};\n}}\n"
+            )
+        };
+        let source = format!("{}{}", function("f"), function("g"));
+        let found = cpp_findings(impedance_mismatch, &source, &Options::default());
+        let lines: Vec<usize> = found.iter().map(|finding| finding.line).collect();
+        assert_eq!(lines, [2, 8]);
+    }
+
+    #[test]
+    fn a_parameter_no_call_passes_is_not_counted() {
+        let options = Options::default();
+        let calls = "void f() { get().trim(); get().trim(); get().trim(); }\n";
+        let cpp = format!("Text get(void) {{}}\n{calls}");
+        assert_eq!(cpp_findings(impedance_mismatch, &cpp, &options).len(), 1);
+        let takes_one = cpp.replace("(void)", "(char)");
+        assert!(cpp_findings(impedance_mismatch, &takes_one, &options).is_empty());
+
+        let typescript = "function load(this: Ctx, w: W, n: string) {}\nload(w, canonical(a));\nload(w, canonical(b));\nload(w, canonical(c));\n";
+        assert_eq!(
+            typescript_findings(impedance_mismatch, typescript, &options).len(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_kotlin_lambda_that_writes_no_parameters_may_take_one() {
+        let of = |lambda: &str| {
+            let source = format!(
+                "val wrap = {lambda}\nfun f() {{\n    wrap(canon(a))\n    wrap(canon(b))\n    wrap(canon(c))\n}}\n"
+            );
+            kotlin_findings(impedance_mismatch, &source, &Options::default()).len()
+        };
+        assert_eq!(of("{ it + 1 }"), 1);
+        assert_eq!(of("{ x: Int -> x + 1 }"), 1);
+        assert_eq!(of("{ -> 1 }"), 0);
     }
 
     // What an adaptation is.

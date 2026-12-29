@@ -14,7 +14,7 @@ use self::declarators::declares_function;
 use self::recovery::error_handling_region;
 use self::structure::{
     base_class_names, callable_views, class_name, function_heads, import_info, is_class_definition,
-    is_explicit_constant, is_function_definition, is_static_method,
+    is_explicit_constant, is_function_definition, is_static_method, types_written_by,
 };
 use self::validation::{
     boolean_literal_polarity, guarded_validation, return_type, typed_parameter, value_type,
@@ -244,6 +244,10 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     result_says_nothing: |_| false,
     own_receiver_prefixes: &["this->"],
     calls_own_methods_by_plain_name: true,
+    types_written_by: Some(types_written_by),
+    separate_method_name: None,
+    open_import_replaces_definitions: false,
+    leaves_parameters_unwritten: |_| false,
     varying_parameter_kinds: &["=", "..."],
     uncounted_argument_kinds: &["parameter_pack_expansion"],
     names_by_arity: false,

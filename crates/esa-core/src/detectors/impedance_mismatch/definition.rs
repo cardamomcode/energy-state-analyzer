@@ -12,14 +12,14 @@ use esa_grammars::{Node, NodeKind};
 use super::callee::Callee;
 use crate::analyze::Document;
 use crate::detectors::callables::{callables, has_callable_view};
-use crate::languages::{CallSite, CallableRole, CallableView};
+use crate::languages::{CallSite, CallableRole, CallableView, WrittenType};
 use crate::traversal::{Step, children, walk};
 
 /// One function the document defines or binds to a name.
 pub(super) struct Definition<'tree> {
     pub(super) anchor: Node<'tree>,
     /// The type the function is defined in; `None` outside every type.
-    pub(super) own_type: Option<usize>,
+    pub(super) own_type: Option<WrittenType>,
     /// The named module the function is defined in, where the language has them inside a file;
     /// `None` outside every one.
     module: Option<usize>,
@@ -51,12 +51,23 @@ fn ancestors(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     std::iter::successors(node.parent(), Node::parent)
 }
 
-/// The types a node is written in, the innermost first: classes, or what the language has for
+/// The types a node belongs to, the innermost first: classes, or what the language has for
 /// them.
-pub(super) fn enclosing_types(node: Node, document: &Document) -> impl Iterator<Item = usize> {
-    ancestors(node)
-        .filter(|ancestor| (document.language.is_class_definition)(*ancestor))
-        .map(|ancestor| ancestor.id())
+///
+/// invariant: the node itself is asked too, since a C++ method written outside its class names
+/// the class in its own head.
+pub(super) fn enclosing_types(node: Node, document: &Document) -> Vec<WrittenType> {
+    let types_of = |around: Node| match document.language.types_written_by {
+        Some(types_written_by) => types_written_by(around, document.parsed),
+        None if (document.language.is_class_definition)(around) => {
+            vec![WrittenType::Node(around.id())]
+        }
+        None => Vec::new(),
+    };
+    std::iter::once(node)
+        .chain(ancestors(node))
+        .flat_map(types_of)
+        .collect()
 }
 
 /// The innermost named module a node is written in, where the language has them inside a file.
@@ -75,9 +86,12 @@ pub(super) fn enclosing_module(node: Node, document: &Document) -> Option<usize>
 ///
 /// invariant: a method of a class that is itself written in a function is nested in none: it is
 /// reached through its class.
-fn enclosing_callable(node: Node, document: &Document) -> Option<usize> {
-    ancestors(node)
+/// invariant: a callable is never nested in itself. The functions of an F# `let rec … and …`
+/// are anchored at their heads, inside the one definition that holds them all.
+fn enclosing_callable(callable: &CallableView, document: &Document) -> Option<usize> {
+    ancestors(callable.anchor)
         .take_while(|ancestor| !(document.language.is_class_definition)(*ancestor))
+        .filter(|ancestor| *ancestor != callable.return_type_root)
         .find(|ancestor| has_callable_view(document, *ancestor))
         .map(|ancestor| ancestor.id())
 }
@@ -102,8 +116,8 @@ pub(super) fn called_definition<'tree>(
     document: &Document,
 ) -> Option<Node<'tree>> {
     let module = enclosing_module(call, document);
-    let types_in_scope: Vec<usize> = match document.language.calls_own_methods_by_plain_name {
-        true => enclosing_types(call, document).collect(),
+    let types_in_scope: Vec<WrittenType> = match document.language.calls_own_methods_by_plain_name {
+        true => enclosing_types(call, document),
         false => Vec::new(),
     };
     let is_in_scope = |definition: &Definition| {
@@ -113,10 +127,10 @@ pub(super) fn called_definition<'tree>(
     };
     let sees = |definition: &Definition| {
         is_in_scope(definition)
-            && match (callee.own_type, definition.own_type) {
+            && match (&callee.own_type, &definition.own_type) {
                 (Some(own_type), defined_in) => own_type.is_some() && own_type == defined_in,
                 (None, Some(defined_in)) => {
-                    types_in_scope.contains(&defined_in) || definition.nested_in.is_some()
+                    types_in_scope.contains(defined_in) || definition.nested_in.is_some()
                 }
                 (None, None) => definition.module == module,
             }
@@ -188,16 +202,58 @@ pub(super) fn definitions_by_name<'tree>(
             };
             definitions.entry(name).or_default().push(Definition {
                 anchor: callable.anchor,
-                own_type: enclosing_types(callable.anchor, document).next(),
+                own_type: match document.language.separate_method_name {
+                    Some(_) => None,
+                    None => enclosing_types(callable.anchor, document)
+                        .into_iter()
+                        .next(),
+                },
                 module: enclosing_module(callable.anchor, document),
-                nested_in: enclosing_callable(callable.anchor, document),
-                arity: (!takes_varying_arguments(&callable, document))
-                    .then_some(callable.parameters.len()),
+                nested_in: enclosing_callable(&callable, document),
+                arity: arity(&callable, document),
                 lists_receiver: lists_receiver(&callable, document),
             });
         }
     }
+    for (name, method) in separate_methods(document) {
+        definitions.entry(name).or_default().push(method);
+    }
     definitions
+}
+
+/// The methods of a document whose language has them apart from the callables, by name.
+///
+/// decision: their number of arguments is not read, like that of an F# function, whose tuple
+/// is one parameter. Two methods of one name in one type are then not told apart.
+fn separate_methods<'tree>(document: &Document<'tree>) -> Vec<(String, Definition<'tree>)> {
+    let Some(method_name) = document.language.separate_method_name else {
+        return Vec::new();
+    };
+    walk(document.parsed.tree().root_node())
+        .filter_map(|step| match step {
+            Step::Enter(node) => Some((method_name(node, document.parsed)?, node)),
+            Step::Leave(_) => None,
+        })
+        .map(|(name, anchor)| {
+            let method = Definition {
+                anchor,
+                own_type: enclosing_types(anchor, document).into_iter().next(),
+                module: enclosing_module(anchor, document),
+                nested_in: None,
+                arity: None,
+                lists_receiver: false,
+            };
+            (name, method)
+        })
+        .collect()
+}
+
+/// How many arguments a call of a callable must pass; `None` when calls may pass different
+/// numbers, or the callable does not write its parameters.
+fn arity(callable: &CallableView, document: &Document) -> Option<usize> {
+    let is_unknown = (document.language.leaves_parameters_unwritten)(callable.anchor)
+        || takes_varying_arguments(callable, document);
+    (!is_unknown).then_some(callable.parameters.len())
 }
 
 /// Whether calls of a callable may pass it different numbers of arguments, by what is written

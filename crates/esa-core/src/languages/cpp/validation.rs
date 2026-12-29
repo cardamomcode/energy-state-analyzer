@@ -123,11 +123,14 @@ mod tests {
     /// Every typed parameter of a source, as `type name`.
     fn parameters(source: &str) -> Vec<String> {
         let parsed = parse(source);
-        crate::languages::cpp::declarators::parameters_of(first(&parsed, "function_definition"))
-            .into_iter()
-            .filter_map(|parameter| typed_parameter(parameter, &parsed))
-            .map(|parameter| format!("{} {}", parameter.type_name, parameter.name))
-            .collect()
+        crate::languages::cpp::declarators::parameters_of(
+            first(&parsed, "function_definition"),
+            &parsed,
+        )
+        .into_iter()
+        .filter_map(|parameter| typed_parameter(parameter, &parsed))
+        .map(|parameter| format!("{} {}", parameter.type_name, parameter.name))
+        .collect()
     }
 
     #[test]

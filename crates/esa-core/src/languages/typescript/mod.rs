@@ -275,6 +275,10 @@ const TYPESCRIPT: LanguageAdapter = LanguageAdapter {
     result_says_nothing: super::call_syntax::ends_in_type_name,
     own_receiver_prefixes: &["this."],
     calls_own_methods_by_plain_name: false,
+    types_written_by: None,
+    separate_method_name: None,
+    open_import_replaces_definitions: false,
+    leaves_parameters_unwritten: |_| false,
     varying_parameter_kinds: &["=", "...", "optional_parameter"],
     uncounted_argument_kinds: &["spread_element"],
     names_by_arity: false,
@@ -296,6 +300,8 @@ pub static TSX_ADAPTER: LanguageAdapter = LanguageAdapter {
 /// single bare parameter of an arrow function written without parentheses.
 ///
 /// invariant: a rest parameter counts; the grammar reads `...rest` as a required parameter.
+///
+/// invariant: `this: Store` states what the function works on. No call passes it, so it is none.
 fn parameters_of(node: Node) -> Vec<Node> {
     match (
         node.child_by_field_name("parameters"),
@@ -304,10 +310,18 @@ fn parameters_of(node: Node) -> Vec<Node> {
         (Some(list), _) => children(list)
             .into_iter()
             .filter(|child| PARAMETER_KINDS.contains(&child.kind_name()))
+            .filter(|child| !is_this_parameter(*child))
             .collect(),
         (None, Some(parameter)) => vec![parameter],
         (None, None) => Vec::new(),
     }
+}
+
+/// Whether a parameter only states the type of `this`.
+fn is_this_parameter(parameter: Node) -> bool {
+    parameter
+        .child_by_field_name("pattern")
+        .is_some_and(|pattern| pattern.kind_name() == "this")
 }
 
 /// Function declarations, methods, arrow functions, and function expressions, each measured over

@@ -72,6 +72,16 @@ pub struct SeparateDeclaration {
     pub field_types: std::collections::BTreeSet<String>,
 }
 
+/// A type of a file, as what is written in the file belongs to it.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum WrittenType {
+    /// The type one node defines, by the node's id.
+    Node(usize),
+    /// A type that several places in a file write parts of, by its name with the namespaces and
+    /// types around it: `ns::Store`.
+    Path(String),
+}
+
 /// The characters that open and close generic type arguments, such as `[` and `]` in Python.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GenericBrackets {

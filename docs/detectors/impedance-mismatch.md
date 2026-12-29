@@ -27,7 +27,7 @@ All findings have low severity. The finding does not prove that the function is 
 A call is counted for a function when the file proves that it calls that function: exactly one of the functions the call can see has its name and takes the number of arguments it passes.
 
 - A plain call, `load(…)`, sees the functions of its own named module (Rust and F#), and in C#, Kotlin, and C++ also the methods of the class it is written in.
-- A method called on its own object, `self.record(…)` or `this.record(…)`, sees the methods of the class the call is written in. The same method name in two classes is two functions.
+- A method called on its own object, `self.record(…)` or `this.record(…)`, sees the methods of the class the call is written in. The same method name in two classes is two functions. A C++ method written outside its class, `void Store::put(…) {}`, belongs to the class it names.
 - A function nested in another is seen only by the calls inside that one.
 - In Erlang the number of arguments is part of a function's name, so `label/1` and `label/2` are two functions.
 
@@ -37,7 +37,7 @@ When one call of a name is not proven, no call of that name is counted, and noth
 
 - two functions of the name could take it, or one of them has a default value or a variable number of parameters;
 - the call spreads its arguments;
-- the file also imports the name, or an import of every name (`from lib import *`, an F# `open`) follows the definition and may replace it.
+- the file also imports the name, or an import of every name (`from lib import *`, an F# `open`) follows the definition and may replace it. In Rust a definition always wins over `use other::*`.
 
 ## What it does not flag
 
@@ -103,9 +103,13 @@ The rule reads one file at a time, and reports only what one file can show. A fu
 
 Typing stubs count as definitions. A Python function with `@overload` declarations has several functions of its name that can take a call, so it is not reported.
 
-An import is not followed to what it names. A Rust function that a child module imports by name, `use super::parse`, is not reported, and a call from a child module that reaches it through `use super::*` is not counted.
+An import is not followed to what it names. A Rust function that a child module imports by name, `use super::parse`, is not reported.
 
-Overloads that differ only in the types of their parameters are not told apart, so their calls are not counted. In Rust, a method called on `self` is matched only to a definition in the same `impl` block. F# has no class node to match by, so `this.Record(…)` is matched to any function of that name outside a type.
+A call sees only the functions of its own named module, not those of the modules around it. A Rust call from a child module that reaches a function through `use super::*`, and an F# call from a nested module, is therefore not proven. One such call is enough for the function not to be reported at all, however many calls in its own module agree.
+
+In C++, default values are read from the definition only. A function that states them in a prototype or in its class, and is defined apart from it, is not reported when a call leaves one out.
+
+Overloads that differ only in the types of their parameters are not told apart, so their calls are not counted. A method called on its own object is matched only to a definition in the same block of code for its type: the same `impl` block in Rust, the same part of a `partial class` in C#, where this holds for a plain call too, and in F# the type itself or the same `type … with` extension. When a call reaches a method in another part, the method is not reported.
 
 What every caller wraps the call in (the same guard, the same `try`) is not reported. On the result side, a field read from the result, `find(key).name`, and an index that is not a constant are not read. Erlang has no method, index, or pipe to handle a result with, so only its arguments are read.
 
