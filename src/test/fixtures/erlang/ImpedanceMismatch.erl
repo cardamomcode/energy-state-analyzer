@@ -3,14 +3,14 @@
 
 %% flagged — every caller converts the name in the same way before the lookup
 flagged_wheel_lookup(Wheel, Name) ->
-    distributions:load(Wheel, canonicalize(Name)).
+    load_distribution(Wheel, canonicalize(Name)).
 
 flagged_lazy_lookup(Wheel, Request) ->
-    distributions:load(Wheel, canonicalize(request_name(Request))).
+    load_distribution(Wheel, canonicalize(request_name(Request))).
 
 flagged_cached_lookup(Cache, Name) ->
     Wheel = cache:find(Cache, Name),
-    distributions:load(Wheel, canonicalize(Name)).
+    load_distribution(Wheel, canonicalize(Name)).
 
 %% flagged — every caller passes the same constant
 flagged_read_settings(Path) ->
@@ -25,7 +25,7 @@ flagged_read_index(Root) ->
 clean_write_journal(Path) ->
     open_store(Path, "append").
 
-%% flagged at the definition — the file defines the function, so its only argument counts
+%% flagged — the only argument of a function counts too
 describe(Label) ->
     "[" ++ Label ++ "]".
 
@@ -55,12 +55,12 @@ clean_first_of_two(Queue, Job) ->
 clean_second_of_two(Queue, Job) ->
     enqueue(Queue, serialize(Job)).
 
-%% clean — the only argument of a function defined elsewhere: composing, not adapting
+%% clean — a function this file does not define: the file cannot say whose it is
 clean_composed(First, Second, Third) ->
     [wrap:one(encode(First)), wrap:one(encode(Second)), wrap:one(encode(Third))].
 
-%% flagged — a conversion by a function of another module, before a call of arity 2
-flagged_remote(Store, First, Second, Third) ->
+%% clean — a function of another module is not defined in this file
+clean_remote(Store, First, Second, Third) ->
     [records:put(Store, string:trim(First)),
      records:put(Store, string:trim(Second)),
      records:put(Store, string:trim(Third))].
@@ -75,6 +75,19 @@ label(Text, Style) ->
 clean_arity(First, Second) ->
     [label(trim(First)), label(trim(Second)), label(First, bold), label(Second, bold)].
 
-%% clean — a constant passed to a built-in: how it is meant to be called
+%% clean — a built-in: this file does not define it
 clean_builtin(First, Second, Third) ->
     [element(1, First), element(1, Second), element(1, Third)].
+
+%% the functions the cases above call: a finding is reported at the definition
+load_distribution(Wheel, Name) ->
+    maps:get(Name, Wheel).
+
+open_store(Path, Mode) ->
+    {store, Path, Mode}.
+
+save_record(Store, Record) ->
+    [Record | Store].
+
+enqueue(Queue, Job) ->
+    queue:in(Job, Queue).

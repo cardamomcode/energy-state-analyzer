@@ -29,7 +29,7 @@ fn clean_write_journal(path: &Path) -> Store {
     open_store(path, "append")
 }
 
-// flagged at the definition — the file defines the function, so its only argument counts
+// flagged — the only argument of a function counts too
 fn describe(label: String) -> String {
     format!("[{label}]")
 }
@@ -68,7 +68,7 @@ fn clean_second_of_two(queue: &mut Queue, job: &Job) {
     enqueue(queue, serialize(job));
 }
 
-// clean — the only argument of a function defined elsewhere: composing, not adapting
+// clean — a function this file does not define: the file cannot say whose it is
 fn clean_composed(first: &Item, second: &Item, third: &Item) -> Vec<Wrapped> {
     vec![wrap(encode(first)), wrap(encode(second)), wrap(encode(third))]
 }
@@ -93,7 +93,7 @@ fn clean_typed(route: &mut Route, first: f64, second: f64, third: f64) {
     extend(route, Meters(third));
 }
 
-// flagged at the first call — every caller converts the error in the same way
+// flagged — every caller converts the error in the same way
 fn flagged_converted(first: &str, second: &str, third: &str) -> Result<Vec<Parsed>, Failure> {
     let first = parse_source(first).map_err(Failure::Parse)?;
     let second = parse_source(second).map_err(Failure::Parse)?;
@@ -101,7 +101,7 @@ fn flagged_converted(first: &str, second: &str, third: &str) -> Result<Vec<Parse
     Ok(vec![first, second, third])
 }
 
-// flagged at the first call — every caller unwraps the result
+// flagged — every caller unwraps the result
 fn flagged_unwrapped(first: usize, second: usize, third: usize) -> [u32; 3] {
     [narrow(first).unwrap(), narrow(second).unwrap(), narrow(third).unwrap()]
 }
@@ -124,7 +124,7 @@ fn clean_built(counts: &mut Counts, first: Key, second: Key, third: Key) {
     counts.entry(third).or_default();
 }
 
-// clean — a constant passed to a method on a value: how the value is meant to be used
+// clean — a method on a value: this file does not define it
 fn clean_library_constants(dfa: &Dfa, first: StateId, second: StateId, third: StateId) -> [Pattern; 3] {
     [dfa.match_pattern(first, 0), dfa.match_pattern(second, 0), dfa.match_pattern(third, 0)]
 }
@@ -170,23 +170,64 @@ impl FlaggedOverloadedStore {
     }
 }
 
-// flagged together — a module that imports the function calls the same one
-fn flagged_imported(value: &str) {}
+// clean — a function that a module imports: an import is not followed to what it names
+fn clean_imported(value: &str) {}
 
-fn flagged_imported_calls() {
-    flagged_imported(canonicalize(a));
-    flagged_imported(canonicalize(b));
+fn clean_imported_calls() {
+    clean_imported(canonicalize(a));
+    clean_imported(canonicalize(b));
 }
 
-mod flagged_importing {
-    use super::flagged_imported;
+mod clean_importing {
+    use super::clean_imported;
 
     fn call() {
-        flagged_imported(canonicalize(c));
-        flagged_imported(canonicalize(d));
+        clean_imported(canonicalize(c));
+        clean_imported(canonicalize(d));
     }
 }
 
-mod flagged_unrelated {
-    fn flagged_imported(value: &str) {}
+mod clean_unrelated {
+    fn clean_imported(value: &str) {}
+}
+
+// the functions the cases above call: a finding is reported at the definition
+fn load_distribution(wheel: &Wheel, name: Name) -> Distribution {
+    wheel.find(name)
+}
+
+fn open_store(path: &Path, mode: &str) -> Store {
+    Store::open(path, mode)
+}
+
+fn save_record(store: &mut Store, record: Stored) {
+    store.push(record)
+}
+
+fn enqueue(queue: &mut Queue, job: Bytes) {
+    queue.push(job)
+}
+
+fn register(index: &mut Index, key: Key) {
+    index.insert(key)
+}
+
+fn lookup(index: &Index, key: &str) -> Option<Entry> {
+    index.get(key)
+}
+
+fn extend(route: &mut Route, length: Meters) {
+    route.push(length)
+}
+
+fn parse_source(text: &str) -> Result<Parsed, ParseError> {
+    Parsed::read(text)
+}
+
+fn narrow(value: usize) -> Option<u32> {
+    u32::try_from(value).ok()
+}
+
+fn measure(text: &str) -> Option<usize> {
+    text.find(' ')
 }

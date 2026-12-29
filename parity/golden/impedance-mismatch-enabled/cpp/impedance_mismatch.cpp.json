@@ -1,14 +1,14 @@
 {
   "filePath": "cpp/impedance_mismatch.cpp",
-  "score": 15,
+  "score": 18,
   "counts": {
-    "low": 7,
-    "medium": 2,
+    "low": 6,
+    "medium": 3,
     "high": 0
   },
   "byType": {
-    "impedance-mismatch": 7,
-    "primitive-obsession": 2
+    "impedance-mismatch": 6,
+    "primitive-obsession": 3
   },
   "violations": [
     {
@@ -28,19 +28,11 @@
       "hotspots": []
     },
     {
-      "line": 2,
-      "column": 11,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 16,
-      "column": 11,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "line": 137,
+      "column": 16,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: const std::string&' and 'mode: const std::string&' share the same primitive type — a caller can swap them and nothing will complain. Consider a small value type (for example, a struct or enum class) so the type checker catches it.",
       "hotspots": []
     },
     {
@@ -48,15 +40,7 @@
       "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….text()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 84,
-      "column": 12,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'readLine' in this file handle the result with '.trimmed()' (line 85). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….text()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -64,7 +48,7 @@
       "column": 4,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'put' in this file pass argument 1 as 'encode(…)' (lines 113, 114, 115). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'put' in this file pass argument 1 as 'encode(…)' (lines 113, 114, 115). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -72,15 +56,31 @@
       "column": 4,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'put' in this file pass argument 2 as 'encode(…)' (lines 116, 117, 118). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'put' in this file pass argument 2 as 'encode(…)' (lines 116, 117, 118). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 127,
-      "column": 4,
+      "line": 133,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'flaggedDefaulted' in this file pass argument 1 as 'encode(…)' (lines 128, 129, 130). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'loadDistribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 137,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'openStore' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 153,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'readLine' in this file handle the result with '.trimmed()' (line 85). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     }
   ]

@@ -1,14 +1,14 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 63,
+  "score": 62,
   "counts": {
-    "low": 10,
+    "low": 9,
     "medium": 11,
     "high": 1
   },
   "byType": {
     "coherence": 1,
-    "impedance-mismatch": 10,
+    "impedance-mismatch": 9,
     "primitive-obsession": 11
   },
   "violations": [
@@ -101,43 +101,11 @@
       "hotspots": []
     },
     {
-      "line": 2,
-      "column": 4,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'load_distribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 16,
-      "column": 4,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 4 calls to 'open_store' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
       "line": 32,
       "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….to_string()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 97,
-      "column": 16,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'parse_source' in this file handle the result with '.map_err(Failure::Parse)' (lines 98, 99, 100). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
-      "hotspots": []
-    },
-    {
-      "line": 105,
-      "column": 5,
-      "type": "impedance-mismatch",
-      "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'narrow' in this file handle the result with '.unwrap()' (line 106). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'describe' in this file pass argument 1 as '….to_string()' (lines 38, 42, 46). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -145,7 +113,7 @@
       "column": 8,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'parse' in this file pass argument 1 as 'canonicalize(…)' (lines 138, 139, 140). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'parse' in this file pass argument 1 as 'canonicalize(…)' (lines 138, 139, 140). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -153,7 +121,7 @@
       "column": 8,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'parse' in this file pass argument 1 as 'canonicalize(…)' (lines 148, 149, 150). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'parse' in this file pass argument 1 as 'canonicalize(…)' (lines 148, 149, 150). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -161,7 +129,7 @@
       "column": 4,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 1 as 'canonicalize(…)' (lines 164, 165, 166). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 1 as 'canonicalize(…)' (lines 164, 165, 166). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -169,15 +137,39 @@
       "column": 4,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 2 as 'canonicalize(…)' (lines 167, 168, 169). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 2 as 'canonicalize(…)' (lines 167, 168, 169). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
-      "line": 176,
-      "column": 4,
+      "line": 194,
+      "column": 0,
       "type": "impedance-mismatch",
       "severity": "low",
-      "message": "Impedance mismatch: 4 of 4 calls to 'flagged_imported' in this file pass argument 1 as 'canonicalize(…)' (lines 177, 178, 185 and 1 more). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "message": "Impedance mismatch: 3 of 3 calls to 'load_distribution' in this file pass argument 2 as 'canonicalize(…)' (lines 3, 7, 12). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 198,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 4 calls to 'open_store' in this file pass argument 2 as '\"readonly\"' (lines 17, 21, 25). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 222,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'parse_source' in this file handle the result with '.map_err(Failure::Parse)' (lines 98, 99, 100). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
+      "hotspots": []
+    },
+    {
+      "line": 226,
+      "column": 0,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'narrow' in this file handle the result with '.unwrap()' (line 106). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function.",
       "hotspots": []
     },
     {
@@ -185,7 +177,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "high",
-      "message": "File coherence warning: 27 functions in one file spanning 10 unrelated types (most used: Store ×4, String ×4, Distribution ×3). They form 23 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption} and {flagged_imported, flagged_imported_calls}, and 21 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
+      "message": "File coherence warning: 37 functions in one file spanning 12 unrelated types (most used: Store ×5, Distribution ×4, Option ×3). They form 15 groups that never reference one another; the largest are {flagged_read_settings, flagged_read_history, flagged_read_index, clean_write_journal, …} and {flagged_wheel_lookup, flagged_lazy_lookup, flagged_cached_lookup, load_distribution}, and 3 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

@@ -311,7 +311,7 @@ mod tests {
 
     #[test]
     fn a_check_that_is_off_by_default_runs_only_when_a_request_enables_it() {
-        let source = "a = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n";
+        let source = "def find(key):\n    return key\n\n\na = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n";
         let rules = |switches: Value| -> Vec<String> {
             let mut request = json!({ "fileName": "a.py", "source": source });
             for (key, names) in switches.as_object().into_iter().flatten() {

@@ -1,5 +1,24 @@
 module ImpedanceMismatch
 
+// the functions the cases below call: a finding is reported at the definition
+let loadDistribution (wheel: Wheel) name = wheel.Find name
+
+let openStore (path: string, mode: string) = Store(path, mode)
+
+let saveRecord (store: Store) record = store.Add record
+
+let enqueue (queue: Queue) job = queue.Add job
+
+let publish (index: Index) name = index.Add name
+
+let joinPath (root: Path) (path: Path) = root.Join path
+
+let removePrefix (name: string) = name.Substring 1
+
+let tryLimit key = Map.tryFind key limits
+
+let tryFindUser key = Map.tryFind key users
+
 // flagged — every caller converts the name in the same way before the lookup
 let flaggedWheelLookup wheel name =
     loadDistribution wheel (canonicalize name)
@@ -12,15 +31,15 @@ let flaggedCachedLookup (cache: Cache) name =
     loadDistribution wheel (canonicalize name)
 
 // flagged — every caller passes the same constant, in a tuple of arguments
-let flaggedReadSettings path = Store.Open(path, "readonly")
+let flaggedReadSettings path = openStore (path, "readonly")
 
-let flaggedReadHistory path = Store.Open(path, "readonly")
+let flaggedReadHistory path = openStore (path, "readonly")
 
-let flaggedReadIndex (root: Root) = Store.Open(root.Index, "readonly")
+let flaggedReadIndex (root: Root) = openStore (root.Index, "readonly")
 
-let cleanWriteJournal path = Store.Open(path, "append")
+let cleanWriteJournal path = openStore (path, "append")
 
-// flagged at the definition — the file defines the function, so its only argument counts
+// flagged — the only argument of a function counts too
 let describe (label: string) = "[" + label + "]"
 
 let flaggedHeading (title: string) = describe (title.Trim())
@@ -41,7 +60,7 @@ let cleanFirstOfTwo queue job = enqueue queue (serialize job)
 
 let cleanSecondOfTwo queue job = enqueue queue (serialize job)
 
-// clean — the only argument of a function defined elsewhere: composing, not adapting
+// clean — a function this file does not define: the file cannot say whose it is
 let cleanComposed first second third =
     [ wrap (encode first); wrap (encode second); wrap (encode third) ]
 
@@ -61,7 +80,7 @@ let cleanTyped root =
         joinPath root (Path "index.json")
     ]
 
-// flagged at the first call — every caller pipes the result into the same function
+// flagged — every caller pipes the result into the same function
 let flaggedLowered first second third =
     [
         removePrefix first |> Naming.lowerFirst
@@ -69,7 +88,7 @@ let flaggedLowered first second third =
         removePrefix third |> Naming.lowerFirst
     ]
 
-// flagged at the first call — every caller supplies the same default
+// flagged — every caller supplies the same default
 let flaggedDefaulted first second third =
     [
         tryLimit first |> Option.defaultValue 0
@@ -85,7 +104,7 @@ let cleanHandledApart first second third =
         tryFindUser third |> Option.defaultValue anonymous
     ]
 
-// clean — the functions of a core module are made to be chained
+// clean — a function of a core module: this file does not define it
 let cleanChained first second third =
     [
         List.map render first |> String.concat ", "
@@ -93,6 +112,6 @@ let cleanChained first second third =
         List.map render third |> String.concat ", "
     ]
 
-// clean — a constant passed to a built-in: how it is meant to be called
+// clean — a built-in: this file does not define it
 let cleanBuiltin first second third =
     [ defaultArg first false; defaultArg second false; defaultArg third false ]

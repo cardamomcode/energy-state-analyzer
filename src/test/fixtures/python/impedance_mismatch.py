@@ -29,7 +29,7 @@ def cleanWriteJournal(path):
     return open_store(path, "append", create=True)
 
 
-# flagged at the definition — the file defines the function, so its only argument counts
+# flagged — the only argument of a function counts too
 def describe(label):
     return "[" + label + "]"
 
@@ -68,12 +68,12 @@ def cleanSecondOfTwo(queue, job):
     enqueue(queue, serialize(job))
 
 
-# clean — the only argument of a function defined elsewhere: composing, not adapting
+# clean — a function this file does not define: the file cannot say whose it is
 def cleanComposed(first, second, third):
     return [wrap(encode(first)), wrap(encode(second)), wrap(encode(third))]
 
 
-# flagged at the definition — a method called on its own object is defined in this file
+# flagged — a method called on its own object is defined in this file
 class Journal:
     def record(self, entry):
         self.entries.append(entry)
@@ -88,12 +88,12 @@ class Journal:
         self.record(summarize(event))
 
 
-# flagged at the first call — every caller takes the same part of the result
+# flagged — every caller takes the same part of the result
 def flaggedGuessed(first, second, third):
     return [guess_type(first)[0], guess_type(second)[0], guess_type(third)[0]]
 
 
-# flagged at the first call — every caller handles the result with the same method
+# flagged — every caller handles the result with the same method
 def flaggedStripped(first, second, third):
     return [read_line(first).strip(), read_line(second).strip(), read_line(third).strip()]
 
@@ -108,7 +108,7 @@ def cleanChained(counts, first, second, third):
     return [counts.get(first).total(), counts.get(second).total(), counts.get(third).total()]
 
 
-# clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+# clean — a method on a value and a built-in: this file defines neither
 def cleanLibraryConstants(metadata, first, second, third):
     summary = [metadata.get("Summary", ""), metadata.get("Author", ""), metadata.get("License", "")]
     owners = [getattr(first, "owner", None), getattr(second, "owner", None), getattr(third, "owner", None)]
@@ -135,21 +135,21 @@ def flaggedOverloadCalls():
     ]
 
 
-# flagged together — one overload has a default, so the calls cannot be told apart
-def flaggedDefaulted(value):
+# clean — one overload has a default, so the file does not prove which one a call calls
+def cleanDefaulted(value):
     return value
 
 
-def flaggedDefaulted(value, mode=None):
+def cleanDefaulted(value, mode=None):
     return value
 
 
-def flaggedDefaultedCalls():
+def cleanDefaultedCalls():
     return [
-        flaggedDefaulted(encode("a")),
-        flaggedDefaulted(encode("b")),
-        flaggedDefaulted(encode("c"), first),
-        flaggedDefaulted(encode("d"), second),
+        cleanDefaulted(encode("a")),
+        cleanDefaulted(encode("b")),
+        cleanDefaulted(encode("c"), first),
+        cleanDefaulted(encode("d"), second),
     ]
 
 
@@ -182,3 +182,32 @@ def cleanPrinted(first, second, third):
     print(first, encode(second))
     print(second, encode(third))
     print(third, encode(first))
+
+
+# the functions the cases above call: a finding is reported at the definition
+def load_distribution(wheel, name):
+    return wheel.distributions[name]
+
+
+def open_store(path, mode, create=True):
+    return Store(path, mode, create)
+
+
+def save_record(store, record):
+    store.records.append(record)
+
+
+def enqueue(queue, job):
+    queue.jobs.append(job)
+
+
+def guess_type(path):
+    return mimetypes.guess_type(path)
+
+
+def read_line(source):
+    return source.readline()
+
+
+def find_user(key):
+    return users.get(key)

@@ -28,39 +28,21 @@ pub(super) struct Adaptation {
     /// result `.unwrap()`, `[0]`, `|> Option.defaultValue 0`. Calls agree on an adaptation when
     /// this text is the same; a message quotes it shortened.
     pub(super) written: String,
-    /// Whether the argument is a constant, and not a conversion of a value.
-    pub(super) is_constant: bool,
 }
 
 /// The adaptations a call makes, at most one per argument.
-///
-/// decision: a call's only argument, passed by position, is an adaptation only when the
-/// document defines the callee. `Some(count.into())` and `list(found.values())` compose two
-/// functions, and syntax cannot tell a general container, which has no other shape to take,
-/// from a function of the project. A definition in the same file is the evidence there is.
-pub(super) fn adaptations(
-    site: &CallSite,
-    is_defined_here: bool,
-    document: &Document,
-) -> Vec<Adaptation> {
-    let is_sole = site.arguments.len() == 1;
+pub(super) fn adaptations(site: &CallSite, document: &Document) -> Vec<Adaptation> {
     site.arguments
         .iter()
         .enumerate()
-        .filter(|(_, argument)| !is_sole || is_defined_here || argument.label.is_some())
         .filter_map(|(position, argument)| {
-            let converted = conversion(argument, document);
-            let is_constant = converted.is_none();
-            let written = converted.or_else(|| constant(argument.value, document))?;
+            let written =
+                conversion(argument, document).or_else(|| constant(argument.value, document))?;
             let slot = match &argument.label {
                 Some(label) => Slot::Label(label.clone()),
                 None => Slot::Position(position),
             };
-            Some(Adaptation {
-                slot,
-                written,
-                is_constant,
-            })
+            Some(Adaptation { slot, written })
         })
         .collect()
 }
@@ -112,7 +94,7 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
 /// own work on the result and says nothing about the function, while `.map_err(Failure::Parse)`
 /// at every call does.
 /// decision: what is done with the result of a constructor or of a function of the language's
-/// own collections is not read either; the caller decides that, see `impedance_mismatch`.
+/// own collections is not read either; the caller decides that, see `callee_findings`.
 /// decision: negating the result and wrapping it in a constructor are not read. Callers agree
 /// on `!is_comment(node)` and `Err(Failure::new(…))` without the function having the wrong
 /// shape.

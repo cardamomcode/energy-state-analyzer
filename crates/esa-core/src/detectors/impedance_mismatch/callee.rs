@@ -2,8 +2,7 @@
 //! the functions of the document it can be.
 //!
 //! Reading path: `Callee::of` (the callee of one call) → `Callee::definitions` (the functions it
-//! can be) → `Callee::is_a_function` (whether its result is read). Which one of several functions
-//! a call calls is decided in `definition`.
+//! can be). Which one of several functions a call calls is decided in `definition`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -17,8 +16,7 @@ use crate::languages::{CallSite, ImportKind};
 /// What the imports of a document bring into it.
 #[derive(Default)]
 pub(super) struct Imports<'tree> {
-    /// Each name an import binds, and for an import of a whole module the first name of its
-    /// path, which is what a call then starts with.
+    /// Each name an import binds.
     names: BTreeSet<String>,
     /// The imports of every name of a module, `from lib import *` or an F# `open`, which do not
     /// say what the names are.
@@ -33,12 +31,8 @@ impl<'tree> Imports<'tree> {
         }
         for import in (document.language.import_info)(node, document.parsed) {
             match import.kind {
-                ImportKind::Module => {
-                    let first_name = import.source.split(['.', ':', '/']).next();
-                    self.names.extend(first_name.map(str::to_owned));
-                }
                 ImportKind::Wildcard | ImportKind::ScopeOpen => self.of_every_name.push(node),
-                ImportKind::Members | ImportKind::Header => {}
+                ImportKind::Module | ImportKind::Members | ImportKind::Header => {}
             }
             let bound = import.bindings.into_iter();
             self.names.extend(bound.map(|binding| binding.local_name));
@@ -77,11 +71,6 @@ pub(super) struct Callee {
     pub(super) name: String,
     /// The type a call on the method's own object is written in; `None` for any other call.
     pub(super) own_type: Option<Option<usize>>,
-    /// The first name of the path, when the call invokes a member on it and it may be a value
-    /// and not a module or a type: `counts` in `counts.entry`, `self` in `self.counts.entry`.
-    /// `None` for a plain function, a method on its own object, and a path that starts with an
-    /// uppercase letter.
-    value_name: Option<String>,
 }
 
 impl Callee {
@@ -93,53 +82,10 @@ impl Callee {
             .own_receiver_prefixes
             .iter()
             .any(|prefix| name.starts_with(prefix));
-        let first_name = name.split(['.', ':', '-']).next().unwrap_or_default();
-        let on_own_field = document
-            .language
-            .own_receiver_prefixes
-            .iter()
-            .find_map(|prefix| name.strip_prefix(prefix))
-            .is_some_and(|member| member.contains(['.', ':', '-']));
-        let may_be_a_value = site.method.is_some()
-            && (!on_own_object || on_own_field)
-            && !first_name.starts_with(char::is_uppercase);
         Some(Self {
             own_type: on_own_object.then(|| enclosing_types(call, document).next()),
-            value_name: may_be_a_value.then(|| first_name.to_owned()),
             name,
         })
-    }
-
-    /// Whether the callee is a function and not a method of some value, as far as the document
-    /// says: a plain name, a method on its own object, or a member of a module or a type.
-    ///
-    /// decision: the constants callers pass to a method on a value, and what they do with its
-    /// result, are not read. `metadata.get(key, "")`, `counts.entry(key).or_default()`, and
-    /// `text.rsplit(',').next()` are how a library is meant to be used, and the file cannot
-    /// say whose method it is. This also leaves out a method of the project's own type called
-    /// on a value, `dfa.match_pattern(id, 0)`, which syntax cannot tell from the others. A path that starts with
-    /// an uppercase letter is taken for a type, and where a member access can reach into a
-    /// module, a path whose first name the document imports is taken for a module.
-    pub(super) fn is_a_function(&self, imports: &Imports, document: &Document) -> bool {
-        self.value_name.as_ref().is_none_or(|name| {
-            document.language.member_access_reaches_modules && imports.names.contains(name)
-        })
-    }
-
-    /// Whether the callee is a function of the language or its standard library, by the name
-    /// it is called by; see `LanguageAdapter::builtin_functions`.
-    ///
-    /// invariant: where a function's name ends in its number of parameters, `element/2`, the
-    /// list holds the name without it.
-    pub(super) fn is_builtin(&self, document: &Document) -> bool {
-        let name = match document.language.names_by_arity {
-            true => self
-                .name
-                .rsplit_once('/')
-                .map_or(&*self.name, |(name, _)| name),
-            false => &self.name,
-        };
-        document.language.builtin_functions.contains(&name)
     }
 
     /// The definitions in the document this callee can be: for a method called on its own

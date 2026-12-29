@@ -38,7 +38,7 @@ public static class ImpedanceMismatch
         return OpenStore(path, "append", create: true);
     }
 
-    // flagged at the definition — the file defines the method, so its only argument counts
+    // flagged — the only argument of a method counts too
     public static string Describe(string label)
     {
         return "[" + label + "]";
@@ -86,13 +86,13 @@ public static class ImpedanceMismatch
         Enqueue(queue, Serialize(job));
     }
 
-    // clean — the only argument of a method defined elsewhere: composing, not adapting
+    // clean — a method this file does not define: the file cannot say whose it is
     public static Wrapped[] CleanComposed(Item first, Item second, Item third)
     {
         return new[] { Wrap(Encode(first)), Wrap(Encode(second)), Wrap(Encode(third)) };
     }
 
-    // flagged at the first call — every caller handles the result with the same method
+    // flagged — every caller handles the result with the same method
     public static string[] FlaggedTrimmed(Source first, Source second, Source third)
     {
         return new[] { ReadLine(first).Trim(), ReadLine(second).Trim(), ReadLine(third).Trim() };
@@ -110,11 +110,42 @@ public static class ImpedanceMismatch
         return new[] { counts.Get(first).Total(), counts.Get(second).Total(), counts.Get(third).Total() };
     }
 
-    // clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+    // clean — a method on a value and a built-in: this file defines neither
     public static object[] CleanLibraryConstants(Headers headers, int first, int second, int third)
     {
         var kinds = new[] { headers.Get("accept", ""), headers.Get("content-type", ""), headers.Get("etag", "") };
         var sizes = new[] { Math.Max(first, 0), Math.Max(second, 0), Math.Max(third, 0) };
         return new object[] { kinds, sizes };
+    }
+
+    // the methods the cases above call: a finding is reported at the definition
+    public static Distribution LoadDistribution(Wheel wheel, string name)
+    {
+        return wheel.Find(name);
+    }
+
+    public static Store OpenStore(string path, string mode, bool create = true)
+    {
+        return new Store(path, mode, create);
+    }
+
+    public static void SaveRecord(Store store, Stored record)
+    {
+        store.Add(record);
+    }
+
+    public static void Enqueue(Queue queue, string job)
+    {
+        queue.Add(job);
+    }
+
+    public static string ReadLine(Source source)
+    {
+        return source.Next();
+    }
+
+    public static User FindUser(Id id)
+    {
+        return Users.Get(id);
     }
 }

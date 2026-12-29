@@ -1,13 +1,13 @@
 {
   "filePath": "csharp/ImpedanceMismatch.cs",
-  "score": 8,
+  "score": 12,
   "counts": {
     "low": 0,
-    "medium": 2,
+    "medium": 3,
     "high": 0
   },
   "byType": {
-    "primitive-obsession": 2
+    "primitive-obsession": 3
   },
   "violations": [
     {
@@ -24,6 +24,14 @@
       "type": "primitive-obsession",
       "severity": "medium",
       "message": "Primitive obsession: consecutive parameters 'second: int' and 'third: int' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
+      "hotspots": []
+    },
+    {
+      "line": 126,
+      "column": 34,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Primitive obsession: consecutive parameters 'path: string' and 'mode: string' share the same primitive type — a caller can swap them and nothing will complain. Consider a readonly record struct or enum so the type checker catches it.",
       "hotspots": []
     }
   ]

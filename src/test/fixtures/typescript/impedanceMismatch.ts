@@ -29,7 +29,7 @@ function cleanWriteJournal(path: string) {
     return openStore(path, "append");
 }
 
-// flagged at the definition — the file defines the function, so its only argument counts
+// flagged — the only argument of a function counts too
 function describe(label: string) {
     return "[" + label + "]";
 }
@@ -68,17 +68,17 @@ function cleanSecondOfTwo(queue: Queue, job: Job) {
     enqueue(queue, serialize(job));
 }
 
-// clean — the only argument of a function defined elsewhere: composing, not adapting
+// clean — a function this file does not define: the file cannot say whose it is
 function cleanComposed(first: Item, second: Item, third: Item) {
     return [wrap(encode(first)), wrap(encode(second)), wrap(encode(third))];
 }
 
-// flagged at the first call — every caller takes the same part of the result
+// flagged — every caller takes the same part of the result
 function flaggedGuessed(first: string, second: string, third: string) {
     return [guessType(first)[0], guessType(second)[0], guessType(third)[0]];
 }
 
-// flagged at the first call — every caller handles the result with the same method
+// flagged — every caller handles the result with the same method
 function flaggedTrimmed(first: Source, second: Source, third: Source) {
     return [readLine(first).trim(), readLine(second).trim(), readLine(third).trim()];
 }
@@ -93,9 +93,38 @@ function cleanChained(counts: Counts, first: Key, second: Key, third: Key) {
     return [counts.get(first).total(), counts.get(second).total(), counts.get(third).total()];
 }
 
-// clean — a constant passed to a method on a value, and to a built-in: how each is meant to be called
+// clean — a method on a value and a built-in: this file defines neither
 function cleanLibraryConstants(headers: Headers, first: string, second: string, third: string) {
     const kinds = [headers.get("accept", ""), headers.get("content-type", ""), headers.get("etag", "")];
     const sizes = [parseInt(first, 10), parseInt(second, 10), parseInt(third, 10)];
     return [kinds, sizes];
+}
+
+// the functions the cases above call: a finding is reported at the definition
+function loadDistribution(wheel: Wheel, name: string) {
+    return wheel.distributions[name];
+}
+
+function openStore(path: string, mode: string) {
+    return new Store(path, mode);
+}
+
+function saveRecord(store: Store, record: Stored) {
+    store.records.push(record);
+}
+
+function enqueue(queue: Queue, job: string) {
+    queue.jobs.push(job);
+}
+
+function guessType(path: string) {
+    return mime.guess(path);
+}
+
+function readLine(source: Source) {
+    return source.next();
+}
+
+function findUser(id: Id) {
+    return users.get(id);
 }
