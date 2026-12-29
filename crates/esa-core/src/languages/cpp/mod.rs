@@ -7,6 +7,7 @@ mod declarators;
 mod recovery;
 mod structure;
 mod validation;
+mod written_types;
 
 use esa_grammars::{Grammar, Node, NodeKind, ParsedSource};
 
@@ -14,7 +15,7 @@ use self::declarators::declares_function;
 use self::recovery::error_handling_region;
 use self::structure::{
     base_class_names, callable_views, class_name, function_heads, import_info, is_class_definition,
-    is_explicit_constant, is_function_definition, is_static_method, types_written_by,
+    is_explicit_constant, is_function_definition, is_static_method,
 };
 use self::validation::{
     boolean_literal_polarity, guarded_validation, return_type, typed_parameter, value_type,
@@ -244,7 +245,7 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     result_says_nothing: |_| false,
     own_receiver_prefixes: &["this->"],
     calls_own_methods_by_plain_name: true,
-    types_written_by: Some(types_written_by),
+    types_written_by: Some(written_types::types_written_by),
     separate_method_name: None,
     open_import_replaces_definitions: false,
     leaves_parameters_unwritten: |_| false,

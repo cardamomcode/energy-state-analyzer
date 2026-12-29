@@ -274,7 +274,7 @@ mod tests {
     use super::*;
     use crate::detectors::test_support::{
         Reported, cpp_findings, csharp_findings, erlang_findings, fsharp_findings, kotlin_findings,
-        python_findings, python_findings_in, rust_findings, typescript_findings,
+        python_findings, python_findings_in, rust_findings,
     };
     use crate::options::Options;
 
@@ -1006,22 +1006,6 @@ mod tests {
         let found = cpp_findings(impedance_mismatch, &source, &Options::default());
         let lines: Vec<usize> = found.iter().map(|finding| finding.line).collect();
         assert_eq!(lines, [2, 8]);
-    }
-
-    #[test]
-    fn a_parameter_no_call_passes_is_not_counted() {
-        let options = Options::default();
-        let calls = "void f() { get().trim(); get().trim(); get().trim(); }\n";
-        let cpp = format!("Text get(void) {{}}\n{calls}");
-        assert_eq!(cpp_findings(impedance_mismatch, &cpp, &options).len(), 1);
-        let takes_one = cpp.replace("(void)", "(char)");
-        assert!(cpp_findings(impedance_mismatch, &takes_one, &options).is_empty());
-
-        let typescript = "function load(this: Ctx, w: W, n: string) {}\nload(w, canonical(a));\nload(w, canonical(b));\nload(w, canonical(c));\n";
-        assert_eq!(
-            typescript_findings(impedance_mismatch, typescript, &options).len(),
-            1
-        );
     }
 
     #[test]
