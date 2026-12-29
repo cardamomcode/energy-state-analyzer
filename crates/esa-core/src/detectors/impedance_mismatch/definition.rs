@@ -11,7 +11,7 @@ use esa_grammars::{Node, NodeKind};
 
 use super::callee::Callee;
 use crate::analyze::Document;
-use crate::detectors::callables::callables;
+use crate::detectors::callables::{callables, has_callable_view};
 use crate::languages::{CallSite, CallableRole, CallableView};
 use crate::traversal::{Step, children, walk};
 
@@ -23,6 +23,9 @@ pub(super) struct Definition<'tree> {
     /// The named module the function is defined in, where the language has them inside a file;
     /// `None` outside every one.
     module: Option<usize>,
+    /// The function the definition is nested in, which alone can call it by name; `None` for a
+    /// member of a module or a type.
+    nested_in: Option<usize>,
     /// How many arguments a call must pass, the receiver included where the function lists it;
     /// `None` when calls may pass different numbers, or the parameters do not say.
     arity: Option<usize>,
@@ -43,23 +46,39 @@ impl Definition<'_> {
     }
 }
 
+/// The nodes around a node, the innermost first.
+fn ancestors(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    std::iter::successors(node.parent(), Node::parent)
+}
+
 /// The types a node is written in, the innermost first: classes, or what the language has for
 /// them.
 pub(super) fn enclosing_types(node: Node, document: &Document) -> impl Iterator<Item = usize> {
-    std::iter::successors(node.parent(), Node::parent)
+    ancestors(node)
         .filter(|ancestor| (document.language.is_class_definition)(*ancestor))
         .map(|ancestor| ancestor.id())
 }
 
 /// The innermost named module a node is written in, where the language has them inside a file.
-fn enclosing_module(node: Node, document: &Document) -> Option<usize> {
-    std::iter::successors(node.parent(), Node::parent)
+pub(super) fn enclosing_module(node: Node, document: &Document) -> Option<usize> {
+    ancestors(node)
         .find(|ancestor| {
             document
                 .language
                 .module_scope_kinds
                 .contains(&ancestor.kind_name())
         })
+        .map(|ancestor| ancestor.id())
+}
+
+/// The innermost callable a node is nested in, within the type the node is written in.
+///
+/// invariant: a method of a class that is itself written in a function is nested in none: it is
+/// reached through its class.
+fn enclosing_callable(node: Node, document: &Document) -> Option<usize> {
+    ancestors(node)
+        .take_while(|ancestor| !(document.language.is_class_definition)(*ancestor))
+        .find(|ancestor| has_callable_view(document, *ancestor))
         .map(|ancestor| ancestor.id())
 }
 
@@ -70,6 +89,8 @@ fn enclosing_module(node: Node, document: &Document) -> Option<usize> {
 /// object sees the methods of its type. A plain call sees the functions outside every type in its
 /// own module, and the methods of the types around it only where the language calls them without
 /// naming the object, so a built-in or imported `send(…)` is never taken for a method `send`.
+/// invariant: a function nested in another is seen only by the calls written in that one, and
+/// never by a call on an object, so a nested `print` is not what the rest of the file prints with.
 /// decision: no guess is made. When two definitions could take the call, one of them with a
 /// default value or a variable number of parameters for instance, the answer is `None`.
 /// tradeoff: a function that another module defines and an import brings in is not looked up.
@@ -85,10 +106,20 @@ pub(super) fn called_definition<'tree>(
         true => enclosing_types(call, document).collect(),
         false => Vec::new(),
     };
-    let sees = |definition: &Definition| match (callee.own_type, definition.own_type) {
-        (Some(own_type), defined_in) => own_type.is_some() && own_type == defined_in,
-        (None, Some(defined_in)) => types_in_scope.contains(&defined_in),
-        (None, None) => definition.module == module,
+    let is_in_scope = |definition: &Definition| {
+        definition.nested_in.is_none_or(|function| {
+            callee.own_type.is_none() && ancestors(call).any(|ancestor| ancestor.id() == function)
+        })
+    };
+    let sees = |definition: &Definition| {
+        is_in_scope(definition)
+            && match (callee.own_type, definition.own_type) {
+                (Some(own_type), defined_in) => own_type.is_some() && own_type == defined_in,
+                (None, Some(defined_in)) => {
+                    types_in_scope.contains(&defined_in) || definition.nested_in.is_some()
+                }
+                (None, None) => definition.module == module,
+            }
     };
     let passed = arguments_passed(callee, site, call, document);
     let mut called = callee
@@ -159,6 +190,7 @@ pub(super) fn definitions_by_name<'tree>(
                 anchor: callable.anchor,
                 own_type: enclosing_types(callable.anchor, document).next(),
                 module: enclosing_module(callable.anchor, document),
+                nested_in: enclosing_callable(callable.anchor, document),
                 arity: (!takes_varying_arguments(&callable, document))
                     .then_some(callable.parameters.len()),
                 lists_receiver: lists_receiver(&callable, document),

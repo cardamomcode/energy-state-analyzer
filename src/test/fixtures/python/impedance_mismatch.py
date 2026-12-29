@@ -162,3 +162,23 @@ class CleanSender:
         self.cleanSend(encode(first))
         self.cleanSend(encode(second))
         cleanSend(encode(third))
+
+
+# clean — a function nested in another is not what the calls outside it call
+def cleanNestingOne():
+    def print(value):
+        return value
+
+
+def cleanNestingTwo():
+    def print(value, end):
+        return value
+
+
+def cleanPrinted(first, second, third):
+    print(encode(first))
+    print(encode(second))
+    print(encode(third))
+    print(first, encode(second))
+    print(second, encode(third))
+    print(third, encode(first))

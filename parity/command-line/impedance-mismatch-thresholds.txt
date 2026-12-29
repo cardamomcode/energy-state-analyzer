@@ -6,14 +6,14 @@ exit code 0
   "files": [
     {
       "filePath": "python/impedance_mismatch.py",
-      "score": 11,
+      "score": 12,
       "counts": {
-        "low": 11,
+        "low": 12,
         "medium": 0,
         "high": 0
       },
       "byType": {
-        "impedance-mismatch": 11
+        "impedance-mismatch": 12
       },
       "violations": [
         {
@@ -103,14 +103,22 @@ exit code 0
           "severity": "low",
           "message": "Impedance mismatch: 2 of 2 calls to 'self.cleanSend' in this file pass argument 1 as 'encode(…)' (lines 162, 163). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
           "hotspots": []
+        },
+        {
+          "line": 178,
+          "column": 4,
+          "type": "impedance-mismatch",
+          "severity": "low",
+          "message": "Impedance mismatch: 3 of 6 calls to 'print' in this file pass argument 1 as 'encode(…)' (lines 179, 180, 181), and 3 pass argument 2 as 'encode(…)'. When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+          "hotspots": []
         }
       ]
     }
   ],
   "filesScanned": 1,
-  "totalScore": 11,
+  "totalScore": 12,
   "totalCounts": {
-    "low": 11,
+    "low": 12,
     "medium": 0,
     "high": 0
   }

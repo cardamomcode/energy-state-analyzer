@@ -12,12 +12,12 @@ mod adaptation;
 mod callee;
 mod definition;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use esa_grammars::Node;
 
 use self::adaptation::{Adaptation, Slot, adaptations, result_handling};
-use self::callee::{Callee, imported_names};
+use self::callee::{Callee, Imports};
 use self::definition::{Definition, called_definition, definitions_by_name};
 use super::test_code::TestCode;
 use crate::analyze::Document;
@@ -98,7 +98,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
         return Vec::new();
     }
     let definitions = definitions_by_name(document);
-    let mut imported: BTreeSet<String> = BTreeSet::new();
+    let mut imports = Imports::default();
     let mut calls_by_callee: BTreeMap<Callee, Vec<Call>> = BTreeMap::new();
     let mut steps = walk(document.parsed.tree().root_node());
     while let Some(step) = steps.next() {
@@ -107,7 +107,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
             steps.skip_children();
             continue;
         }
-        imported.extend(imported_names(node, document));
+        imports.add(node, document);
         if let Some((callee, call)) = named_call(node, &definitions, document) {
             calls_by_callee.entry(callee).or_default().push(call);
         }
@@ -115,7 +115,7 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
     let mut findings: Vec<Violation> = calls_by_callee
         .into_iter()
         .flat_map(|(callee, calls)| {
-            callee_findings(&callee, calls, &definitions, &imported, document)
+            callee_findings(&callee, calls, &definitions, &imports, document)
         })
         .collect();
     findings.sort_by_key(|finding| (finding.line, finding.column));
@@ -125,27 +125,26 @@ pub fn impedance_mismatch(document: &Document) -> Vec<Violation> {
 /// The findings about the functions called under one written name: at most one for each
 /// definition its calls are counted apart by.
 ///
-/// invariant: a name the document imports is never counted apart, since a call of it may call
-/// the imported function and none the document defines.
+/// invariant: calls that may call an imported function are not counted apart; see
+/// `Imports::may_replace`.
 fn callee_findings<'tree>(
     callee: &Callee,
     calls: Vec<Call<'tree>>,
     definitions: &BTreeMap<String, Vec<Definition<'tree>>>,
-    imported: &BTreeSet<String>,
+    imports: &Imports,
     document: &Document,
 ) -> Vec<Violation> {
     let defined = callee.definitions(definitions, document);
-    let can_be_shaped = callee.is_a_function(imported, document)
+    let can_be_shaped = callee.is_a_function(imports, document)
         && (!defined.is_empty() || !callee.is_builtin(document));
     let read = Read::of(callee, can_be_shaped, document);
     let only_definition = match defined[..] {
         [only] => Some(only.anchor),
         _ => None,
     };
-    let groups = match imported.contains(&callee.name) {
-        true => vec![(None, calls)],
-        false => by_definition(calls),
-    };
+    let groups = by_definition(calls, |definition| {
+        imports.may_replace(callee, definition, document)
+    });
     groups
         .into_iter()
         .filter_map(|(definition, calls)| {
@@ -157,11 +156,17 @@ fn callee_findings<'tree>(
 
 /// The calls of one callee, apart by the definition they call, in the order of the definitions.
 ///
-/// decision: all or nothing. When the definition of one call is not proven, the calls stay
+/// decision: all or nothing. When the definition of one call is not proven, or is doubtful, the calls stay
 /// together without a definition. Counting only some of them apart would leave the calls of one
 /// function in two groups, each too small to agree.
-fn by_definition<'tree>(calls: Vec<Call<'tree>>) -> Vec<(Option<Node<'tree>>, Vec<Call<'tree>>)> {
-    if calls.iter().any(|call| call.definition.is_none()) {
+fn by_definition<'tree>(
+    calls: Vec<Call<'tree>>,
+    is_doubtful: impl Fn(Node) -> bool,
+) -> Vec<(Option<Node<'tree>>, Vec<Call<'tree>>)> {
+    if calls
+        .iter()
+        .any(|call| call.definition.is_none_or(&is_doubtful))
+    {
         return vec![(None, calls)];
     }
     let mut groups: BTreeMap<Option<usize>, (Option<Node>, Vec<Call>)> = BTreeMap::new();
@@ -806,6 +811,62 @@ mod tests {
         ));
         let claim = "3 of 3 calls to 'pair' pass argument 2 as 'encode(…)'".to_owned();
         assert_eq!(found, [(1, claim.clone()), (6, claim)]);
+    }
+
+    #[test]
+    fn a_nested_function_is_not_what_calls_outside_its_function_call() {
+        let nested = "def f():\n    def print(v):\n        pass\ndef g():\n    def print(v, m):\n        pass\n";
+        let calls = "print(encode(a))\nprint(encode(b))\nprint(encode(c))\nprint(a, encode(b))\nprint(b, encode(c))\nprint(c, encode(d))\n";
+        assert!(stated(&format!("{nested}{calls}")).is_empty());
+
+        let csharp = "using static System.Console;\nclass C {\nvoid F() { void Write(string v) {} }\nvoid G() { void Write(string v, string m) {} }\nvoid H() {\nWrite(Encode(a)); Write(Encode(b)); Write(Encode(c));\nWrite(a, Encode(b)); Write(b, Encode(c)); Write(c, Encode(d));\n}\n}\n";
+        let found = csharp_findings(impedance_mismatch, csharp, &Options::default());
+        assert!(found.is_empty());
+
+        let method = "class C:\n    def f(self):\n        def put(self, v):\n            pass\n    def put(self, v, m):\n        pass\n    def g(self, a, b, c):\n        self.put(encode(a))\n        self.put(encode(b))\n        self.put(encode(c))\n";
+        assert_eq!(stated(method)[0].0, 7, "at the first call");
+    }
+
+    #[test]
+    fn a_nested_function_is_what_calls_inside_its_function_call() {
+        let function = |name: &str| {
+            format!(
+                "def {name}(a, b, c):\n    def show(v):\n        pass\n    show(encode(a))\n    show(encode(b))\n    show(encode(c))\n"
+            )
+        };
+        let source = format!("{}{}", function("f"), function("g"));
+        let lines: Vec<usize> = stated(&source).into_iter().map(|(line, _)| line).collect();
+        assert_eq!(lines, [1, 7]);
+
+        let csharp = "class C {\nvoid F() {\nvoid Show(string v) {}\nShow(Encode(a)); Show(Encode(b)); Show(Encode(c));\n}\nvoid G() {\nvoid Show(string v) {}\nShow(Encode(a)); Show(Encode(b)); Show(Encode(c));\n}\n}\n";
+        let found = csharp_findings(impedance_mismatch, csharp, &Options::default());
+        let lines: Vec<usize> = found.iter().map(|finding| finding.line).collect();
+        assert_eq!(lines, [2, 6]);
+    }
+
+    #[test]
+    fn an_import_of_every_name_replaces_only_the_definitions_before_it() {
+        let definitions = "def parse(v):\n    pass\ndef parse(v, m):\n    pass\n";
+        let calls = "parse(encode(a))\nparse(encode(b))\nparse(encode(c))\nparse(a, encode(b))\nparse(b, encode(c))\nparse(c, encode(d))\n";
+        let import = "from other import *\n";
+        assert!(stated(&format!("{definitions}{import}{calls}")).is_empty());
+        assert_eq!(stated(&format!("{import}{definitions}{calls}")).len(), 2);
+
+        let module = "    let pair a b = a\n    let p = pair x (encode x)\n    let q = pair y (encode y)\n    let r = pair z (encode z)\n";
+        let before = format!("    open Other\n{module}");
+        let after = module.replace("    let p", "    open Other\n    let p");
+        let of = |opening: &str| {
+            let source = format!("module C =\n{opening}module D =\n{module}");
+            claims(fsharp_findings(
+                impedance_mismatch,
+                &source,
+                &Options::default(),
+            ))
+        };
+        assert_eq!(of(&before).len(), 2);
+        let found = of(&after);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].1.contains("6 of 6"), "{found:?}");
     }
 
     #[test]

@@ -88,7 +88,7 @@
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 26 functions in one file. They form 21 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption} and {flaggedOverload, flaggedOverloadCalls}, and 18 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 29 functions in one file. They form 24 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption} and {flaggedOverload, flaggedOverloadCalls}, and 21 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
       "hotspots": []
     },
     {
