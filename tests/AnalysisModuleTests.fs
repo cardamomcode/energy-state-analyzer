@@ -178,7 +178,8 @@ let tests =
                         task {
                             let! python = loadOrFail "python" (context ())
 
-                            let source = "a = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n"
+                            let source =
+                                "def find(key):\n    return key\n\n\na = find(x).strip()\nb = find(y).strip()\nc = find(z).strip()\n"
 
                             let switchedOn =
                                 { settingsWithout [] with
