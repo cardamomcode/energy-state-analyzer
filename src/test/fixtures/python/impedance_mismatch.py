@@ -113,3 +113,72 @@ def cleanLibraryConstants(metadata, first, second, third):
     summary = [metadata.get("Summary", ""), metadata.get("Author", ""), metadata.get("License", "")]
     owners = [getattr(first, "owner", None), getattr(second, "owner", None), getattr(third, "owner", None)]
     return summary, owners
+
+
+# flagged separately — overloads with different arities resolve to different definitions
+def flaggedOverload(value):
+    return value
+
+
+def flaggedOverload(value, mode):
+    return value
+
+
+def flaggedOverloadCalls():
+    return [
+        flaggedOverload(encode("a")),
+        flaggedOverload(encode("b")),
+        flaggedOverload(encode("c")),
+        flaggedOverload("a", encode("b")),
+        flaggedOverload("c", encode("d")),
+        flaggedOverload("e", encode("f")),
+    ]
+
+
+# flagged together — one overload has a default, so the calls cannot be told apart
+def flaggedDefaulted(value):
+    return value
+
+
+def flaggedDefaulted(value, mode=None):
+    return value
+
+
+def flaggedDefaultedCalls():
+    return [
+        flaggedDefaulted(encode("a")),
+        flaggedDefaulted(encode("b")),
+        flaggedDefaulted(encode("c"), first),
+        flaggedDefaulted(encode("d"), second),
+    ]
+
+
+# clean — a method and an imported function of the same name are two callees, each called too rarely
+class CleanSender:
+    def cleanSend(self, value):
+        self.sent.append(value)
+
+    def cleanSendBoth(self, first, second, third):
+        self.cleanSend(encode(first))
+        self.cleanSend(encode(second))
+        cleanSend(encode(third))
+
+
+# clean — a function nested in another is not what the calls outside it call
+def cleanNestingOne():
+    def print(value):
+        return value
+
+
+def cleanNestingTwo():
+    def print(value, end):
+        return value
+
+
+def cleanPrinted(first, second, third):
+    print(encode(first))
+    print(encode(second))
+    print(encode(third))
+    print(first, encode(second))
+    print(second, encode(third))
+    print(third, encode(first))

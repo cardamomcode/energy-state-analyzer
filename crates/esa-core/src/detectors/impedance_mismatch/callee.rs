@@ -1,57 +1,71 @@
 //! What a call calls, for the impedance mismatch rule: the callee a call is counted under, and
 //! the functions of the document it can be.
 //!
-//! Reading path: `Callee::of` (the callee of one call) → `definitions_by_name` and
-//! `Callee::definitions` (the functions it can be) → `Callee::is_a_function` (whether its
-//! result is read).
+//! Reading path: `Callee::of` (the callee of one call) → `Callee::definitions` (the functions it
+//! can be) → `Callee::is_a_function` (whether its result is read). Which one of several functions
+//! a call calls is decided in `definition`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use esa_grammars::Node;
 
+use super::definition::{Definition, enclosing_module, enclosing_types};
 use crate::analyze::Document;
-use crate::detectors::callables::callables;
 use crate::detectors::coherence::collection::is_import_node;
-use crate::languages::{CallSite, CallableRole, ImportKind};
+use crate::languages::{CallSite, ImportKind};
 
-/// The names an import statement brings into the document: each name it binds, and for an import
-/// of a whole module the first name of its path, which is what a call then starts with.
-pub(super) fn imported_names(node: Node, document: &Document) -> Vec<String> {
-    if !is_import_node(document, node) {
-        return Vec::new();
-    }
-    (document.language.import_info)(node, document.parsed)
-        .into_iter()
-        .flat_map(|import| {
-            let module = (import.kind == ImportKind::Module)
-                .then(|| {
-                    import
-                        .source
-                        .split(['.', ':', '/'])
-                        .next()
-                        .map(str::to_owned)
-                })
-                .flatten();
-            import
-                .bindings
-                .into_iter()
-                .map(|binding| binding.local_name)
-                .chain(module)
-        })
-        .collect()
+/// What the imports of a document bring into it.
+#[derive(Default)]
+pub(super) struct Imports<'tree> {
+    /// Each name an import binds, and for an import of a whole module the first name of its
+    /// path, which is what a call then starts with.
+    names: BTreeSet<String>,
+    /// The imports of every name of a module, `from lib import *` or an F# `open`, which do not
+    /// say what the names are.
+    of_every_name: Vec<Node<'tree>>,
 }
 
-/// The type a node is written in: the innermost class, or what the language has for one.
-/// `None` outside every type.
-fn enclosing_type(node: Node, document: &Document) -> Option<usize> {
-    let mut current = node.parent();
-    while let Some(ancestor) = current {
-        if (document.language.is_class_definition)(ancestor) {
-            return Some(ancestor.id());
+impl<'tree> Imports<'tree> {
+    /// Add what a node imports, when it is an import statement.
+    pub(super) fn add(&mut self, node: Node<'tree>, document: &Document) {
+        if !is_import_node(document, node) {
+            return;
         }
-        current = ancestor.parent();
+        for import in (document.language.import_info)(node, document.parsed) {
+            match import.kind {
+                ImportKind::Module => {
+                    let first_name = import.source.split(['.', ':', '/']).next();
+                    self.names.extend(first_name.map(str::to_owned));
+                }
+                ImportKind::Wildcard | ImportKind::ScopeOpen => self.of_every_name.push(node),
+                ImportKind::Members | ImportKind::Header => {}
+            }
+            let bound = import.bindings.into_iter();
+            self.names.extend(bound.map(|binding| binding.local_name));
+        }
     }
-    None
+
+    /// Whether a plain call of `callee` that is taken for a call of `definition` may call an
+    /// imported function.
+    ///
+    /// decision: an import of every name counts only when it follows the definition in the same
+    /// module. It may then replace the definition, as in Python and F#. A definition that
+    /// follows the import is the one a call finds, and so is one in a Rust module whose child
+    /// begins with `use super::*`.
+    pub(super) fn may_replace(
+        &self,
+        callee: &Callee,
+        definition: Node,
+        document: &Document,
+    ) -> bool {
+        self.names.contains(&callee.name)
+            || callee.own_type.is_none()
+                && self.of_every_name.iter().any(|import| {
+                    import.start_byte() > definition.start_byte()
+                        && enclosing_module(*import, document)
+                            == enclosing_module(definition, document)
+                })
+    }
 }
 
 /// What the calls of a document are grouped by: the name a function is called by and, for a
@@ -62,7 +76,7 @@ fn enclosing_type(node: Node, document: &Document) -> Option<usize> {
 pub(super) struct Callee {
     pub(super) name: String,
     /// The type a call on the method's own object is written in; `None` for any other call.
-    own_type: Option<Option<usize>>,
+    pub(super) own_type: Option<Option<usize>>,
     /// The first name of the path, when the call invokes a member on it and it may be a value
     /// and not a module or a type: `counts` in `counts.entry`, `self` in `self.counts.entry`.
     /// `None` for a plain function, a method on its own object, and a path that starts with an
@@ -90,7 +104,7 @@ impl Callee {
             && (!on_own_object || on_own_field)
             && !first_name.starts_with(char::is_uppercase);
         Some(Self {
-            own_type: on_own_object.then(|| enclosing_type(call, document)),
+            own_type: on_own_object.then(|| enclosing_types(call, document).next()),
             value_name: may_be_a_value.then(|| first_name.to_owned()),
             name,
         })
@@ -106,9 +120,9 @@ impl Callee {
     /// on a value, `dfa.match_pattern(id, 0)`, which syntax cannot tell from the others. A path that starts with
     /// an uppercase letter is taken for a type, and where a member access can reach into a
     /// module, a path whose first name the document imports is taken for a module.
-    pub(super) fn is_a_function(&self, imported: &BTreeSet<String>, document: &Document) -> bool {
+    pub(super) fn is_a_function(&self, imports: &Imports, document: &Document) -> bool {
         self.value_name.as_ref().is_none_or(|name| {
-            document.language.member_access_reaches_modules && imported.contains(name)
+            document.language.member_access_reaches_modules && imports.names.contains(name)
         })
     }
 
@@ -155,37 +169,4 @@ impl Callee {
             })
             .collect()
     }
-}
-
-/// One function the document defines or binds to a name.
-pub(super) struct Definition<'tree> {
-    pub(super) anchor: Node<'tree>,
-    /// The type the function is defined in; `None` outside every type.
-    own_type: Option<usize>,
-}
-
-/// The functions the document defines or binds to a name, by that name, in source order.
-///
-/// invariant: where functions of one name and different numbers of parameters are different
-/// functions, the name ends in the number, as a call site writes it: `load/2`.
-pub(super) fn definitions_by_name<'tree>(
-    document: &Document<'tree>,
-) -> BTreeMap<String, Vec<Definition<'tree>>> {
-    let mut definitions: BTreeMap<String, Vec<Definition>> = BTreeMap::new();
-    for callable in callables(document) {
-        if callable.role == CallableRole::InlineAnonymous {
-            continue;
-        }
-        if let Some(name) = callable.binding_name {
-            let name = match document.language.names_by_arity {
-                true => format!("{name}/{}", callable.parameters.len()),
-                false => name,
-            };
-            definitions.entry(name).or_default().push(Definition {
-                anchor: callable.anchor,
-                own_type: enclosing_type(callable.anchor, document),
-            });
-        }
-    }
-    definitions
 }

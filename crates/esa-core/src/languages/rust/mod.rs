@@ -218,6 +218,9 @@ pub static ADAPTER: LanguageAdapter = LanguageAdapter {
     member_access_reaches_modules: false,
     builtin_functions: &[],
     own_receiver_prefixes: &["self.", "Self::"],
+    calls_own_methods_by_plain_name: false,
+    varying_parameter_kinds: &[],
+    uncounted_argument_kinds: &[],
     names_by_arity: false,
     dictated_methods: &[
         "clone",

@@ -102,3 +102,30 @@ std::vector<int> cleanLibraryConstants(const Headers& headers, int first, int se
     headers.get("etag", "");
     return {std::max(first, 0), std::max(second, 0), std::max(third, 0)};
 }
+
+// flagged separately — a method calls the overloads of its class by their plain name
+class FlaggedOverloadedStore {
+    void put(const Text& value) {}
+
+    void put(const Text& value, const Mode& mode) {}
+
+    void fill() {
+        put(encode(a));
+        put(encode(b));
+        put(encode(c));
+        put(a, encode(b));
+        put(c, encode(d));
+        put(e, encode(f));
+    }
+};
+
+// flagged together — one overload has a default value, so the calls cannot be told apart
+void flaggedDefaulted(int value) {}
+
+void flaggedDefaulted(const char* value, const char* mode = "x") {}
+
+void flaggedDefaultedCalls() {
+    flaggedDefaulted(encode(a));
+    flaggedDefaulted(encode(b));
+    flaggedDefaulted(encode(c));
+}

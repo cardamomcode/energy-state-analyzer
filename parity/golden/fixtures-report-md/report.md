@@ -199,7 +199,7 @@
 | python/cyclomatic_complexity.py | 44 | 1 | 2 | 27 |
 | python/flag_argument.py | 4 | 0 | 0 | 4 |
 | python/flat_arms.py | 4 | 0 | 1 | 0 |
-| python/impedance_mismatch.py | 4 | 0 | 1 | 0 |
+| python/impedance_mismatch.py | 8 | 0 | 2 | 0 |
 | python/import_comment_in_list.py | 0 | 0 | 0 | 0 |
 | python/inversion.py | 11 | 0 | 2 | 3 |
 | python/inversion_feedback.py | 35 | 0 | 8 | 3 |
@@ -238,7 +238,7 @@
 | rust/explicit_imports.rs | 4 | 0 | 1 | 0 |
 | rust/flag_argument.rs | 2 | 0 | 0 | 2 |
 | rust/flat_arms.rs | 4 | 0 | 1 | 0 |
-| rust/impedance_mismatch.rs | 40 | 0 | 10 | 0 |
+| rust/impedance_mismatch.rs | 53 | 1 | 11 | 0 |
 | rust/imports.rs | 4 | 0 | 1 | 0 |
 | rust/inline_test_functions.rs | 2 | 0 | 0 | 2 |
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
@@ -301,4 +301,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7184** (140 high, 888 medium, 2372 low)
+**Total score: 7201** (141 high, 890 medium, 2372 low)

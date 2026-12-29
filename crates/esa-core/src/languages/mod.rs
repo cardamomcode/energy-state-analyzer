@@ -476,6 +476,20 @@ pub struct LanguageAdapter {
     /// `self.`, `this->`, `Self::`. A call written with one of these is a call of a function
     /// the enclosing type defines, by the name after it.
     pub own_receiver_prefixes: &'static [&'static str],
+    /// Whether a method calls another of its type by the plain name, `put(x)`, as in C#, and not
+    /// only on the object, `self.put(x)`, as in Python.
+    pub calls_own_methods_by_plain_name: bool,
+    /// The kinds, tokens included, that stand before a function's body only when calls of it may
+    /// pass different numbers of arguments: a default value, a variable number of parameters.
+    /// Where the number of parameters is not the number of arguments, as with an F# tuple, the
+    /// kind of the parameters themselves.
+    ///
+    /// tradeoff: a kind that can also stand there for another reason is listed all the same. The
+    /// function's overloads are then not told apart, which is safer than telling them wrong.
+    pub varying_parameter_kinds: &'static [&'static str],
+    /// The kinds of argument that make the arguments a call site lists differ from those the
+    /// function gets: a spread collection, or a Kotlin lambda after the list.
+    pub uncounted_argument_kinds: &'static [&'static str],
     /// Whether functions of one name that take different numbers of arguments are different
     /// functions, as in Erlang. A call site then names its callee with the count, `load/2`.
     pub names_by_arity: bool,

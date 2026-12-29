@@ -128,3 +128,65 @@ fn clean_built(counts: &mut Counts, first: Key, second: Key, third: Key) {
 fn clean_library_constants(dfa: &Dfa, first: StateId, second: StateId, third: StateId) -> [Pattern; 3] {
     [dfa.match_pattern(first, 0), dfa.match_pattern(second, 0), dfa.match_pattern(third, 0)]
 }
+
+// flagged separately — same-named functions in different modules resolve separately
+mod flagged_module_identity {
+    pub mod first {
+        pub fn parse(value: &str) -> &str { value }
+
+        pub fn call() {
+            parse(canonicalize(a));
+            parse(canonicalize(b));
+            parse(canonicalize(c));
+        }
+    }
+
+    pub mod second {
+        pub fn parse(value: &str) -> &str { value }
+
+        pub fn call() {
+            parse(canonicalize(a));
+            parse(canonicalize(b));
+            parse(canonicalize(c));
+        }
+    }
+}
+
+// flagged separately — Rust method overloads do not count the receiver
+struct FlaggedOverloadedStore;
+
+impl FlaggedOverloadedStore {
+    fn put(&mut self, value: &str) {}
+
+    fn put(&mut self, value: &str, mode: &str) {}
+
+    fn fill(&mut self) {
+        self.put(canonicalize(a));
+        self.put(canonicalize(b));
+        self.put(canonicalize(c));
+        self.put(a, canonicalize(b));
+        self.put(c, canonicalize(d));
+        self.put(e, canonicalize(f));
+    }
+}
+
+// flagged together — a module that imports the function calls the same one
+fn flagged_imported(value: &str) {}
+
+fn flagged_imported_calls() {
+    flagged_imported(canonicalize(a));
+    flagged_imported(canonicalize(b));
+}
+
+mod flagged_importing {
+    use super::flagged_imported;
+
+    fn call() {
+        flagged_imported(canonicalize(c));
+        flagged_imported(canonicalize(d));
+    }
+}
+
+mod flagged_unrelated {
+    fn flagged_imported(value: &str) {}
+}

@@ -1,13 +1,13 @@
 {
   "filePath": "cpp/impedance_mismatch.cpp",
-  "score": 12,
+  "score": 15,
   "counts": {
-    "low": 4,
+    "low": 7,
     "medium": 2,
     "high": 0
   },
   "byType": {
-    "impedance-mismatch": 4,
+    "impedance-mismatch": 7,
     "primitive-obsession": 2
   },
   "violations": [
@@ -57,6 +57,30 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'readLine' in this file handle the result with '.trimmed()' (line 85). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 107,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'put' in this file pass argument 1 as 'encode(…)' (lines 113, 114, 115). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 109,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'put' in this file pass argument 2 as 'encode(…)' (lines 116, 117, 118). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 127,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 3 of 3 calls to 'flaggedDefaulted' in this file pass argument 1 as 'encode(…)' (lines 128, 129, 130). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
       "hotspots": []
     }
   ]
