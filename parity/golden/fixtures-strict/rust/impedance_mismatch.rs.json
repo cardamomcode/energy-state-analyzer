@@ -1,13 +1,14 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 213,
+  "score": 230,
   "counts": {
     "low": 0,
-    "medium": 33,
-    "high": 9
+    "medium": 35,
+    "high": 10
   },
   "byType": {
-    "parameters": 31,
+    "coherence": 1,
+    "parameters": 33,
     "primitive-obsession": 11
   },
   "violations": [
@@ -345,6 +346,30 @@
       "type": "parameters",
       "severity": "medium",
       "message": "Parameter explosion: 2 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 173,
+      "column": 0,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 190,
+      "column": 4,
+      "type": "parameters",
+      "severity": "medium",
+      "message": "Parameter explosion: 1 parameters. Group related parameters into a struct, with a builder when fields are optional, or split the function.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 27 functions in one file spanning 10 unrelated types (most used: Store ×4, String ×4, Distribution ×3). They form 23 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption} and {flagged_imported, flagged_imported_calls}, and 21 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]

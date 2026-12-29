@@ -133,7 +133,7 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## python/impedance_mismatch.py — Medium (score 5.0)
 
-- **File coherence**: 1 finding (1 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
+- **File coherence**: 2 findings (2 medium) — the file mixes too many responsibilities (too many functions/imports, or too many large functions) to read as one coherent unit.
 
 ## python/inversion.py — Medium (score 5.0)
 
@@ -255,4 +255,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 5 |
 | Critical | 1 |
 
-**629 total findings** (13 high, 91 medium, 525 low) — breadth of issues across the scan, independent of peak severity.
+**630 total findings** (13 high, 92 medium, 525 low) — breadth of issues across the scan, independent of peak severity.

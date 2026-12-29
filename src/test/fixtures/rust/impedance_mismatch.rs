@@ -169,3 +169,24 @@ impl FlaggedOverloadedStore {
         self.put(e, canonicalize(f));
     }
 }
+
+// flagged together — a module that imports the function calls the same one
+fn flagged_imported(value: &str) {}
+
+fn flagged_imported_calls() {
+    flagged_imported(canonicalize(a));
+    flagged_imported(canonicalize(b));
+}
+
+mod flagged_importing {
+    use super::flagged_imported;
+
+    fn call() {
+        flagged_imported(canonicalize(c));
+        flagged_imported(canonicalize(d));
+    }
+}
+
+mod flagged_unrelated {
+    fn flagged_imported(value: &str) {}
+}

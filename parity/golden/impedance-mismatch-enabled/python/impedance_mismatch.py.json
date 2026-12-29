@@ -1,14 +1,14 @@
 {
   "filePath": "python/impedance_mismatch.py",
-  "score": 12,
+  "score": 17,
   "counts": {
-    "low": 8,
-    "medium": 1,
+    "low": 9,
+    "medium": 2,
     "high": 0
   },
   "byType": {
-    "coherence": 1,
-    "impedance-mismatch": 8
+    "coherence": 2,
+    "impedance-mismatch": 9
   },
   "violations": [
     {
@@ -76,11 +76,27 @@
       "hotspots": []
     },
     {
+      "line": 148,
+      "column": 8,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 4 of 4 calls to 'flaggedDefaulted' in this file pass argument 1 as 'encode(…)' (lines 149, 150, 151 and 1 more). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
       "line": 1,
       "column": 0,
       "type": "coherence",
       "severity": "medium",
-      "message": "File coherence warning: 24 functions in one file. They form 20 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption} and {flaggedOverload, flaggedOverloadCalls}, and 18 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "message": "File coherence warning: 26 functions in one file. They form 21 groups that never reference one another; the largest are {describe, flaggedHeading, flaggedFooter, flaggedCaption} and {flaggedOverload, flaggedOverloadCalls}, and 18 stand alone. If the groups belong to distinct domains, move them into existing cohesive modules; a new file only helps if it does not relocate the same imports and coupling.",
+      "hotspots": []
+    },
+    {
+      "line": 76,
+      "column": 0,
+      "type": "coherence",
+      "severity": "medium",
+      "message": "File coherence warning: 2 classes in one file split into 2 unrelated groups: {Journal} vs {CleanSender}. These share no inheritance, type relationship, reference to one another, or naming pattern — each group likely belongs in its own file.",
       "hotspots": []
     }
   ]

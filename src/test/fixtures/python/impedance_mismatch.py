@@ -133,3 +133,32 @@ def flaggedOverloadCalls():
         flaggedOverload("c", encode("d")),
         flaggedOverload("e", encode("f")),
     ]
+
+
+# flagged together — one overload has a default, so the calls cannot be told apart
+def flaggedDefaulted(value):
+    return value
+
+
+def flaggedDefaulted(value, mode=None):
+    return value
+
+
+def flaggedDefaultedCalls():
+    return [
+        flaggedDefaulted(encode("a")),
+        flaggedDefaulted(encode("b")),
+        flaggedDefaulted(encode("c"), first),
+        flaggedDefaulted(encode("d"), second),
+    ]
+
+
+# clean — a method and an imported function of the same name are two callees, each called too rarely
+class CleanSender:
+    def cleanSend(self, value):
+        self.sent.append(value)
+
+    def cleanSendBoth(self, first, second, third):
+        self.cleanSend(encode(first))
+        self.cleanSend(encode(second))
+        cleanSend(encode(third))

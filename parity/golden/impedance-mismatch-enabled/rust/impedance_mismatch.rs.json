@@ -1,13 +1,14 @@
 {
   "filePath": "rust/impedance_mismatch.rs",
-  "score": 53,
+  "score": 63,
   "counts": {
-    "low": 9,
+    "low": 10,
     "medium": 11,
-    "high": 0
+    "high": 1
   },
   "byType": {
-    "impedance-mismatch": 9,
+    "coherence": 1,
+    "impedance-mismatch": 10,
     "primitive-obsession": 11
   },
   "violations": [
@@ -169,6 +170,22 @@
       "type": "impedance-mismatch",
       "severity": "low",
       "message": "Impedance mismatch: 3 of 3 calls to 'self.put' in this file pass argument 2 as 'canonicalize(…)' (lines 167, 168, 169). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 176,
+      "column": 4,
+      "type": "impedance-mismatch",
+      "severity": "low",
+      "message": "Impedance mismatch: 4 of 4 calls to 'flagged_imported' in this file pass argument 1 as 'canonicalize(…)' (lines 177, 178, 185 and 1 more). When callers agree on how they adapt to a function, its shape does not fit them: move the adaptation into the function, or into one adapter when the function is not yours to change.",
+      "hotspots": []
+    },
+    {
+      "line": 1,
+      "column": 0,
+      "type": "coherence",
+      "severity": "high",
+      "message": "File coherence warning: 27 functions in one file spanning 10 unrelated types (most used: Store ×4, String ×4, Distribution ×3). They form 23 groups that never reference one another; the largest are {describe, flagged_heading, flagged_footer, flagged_caption} and {flagged_imported, flagged_imported_calls}, and 21 stand alone. Move each group next to the type it works on; an arbitrary split only relocates the coupling.",
       "hotspots": []
     }
   ]
