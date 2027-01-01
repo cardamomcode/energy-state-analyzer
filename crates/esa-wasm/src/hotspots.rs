@@ -49,15 +49,10 @@ use esa_core::report::hotspots::{
 use esa_core::violation::{Rule, Severity};
 use serde_json::{Value, json};
 
+use crate::fields::{parsed, text_of};
+
 const DEFAULT_MIN_COMMITS: usize = 2;
 const DEFAULT_MAX_FILES_PER_COMMIT: usize = 50;
-
-fn text_of<'a>(request: &'a Value, key: &str) -> Result<&'a str, String> {
-    request
-        .get(key)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("{key} must be a string"))
-}
 
 /// An optional text, which is empty when absent.
 fn optional_text<'a>(request: &'a Value, key: &str) -> Result<&'a str, String> {
@@ -182,8 +177,7 @@ fn check_window(request: &Value) -> Result<Value, String> {
 }
 
 fn answer(request_text: &str) -> Result<Value, String> {
-    let request: Value = serde_json::from_str(request_text)
-        .map_err(|error| format!("The request is not JSON: {error}"))?;
+    let request = parsed(request_text)?;
     match text_of(&request, "action")? {
         "logArguments" => {
             let since = text_of(&request, "since")?;

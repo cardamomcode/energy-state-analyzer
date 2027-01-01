@@ -39,6 +39,7 @@ use esa_core::duplicates::{
 use esa_core::report::duplicates::{Compared, duplicates_report};
 use serde_json::{Value, json};
 
+use crate::fields::{boolean_of, check_shape, parsed, text_of};
 use crate::request::grammar_for;
 
 const FILES_KEY: &str = "files";
@@ -63,13 +64,6 @@ const SOURCE_KEY: &str = "source";
 /// The fewest copies that are a group at all.
 const FEWEST_COPIES: u64 = 2;
 
-fn text_of<'a>(holder: &'a Value, key: &str) -> Result<&'a str, String> {
-    holder
-        .get(key)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("{key} must be a string"))
-}
-
 /// An optional count of at least `fewest`, or `None` when absent.
 fn count_of(request: &Value, key: &str, fewest: u64) -> Result<Option<usize>, String> {
     match request.get(key) {
@@ -86,35 +80,14 @@ fn count_of(request: &Value, key: &str, fewest: u64) -> Result<Option<usize>, St
 /// What counts as a duplicate in a request: the command line's defaults, then what it names.
 fn settings_of(request: &Value) -> Result<Settings, String> {
     let defaults = Settings::default();
-    let include_test_files = match request.get(INCLUDE_TEST_FILES_KEY) {
-        None | Some(Value::Null) => defaults.include_test_files,
-        Some(Value::Bool(include)) => *include,
-        Some(_) => return Err(format!("{INCLUDE_TEST_FILES_KEY} must be true or false")),
-    };
+    let include_test_files =
+        boolean_of(request, INCLUDE_TEST_FILES_KEY)?.unwrap_or(defaults.include_test_files);
     Ok(Settings {
         min_tokens: count_of(request, MIN_TOKENS_KEY, 1)?.unwrap_or(defaults.min_tokens),
         min_copies: count_of(request, MIN_COPIES_KEY, FEWEST_COPIES)?
             .unwrap_or(defaults.min_copies),
         include_test_files,
     })
-}
-
-/// Refuse a request that is not an object or holds a key no request has, as an analysis request
-/// is refused.
-fn check_shape(request: &Value) -> Result<(), String> {
-    let Some(members) = request.as_object() else {
-        return Err("The request must be a JSON object".to_owned());
-    };
-    match members
-        .keys()
-        .find(|key| !REQUEST_KEYS.contains(&key.as_str()))
-    {
-        Some(unknown) => Err(format!(
-            "Unknown request key \"{unknown}\" (expected one of: {})",
-            REQUEST_KEYS.join(", ")
-        )),
-        None => Ok(()),
-    }
 }
 
 /// A file of a request.
@@ -190,9 +163,8 @@ impl<'request> Read<'request> {
 }
 
 fn answer(request_text: &str) -> Result<Value, String> {
-    let request: Value = serde_json::from_str(request_text)
-        .map_err(|error| format!("The request is not JSON: {error}"))?;
-    check_shape(&request)?;
+    let request = parsed(request_text)?;
+    check_shape(&request, &REQUEST_KEYS)?;
     let settings = settings_of(&request)?;
     let top = count_of(&request, TOP_KEY, 1)?;
     let files = request
