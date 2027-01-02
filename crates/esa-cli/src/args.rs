@@ -13,7 +13,7 @@ use std::num::NonZeroUsize;
 use esa_core::options::{RuleSelection, parse_rule_names};
 use esa_core::report::file_limit::FileLimit;
 use esa_core::violation::Severity;
-use letbang::{Validation, validate_all, validation};
+use letbang::{Validation, into_validation, validate_all, validation};
 
 use self::duplicates::duplicates_request;
 use self::hotspots::hotspots_request;
@@ -201,7 +201,7 @@ pub fn parse(arguments: &[String]) -> Validation<Invocation, String> {
         return Ok(Invocation::Version);
     }
     if arguments.iter().any(|argument| argument == LANGUAGE_SERVER) {
-        return language_server(arguments).map_err(|problem| vec![problem]);
+        return into_validation(language_server(arguments));
     }
 
     validation! {
@@ -485,9 +485,7 @@ fn rules(flags: &Flags) -> Validation<RuleSelection, String> {
         .find(|flag| flags.contains_key(*flag));
     match (flags.contains_key("only"), other) {
         (true, Some(other)) => Err(vec![format!("--only and --{other} cannot be combined")]),
-        (true, None) => named("only")
-            .map(RuleSelection::Only)
-            .map_err(|problem| vec![problem]),
+        (true, None) => into_validation(named("only").map(RuleSelection::Only)),
         (false, _) => validation! {
             let! enabled = named("enable");
             and! disabled = named("disable");

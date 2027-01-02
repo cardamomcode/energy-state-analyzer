@@ -6,7 +6,7 @@ use std::num::NonZeroUsize;
 
 use esa_core::duplicates::Settings;
 use esa_core::report::file_limit::FileLimit;
-use letbang::{Validation, validation};
+use letbang::{Validation, into_validation, validation};
 
 use super::{
     DUPLICATES, DiffFormat, DuplicatesRequest, Flags, Report, WITH_DUPLICATES, count_flag,
@@ -34,7 +34,7 @@ pub(super) fn duplicates_request(
     report: Option<Report>,
     limit: Option<FileLimit>,
 ) -> Validation<Option<DuplicatesRequest>, String> {
-    let Some(flag) = duplicates_flag(flags).map_err(|problem| vec![problem])? else {
+    let Some(flag) = into_validation(duplicates_flag(flags))? else {
         return Ok(None);
     };
     let with_scan = flag == WITH_DUPLICATES;
