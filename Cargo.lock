@@ -41,6 +41,7 @@ name = "esa-core"
 version = "2.7.0"
 dependencies = [
  "esa-grammars",
+ "letbang",
  "regex",
  "serde_json",
 ]
