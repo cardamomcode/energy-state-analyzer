@@ -4,10 +4,11 @@
 //! parse of a text into a tree with positions the detectors can report.
 //!
 //! Reading path: `grammar` (file name to grammar) → `source` (text to tree, and positions back
-//! out).
+//! out) → `macro_bodies` (how the code inside Rust macros gets into that tree).
 
 mod grammar;
 mod kinds;
+mod macro_bodies;
 mod source;
 
 pub use grammar::Grammar;

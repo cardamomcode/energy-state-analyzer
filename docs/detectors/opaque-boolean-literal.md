@@ -43,4 +43,5 @@ The preferred fix is usually splitting into two clearly named functions (`proces
 
 The message phrases its naming advice per language. C++, Rust, and Erlang have no named-argument
 syntax, so their findings suggest a named constant, local, or variable instead. Boolean values
-created by C++ macros are not visible without preprocessing, and Rust macro arguments are not parsed.
+created by C++ macros are not visible without preprocessing, and Rust macro
+arguments are read only when they are Rust expressions, which those of `json!({"key": true})` are not.

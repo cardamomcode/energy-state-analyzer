@@ -672,6 +672,19 @@ mod tests {
     }
 
     #[test]
+    fn what_is_done_with_the_result_of_a_rust_macro_says_nothing_about_a_call_in_it() {
+        let calls = |call: &str| {
+            let body = format!("    {call};\n").repeat(4);
+            let source = format!("fn load(a: A) -> B {{ b }}\nfn f(a: A) {{\n{body}}}\n");
+            rust_findings(impedance_mismatch, &source, &Options::default()).len()
+        };
+        assert_eq!(calls("connect!(load(a)).unwrap()"), 0);
+        assert_eq!(calls("connect!(load(a)?).unwrap()"), 0);
+        assert_eq!(calls("(load(a)).unwrap()"), 1);
+        assert_eq!(calls("connect!(load(a).unwrap())"), 1);
+    }
+
+    #[test]
     fn a_rust_method_called_on_its_type_is_not_counted_with_one_called_on_its_object() {
         let source = "impl Store {\n    fn put(&mut self, v: &str) {}\n    fn fill(&mut self) {\n        self.put(encode(a));\n        self.put(encode(b));\n        self.put(encode(c));\n        Self::put(self, encode(a));\n        Self::put(self, encode(b));\n        Self::put(self, encode(c));\n    }\n}\n";
         let found = claims(rust_findings(

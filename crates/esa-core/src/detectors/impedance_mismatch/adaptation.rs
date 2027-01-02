@@ -101,6 +101,8 @@ fn conversion(argument: &Argument, document: &Document) -> Option<String> {
 /// invariant: what stands between the call and its use without changing the value, such as
 /// parentheses, an `await`, or a Rust `?`, is looked through. A method the language dictates,
 /// such as a Rust `clone`, is no handling.
+/// invariant: the parentheses of a macro are not looked through. In `connect!(load(a)).unwrap()`
+/// the `.unwrap()` handles what `connect!` gives, which says nothing about `load`.
 pub(super) fn result_handling(call: Node, document: &Document) -> Option<String> {
     let language = document.language;
     let mut result = call;
@@ -108,6 +110,7 @@ pub(super) fn result_handling(call: Node, document: &Document) -> Option<String>
         language
             .result_passthrough_kinds
             .contains(&parent.kind_name())
+            && !document.parsed.is_macro_body(*parent)
     }) {
         result = parent;
     }

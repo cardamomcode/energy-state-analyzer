@@ -63,7 +63,8 @@ pub fn analyze(
 ) -> Result<Vec<Violation>, AnalysisError> {
     let (file_name, source) = (file.name, file.text);
     let language = adapter_for(grammar);
-    let parsed = ParsedSource::parse(grammar, source).map_err(AnalysisError::Parse)?;
+    let parsed =
+        ParsedSource::parse_with_macro_bodies(grammar, source).map_err(AnalysisError::Parse)?;
     let document = Document {
         file_name,
         source,
@@ -142,6 +143,70 @@ mod tests {
         )
         .unwrap();
         assert_eq!(ts, []);
+    }
+
+    fn rust_findings(source: &str) -> Vec<Violation> {
+        let file = SourceFile {
+            name: "lib.rs",
+            text: source,
+        };
+        analyze(file, Grammar::Rust, &Options::default()).unwrap()
+    }
+
+    #[test]
+    fn code_in_a_rust_macro_is_judged_like_the_same_code_outside_it() {
+        let findings = rust_findings;
+        let plain = "fn f(a: A) {\n           {\n if a.b { if a.c { if a.d { if a.e { if a.f { g(); } } } } } } }\n";
+        let in_macro = plain.replace("          {", "  result! {");
+
+        assert!(rules_of(&findings(plain)).contains(&Rule::Nesting));
+        assert_eq!(findings(&in_macro), findings(plain));
+    }
+
+    /// Nested conditions are found in a macro body whatever else the file or the body holds.
+    #[test]
+    fn a_rust_macro_body_is_read_beside_other_macros_comments_and_keyword_forms() {
+        const NESTED: &str = "if a { if b { if c { if d { if e { g(); } } } } }";
+        for source in [
+            format!("struct S(T![a], T![self]); fn f() {{ result! {{ {NESTED} }} }}"),
+            format!("fn f() {{ result! {{ // what\n -> Result<_, E>;\n let! a = b; {NESTED} }} }}"),
+            format!("fn f() {{ result! {{ let!\tx = a; {NESTED} }} }}"),
+            format!("fn f() {{ result! {{ try!{{ a }} with e => {{ b }}; {NESTED} }} }}"),
+        ] {
+            let rules = rules_of(&rust_findings(&source));
+            assert!(rules.contains(&Rule::Nesting), "{source}: {rules:?}");
+        }
+        let spelled_out = format!("fn f() {{ let s = stringify!({{ {NESTED} }}); }}");
+        assert_eq!(rust_findings(&spelled_out), []);
+    }
+
+    #[test]
+    fn a_rust_macro_nested_past_any_real_code_is_analyzed_without_ending_the_process() {
+        let depth = 30_000;
+        let source = format!("fn f() {{ m! {}{} }}", "{".repeat(depth), "}".repeat(depth));
+        assert_eq!(rust_findings(&source), []);
+    }
+
+    #[test]
+    fn every_item_of_a_rust_macro_under_cfg_test_is_test_code() {
+        let items = "quickcheck! { fn a(x: u8) -> bool { check(x, true) } fn b(x: u8) -> bool { check(x, true) } }";
+        assert_eq!(rust_findings(&format!("#[cfg(test)]\n{items}")), []);
+        assert_eq!(
+            rules_of(&rust_findings(items)),
+            [Rule::OpaqueBoolean, Rule::OpaqueBoolean]
+        );
+    }
+
+    #[test]
+    fn a_macro_body_that_is_not_rust_is_no_syntax_error() {
+        let file = SourceFile {
+            name: "lib.rs",
+            text: "fn f() -> Value { json!({ \"a\": [1, 0] }) }\n",
+        };
+        assert_eq!(
+            analyze(file, Grammar::Rust, &Options::default()).unwrap(),
+            []
+        );
     }
 
     #[test]

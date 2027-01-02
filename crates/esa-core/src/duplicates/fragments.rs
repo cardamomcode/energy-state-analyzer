@@ -205,6 +205,8 @@ pub fn fragments(
     if !is_compared(file.name, settings) {
         return Ok(Pieces::default());
     }
+    // decision: macro bodies stay tokens here. Reading them blanks the macro's name, and
+    // `assert!(x)` and `format!(x)` would be the same code.
     let parsed = ParsedSource::parse(grammar, file.text).map_err(AnalysisError::Parse)?;
     let language = adapter_for(grammar);
     let marks = marks(&parsed, language, settings);

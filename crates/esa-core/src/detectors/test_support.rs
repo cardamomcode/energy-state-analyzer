@@ -159,7 +159,7 @@ fn findings_in(
     source: &str,
     options: &Options,
 ) -> Vec<Reported> {
-    let parsed = ParsedSource::parse(grammar, source).unwrap();
+    let parsed = ParsedSource::parse_with_macro_bodies(grammar, source).unwrap();
     let language = adapter_for(grammar);
     detector(&Document {
         file_name,
