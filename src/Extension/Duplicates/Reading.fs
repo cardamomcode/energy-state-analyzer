@@ -14,6 +14,7 @@ open Energy.Extension.Duplicates.Compare
 open Energy.Extension.Duplicates.Model
 open Energy.Extension.Duplicates.Requests
 open Energy.Extension.Scoping.Selection
+open Energy.Extension.Tree.FolderReading
 open Energy.Extension.Vscode.Host
 open Energy.Extension.Vscode.Workspace
 
@@ -39,7 +40,7 @@ let private readSettings () : DuplicateSettings =
 /// decision: the files compared are those the other views of the side bar analyze, so a large workspace
 /// folder is compared one package at a time and a copy in another package is not found. The command line
 /// compares whatever paths it is given.
-let readFolder grammar (root: string) : Task<FolderState> =
+let private readFolder grammar (root: string) : Task<FolderState> =
     task {
         match! selectFiles root (fun _ -> true) with
         | Error reason -> return Unavailable reason
@@ -56,3 +57,15 @@ let readFolder grammar (root: string) : Task<FolderState> =
                             Cover = selection.Cover
                         }
     }
+
+/// Read workspace folders in turn, and show each as soon as it is read (Tree/FolderReading.fs).
+let readAll getGrammar update folders : Task<unit> =
+    readFolders
+        {
+            Loading = Loading
+            Unavailable = Unavailable
+            Read = readFolder
+        }
+        getGrammar
+        update
+        folders

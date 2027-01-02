@@ -25,6 +25,53 @@ pub struct Dispatch<'tree> {
     pub has_unmatched_path: bool,
 }
 
+/// The arms of a decision whose grammar holds them in a node of their own: the nodes of the given
+/// kinds two levels below it, in source order.
+pub fn held_arms<'tree>(node: Node<'tree>, arm_kinds: &[&str]) -> Vec<Node<'tree>> {
+    named_children(node)
+        .into_iter()
+        .flat_map(named_children)
+        .filter(|child| arm_kinds.contains(&child.kind_name()))
+        .collect()
+}
+
+/// The node kinds of a `match` whose arms name their `guard`: Python's and F#'s.
+pub struct MatchSyntax {
+    /// The node that forms the decision.
+    pub match_kind: &'static str,
+    /// The node that forms one arm.
+    pub arm: &'static str,
+    /// The field of an arm that holds its body.
+    pub body: &'static str,
+}
+
+impl MatchSyntax {
+    /// The arms of a `match`, or `None` for any other node. An arm is guarded when it has a guard,
+    /// and an input can match none unless `is_fallback` holds for an arm.
+    pub fn dispatch<'tree>(
+        &self,
+        node: Node<'tree>,
+        is_fallback: impl Fn(Node<'tree>) -> bool,
+    ) -> Option<Dispatch<'tree>> {
+        if node.kind_name() != self.match_kind {
+            return None;
+        }
+        let arms = held_arms(node, &[self.arm]);
+        let has_unmatched_path = !arms.iter().any(|arm| is_fallback(*arm));
+        let arms = arms
+            .into_iter()
+            .map(|arm| Arm {
+                guarded: arm.child_by_field_name("guard").is_some(),
+                body: arm.child_by_field_name(self.body).into_iter().collect(),
+            })
+            .collect();
+        Some(Dispatch {
+            arms,
+            has_unmatched_path,
+        })
+    }
+}
+
 /// What a grammar calls the parts of an arm's body that decide whether the arm is one step.
 pub struct ArmSyntax {
     /// Kinds that only hold what is inside them: a block, braces, parentheses, an expression

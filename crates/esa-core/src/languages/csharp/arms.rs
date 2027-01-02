@@ -6,6 +6,7 @@
 use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{DEFAULT, SWITCH_SECTION, SWITCH_STATEMENT};
+use crate::languages::dispatch_syntax::held_arms;
 use crate::languages::{Arm, ArmSyntax, Dispatch};
 use crate::traversal::{children, has_token, named_children};
 
@@ -35,11 +36,7 @@ pub fn dispatch<'tree>(node: Node<'tree>, _: &ParsedSource) -> Option<Dispatch<'
     if node.kind_name() != SWITCH_STATEMENT {
         return None;
     }
-    let sections: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| child.kind_name() == SWITCH_SECTION)
-        .collect();
+    let sections = held_arms(node, &[SWITCH_SECTION]);
     let has_fallback = sections.iter().any(|section| has_token(*section, DEFAULT));
     let arms = sections
         .into_iter()

@@ -11,9 +11,10 @@ open System.Threading.Tasks
 
 open Energy.Extension.EditorScan
 open Energy.Extension.HighEnergyFiles.Model
+open Energy.Extension.Tree.FolderReading
 
 /// Read a workspace folder, as the files open in the editor scope it.
-let readFolder cache grammar (root: string) : Task<FolderState> =
+let private readFolder cache grammar (root: string) : Task<FolderState> =
     task {
         let! scanned = scanScoped cache grammar root (fun _ -> true)
 
@@ -28,3 +29,15 @@ let readFolder cache grammar (root: string) : Task<FolderState> =
                         Cover = cover
                     }
     }
+
+/// Read workspace folders in turn, and show each as soon as it is read (Tree/FolderReading.fs).
+let readAll cache getGrammar update folders : Task<unit> =
+    readFolders
+        {
+            Loading = Loading
+            Unavailable = Unavailable
+            Read = readFolder cache
+        }
+        getGrammar
+        update
+        folders

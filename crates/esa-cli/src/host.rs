@@ -136,8 +136,9 @@ pub fn git_output(arguments: &[&str], directory: &Path) -> Result<GitOutput, Fai
 
 /// The standard output of one `git` command, or the failure that names the command and what
 /// `git` said about it.
-pub fn git_text(arguments: &[&str], directory: &Path) -> Result<Vec<u8>, Failure> {
-    let output = git_output(arguments, directory)?;
+pub fn git_text(arguments: &[impl AsRef<str>], directory: &Path) -> Result<Vec<u8>, Failure> {
+    let arguments: Vec<&str> = arguments.iter().map(AsRef::as_ref).collect();
+    let output = git_output(&arguments, directory)?;
     if output.success {
         return Ok(output.stdout);
     }

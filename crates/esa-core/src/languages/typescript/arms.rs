@@ -6,8 +6,8 @@
 use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::{SWITCH_CASE, SWITCH_DEFAULT, SWITCH_STATEMENT};
+use crate::languages::dispatch_syntax::held_arms;
 use crate::languages::{Arm, ArmSyntax, Dispatch};
-use crate::traversal::named_children;
 
 /// What makes the body of a `case` one step or several.
 pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
@@ -27,11 +27,7 @@ pub fn dispatch<'tree>(node: Node<'tree>, _parsed: &ParsedSource) -> Option<Disp
     if node.kind_name() != SWITCH_STATEMENT {
         return None;
     }
-    let cases: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| matches!(child.kind_name(), SWITCH_CASE | SWITCH_DEFAULT))
-        .collect();
+    let cases = held_arms(node, &[SWITCH_CASE, SWITCH_DEFAULT]);
     let has_default = cases.iter().any(|case| case.kind_name() == SWITCH_DEFAULT);
     let arms = cases
         .into_iter()

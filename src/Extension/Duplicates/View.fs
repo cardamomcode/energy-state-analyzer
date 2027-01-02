@@ -51,53 +51,14 @@ type private View =
         Rows: obj
     }
 
-/// Read one folder.
-///
-/// invariant: a reading that throws or rejects is shown as a row, so the view never stays on the message
-/// that it is comparing.
-let private readOne grammar (folder: Folder) : Task<FolderState> =
-    task {
-        try
-            return! readFolder grammar folder.Root
-        with error ->
-            return Unavailable(string<exn> error)
-    }
-
 /// Compare the files of every workspace folder and show them, each as soon as it is read.
-///
-/// decision: a repeated reading keeps the earlier rows until it has something to replace them with.
 let private read (getGrammar: unit -> GrammarContext option) (view: View) : Task<unit> =
-    task {
-        let folders = Triggers.foldersOf ()
-        let earlier = defaultArg view.Folders []
-
-        view.Folders <-
-            folders
-            |> List.map (fun folder ->
-                earlier
-                |> List.tryFind (fun shown -> shown.Folder.Root = folder.Root)
-                |> Option.defaultValue { Folder = folder; State = Loading })
-            |> Some
-
+    let update change =
+        view.Folders <- Some(change (defaultArg view.Folders []))
         fire view.Rows null
 
-        for folder in folders do
-            let! state =
-                match getGrammar () with
-                | Some grammar -> readOne grammar folder
-                | None -> Task.FromResult(Unavailable "Energy State Analyzer is not ready yet. Try again in a moment.")
-
-            view.Folders <-
-                view.Folders
-                |> Option.map (
-                    List.map (fun shown ->
-                        if shown.Folder.Root = folder.Root then
-                            { shown with State = state }
-                        else
-                            shown)
-                )
-
-            fire view.Rows null
+    task {
+        do! readAll getGrammar update (Triggers.foldersOf ())
 
         view.Scope <- scopesOf (defaultArg view.Folders [])
     }

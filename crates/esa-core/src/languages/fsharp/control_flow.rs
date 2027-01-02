@@ -7,9 +7,9 @@ use esa_grammars::{Node, NodeKind, ParsedSource};
 
 use super::expressions::{INFIX_EXPRESSION, MATCH_EXPRESSION, operator_of};
 use crate::languages::cognitive_syntax::classify;
-
-use crate::languages::{Arm, ArmSyntax, BooleanOperator, CognitiveStructure, Dispatch};
-use crate::traversal::{children, named_children};
+use crate::languages::dispatch_syntax::MatchSyntax;
+use crate::languages::{ArmSyntax, BooleanOperator, CognitiveStructure, Dispatch};
+use crate::traversal::children;
 
 pub const IF_EXPRESSION: &str = "if_expression";
 pub const ELIF_EXPRESSION: &str = "elif_expression";
@@ -95,32 +95,20 @@ pub const ARM_SYNTAX: ArmSyntax = ArmSyntax {
     chains: &["declaration_expression", "sequential_expression"],
 };
 
+/// The parts of a `match`.
+const MATCH_SYNTAX: MatchSyntax = MatchSyntax {
+    match_kind: MATCH_EXPRESSION,
+    arm: RULE,
+    body: "block",
+};
+
 /// The rules of a `match`: a rule is guarded when it has a `when`, and its body is its block.
 /// An input can match none unless a fallback rule catches it.
 ///
 /// invariant: the fallback is read from each rule's pattern, so a `_ ->` in a nested lambda or
 /// a nested `match` in a rule's body does not count.
 pub fn dispatch<'tree>(node: Node<'tree>, parsed: &ParsedSource) -> Option<Dispatch<'tree>> {
-    if node.kind_name() != MATCH_EXPRESSION {
-        return None;
-    }
-    let rules: Vec<Node> = named_children(node)
-        .into_iter()
-        .flat_map(named_children)
-        .filter(|child| child.kind_name() == RULE)
-        .collect();
-    let has_fallback = rules.iter().any(|rule| is_fallback_rule(*rule, parsed));
-    let arms = rules
-        .into_iter()
-        .map(|rule| Arm {
-            guarded: rule.child_by_field_name("guard").is_some(),
-            body: rule.child_by_field_name("block").into_iter().collect(),
-        })
-        .collect();
-    Some(Dispatch {
-        arms,
-        has_unmatched_path: !has_fallback,
-    })
+    MATCH_SYNTAX.dispatch(node, |rule| is_fallback_rule(rule, parsed))
 }
 
 /// The `elif` branches of a conditional, which are its direct children.

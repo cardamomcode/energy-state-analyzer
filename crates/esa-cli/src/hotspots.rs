@@ -84,9 +84,7 @@ fn checkout(directory: &Path) -> Result<Checkout, Failure> {
 /// decision: a clock this cannot read lets the value through, as an output of `git` it cannot
 /// read does (`names_window`).
 fn window_holds_history(since: &str, directory: &Path) -> Result<(), Failure> {
-    let arguments = window_arguments(since);
-    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let output = host::git_text(&arguments, directory)?;
+    let output = host::git_text(&window_arguments(since), directory)?;
     let Ok(now) = SystemTime::now().duration_since(UNIX_EPOCH) else {
         return Ok(());
     };
@@ -181,9 +179,7 @@ fn read(
 ) -> Result<(BTreeMap<String, FileChurn>, Window), Failure> {
     let checkout = checkout(directory)?;
     window_holds_history(&request.since, directory)?;
-    let arguments = log_arguments(&request.since);
-    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let output = host::git_text(&arguments, directory)?;
+    let output = host::git_text(&log_arguments(&request.since), directory)?;
     let ignored = ignored_in(&checkout.root);
     let history = read_history(
         &String::from_utf8_lossy(&output),
