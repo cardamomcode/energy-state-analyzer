@@ -34,7 +34,7 @@ type FolderState =
     | Scanned of Ranking
 
 /// A workspace folder with what the view knows of it.
-type FolderFiles = { Folder: Folder; State: FolderState }
+type FolderFiles = Shown<FolderState>
 
 /// The files with findings a focus shows, highest additive score first, and by path among equals.
 ///

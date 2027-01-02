@@ -12,6 +12,9 @@ open Energy.Extension.WorkspaceAnalysis
 /// A workspace folder, by the name the editor shows for it and its path.
 type Folder = { Name: string; Root: string }
 
+/// A workspace folder with what a view knows of it.
+type Shown<'state> = { Folder: Folder; State: 'state }
+
 /// What a row does when it is chosen, or shows when it is opened.
 type Target =
     /// Nothing: a message.

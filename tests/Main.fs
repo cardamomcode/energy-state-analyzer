@@ -36,6 +36,7 @@ let private extensionSuites =
         RuleFocusTests.tests
         HighEnergyFilesModelTests.tests
         TreeChangesTests.tests
+        FolderReadingTests.tests
         DuplicatesModelTests.tests
         DuplicatesPaceTests.tests
         ScopeTests.tests

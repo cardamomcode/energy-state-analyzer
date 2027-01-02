@@ -46,6 +46,7 @@
     <Compile Include="Extension/RuleFocus/Model.fs" />
     <Compile Include="Extension/RuleFocus/Command.fs" />
     <Compile Include="Extension/Tree/Rows.fs" />
+    <Compile Include="Extension/Tree/FolderReading.fs" />
     <Compile Include="Extension/Tree/Changes.fs" />
     <Compile Include="Extension/Scoping/Scope.fs" />
     <Compile Include="Extension/Scoping/Cover.fs" />

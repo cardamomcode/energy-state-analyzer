@@ -28,7 +28,7 @@ type FolderState =
     | Found of Compared
 
 /// A workspace folder with what the view knows of it.
-type FolderDuplicates = { Folder: Folder; State: FolderState }
+type FolderDuplicates = Shown<FolderState>
 
 /// The scopes the folders were compared by, as the header of the view names them.
 let scopesOf (folders: FolderDuplicates list) : string =
