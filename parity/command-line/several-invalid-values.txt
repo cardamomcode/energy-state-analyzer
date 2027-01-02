@@ -1,0 +1,9 @@
+$ esa . --high-nesting x --medium-nesting y --top z --report nope --fail-on wat
+exit code 2
+--- standard error ---
+energy-state-analyzer: Invalid integer for --high-nesting
+energy-state-analyzer: Invalid integer for --medium-nesting
+energy-state-analyzer: Invalid value for --top: z (expected a positive integer)
+energy-state-analyzer: Unsupported report format: nope
+energy-state-analyzer: Unsupported --fail-on level: wat (expected low, medium, or high)
+--- standard output ---

@@ -87,6 +87,8 @@ check report-human-top $fixtures . --report human --top 3
 check report-human-full $fixtures . --report human --full
 check top-needs-human-report $fixtures . --top 3
 check top-with-full $fixtures . --report human --top 3 --full
+check several-invalid-values $fixtures . --high-nesting x --medium-nesting y --top z --report nope --fail-on wat
+check several-unreadable-flags $fixtures . --bogus --report --since
 check mixed-paths $fixtures python rust/adapter.rs ./fsharp/CognitiveRules.fs --report human
 check wildcard-one-rule $fixtures 'python/**/*.py' --only magic --report md
 check repeated-disable $fixtures python/primitive_obsession_nested.py --disable primitive-obsession --disable magic,match-opportunity

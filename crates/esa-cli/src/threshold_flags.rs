@@ -11,7 +11,7 @@ pub const MEASURES: [&str; 4] = ["cognitive", "cyclomatic", "nesting", "paramete
 const BOUNDARIES: [&str; 2] = ["high", "medium"];
 
 /// The name of every threshold flag, without its `--`: all `high-` flags, then all `medium-`
-/// flags, each in the order of `MEASURES`. An invalid value is reported for the first of these.
+/// flags, each in the order of `MEASURES`. Invalid values are reported in this order.
 pub fn names() -> Vec<String> {
     BOUNDARIES
         .iter()

@@ -134,14 +134,17 @@ fn finish(text: &str, code: ExitCode) -> ExitCode {
 }
 
 fn main() -> ExitCode {
-    let request =
-        match arguments().and_then(|arguments| args::parse(&arguments).map_err(Failure::Usage)) {
-            Ok(Invocation::Help) => return finish(USAGE, ExitCode::SUCCESS),
-            Ok(Invocation::Version) => return finish(VERSION, ExitCode::SUCCESS),
-            Ok(Invocation::LanguageServer) => return serve_editor(),
-            Ok(Invocation::Run(request)) => request,
-            Err(failure) => return fail(failure),
-        };
+    let parsed = arguments().and_then(|arguments| {
+        args::parse(&arguments)
+            .map_err(|problems| Failure::Usage(problems.join(&format!("\n{NAME}: "))))
+    });
+    let request = match parsed {
+        Ok(Invocation::Help) => return finish(USAGE, ExitCode::SUCCESS),
+        Ok(Invocation::Version) => return finish(VERSION, ExitCode::SUCCESS),
+        Ok(Invocation::LanguageServer) => return serve_editor(),
+        Ok(Invocation::Run(request)) => request,
+        Err(failure) => return fail(failure),
+    };
 
     match run(&request) {
         Ok(Some(outcome)) => {
