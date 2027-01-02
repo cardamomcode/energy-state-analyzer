@@ -46,7 +46,7 @@ syntax. Rust files carry them in `//!` and `///` comments, F# files in `//` and 
 | [Language server](../crates/esa-cli/src/lsp/mod.rs) | The command line as a server of the Language Server Protocol (`--lsp`): message framing, file addresses, the findings of one open document, and their form as diagnostics. |
 | [Analysis modules](../crates/esa-wasm/src/abi.rs) | The JSON interface and memory rules between the core and a JavaScript host. |
 | [npm launcher](../npm/cli.js) | Chooses the native analyzer or the WASI build; [wasm.js](../npm/wasm.js) supplies the working directory and `git` to the latter. |
-| [Config](../src/Core/Config.fs) | The extension's reading of defaults and the project file. [ConfigSchema](../src/Core/ConfigSchema.fs) rejects unknown keys and wrongly typed values. |
+| [Config](../src/Core/Config.fs) | Finds the project file for the extension and reads it laid over the files it extends; the analysis module applies the values. [ConfigSchema](../src/Core/ConfigSchema.fs) rejects unknown keys and wrongly typed values. |
 | [SupportedFiles](../src/Core/SupportedFiles.fs) | Longest matching filename suffixes and the language each names, for the extension's scan. |
 | [Scan](../src/Core/Scan.fs) | Supported files, ignore patterns, limited wildcards, and deterministic path ordering, for the extension's SARIF export. |
 | [NodeInterop](../src/Core/NodeInterop.fs) | Selected throwing Node operations converted to typed results; no rollback guarantee. |

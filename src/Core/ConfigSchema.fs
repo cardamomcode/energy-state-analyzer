@@ -2,7 +2,7 @@
 //
 // A project's `.esaconfig.json` is policy: a threshold that is silently not applied is worse than a load
 // failure, because the scan still runs and still reports. This module checks parsed JSON against the set
-// of keys and value types that Config.fs reads, and describes every mismatch by its dotted path, so a
+// of keys and value types that the analysis core reads, and describes every mismatch by its dotted path, so a
 // misspelled section or a quoted number stops the run instead of reverting to a default.
 //
 // Reading path: [Source guide](../../docs/source-guide.md).
@@ -55,10 +55,10 @@ let private isListOf (value: obj) (isElement: obj -> bool) : bool = nativeOnly
 let private thresholdPair =
     Section [ "mediumThreshold", Value Integer; "highThreshold", Value Integer ]
 
-/// Every key Config.parseFileConfig reads, with the value shape it expects.
+/// Every key the analysis core reads (`ROOT` in crates/esa-core/src/config.rs), with the value shape it expects.
 ///
-/// invariant: a key read by Config.parseFileConfig must be listed here, or a project that sets it is
-/// rejected. ConfigTests pins this by loading a file that sets every documented key.
+/// invariant: a key the core reads must be listed here, or a project that sets it is
+/// rejected. A test of the core compares the two schemas.
 let private rootSchema =
     Section
         [
@@ -125,7 +125,7 @@ let private matchesKind kind (value: obj) =
 
 /// Collect every mismatch below one schema position, in the order the keys appear in the file.
 ///
-/// decision: a null value is skipped, not rejected, because Config.parseFileConfig already treats null
+/// decision: a null value is skipped, not rejected, because the analysis core treats null
 /// as "key not set" and the two must agree on what a file means.
 let rec private problemsAt (path: string) (entry: Entry) (value: obj) : string list =
     match entry with

@@ -77,8 +77,7 @@ let private configDocumentFor (root: Path) : Result<obj, AnalysisError> =
     match findConfigFile root with
     | None -> Ok null
     | Some path ->
-        loadAnalyzeOptionsFromConfigPath path
-        |> Result.bind (fun _ -> readConfigDocument path)
+        readConfigDocument path
         |> Result.mapError (configErrorMessage >> ConfigurationFailed)
 
 /// Read the project configuration and the editor's switches for the document or export folder.
