@@ -23,6 +23,8 @@ use esa_core::report::{FileResult, scan_report};
 use esa_core::violation::Rule;
 use serde_json::{Value, json};
 
+use crate::fields::{boolean_of, check_shape, parsed, text_of};
+
 const FILE_NAME_KEY: &str = "fileName";
 const SOURCE_KEY: &str = "source";
 const CONFIG_KEY: &str = "config";
@@ -112,11 +114,7 @@ fn options_of(request: &Value) -> Result<Options, String> {
         Some(document) => options_from(document)
             .map_err(|problems| format!("Invalid configuration: {}", problems.join("; ")))?,
     };
-    let include_test_files = match request.get(INCLUDE_TEST_FILES_KEY) {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(include)) => *include,
-        Some(_) => return Err(format!("{INCLUDE_TEST_FILES_KEY} must be true or false")),
-    };
+    let include_test_files = boolean_of(request, INCLUDE_TEST_FILES_KEY)?.unwrap_or(false);
     options.include_test_files(include_test_files);
 
     let mut rules_off = std::collections::BTreeSet::new();
@@ -142,38 +140,9 @@ fn options_of(request: &Value) -> Result<Options, String> {
     Ok(options)
 }
 
-fn text_of<'a>(request: &'a Value, key: &str) -> Result<&'a str, String> {
-    request
-        .get(key)
-        .and_then(Value::as_str)
-        .ok_or_else(|| format!("{key} must be a string"))
-}
-
-/// Refuse a request that is not an object or holds a key no request has.
-///
-/// invariant: an unknown key is an error, as an unknown switch and an unknown configuration key
-/// are. A host that spells `disabled` as `disable` is told, and is not answered with a report
-/// under the defaults.
-fn check_shape(request: &Value) -> Result<(), String> {
-    let Some(members) = request.as_object() else {
-        return Err("The request must be a JSON object".to_owned());
-    };
-    match members
-        .keys()
-        .find(|key| !REQUEST_KEYS.contains(&key.as_str()))
-    {
-        Some(unknown) => Err(format!(
-            "Unknown request key \"{unknown}\" (expected one of: {})",
-            REQUEST_KEYS.join(", ")
-        )),
-        None => Ok(()),
-    }
-}
-
 fn report_for(request_text: &str) -> Result<Value, String> {
-    let request: Value = serde_json::from_str(request_text)
-        .map_err(|error| format!("The request is not JSON: {error}"))?;
-    check_shape(&request)?;
+    let request = parsed(request_text)?;
+    check_shape(&request, &REQUEST_KEYS)?;
     let file_name = text_of(&request, FILE_NAME_KEY)?;
     let source = text_of(&request, SOURCE_KEY)?;
     let grammar =

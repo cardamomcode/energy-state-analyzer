@@ -14,10 +14,12 @@
 //! that language a host sends with each other.
 //!
 //! Reading path: `request` (what is asked and answered) → `duplicates` (comparing files) →
-//! `hotspots` (history requests) → `abi` (the exported functions).
+//! `hotspots` (history requests) → `fields` (the reading of JSON they share) → `abi` (the
+//! exported functions).
 
 #[cfg(target_arch = "wasm32")]
 mod abi;
 pub mod duplicates;
+mod fields;
 pub mod hotspots;
 pub mod request;
