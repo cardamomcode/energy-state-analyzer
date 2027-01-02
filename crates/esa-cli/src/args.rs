@@ -214,7 +214,7 @@ pub fn parse(arguments: &[String]) -> Validation<Invocation, String> {
         and! rules = rules(&flags);
 
         let! _ = refuse_file_limit_outside_human(&flags, report);
-        and! _ = refuse_sarif_comparison(&flags, report);
+        and! _ = refuse_sarif_outside_scan(&flags, report);
         and! hotspots = hotspots_request(&flags, report, files);
         and! duplicates = duplicates_request(&flags, report, files);
 
@@ -294,18 +294,37 @@ fn report(flags: &Flags) -> Result<Option<Report>, String> {
         .transpose()
 }
 
-/// Refuse SARIF for a comparison.
+/// Refuse SARIF for anything but a plain scan.
 ///
-/// decision: SARIF has no form for a comparison, so asking for it is an error and not a quiet
-/// substitute.
-fn refuse_sarif_comparison(flags: &Flags, report: Option<Report>) -> Result<(), String> {
-    if flags.contains_key("base-ref") && report == Some(Report::Sarif) {
-        return Err(
-            "--report sarif applies to scan mode; with --base-ref use --report json or md"
-                .to_owned(),
-        );
+/// decision: SARIF has no form for a comparison, a ranking, or a group of places, so asking for
+/// it is an error and not a quiet substitute.
+/// invariant: one wrong format is one problem, also where several modes are asked for at once.
+fn refuse_sarif_outside_scan(flags: &Flags, report: Option<Report>) -> Result<(), String> {
+    if report != Some(Report::Sarif) {
+        return Ok(());
     }
-    Ok(())
+    let mode = ["base-ref", "hotspots", DUPLICATES]
+        .into_iter()
+        .find(|name| flags.contains_key(*name));
+    match mode {
+        Some(mode) => Err(format!(
+            "--report sarif applies to scan mode; with --{mode} use --report json or md"
+        )),
+        None if flags.contains_key(WITH_DUPLICATES) => Err(format!(
+            "--report sarif has no form for duplicates; with --{WITH_DUPLICATES} use --report json, md, or human"
+        )),
+        None => Ok(()),
+    }
+}
+
+/// Refuse every one of `names` that is given, each with what `problem` says of it.
+fn refuse_given(
+    flags: &Flags,
+    names: &[&str],
+    problem: impl Fn(&str) -> String,
+) -> Validation<(), String> {
+    let given = names.iter().filter(|name| flags.contains_key(**name));
+    validate_all(given, |name| Err(problem(name))).map(|_: Vec<()>| ())
 }
 
 /// The invocation of a command line that holds `--lsp`.
@@ -585,6 +604,41 @@ mod tests {
             [
                 "Invalid value for --min-commits: 0 (expected a positive integer)",
                 "Invalid value for --max-files-per-commit: x (expected a positive integer)"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mode_names_its_conflicts_and_its_invalid_values_together() {
+        assert_eq!(
+            problems("--hotspots --base-ref main --report sarif --min-commits x"),
+            [
+                "--report sarif applies to scan mode; with --base-ref use --report json or md",
+                "--hotspots and --base-ref cannot be combined",
+                "Invalid value for --min-commits: x (expected a positive integer)"
+            ]
+        );
+        assert_eq!(
+            problems("--duplicates --base-ref main --hotspots --min-tokens 0 --min-copies x"),
+            [
+                "--hotspots and --base-ref cannot be combined",
+                "--duplicates and --base-ref cannot be combined",
+                "--duplicates and --hotspots cannot be combined",
+                "Invalid value for --min-tokens: 0 (expected a positive integer)",
+                "Invalid value for --min-copies: x (expected a positive integer)"
+            ]
+        );
+    }
+
+    #[test]
+    fn every_flag_without_its_mode_is_named() {
+        assert_eq!(
+            problems("src --since 1.week --min-commits 3 --min-tokens 5 --min-copies 2"),
+            [
+                "--since applies to --hotspots",
+                "--min-commits applies to --hotspots",
+                "--min-tokens applies to --duplicates and --with-duplicates",
+                "--min-copies applies to --duplicates and --with-duplicates"
             ]
         );
     }

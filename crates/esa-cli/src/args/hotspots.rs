@@ -7,7 +7,7 @@ use std::num::NonZeroUsize;
 use esa_core::report::file_limit::FileLimit;
 use letbang::{Validation, validation};
 
-use super::{DiffFormat, Flags, HotspotsRequest, Report, count_flag};
+use super::{DiffFormat, Flags, HotspotsRequest, Report, count_flag, refuse_given};
 
 /// The window a hotspots run reads when the reader names none.
 const DEFAULT_SINCE: &str = "6.months";
@@ -23,35 +23,23 @@ const HOTSPOTS_FLAGS: [&str; 3] = ["since", "min-commits", "max-files-per-commit
 /// decision: a hotspots run is a mode of its own, like a comparison, and not a report format:
 /// it reads the history besides the files. The flags that shape the window are refused without
 /// `--hotspots`, where they would be ignored without a word.
-/// decision: it cannot be combined with `--base-ref` (two ways to say what to compare), and
-/// SARIF has no form for a ranking, so asking for it is an error.
+/// decision: it cannot be combined with `--base-ref`: those are two ways to say what to compare.
 pub(super) fn hotspots_request(
     flags: &Flags,
     report: Option<Report>,
     limit: Option<FileLimit>,
 ) -> Validation<Option<HotspotsRequest>, String> {
     if !flags.contains_key("hotspots") {
-        return match HOTSPOTS_FLAGS
-            .iter()
-            .find(|name| flags.contains_key(**name))
-        {
-            Some(name) => Err(vec![format!("--{name} applies to --hotspots")]),
-            None => Ok(None),
-        };
-    }
-    if flags.contains_key("base-ref") {
-        return Err(vec![
-            "--hotspots and --base-ref cannot be combined".to_owned(),
-        ]);
-    }
-    if report == Some(Report::Sarif) {
-        return Err(vec![
-            "--report sarif applies to scan mode; with --hotspots use --report json or md"
-                .to_owned(),
-        ]);
+        return refuse_given(flags, &HOTSPOTS_FLAGS, |name| {
+            format!("--{name} applies to --hotspots")
+        })
+        .map(|()| None);
     }
     validation! {
-        let! since = since(flags);
+        let! _ = refuse_given(flags, &["base-ref"], |other| {
+            format!("--hotspots and --{other} cannot be combined")
+        });
+        and! since = since(flags);
         and! min_commits = count_flag(flags, "min-commits", DEFAULT_MIN_COMMITS);
         and! max_files_per_commit = count_flag(
             flags,
