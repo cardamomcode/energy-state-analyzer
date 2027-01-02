@@ -122,6 +122,8 @@ check min-tokens-without-duplicates $fixtures . --min-tokens 40
 check min-copies-zero $fixtures . --duplicates --min-copies 0
 check with-duplicates-report-sarif $fixtures . --with-duplicates --report sarif
 check with-duplicates-with-base-ref $fixtures . --with-duplicates --base-ref HEAD
+check several-hotspots-conflicts $fixtures . --hotspots --base-ref HEAD --report sarif --min-commits x
+check several-duplicates-conflicts $fixtures . --duplicates --base-ref HEAD --hotspots --min-tokens 0 --min-copies x
 check lsp-with-argument $fixtures --lsp .
 
 check scan-wildcards $scans 'ignored-directories/**/*.py' '*.hpp.in'

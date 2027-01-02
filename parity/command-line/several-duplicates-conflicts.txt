@@ -1,0 +1,9 @@
+$ esa . --duplicates --base-ref HEAD --hotspots --min-tokens 0 --min-copies x
+exit code 2
+--- standard error ---
+energy-state-analyzer: --hotspots and --base-ref cannot be combined
+energy-state-analyzer: --duplicates and --base-ref cannot be combined
+energy-state-analyzer: --duplicates and --hotspots cannot be combined
+energy-state-analyzer: Invalid value for --min-tokens: 0 (expected a positive integer)
+energy-state-analyzer: Invalid value for --min-copies: x (expected a positive integer)
+--- standard output ---
