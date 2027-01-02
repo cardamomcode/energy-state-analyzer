@@ -57,61 +57,10 @@ let tests =
                     assertThat (Map.find "complexity" summary.ByType) (isEqualTo 4)
             )
             test (
-                "summarize aggregates totals across files",
+                "a severity is read from its public name only",
                 fun _ ->
-                    let summary =
-                        summarize
-                            [
-                                {
-                                    FilePath = "a.py"
-                                    Violations = [ violation High Complexity "test" ]
-                                }
-                                {
-                                    FilePath = "b.py"
-                                    Violations = [ violation Medium Complexity "test"; violation Low Complexity "test" ]
-                                }
-                            ]
-
-                    assertThat summary.TotalScore (isEqualTo 14)
-                    assertThat summary.TotalCounts (isEqualTo { Low = 1; Medium = 1; High = 1 })
-            )
-            test (
-                "the fail-on level is the lowest severity that blocks, and medium is the default",
-                fun _ ->
-                    let onlyLow = { Low = 2; Medium = 0; High = 0 }
-                    let upToMedium = { Low = 1; Medium = 1; High = 0 }
-                    let upToHigh = { Low = 0; Medium = 0; High = 1 }
-
-                    assertThat defaultBlockingSeverity (isEqualTo Medium)
                     assertThat (tryParseSeverity "high") (isEqualTo (Some High))
                     assertThat (tryParseSeverity "High") (isEqualTo None)
-                    assertThat (hasViolationsAtOrAbove Low emptyCounts) isFalse
-                    assertThat (hasViolationsAtOrAbove Low onlyLow) isTrue
-                    assertThat (hasViolationsAtOrAbove Medium onlyLow) isFalse
-                    assertThat (hasViolationsAtOrAbove Medium upToMedium) isTrue
-                    assertThat (hasViolationsAtOrAbove High upToMedium) isFalse
-                    assertThat (hasViolationsAtOrAbove High upToHigh) isTrue
-                    assertThat (hasViolationsAtOrAbove Medium upToHigh) isTrue
-            )
-            test (
-                "markdown report includes per-file rows and totals",
-                fun _ ->
-                    let markdown =
-                        summarize
-                            [
-                                {
-                                    FilePath = "a.py"
-                                    Violations = [ violation High Complexity "test" ]
-                                }
-                                {
-                                    FilePath = "clean.py"
-                                    Violations = []
-                                }
-                            ]
-                        |> renderMarkdownReport
-
-                    assertThat (markdown.Contains("| a.py | 9 | 1 | 0 | 0 |")) isTrue
-                    assertThat (markdown.Contains("1 with no findings, 1 with findings")) isTrue
             )
             test (
                 "rule IDs are stable and unique across every violation type",

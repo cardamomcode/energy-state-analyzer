@@ -445,6 +445,45 @@ mod tests {
         assert_eq!(unread, Vec::<String>::new());
     }
 
+    /// Every setting in the table of defaults in `docs/configuration.md`, as its path and default.
+    fn documented_defaults() -> Vec<(String, Value)> {
+        include_str!("../../../docs/configuration.md")
+            .lines()
+            .filter_map(|line| {
+                let mut cells = line
+                    .split('|')
+                    .skip(1)
+                    .map(|cell| cell.trim().trim_matches('`'));
+                let (section, key, default) = (cells.next()?, cells.next()?, cells.next()?);
+                let default = serde_json::from_str(default).ok()?;
+                Some((format!("{section}.{key}"), default))
+            })
+            .collect()
+    }
+
+    /// Guards the published defaults: each setting has a row, and setting it to the default its
+    /// row gives changes nothing.
+    #[test]
+    fn the_documented_defaults_are_the_defaults() {
+        let documented = documented_defaults();
+
+        let mut paths: Vec<&str> = documented.iter().map(|(path, _)| path.as_str()).collect();
+        let settings = leaves("", &ROOT);
+        let mut expected: Vec<&str> = settings
+            .iter()
+            .map(|(path, _)| path.as_str())
+            .filter(|path| ![SCHEMA_KEY, EXTENDS_KEY].contains(path))
+            .collect();
+        paths.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(paths, expected);
+
+        for (path, default) in documented {
+            let options = options_from(&document_setting(&path, default));
+            assert_eq!(options, Ok(Options::default()), "{path}");
+        }
+    }
+
     /// The schema as a list of `name kind` lines, sections spelled as the F# source spells them.
     fn spelled(entries: &[(&str, Entry)], lines: &mut Vec<String>) {
         for (name, entry) in entries {
