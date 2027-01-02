@@ -8,6 +8,7 @@ use std::ops::Range;
 use tree_sitter::{LanguageError, Node, Parser, Point, Tree};
 
 use crate::grammar::Grammar;
+use crate::macro_bodies::open_bodies;
 
 /// Bytes per UTF-16 code unit: the factor between the parser's offsets and code-unit offsets.
 const BYTES_PER_UNIT: usize = 2;
@@ -66,6 +67,8 @@ impl std::error::Error for ParseError {}
 ///
 /// invariant: every node of `tree` has byte offsets into `units` viewed as UTF-16 bytes, so node
 /// text and positions must be read through this type, never against the original UTF-8 string.
+/// invariant: `units` is the text as written, also when `tree` was parsed from a rewritten one,
+/// whose every position is the same.
 pub struct ParsedSource {
     units: Vec<u16>,
     tree: Tree,
@@ -83,11 +86,40 @@ impl ParsedSource {
     /// invariant: a grammar the build leaves out is an error and never a panic, so a host that
     /// asks a one-language module for another language gets an answer.
     pub fn parse(grammar: Grammar, text: &str) -> Result<Self, ParseError> {
-        let language = grammar.compiled().ok_or(ParseError::NotCompiled(grammar))?;
-        let mut parser = Parser::new();
-        parser
-            .set_language(&language)
-            .map_err(|reason| ParseError::IncompatibleGrammar { grammar, reason })?;
+        Self::parse_by(&mut parser_of(grammar)?, grammar, text)
+    }
+
+    /// Parse `text` as `parse` does, and in Rust read the macro bodies that are Rust themselves
+    /// as the code they hold (see `macro_bodies`). Node text is still the text as written.
+    ///
+    /// invariant: reading macro bodies never adds a syntax error. A file that has one already,
+    /// or would get one, gives the tree `parse` gives, with every macro body as tokens.
+    /// tradeoff: the text is parsed a second time, and each body once more on its own, in
+    /// exchange for findings in code that would otherwise pass unread.
+    pub fn parse_with_macro_bodies(grammar: Grammar, text: &str) -> Result<Self, ParseError> {
+        let mut parser = parser_of(grammar)?;
+        let parsed = Self::parse_by(&mut parser, grammar, text)?;
+        if grammar != Grammar::Rust || parsed.tree.root_node().has_error() {
+            return Ok(parsed);
+        }
+        let mut opened = parsed.units.clone();
+        open_bodies(&mut parser, &mut opened, parsed.tree.root_node());
+        if opened == parsed.units {
+            return Ok(parsed);
+        }
+        let tree = parser
+            .parse_utf16_le(&opened, None)
+            .ok_or(ParseError::NoTree(grammar))?;
+        if tree.root_node().has_error() {
+            return Ok(parsed);
+        }
+        Ok(Self {
+            units: parsed.units,
+            tree,
+        })
+    }
+
+    fn parse_by(parser: &mut Parser, grammar: Grammar, text: &str) -> Result<Self, ParseError> {
         let units: Vec<u16> = text.encode_utf16().collect();
         let tree = parser
             .parse_utf16_le(&units, None)
@@ -112,7 +144,7 @@ impl ParsedSource {
 
     /// The offsets, in UTF-16 units from the start of the text, that a node spans.
     pub fn span_of(&self, node: Node) -> Range<usize> {
-        node.start_byte() / BYTES_PER_UNIT..node.end_byte() / BYTES_PER_UNIT
+        span_of(node)
     }
 
     /// Where a node starts.
@@ -124,6 +156,21 @@ impl ParsedSource {
     pub fn end_of(&self, node: Node) -> Position {
         position(node.end_position())
     }
+}
+
+/// A parser set to a grammar.
+fn parser_of(grammar: Grammar) -> Result<Parser, ParseError> {
+    let language = grammar.compiled().ok_or(ParseError::NotCompiled(grammar))?;
+    let mut parser = Parser::new();
+    parser
+        .set_language(&language)
+        .map_err(|reason| ParseError::IncompatibleGrammar { grammar, reason })?;
+    Ok(parser)
+}
+
+/// The offsets, in UTF-16 units from the start of the parsed text, that a node spans.
+pub(crate) fn span_of(node: Node) -> Range<usize> {
+    node.start_byte() / BYTES_PER_UNIT..node.end_byte() / BYTES_PER_UNIT
 }
 
 fn position(point: Point) -> Position {

@@ -63,7 +63,8 @@ pub fn analyze(
 ) -> Result<Vec<Violation>, AnalysisError> {
     let (file_name, source) = (file.name, file.text);
     let language = adapter_for(grammar);
-    let parsed = ParsedSource::parse(grammar, source).map_err(AnalysisError::Parse)?;
+    let parsed =
+        ParsedSource::parse_with_macro_bodies(grammar, source).map_err(AnalysisError::Parse)?;
     let document = Document {
         file_name,
         source,
@@ -142,6 +143,34 @@ mod tests {
         )
         .unwrap();
         assert_eq!(ts, []);
+    }
+
+    #[test]
+    fn code_in_a_rust_macro_is_judged_like_the_same_code_outside_it() {
+        let findings = |source: &str| {
+            let file = SourceFile {
+                name: "lib.rs",
+                text: source,
+            };
+            analyze(file, Grammar::Rust, &Options::default()).unwrap()
+        };
+        let plain = "fn f(a: A) {\n           {\n if a.b { if a.c { if a.d { if a.e { if a.f { g(); } } } } } } }\n";
+        let in_macro = plain.replace("          {", "  result! {");
+
+        assert!(rules_of(&findings(plain)).contains(&Rule::Nesting));
+        assert_eq!(findings(&in_macro), findings(plain));
+    }
+
+    #[test]
+    fn a_macro_body_that_is_not_rust_is_no_syntax_error() {
+        let file = SourceFile {
+            name: "lib.rs",
+            text: "fn f() -> Value { json!({ \"a\": [1, 0] }) }\n",
+        };
+        assert_eq!(
+            analyze(file, Grammar::Rust, &Options::default()).unwrap(),
+            []
+        );
     }
 
     #[test]

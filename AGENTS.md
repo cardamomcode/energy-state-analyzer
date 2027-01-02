@@ -143,7 +143,9 @@ parses. Three rules follow:
   from which the extension's scan chooses files, and `SUFFIXES` in
   `crates/esa-grammars/src/grammar.rs`. A Rust test fails when they differ.
 - **Parse through `ParsedSource::parse`**, which hands the text to the parser as UTF-16. With
-  UTF-8 input the parser recovers from syntax errors differently, which changes findings.
+  UTF-8 input the parser recovers from syntax errors differently, which changes findings. The
+  detectors get their tree from `ParsedSource::parse_with_macro_bodies`, which also reads the code
+  inside Rust macros (`macro_bodies.rs`); the duplicates comparison reads the plain tree.
 - **Ask a node's kind with `NodeKind::kind_name`**, never the runtime's `Node::kind`, which
   measures and validates the name on every call. `clippy.toml` refuses `Node::kind`.
 
