@@ -10,7 +10,7 @@ publish.workspace = true
 esa-grammars = { path = "../esa-grammars", default-features = false }
 # Pinned exactly, because its API may change between releases. Without its macros, so that it
 # brings no macro packages into a build of this crate alone.
-letbang = { version = "=0.3.0", default-features = false }
+letbang = { version = "=0.4.0", default-features = false }
 regex = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
 

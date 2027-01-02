@@ -114,9 +114,9 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "letbang"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4bcac806c5c96c5ce63085b21d91c2535fdd241e186bdecae599f908e7ef04a7"
+checksum = "1c92d91dd2ced004d7e22362dbbbfd44c32436b27b507bf269cb1e66c2cd5747"
 dependencies = [
  "letbang-macros",
  "pin-project-lite",
@@ -124,9 +124,9 @@ dependencies = [
 
 [[package]]
 name = "letbang-macros"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a6657b112e5db38a09aedabcc52a44001782bb2607a8ba045226e89c9142448"
+checksum = "c8499128df74c642897a556f9c8b2a3de3ca39bb77b4103fc8cc70ce02b957e8"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
