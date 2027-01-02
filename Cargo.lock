@@ -29,7 +29,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "esa-cli"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "esa-core",
  "letbang",
@@ -38,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "esa-core"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "esa-grammars",
  "letbang",
@@ -48,7 +48,7 @@ dependencies = [
 
 [[package]]
 name = "esa-grammars"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "tree-sitter",
  "tree-sitter-c-sharp",
@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "esa-parity"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "esa-wasm"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "esa-core",
  "serde_json",
