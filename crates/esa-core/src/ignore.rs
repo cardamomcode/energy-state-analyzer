@@ -9,6 +9,8 @@
 //!
 //! decision: matching is case-sensitive, as `.gitignore` is on Linux and macOS, on every platform.
 
+use letbang::{Validation, validate_all};
+
 use crate::text::js_trim;
 
 const COMMENT_MARKER: char = '#';
@@ -66,25 +68,17 @@ const UNREADABLE_FORMS: [UnreadableForm; 5] = [
 /// The patterns of ignore-file text: one per line, without blank lines, `#` comment lines, or
 /// trailing slashes. Otherwise every line that can never exclude a file, each with its number
 /// and the reason.
-pub fn parse_patterns(text: &str) -> Result<Vec<String>, Vec<String>> {
+pub fn parse_patterns(text: &str) -> Validation<Vec<String>, String> {
     let lines = text
         .split('\n')
         .map(js_trim)
         .enumerate()
         .filter(|(_, line)| !line.is_empty() && !line.starts_with(COMMENT_MARKER))
         .map(|(index, line)| (index + 1, line.trim_end_matches(SEPARATOR)));
-    let (mut patterns, mut problems) = (Vec::new(), Vec::new());
-    for (number, pattern) in lines {
-        match problem_with(pattern) {
-            Some(problem) => problems.push(format!("line {number}: {problem}: {pattern}")),
-            None => patterns.push(pattern.to_owned()),
-        }
-    }
-    if problems.is_empty() {
-        Ok(patterns)
-    } else {
-        Err(problems)
-    }
+    validate_all(lines, |(number, pattern)| match problem_with(pattern) {
+        Some(problem) => Err(format!("line {number}: {problem}: {pattern}")),
+        None => Ok(pattern.to_owned()),
+    })
 }
 
 /// Whether a path is excluded. `relative` is its slash-separated path from the scan's directory.
