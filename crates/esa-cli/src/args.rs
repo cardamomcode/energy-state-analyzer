@@ -1,16 +1,22 @@
 //! # Args
 //!
-//! Command-line parsing. Pure: tokens in, a request or a message out. The accepted command line is
-//! the one `docs/cli.md` describes.
+//! Command-line parsing. Pure: tokens in, a request or every problem found out. The accepted
+//! command line is the one `docs/cli.md` describes. The flags of a hotspots run and of a list of
+//! duplicates are read in `hotspots` and `duplicates`.
+
+mod duplicates;
+mod hotspots;
 
 use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
-use esa_core::duplicates::Settings;
 use esa_core::options::{RuleSelection, parse_rule_names};
 use esa_core::report::file_limit::FileLimit;
 use esa_core::violation::Severity;
+use letbang::{Validation, validate_all, validation};
 
+use self::duplicates::duplicates_request;
+use self::hotspots::hotspots_request;
 use crate::threshold_flags::{self, ThresholdFlags};
 
 /// A parsed request to scan or to compare. Absent thresholds keep their absence so configuration
@@ -98,21 +104,26 @@ pub struct HotspotsRequest {
     pub format: DiffFormat,
 }
 
-/// The window a hotspots run reads when the reader names none.
-const DEFAULT_SINCE: &str = "6.months";
-const DEFAULT_MIN_COMMITS: usize = 2;
-const DEFAULT_MAX_FILES_PER_COMMIT: usize = 50;
-/// How many hotspots a report lists when the reader names no limit.
-const DEFAULT_HOTSPOTS: NonZeroUsize = NonZeroUsize::new(20).unwrap();
-/// How many groups of duplicates a report lists when the reader names no limit.
-const DEFAULT_DUPLICATES: NonZeroUsize = NonZeroUsize::new(20).unwrap();
-
 /// The format a comparison or a hotspots list is printed in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiffFormat {
     /// The table for a pull-request comment; the default.
     Markdown,
     Json,
+}
+
+impl DiffFormat {
+    /// The format a report flag asks for.
+    ///
+    /// decision: the Markdown table unless a format is named; `human` asks for something to read
+    /// and gets the table too. `json` gives JSON, and so would `sarif`, which has no form for
+    /// these and is refused before this is asked.
+    fn of(report: Option<Report>) -> Self {
+        match report {
+            None | Some(Report::Markdown | Report::Human(_)) => Self::Markdown,
+            Some(Report::Json | Report::Sarif) => Self::Json,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,10 +156,6 @@ const OTHER_VALUE_FLAGS: [&str; 13] = [
 const DUPLICATES: &str = "duplicates";
 /// The flag that adds the list of duplicates to a scan.
 const WITH_DUPLICATES: &str = "with-duplicates";
-/// The flags that only a run that lists duplicates reads.
-const DUPLICATES_FLAGS: [&str; 2] = ["min-tokens", "min-copies"];
-/// The flags that only a hotspots run reads.
-const HOTSPOTS_FLAGS: [&str; 3] = ["since", "min-commits", "max-files-per-commit"];
 
 /// Whether a flag takes the following token as its value.
 fn takes_value(name: &str) -> bool {
@@ -175,11 +182,15 @@ const DEFAULT_FAIL_ON: Severity = Severity::Medium;
 
 type Flags = BTreeMap<String, String>;
 
-/// Parse the arguments that follow the program name.
+/// Parse the arguments that follow the program name, or name every problem found in them.
 ///
+/// decision: problems are collected in three rounds, and a round with a problem is the last: the
+/// flags themselves, then the value of each, then how the flags go together. A later round reads
+/// what an earlier one found, so going on would report problems that are only its consequences,
+/// such as `--min-tokens` without the `--duplicates` that was misspelled.
 /// invariant: `--help`, `-h`, and `--version` are answered before any validation, so they work
 /// beside arguments that would otherwise be rejected.
-pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
+pub fn parse(arguments: &[String]) -> Validation<Invocation, String> {
     if arguments
         .iter()
         .any(|argument| matches!(argument.as_str(), "--help" | "-h"))
@@ -190,76 +201,111 @@ pub fn parse(arguments: &[String]) -> Result<Invocation, String> {
         return Ok(Invocation::Version);
     }
     if arguments.iter().any(|argument| argument == LANGUAGE_SERVER) {
-        return language_server(arguments);
+        return language_server(arguments).map_err(|problem| vec![problem]);
     }
 
-    let (paths, flags) = split(arguments)?;
-    if let Some(name) = threshold_flags::names().iter().find(|name| {
-        flags
-            .get(name.as_str())
-            .is_some_and(|value| integer(value).is_none())
-    }) {
-        return Err(format!("Invalid integer for --{name}"));
-    }
-    let files = file_limit(&flags)?;
-    let report = flags
-        .get("report")
-        .map(|name| Report::from_name(name, files.unwrap_or(FileLimit::DEFAULT)))
-        .transpose()?;
-    refuse_file_limit_outside_human(&flags, report)?;
-    let fail_on = fail_on(&flags)?;
-    let rules = rules(&flags)?;
+    validation! {
+        let! (paths, flags) = split(arguments);
 
-    // decision: a comparison has two formats. It is printed as the Markdown table unless a
-    // format is named; `human` asks for something to read and gets the table too. `json` gives
-    // JSON. SARIF has no form for a comparison, so asking for it is an error and not a quiet
-    // substitute. A scan is printed as JSON unless a format is named.
-    if flags.contains_key("base-ref") && report == Some(Report::Sarif) {
-        return Err(
-            "--report sarif applies to scan mode; with --base-ref use --report json or md"
-                .to_owned(),
-        );
+        let! _ = thresholds_are_integers(&flags);
+        and! files = file_limit(&flags);
+        and! report = report(&flags);
+        and! fail_on = fail_on(&flags);
+        and! rules = rules(&flags);
+
+        let! _ = refuse_file_limit_outside_human(&flags, report);
+        and! _ = refuse_sarif_comparison(&flags, report);
+        and! hotspots = hotspots_request(&flags, report, files);
+        and! duplicates = duplicates_request(&flags, report, files);
+
+        let thresholds = |measure: &str| {
+            ThresholdFlags::of(measure, |name| {
+                flags.get(name).and_then(|value| integer(value))
+            })
+        };
+        let scan = ScanFlags { fail_on, report };
+        return Invocation::Run(Box::new(Request {
+            paths,
+            config_file: flags.get("config").cloned(),
+            rules,
+            nesting: thresholds("nesting"),
+            cyclomatic: thresholds("cyclomatic"),
+            cognitive: thresholds("cognitive"),
+            parameter_count: thresholds("parameter-count"),
+            include_test_files: flags.contains_key(INCLUDE_TEST_FILES),
+            mode: mode(&flags, scan, hotspots, duplicates),
+        }));
     }
-    let hotspots = hotspots_request(&flags, report, files)?;
-    let duplicates = duplicates_request(&flags, report, files)?;
-    let mode = match (duplicates, hotspots, flags.get("base-ref")) {
+}
+
+/// The flags of a scan that have a default, each absent when not given.
+struct ScanFlags {
+    fail_on: Option<Severity>,
+    report: Option<Report>,
+}
+
+/// What the run does, from flags that are known to go together.
+///
+/// decision: a scan is printed as JSON unless a format is named.
+fn mode(
+    flags: &Flags,
+    scan: ScanFlags,
+    hotspots: Option<HotspotsRequest>,
+    duplicates: Option<DuplicatesRequest>,
+) -> Mode {
+    match (duplicates, hotspots, flags.get("base-ref")) {
         (Some(request), _, _) if flags.contains_key(WITH_DUPLICATES) => Mode::Scan {
-            fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
-            report: report.unwrap_or(Report::Json),
+            fail_on: scan.fail_on.unwrap_or(DEFAULT_FAIL_ON),
+            report: scan.report.unwrap_or(Report::Json),
             duplicates: Some(request),
         },
         (Some(request), _, _) => Mode::Duplicates(request),
         (None, Some(request), _) => Mode::Hotspots(request),
         (None, None, Some(base_ref)) => Mode::Diff {
             base_ref: base_ref.clone(),
-            format: match report {
-                None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
-                Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
-            },
+            format: DiffFormat::of(scan.report),
         },
         (None, None, None) => Mode::Scan {
-            fail_on: fail_on.unwrap_or(DEFAULT_FAIL_ON),
-            report: report.unwrap_or(Report::Json),
+            fail_on: scan.fail_on.unwrap_or(DEFAULT_FAIL_ON),
+            report: scan.report.unwrap_or(Report::Json),
             duplicates: None,
         },
-    };
+    }
+}
 
-    let thresholds = |measure: &str| {
-        ThresholdFlags::of(measure, |name| {
-            flags.get(name).and_then(|value| integer(value))
-        })
-    };
-    Ok(Invocation::Run(Box::new(Request {
-        paths,
-        config_file: flags.get("config").cloned(),
-        rules,
-        nesting: thresholds("nesting"),
-        cyclomatic: thresholds("cyclomatic"),
-        cognitive: thresholds("cognitive"),
-        parameter_count: thresholds("parameter-count"),
-        include_test_files: flags.contains_key(INCLUDE_TEST_FILES),
-        mode,
-    })))
+/// Refuse every threshold flag whose value is no integer, in the order of their names.
+fn thresholds_are_integers(flags: &Flags) -> Validation<Vec<i64>, String> {
+    let given = threshold_flags::names()
+        .into_iter()
+        .filter_map(|name| flags.get(&name).map(|value| (name, value)));
+    validate_all(given, |(name, value)| {
+        integer(value).ok_or_else(|| format!("Invalid integer for --{name}"))
+    })
+}
+
+/// The report format that is named, or `None` when none is.
+///
+/// invariant: a file limit that cannot be read is no problem here; `file_limit` names it.
+fn report(flags: &Flags) -> Result<Option<Report>, String> {
+    let files = file_limit(flags).ok().flatten();
+    flags
+        .get("report")
+        .map(|name| Report::from_name(name, files.unwrap_or(FileLimit::DEFAULT)))
+        .transpose()
+}
+
+/// Refuse SARIF for a comparison.
+///
+/// decision: SARIF has no form for a comparison, so asking for it is an error and not a quiet
+/// substitute.
+fn refuse_sarif_comparison(flags: &Flags, report: Option<Report>) -> Result<(), String> {
+    if flags.contains_key("base-ref") && report == Some(Report::Sarif) {
+        return Err(
+            "--report sarif applies to scan mode; with --base-ref use --report json or md"
+                .to_owned(),
+        );
+    }
+    Ok(())
 }
 
 /// The invocation of a command line that holds `--lsp`.
@@ -306,13 +352,13 @@ impl Report {
     }
 }
 
-/// Separate positional paths from flags.
+/// Separate positional paths from flags, or name every flag that is unknown or lacks its value.
 ///
 /// invariant: a repeated flag keeps its last value, except a list of rules (`--only`,
 /// `--disable`, `--enable`), whose repeats add up. `--disable nesting --disable magic` switches both off;
 /// keeping the last would switch `nesting` back on without a word.
-fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
-    let (mut paths, mut flags) = (Vec::new(), Flags::new());
+fn split(arguments: &[String]) -> Validation<(Vec<String>, Flags), String> {
+    let (mut paths, mut flags, mut problems) = (Vec::new(), Flags::new(), Vec::new());
     let mut remaining = arguments.iter();
     while let Some(argument) = remaining.next() {
         match argument.strip_prefix(FLAG_PREFIX) {
@@ -325,7 +371,10 @@ fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
                     .clone()
                     .next()
                     .filter(|value| !value.starts_with(FLAG_PREFIX));
-                let value = value.ok_or_else(|| format!("Missing value for --{name}"))?;
+                let Some(value) = value else {
+                    problems.push(format!("Missing value for --{name}"));
+                    continue;
+                };
                 remaining.next();
                 let value = match flags.get(name) {
                     Some(earlier) if LIST_FLAGS.contains(&name) => {
@@ -335,10 +384,14 @@ fn split(arguments: &[String]) -> Result<(Vec<String>, Flags), String> {
                 };
                 flags.insert(name.to_owned(), value);
             }
-            Some(_) => return Err(format!("Unknown option: {argument}")),
+            Some(_) => problems.push(format!("Unknown option: {argument}")),
         }
     }
-    Ok((paths, flags))
+    if problems.is_empty() {
+        Ok((paths, flags))
+    } else {
+        Err(problems)
+    }
 }
 
 /// A 32-bit integer, the range the reference accepts for a threshold.
@@ -377,134 +430,6 @@ fn count_flag(flags: &Flags, name: &str, default: usize) -> Result<usize, String
                 format!("Invalid value for --{name}: {value} (expected a positive integer)")
             }),
     }
-}
-
-/// The request `--hotspots` makes, or `None` when the flag is absent.
-///
-/// decision: a hotspots run is a mode of its own, like a comparison, and not a report format:
-/// it reads the history besides the files. The flags that shape the window are refused without
-/// `--hotspots`, where they would be ignored without a word.
-/// decision: it cannot be combined with `--base-ref` (two ways to say what to compare), and
-/// SARIF has no form for a ranking, so asking for it is an error.
-fn hotspots_request(
-    flags: &Flags,
-    report: Option<Report>,
-    limit: Option<FileLimit>,
-) -> Result<Option<HotspotsRequest>, String> {
-    if !flags.contains_key("hotspots") {
-        return match HOTSPOTS_FLAGS
-            .iter()
-            .find(|name| flags.contains_key(**name))
-        {
-            Some(name) => Err(format!("--{name} applies to --hotspots")),
-            None => Ok(None),
-        };
-    }
-    if flags.contains_key("base-ref") {
-        return Err("--hotspots and --base-ref cannot be combined".to_owned());
-    }
-    if report == Some(Report::Sarif) {
-        return Err(
-            "--report sarif applies to scan mode; with --hotspots use --report json or md"
-                .to_owned(),
-        );
-    }
-    let since = flags
-        .get("since")
-        .map_or(DEFAULT_SINCE, String::as_str)
-        .trim();
-    if since.is_empty() {
-        return Err("--since must name a point in history, such as 6.months".to_owned());
-    }
-    Ok(Some(HotspotsRequest {
-        since: since.to_owned(),
-        min_commits: count_flag(flags, "min-commits", DEFAULT_MIN_COMMITS)?,
-        max_files_per_commit: count_flag(
-            flags,
-            "max-files-per-commit",
-            DEFAULT_MAX_FILES_PER_COMMIT,
-        )?,
-        limit: limit.unwrap_or(FileLimit::Worst(DEFAULT_HOTSPOTS)),
-        format: match report {
-            None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
-            Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
-        },
-    }))
-}
-
-/// The request `--duplicates` or `--with-duplicates` makes, or `None` when neither is given.
-///
-/// decision: a duplicates run is a mode of its own, like a hotspots run: it compares the files
-/// of a run with each other, where a scan reads each file alone. Its flags are refused without
-/// one of the two flags, where they would be ignored without a word.
-/// decision: `--with-duplicates` adds the list to a scan, so that one run in a pipeline gives
-/// both. The scan is what it is without the flag: its findings, its scores, and what fails it.
-/// decision: neither can be combined with `--base-ref` or `--hotspots`, each of which says what
-/// else to do with the files, and SARIF has no form for a group of places, so asking for it is
-/// an error.
-/// decision: with a scan the list holds the 20 groups that repeat the most. `--top` and
-/// `--full` there are about the files of a human report, and one number cannot say both.
-fn duplicates_request(
-    flags: &Flags,
-    report: Option<Report>,
-    limit: Option<FileLimit>,
-) -> Result<Option<DuplicatesRequest>, String> {
-    let asked: Vec<&str> = [DUPLICATES, WITH_DUPLICATES]
-        .into_iter()
-        .filter(|name| flags.contains_key(*name))
-        .collect();
-    let flag = match asked[..] {
-        [] => {
-            return match DUPLICATES_FLAGS
-                .iter()
-                .find(|name| flags.contains_key(**name))
-            {
-                Some(name) => Err(format!(
-                    "--{name} applies to --{DUPLICATES} and --{WITH_DUPLICATES}"
-                )),
-                None => Ok(None),
-            };
-        }
-        [flag] => flag,
-        _ => {
-            return Err(format!(
-                "--{DUPLICATES} and --{WITH_DUPLICATES} cannot be combined"
-            ));
-        }
-    };
-    if let Some(other) = ["base-ref", "hotspots"]
-        .into_iter()
-        .find(|name| flags.contains_key(*name))
-    {
-        return Err(format!("--{flag} and --{other} cannot be combined"));
-    }
-    let with_scan = flag == WITH_DUPLICATES;
-    if report == Some(Report::Sarif) {
-        return Err(if with_scan {
-            format!(
-                "--report sarif has no form for duplicates; with --{flag} use --report json, md, or human"
-            )
-        } else {
-            format!("--report sarif applies to scan mode; with --{flag} use --report json or md")
-        });
-    }
-    let listed = FileLimit::Worst(DEFAULT_DUPLICATES);
-    let defaults = Settings::default();
-    Ok(Some(DuplicatesRequest {
-        min_tokens: count_flag(flags, "min-tokens", defaults.min_tokens)?,
-        min_copies: count_flag(flags, "min-copies", defaults.min_copies)?,
-        limit: if with_scan {
-            listed
-        } else {
-            limit.unwrap_or(listed)
-        },
-        format: match report {
-            // A scan is printed as JSON unless a format is named, and so is its list.
-            None if with_scan => DiffFormat::Json,
-            None | Some(Report::Markdown | Report::Human(_)) => DiffFormat::Markdown,
-            Some(Report::Json | Report::Sarif) => DiffFormat::Json, // `Sarif` was refused above
-        },
-    }))
 }
 
 /// The limit `--top` or `--full` names, or `None` when neither is given.
@@ -547,7 +472,7 @@ fn refuse_file_limit_outside_human(flags: &Flags, report: Option<Report>) -> Res
 /// decision: `--only` stands alone. It names the whole selection, an opt-in rule included, so
 /// `--disable` or `--enable` beside it would say the same thing twice or contradict it.
 /// `--enable` and `--disable` combine: one adds opt-in rules, the other takes rules away.
-fn rules(flags: &Flags) -> Result<RuleSelection, String> {
+fn rules(flags: &Flags) -> Validation<RuleSelection, String> {
     let named = |flag: &str| {
         flags
             .get(flag)
@@ -559,12 +484,15 @@ fn rules(flags: &Flags) -> Result<RuleSelection, String> {
         .into_iter()
         .find(|flag| flags.contains_key(*flag));
     match (flags.contains_key("only"), other) {
-        (true, Some(other)) => Err(format!("--only and --{other} cannot be combined")),
-        (true, None) => named("only").map(RuleSelection::Only),
-        (false, _) => Ok(RuleSelection::Standard {
-            enabled: named("enable")?,
-            disabled: named("disable")?,
-        }),
+        (true, Some(other)) => Err(vec![format!("--only and --{other} cannot be combined")]),
+        (true, None) => named("only")
+            .map(RuleSelection::Only)
+            .map_err(|problem| vec![problem]),
+        (false, _) => validation! {
+            let! enabled = named("enable");
+            and! disabled = named("disable");
+            return RuleSelection::Standard { enabled, disabled };
+        },
     }
 }
 
@@ -574,6 +502,8 @@ mod tests {
 
     use esa_core::violation::Rule;
 
+    use super::duplicates::DEFAULT_DUPLICATES;
+    use super::hotspots::DEFAULT_HOTSPOTS;
     use super::*;
 
     #[test]
@@ -598,9 +528,79 @@ mod tests {
         assert_eq!(parse_words("--lsp --help"), Ok(Invocation::Help));
     }
 
+    /// The invocation, or its problems with a line for each.
     fn parse_words(line: &str) -> Result<Invocation, String> {
         let words: Vec<String> = line.split_whitespace().map(str::to_owned).collect();
-        parse(&words)
+        parse(&words).map_err(|problems| problems.join("\n"))
+    }
+
+    /// The problems a command line has, a line for each.
+    fn problems(line: &str) -> Vec<String> {
+        let words: Vec<String> = line.split_whitespace().map(str::to_owned).collect();
+        parse(&words).unwrap_err()
+    }
+
+    #[test]
+    fn every_flag_that_cannot_be_read_is_named() {
+        assert_eq!(
+            problems("src --bogus --config --high-nesting x --report"),
+            [
+                "Unknown option: --bogus",
+                "Missing value for --config",
+                "Missing value for --report"
+            ]
+        );
+    }
+
+    #[test]
+    fn every_invalid_value_is_named() {
+        let named = problems(
+            "--medium-nesting y --high-nesting x --top z --report nope --fail-on wat --enable a --disable b",
+        );
+        let expected = [
+            "Invalid integer for --high-nesting",
+            "Invalid integer for --medium-nesting",
+            "Invalid value for --top: z",
+            "Unsupported report format: nope",
+            "Unsupported --fail-on level: wat",
+            "--enable: unknown rule a",
+            "--disable: unknown rule b",
+        ];
+        assert_eq!(named.len(), expected.len(), "{named:?}");
+        for (problem, start) in named.iter().zip(expected) {
+            assert!(problem.starts_with(start), "{problem}");
+        }
+    }
+
+    #[test]
+    fn every_flag_that_does_not_go_with_the_others_is_named() {
+        assert_eq!(
+            problems("src --top 3 --since 1.week --min-tokens 5"),
+            [
+                "--top applies to scan mode with --report human",
+                "--since applies to --hotspots",
+                "--min-tokens applies to --duplicates and --with-duplicates"
+            ]
+        );
+        assert_eq!(
+            problems("--hotspots --min-commits 0 --max-files-per-commit x"),
+            [
+                "Invalid value for --min-commits: 0 (expected a positive integer)",
+                "Invalid value for --max-files-per-commit: x (expected a positive integer)"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_problem_that_only_follows_from_another_is_not_named() {
+        assert_eq!(
+            problems("src --duplicate --min-tokens 5"),
+            ["Unknown option: --duplicate"]
+        );
+        assert_eq!(
+            problems("src --report humn --top 3"),
+            ["Unsupported report format: humn"]
+        );
     }
 
     fn request(line: &str) -> Request {
@@ -760,9 +760,9 @@ mod tests {
                 .to_vec();
             assert_eq!(
                 parse(&words),
-                Err(format!(
+                Err(vec![format!(
                     "Invalid value for --top: {value} (expected a positive integer)"
-                )),
+                )]),
                 "{value:?}"
             );
         }
@@ -804,8 +804,8 @@ mod tests {
             ("src --config --only nesting", "Missing value for --config"),
             ("src --high-nesting x", "Invalid integer for --high-nesting"),
             (
-                "src --medium-nesting 1.5 --high-cognitive x",
-                "Invalid integer for --high-cognitive",
+                "src --medium-nesting 1.5",
+                "Invalid integer for --medium-nesting",
             ),
             ("src --report xml", "Unsupported report format: xml"),
             (

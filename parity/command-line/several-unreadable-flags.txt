@@ -1,0 +1,7 @@
+$ esa . --bogus --report --since
+exit code 2
+--- standard error ---
+energy-state-analyzer: Unknown option: --bogus
+energy-state-analyzer: Missing value for --report
+energy-state-analyzer: Missing value for --since
+--- standard output ---
