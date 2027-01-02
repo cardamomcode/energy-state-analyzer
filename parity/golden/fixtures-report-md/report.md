@@ -244,7 +244,7 @@
 | rust/inline_tests.rs | 0 | 0 | 0 | 0 |
 | rust/inline_tests_commented.rs | 2 | 0 | 0 | 2 |
 | rust/inversion_feedback.rs | 49 | 0 | 12 | 1 |
-| rust/macro_bodies.rs | 49 | 0 | 12 | 1 |
+| rust/macro_bodies.rs | 61 | 0 | 15 | 1 |
 | rust/magic_number_hex_suffix.rs | 2 | 0 | 0 | 2 |
 | rust/magic_number_spellings.rs | 5 | 0 | 0 | 5 |
 | rust/magic_string.rs | 19 | 0 | 3 | 7 |
@@ -302,4 +302,4 @@
 | typescript/parseDontValidate.ts | 58 | 0 | 11 | 14 |
 | typescript/primitiveObsession.ts | 19 | 0 | 4 | 3 |
 
-**Total score: 7266** (141 high, 906 medium, 2373 low)
+**Total score: 7278** (141 high, 909 medium, 2373 low)

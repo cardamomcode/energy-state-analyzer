@@ -1,17 +1,17 @@
 {
   "filePath": "rust/macro_bodies.rs",
-  "score": 49,
+  "score": 61,
   "counts": {
     "low": 1,
-    "medium": 12,
+    "medium": 15,
     "high": 0
   },
   "byType": {
-    "inversion": 1,
-    "nesting": 2,
+    "inversion": 2,
+    "nesting": 3,
     "opaque-boolean": 1,
     "parameters": 1,
-    "primitive-obsession": 8
+    "primitive-obsession": 9
   },
   "violations": [
     {
@@ -79,6 +79,14 @@
       "hotspots": []
     },
     {
+      "line": 81,
+      "column": 33,
+      "type": "primitive-obsession",
+      "severity": "medium",
+      "message": "Boolean blindness: this signature takes 5 boolean parameters (a, b, c, d, e), adjacent or not — a call site like f(true, false, ...) doesn't say which flag is which, and combinations invalid in this domain still type-check. Consider an enum for the valid combinations instead of independent booleans.",
+      "hotspots": []
+    },
+    {
       "line": 41,
       "column": 31,
       "type": "opaque-boolean",
@@ -89,6 +97,14 @@
     {
       "line": 8,
       "column": 24,
+      "type": "inversion",
+      "severity": "medium",
+      "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
+      "hotspots": []
+    },
+    {
+      "line": 86,
+      "column": 40,
       "type": "inversion",
       "severity": "medium",
       "message": "These conditions are nested 5 levels deep. Consider extracting a named operation to reduce how many conditions readers must track.",
@@ -113,6 +129,14 @@
     {
       "line": 27,
       "column": 28,
+      "type": "nesting",
+      "severity": "medium",
+      "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",
+      "hotspots": []
+    },
+    {
+      "line": 86,
+      "column": 40,
       "type": "nesting",
       "severity": "medium",
       "message": "Excessive nesting depth: 4. Consider extracting the innermost block into a named function.",

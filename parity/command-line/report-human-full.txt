@@ -769,11 +769,11 @@ _Cyclomatic complexity describes independent control-flow paths; cognitive compl
 
 ## rust/macro_bodies.rs — Medium (score 5.0)
 
-- **Primitive obsession**: 8 findings (8 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
+- **Primitive obsession**: 9 findings (9 medium) — adjacent same-typed values a caller could silently swap without the compiler noticing.
 - **Opaque boolean literals**: 1 finding (1 low) — a bare true/false at a call site that only makes sense by reading the callee.
-- **Inversion opportunities**: 1 finding (1 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
+- **Inversion opportunities**: 2 findings (2 medium) — terminal conditionals or deep if-nesting that may be easier to read with guard clauses or a named operation.
 - **Parameter count**: 1 finding (1 medium) — a function with enough parameters that call sites are easy to get wrong.
-- **Nesting depth**: 2 findings (2 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
+- **Nesting depth**: 3 findings (3 medium) — control-flow blocks nested deep enough that a reader has to hold several levels of context in mind at once.
 
 ## rust/magic_string.rs — Medium (score 5.0)
 
@@ -1226,4 +1226,4 @@ This is the _maximum_ file score, not an average across files — see the note a
 | High | 40 |
 | Critical | 1 |
 
-**3420 total findings** (141 high, 906 medium, 2373 low) — breadth of issues across the scan, independent of peak severity.
+**3423 total findings** (141 high, 909 medium, 2373 low) — breadth of issues across the scan, independent of peak severity.
