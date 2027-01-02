@@ -207,7 +207,7 @@ pub fn parse(arguments: &[String]) -> Validation<Invocation, String> {
     validation! {
         let! (paths, flags) = split(arguments);
 
-        let! _ = thresholds_are_integers(&flags);
+        let! thresholds = thresholds(&flags);
         and! files = file_limit(&flags);
         and! report = report(&flags);
         and! fail_on = fail_on(&flags);
@@ -218,20 +218,16 @@ pub fn parse(arguments: &[String]) -> Validation<Invocation, String> {
         and! hotspots = hotspots_request(&flags, report, files);
         and! duplicates = duplicates_request(&flags, report, files);
 
-        let thresholds = |measure: &str| {
-            ThresholdFlags::of(measure, |name| {
-                flags.get(name).and_then(|value| integer(value))
-            })
-        };
+        let given = |measure: &str| ThresholdFlags::of(measure, |name| thresholds.get(name).copied());
         let scan = ScanFlags { fail_on, report };
         return Invocation::Run(Box::new(Request {
             paths,
             config_file: flags.get("config").cloned(),
             rules,
-            nesting: thresholds("nesting"),
-            cyclomatic: thresholds("cyclomatic"),
-            cognitive: thresholds("cognitive"),
-            parameter_count: thresholds("parameter-count"),
+            nesting: given("nesting"),
+            cyclomatic: given("cyclomatic"),
+            cognitive: given("cognitive"),
+            parameter_count: given("parameter-count"),
             include_test_files: flags.contains_key(INCLUDE_TEST_FILES),
             mode: mode(&flags, scan, hotspots, duplicates),
         }));
@@ -273,14 +269,17 @@ fn mode(
     }
 }
 
-/// Refuse every threshold flag whose value is no integer, in the order of their names.
-fn thresholds_are_integers(flags: &Flags) -> Validation<Vec<i64>, String> {
+/// The value of every threshold flag that is given, by the flag's name, or a problem for each that
+/// is no integer, in the order of `threshold_flags::names`.
+fn thresholds(flags: &Flags) -> Validation<BTreeMap<String, i64>, String> {
     let given = threshold_flags::names()
         .into_iter()
         .filter_map(|name| flags.get(&name).map(|value| (name, value)));
-    validate_all(given, |(name, value)| {
-        integer(value).ok_or_else(|| format!("Invalid integer for --{name}"))
+    validate_all(given, |(name, value)| match integer(value) {
+        Some(threshold) => Ok((name, threshold)),
+        None => Err(format!("Invalid integer for --{name}")),
     })
+    .map(|given| given.into_iter().collect())
 }
 
 /// The report format that is named, or `None` when none is.
